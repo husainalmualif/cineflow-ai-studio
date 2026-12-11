@@ -1,7 +1,7 @@
 {
   "suite": "CineFlow AI Studio Skill & Rhythmic Montage Evaluation Suite",
-  "version": "2.1.0",
-  "last_updated": "2026-11-01",
+  "version": "3.0.0",
+  "last_updated": "2026-12-11",
   "trigger_evals": {
     "should_trigger": [
       "اصنع لي إعلاناً سريع الإيقاع لمنتج رياضي",
@@ -283,6 +283,42 @@
         "native_duration_s": 15,
         "conversational_edit_credits": 0,
         "direct_dialect_prefix": "يتحدث باللهجة البحرينية:"
+      }
+    },
+    {
+      "id": "EVAL_POS_16",
+      "category": "positive",
+      "route": "route_15_flowmusic_song_and_score",
+      "prompt": "ولّد لي أغنية إعلانية أو موسيقى خلفية أصلية من flowmusic.app بسرعة 120 BPM لريل مدته 60 ثانية مع الحفاظ على مساحة واضحة للتعليق الصوتي",
+      "should_trigger": true,
+      "expected": {
+        "platform_url": "https://www.flowmusic.app/",
+        "pipeline_type": "route_15_flowmusic_song_and_score",
+        "vocal_pocket_safe": true,
+        "bpm": 120
+      }
+    },
+    {
+      "id": "EVAL_POS_17",
+      "category": "positive",
+      "route": "route_16_aistudio_voiceover_and_multimodal_studio",
+      "prompt": "جهّز لي تعليقاً صوتياً عربياً خليجياً متعدد المتحدثين عبر Google AI Studio (aistudio.google.com) مع تشكيل دقيق وتصدير جاهز للمونتاج",
+      "should_trigger": true,
+      "expected": {
+        "platform_url": "https://aistudio.google.com/",
+        "pipeline_type": "route_16_aistudio_voiceover_and_multimodal_studio",
+        "vocalization_floor": 0.75,
+        "target_lufs": -14.0
+      }
+    },
+    {
+      "id": "EVAL_POS_18",
+      "category": "positive",
+      "prompt": "وجّه مشروع ريل 9:16 على الإيقاع مع موسيقى أصلية وتعليق صوتي إلى الإضافات المثبتة بدون أي تضارب أو تكرار بين المهارات",
+      "should_trigger": true,
+      "expected": {
+        "anti_collision_policy": "delegate_by_exact_skill_name_zero_duplication",
+        "zero_collisions": true
       }
     }
   ]

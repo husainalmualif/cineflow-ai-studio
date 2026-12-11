@@ -2,6 +2,19 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [9.0.0] — 2026-12-11
+### Added & Upgraded (Flow Music Soundtrack/Song Producer, Google AI Studio TTS & Multimodal Hub, & Zero-Collision 7-Plugin Orchestrator)
+- **Original Music & Song Generation via `https://www.flowmusic.app/` (`scripts/ecosystem_audio_hub.py` & `route_15_flowmusic_song_and_score`)**:
+  - Added `build_flowmusic_prompt` (`lint_package.py flowmusic-prompt`) targeting Google Labs **Flow Music** (`Lyria` + conversational `Gemini ProducerAI`) across 4 production modes: `instrumental_bed` (dialogue-safe `800–3500 Hz` vocal pocket), `vocal_song` (custom Arabic/English `[Verse]/[Chorus]/[Drop]/[Outro]` lyrics), `beat_montage_track` (BPM-locked hook riser + 00:03 drop + hard downbeat outro), and `remix_extend`.
+  - Outputs conversational ProducerAI refinement recipes, Vocal/Instrumental stem-separation recommendations, commercial rights reminder, `beat_grid.py` handoff, and `48 kHz` `-14.0 / -20.0 LUFS` FFmpeg normalization commands.
+- **Voiceover TTS & Multimodal Media Studio via `https://aistudio.google.com/` (`scripts/ecosystem_audio_hub.py` & `route_16_aistudio_voiceover_and_multimodal_studio`)**:
+  - Added `build_aistudio_workflow` (`lint_package.py aistudio-plan`) covering `tts_single`, `tts_multispeaker` (**Gemini Flash TTS** Speech Playground with automatic Arabic diacritic ratio audit, pause-final `ة -> هْ` softening, clean `display_text` vs vocalized `tts_text` split, and `-14.0 LUFS` WAV mastering), `multimodal_video_analysis`, `imagen_keyframe`, `veo_prototype`, `lyria_sketch`, and `script_json_studio`.
+- **Zero-Collision Multi-Plugin Orchestration Across All 7 Installed Plugins (`scripts/ecosystem_audio_hub.py`, `scripts/studio_config.py`, `references/14-flowmusic-aistudio-and-unified-plugin-orchestration.md`)**:
+  - Added `route_to_installed_plugin` (`lint_package.py route-ecosystem`) delegating cleanly without skill duplication to `video-ad-editor` (`6`), `b-studio` (`3`), `beat-sync-suite` (`4`), `hyperframes` (`15`), `video-agent-skills` (`14`), `vidmoat-editing-craft` (`58`), and `openmontage-studio` (`86`), documenting the non-colliding rename guards (`ffmpeg-video-edit`, `openmontage-motion-graphics`).
+  - Added `audit_skill_ecosystem_collisions` (`lint_package.py audit-collisions`) and removed stale `.agents/` and `studio/` duplicate folders at repository root so zero active skill collisions remain across all global skills and plugins.
+- **Expanded Schema, Evals, HDR10 Tone-Mapping Guidance & Automated Test Coverage**:
+  - Added `route_15_flowmusic_song_and_score` and `route_16_aistudio_voiceover_and_multimodal_studio` to `AUTONOMOUS_16_PIPELINES`, `select_pipeline_route`, `resources/blueprint_schema.json`, synchronized `resources/evals.json` & `evals/evals.json`, and `tests/test_post_and_tool_factory.py`.
+
 ## [8.1.0] — 2026-11-12
 ### Added & Upgraded (Precision Post-Production QA Gates, BiDi/Thumbnail/29MB Science & Omni 1.2 Native Partitioning)
 - **Executable B Studio `21–25` & Rule 87 Post-Production Gates (`scripts/post_production_engine.py` & `scripts/lint_package.py`)**:

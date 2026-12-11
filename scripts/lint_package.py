@@ -34,6 +34,12 @@ from arabic_helpers import (  # noqa: E402
     audit_cultural_and_dialect_authenticity,
     compile_multi_platform_tool_payload,
 )
+from ecosystem_audio_hub import (  # noqa: E402
+    audit_skill_ecosystem_collisions,
+    build_aistudio_workflow,
+    build_flowmusic_prompt,
+    route_to_installed_plugin,
+)
 from governance_and_omni import (  # noqa: E402
     audit_sfx_governor,
     generate_contract_storyboard_prompt,
@@ -352,6 +358,60 @@ def _cmd_preflight_audit(args: argparse.Namespace) -> int:
     return 0 if report["valid"] else 1
 
 
+def _cmd_flowmusic_prompt(args: argparse.Namespace) -> int:
+    try:
+        res = build_flowmusic_prompt(
+            brief=args.brief,
+            mode=args.mode,
+            genre=args.genre,
+            mood=args.mood,
+            bpm=args.bpm,
+            duration_s=args.duration,
+            key_signature=args.key,
+            language=args.lang,
+            custom_lyrics=args.lyrics,
+            has_voiceover=not args.no_voiceover,
+        )
+    except ValueError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_aistudio_plan(args: argparse.Namespace) -> int:
+    try:
+        res = build_aistudio_workflow(
+            task_mode=args.mode,
+            prompt_or_script=args.text,
+            language=args.lang,
+            dialect=args.dialect,
+            voice_style=args.voice_style,
+            media_input_path=args.media,
+        )
+    except ValueError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_route_ecosystem(args: argparse.Namespace) -> int:
+    res = route_to_installed_plugin(
+        args.intent,
+        needs_music=args.needs_music,
+        needs_voiceover=args.needs_voiceover,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_audit_collisions(args: argparse.Namespace) -> int:
+    res = audit_skill_ecosystem_collisions(args.config_root)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res["valid"] else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -413,6 +473,38 @@ def build_parser() -> argparse.ArgumentParser:
     preflight.add_argument("--duration", type=float, default=45.0, help="video duration in seconds (default: 45)")
     preflight.add_argument("--max-mb", type=float, default=29.0, help="target max size in MB (default: 29)")
     preflight.set_defaults(func=_cmd_preflight_audit)
+
+    flowmusic_p = sub.add_parser("flowmusic-prompt", help="compile a Flow Music (flowmusic.app) soundtrack or song prompt")
+    flowmusic_p.add_argument("brief", help="video theme or musical brief")
+    flowmusic_p.add_argument("--mode", default="instrumental_bed", choices=["instrumental_bed", "vocal_song", "beat_montage_track", "remix_extend"])
+    flowmusic_p.add_argument("--genre", default="cinematic electronic")
+    flowmusic_p.add_argument("--mood", default="uplifting, high-energy, polished")
+    flowmusic_p.add_argument("--bpm", type=int, default=120)
+    flowmusic_p.add_argument("--duration", type=int, default=60)
+    flowmusic_p.add_argument("--key", default="D minor")
+    flowmusic_p.add_argument("--lang", default="ar")
+    flowmusic_p.add_argument("--lyrics", default=None)
+    flowmusic_p.add_argument("--no-voiceover", action="store_true")
+    flowmusic_p.set_defaults(func=_cmd_flowmusic_prompt)
+
+    aistudio_p = sub.add_parser("aistudio-plan", help="compile a Google AI Studio (aistudio.google.com) TTS or multimodal workflow")
+    aistudio_p.add_argument("mode", choices=["tts_single", "tts_multispeaker", "multimodal_video_analysis", "imagen_keyframe", "veo_prototype", "lyria_sketch", "script_json_studio"])
+    aistudio_p.add_argument("text", help="spoken script or media prompt")
+    aistudio_p.add_argument("--lang", default="ar")
+    aistudio_p.add_argument("--dialect", default="Gulf / Bahraini")
+    aistudio_p.add_argument("--voice-style", default="warm, confident, broadcast-clear narrator")
+    aistudio_p.add_argument("--media", default=None)
+    aistudio_p.set_defaults(func=_cmd_aistudio_plan)
+
+    route_p = sub.add_parser("route-ecosystem", help="zero-collision orchestrator router across installed plugins, Flow Music & AI Studio")
+    route_p.add_argument("intent", help="project request or creative brief")
+    route_p.add_argument("--needs-music", action="store_true")
+    route_p.add_argument("--needs-voiceover", action="store_true")
+    route_p.set_defaults(func=_cmd_route_ecosystem)
+
+    col_p = sub.add_parser("audit-collisions", help="verify zero duplicate active skill names across global skills and plugins")
+    col_p.add_argument("--config-root", default=None, help="optional config directory (defaults to ~/.gemini/config)")
+    col_p.set_defaults(func=_cmd_audit_collisions)
     return parser
 
 

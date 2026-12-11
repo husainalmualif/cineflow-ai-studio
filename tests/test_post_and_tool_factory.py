@@ -21,6 +21,12 @@ from arabic_helpers import (  # noqa: E402
     resolve_slash_macros,
 )
 from cineflow_compiler import compile_cineflow_blueprint  # noqa: E402
+from ecosystem_audio_hub import (  # noqa: E402
+    audit_skill_ecosystem_collisions,
+    build_aistudio_workflow,
+    build_flowmusic_prompt,
+    route_to_installed_plugin,
+)
 from governance_and_omni import (  # noqa: E402
     DecisionLog,
     partition_runtime_into_allowed_blocks,
@@ -57,8 +63,13 @@ from post_production_engine import (  # noqa: E402
     verify_zero_loss_voice_correlation,
 )
 from studio_config import (  # noqa: E402
+    AUTONOMOUS_16_PIPELINES,
+    ECOSYSTEM_EXTENDED_TOOLS_REGISTRY,
+    FLOWMUSIC_APP_URL,
+    GOOGLE_AI_STUDIO_URL,
     HYPERFRAMES_9_OFFICIAL_SKILLS,
     HYPERFRAMES_SKILLS_UPDATE_COMMAND,
+    INSTALLED_PLUGIN_ECOSYSTEM_MAP,
     PROVIDER_REFRESH_2026_10_23,
     STUDIO_VERSION,
 )
@@ -250,7 +261,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
     def test_v8_1_precision_qa_gates_bidi_decision_log_and_omni_1_2_blocks(self) -> None:
         """Verify v8.1.0 BiDi ranges, Omni 1.2 native partitioning, B Studio 21-25 gates, cover/<29MB, and DecisionLog."""
-        self.assertEqual(STUDIO_VERSION, "8.1.0")
+        self.assertEqual(STUDIO_VERSION, "9.0.0")
         self.assertEqual(len(HYPERFRAMES_9_OFFICIAL_SKILLS), 9)
         self.assertEqual(HYPERFRAMES_SKILLS_UPDATE_COMMAND, "npx hyperframes skills update")
         self.assertIn("elevenlabs_v4_dialogue", PROVIDER_REFRESH_2026_10_23)
@@ -351,6 +362,106 @@ class TestCineFlowV8Engines(unittest.TestCase):
         with self.assertRaises(SystemExit) as cm_pre:
             lint_main(["preflight-audit", "--duration", "45", "--max-mb", "29"])
         self.assertEqual(cm_pre.exception.code, 0)
+
+    def test_v9_0_flowmusic_aistudio_and_zero_collision_router(self) -> None:
+        """Verify v9.0.0 Flow Music (flowmusic.app), Google AI Studio (aistudio.google.com),
+        routes 15-16, zero-collision 7-plugin orchestration, and all 4 new CLI subcommands."""
+        self.assertEqual(len(AUTONOMOUS_16_PIPELINES), 16)
+        self.assertEqual(len(INSTALLED_PLUGIN_ECOSYSTEM_MAP), 7)
+        self.assertIn("flowmusic_app", ECOSYSTEM_EXTENDED_TOOLS_REGISTRY)
+        self.assertIn("google_ai_studio", ECOSYSTEM_EXTENDED_TOOLS_REGISTRY)
+
+        # 1. Pipeline routes 15 & 16
+        r15 = select_pipeline_route("Entertainment Videos", "Live-Action", "Music Videos", "flowmusic")
+        r16 = select_pipeline_route("Explainer Videos", "Live-Action", "Commercial Promo", "aistudio")
+        self.assertEqual(r15, "route_15_flowmusic_song_and_score")
+        self.assertEqual(r16, "route_16_aistudio_voiceover_and_multimodal_studio")
+
+        # 2. Flow Music (flowmusic.app) soundtrack & custom song compiler
+        fm_bed = build_flowmusic_prompt(
+            "إعلان عطر بحريني فاخر",
+            mode="instrumental_bed",
+            bpm=112,
+            duration_s=30,
+            has_voiceover=True,
+        )
+        self.assertEqual(fm_bed["platform_url"], FLOWMUSIC_APP_URL)
+        self.assertTrue(fm_bed["vocal_pocket_safe"])
+        self.assertIn("800Hz-3.5kHz", fm_bed["prompt_en"])
+        self.assertIn("beat_grid.py", fm_bed["post_production_handoff"]["beat_grid_command"])
+
+        fm_song = build_flowmusic_prompt(
+            "أغنية حماسية لموسم السفر",
+            mode="vocal_song",
+            bpm=124,
+            duration_s=60,
+            custom_lyrics="[Chorus]\nيا بحرنا الغالي",
+            has_voiceover=True,
+        )
+        self.assertTrue(fm_song["stem_separation_recommended"])
+        self.assertIn("يا بحرنا الغالي", fm_song["lyrics_block"])
+
+        # 3. Google AI Studio (aistudio.google.com) TTS single, multi-speaker & multimodal analysis
+        ais_tts = build_aistudio_workflow(
+            "tts_single",
+            "عَبيرٌ يَروي حِكايةَ الفَخامَة الأصيلَة.",
+            dialect="Bahraini / Gulf",
+        )
+        self.assertEqual(ais_tts["platform_url"], GOOGLE_AI_STUDIO_URL)
+        self.assertIn("هْ", ais_tts["tts_text"])
+        self.assertIn("loudnorm=I=-14.0", ais_tts["ffmpeg_master_cmd"])
+
+        ais_multi = build_aistudio_workflow("tts_multispeaker", "حوار بودكاست بين مضيف وضيف")
+        self.assertEqual(len(ais_multi["speakers"]), 2)
+        self.assertIsNotNone(ais_multi["vocalization_warning"])
+
+        ais_vid = build_aistudio_workflow(
+            "multimodal_video_analysis",
+            "استخرج أفضل لقطات الخطاف والقطع",
+            media_input_path="raw_clip.mp4",
+        )
+        self.assertEqual(ais_vid["media_input_path"], "raw_clip.mp4")
+
+        # 4. Zero-collision plugin orchestrator router
+        routed = route_to_installed_plugin(
+            "أريد مونتاج ريل 9:16 على الإيقاع مع موسيقى أصلية وتعليق صوتي خليجي ومشاهد Three.js"
+        )
+        self.assertEqual(routed["anti_collision_policy"], "delegate_by_exact_skill_name_zero_duplication")
+        self.assertTrue(routed["music_and_song_provider"]["enabled"])
+        self.assertEqual(routed["music_and_song_provider"]["url"], FLOWMUSIC_APP_URL)
+        self.assertTrue(routed["voiceover_and_media_provider"]["enabled"])
+        self.assertEqual(routed["voiceover_and_media_provider"]["url"], GOOGLE_AI_STUDIO_URL)
+        plugin_names = {p["plugin"] for p in routed["delegated_plugins"]}
+        self.assertIn("beat-sync-suite", plugin_names)
+        self.assertIn("openmontage-studio", plugin_names)
+
+        # 5. Collision auditor on synthetic clean vs colliding config roots
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "skills" / "alpha").mkdir(parents=True)
+            (root / "skills" / "alpha" / "SKILL.md").write_text("---\nname: alpha\n---\n", encoding="utf-8")
+            (root / "plugins" / "p1" / "skills" / "beta").mkdir(parents=True)
+            (root / "plugins" / "p1" / "skills" / "beta" / "SKILL.md").write_text("---\nname: beta\n---\n", encoding="utf-8")
+            clean_audit = audit_skill_ecosystem_collisions(str(root))
+            self.assertTrue(clean_audit["valid"])
+            self.assertEqual(clean_audit["unique_skill_names"], 2)
+
+            (root / "plugins" / "p2" / "skills" / "beta_dup").mkdir(parents=True)
+            (root / "plugins" / "p2" / "skills" / "beta_dup" / "SKILL.md").write_text("---\nname: beta\n---\n", encoding="utf-8")
+            bad_audit = audit_skill_ecosystem_collisions(str(root))
+            self.assertFalse(bad_audit["valid"])
+            self.assertEqual(len(bad_audit["collisions"]), 1)
+
+        # 6. CLI verification for all 4 new subcommands
+        for cli_args in (
+            ["flowmusic-prompt", "خلفية سينمائية", "--mode", "beat_montage_track", "--bpm", "120"],
+            ["aistudio-plan", "tts_single", "مَرحَباً بِكُم فِي سِينِمَا فْلُو"],
+            ["route-ecosystem", "ريل إيقاعي مع موسيقى وتعليق صوتي"],
+            ["audit-collisions"],
+        ):
+            with self.assertRaises(SystemExit) as cm_v9:
+                lint_main(cli_args)
+            self.assertEqual(cm_v9.exception.code, 0)
 
 
 if __name__ == "__main__":

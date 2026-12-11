@@ -62,8 +62,8 @@ VIDEO_LAYOUT_MAX_FOCAL_POINTS_PER_SCENE: int = 1
 
 # Gemini Omni Flash Stateful Interactions API & FastMCP Agent (`omni-skill-agy`)
 # Single Source of Truth for Model IDs and Verification Metadata
-STUDIO_VERSION: str = "8.1.0"
-MODEL_REGISTRY_LAST_VERIFIED: str = "2026-11-12"
+STUDIO_VERSION: str = "9.0.0"
+MODEL_REGISTRY_LAST_VERIFIED: str = "2026-12-11"
 OMNI_FLASH_MODEL_DEFAULT: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_STABLE_MODEL: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_LEGACY_MODEL: str = "gemini-omni-1.1-flash"
@@ -773,3 +773,74 @@ HYPERFRAMES_9_OFFICIAL_SKILLS: Tuple[str, ...] = (
 
 # Never run `npx skills add ... --all` inside a HyperFrames repo checkout (wipes skills/); use:
 HYPERFRAMES_SKILLS_UPDATE_COMMAND: str = "npx hyperframes skills update"
+
+# v9.0.0 — Flow Music (flowmusic.app), Google AI Studio (aistudio.google.com) & Zero-Collision Plugin Hub
+FLOWMUSIC_APP_URL: str = "https://www.flowmusic.app/"
+GOOGLE_AI_STUDIO_URL: str = "https://aistudio.google.com/"
+
+AUTONOMOUS_16_PIPELINES: Tuple[str, ...] = (
+    *AUTONOMOUS_14_PIPELINES,
+    "route_15_flowmusic_song_and_score",
+    "route_16_aistudio_voiceover_and_multimodal_studio",
+)
+
+ECOSYSTEM_EXTENDED_TOOLS_REGISTRY["flowmusic_app"] = {
+    "category": "music_and_songs",
+    "name": "Google Labs Flow Music (flowmusic.app)",
+    "automation": "Lyria + Gemini ProducerAI custom songs, vocal-pocket instrumentals, BPM montage tracks & vocal/instrumental stems",
+}
+ECOSYSTEM_EXTENDED_TOOLS_REGISTRY["google_ai_studio"] = {
+    "category": "voice_and_multimodal",
+    "name": "Google AI Studio (aistudio.google.com)",
+    "automation": "Gemini Flash TTS single/multi-speaker Arabic voiceover, multimodal video/audio analysis, Imagen/Veo/Lyria & JSON studio",
+}
+
+INSTALLED_PLUGIN_ECOSYSTEM_MAP: Dict[str, Dict[str, Any]] = {
+    "video-ad-editor": {
+        "display_name": "Video Ad Editor (Arabic Reels, Motion & Montage)",
+        "skill_count": 6,
+        "core_skills": ("video-ad-editor", "montage-video", "motion-video", "podcast-video", "review-video", "thumbnail-video"),
+    },
+    "b-studio": {
+        "display_name": "B Studio (Arabic Video Edit & Timeline Studio)",
+        "skill_count": 3,
+        "core_skills": ("edit-studio", "studio-chat", "video-edit"),
+    },
+    "beat-sync-suite": {
+        "display_name": "Beat-Sync Editing & Audio/Caption Core Suite",
+        "skill_count": 4,
+        "core_skills": ("beat-sync-edit", "beatsync-engine", "audio-ducking", "caption-styling"),
+    },
+    "hyperframes": {
+        "display_name": "HyperFrames Official Motion & Video Engine",
+        "skill_count": 15,
+        "core_skills": ("hyperframes", "hyperframes-cli", "hyperframes-registry", "media-use", "motion-doctrine", "cut-the-curve", "seam-craft", "reverse-any-video", "figma"),
+    },
+    "video-agent-skills": {
+        "display_name": "Video Agent Creator Skills",
+        "skill_count": 14,
+        "core_skills": ("editing", "short-editing", "youtube-editing", "clips", "broll", "vox", "steal", "studio-script", "publish"),
+    },
+    "vidmoat-editing-craft": {
+        "display_name": "Vidmoat Editing Craft & Specialists",
+        "skill_count": 58,
+        "core_skills": ("beat-sync", "speed-ramps", "camera-motion", "colour-grade", "sound-designer", "seamless-loop", "j-l-cuts", "pacing", "shortform-strategist"),
+    },
+    "openmontage-studio": {
+        "display_name": "OpenMontage Media, 3D, GSAP, Remotion & AI Video Suite",
+        "skill_count": 86,
+        "core_skills": (
+            "ffmpeg",
+            "ffmpeg-video-edit",
+            "openmontage-motion-graphics",
+            "remotion-best-practices",
+            "threejs-world-generation",
+            "gsap-timeline",
+            "manimce-best-practices",
+            "openmontage-hyperframes-core",
+            "openmontage-hyperframes-animation",
+            "openmontage-lyria-api",
+            "openmontage-gemini-omni",
+        ),
+    },
+}

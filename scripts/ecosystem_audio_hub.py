@@ -1,0 +1,527 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""CineFlow AI Studio v9.0.0 — Flow Music (flowmusic.app), Google AI Studio (aistudio.google.com),
+and Zero-Collision Multi-Plugin Ecosystem Orchestration Hub.
+
+Provides deterministic, executable compilers and auditors for:
+1. `build_flowmusic_prompt`: Original songs, instrumental vocal-pocket beds, BPM-locked montage
+   tracks, and Gemini ProducerAI conversational refinements for https://www.flowmusic.app/.
+2. `build_aistudio_workflow`: Single/multi-speaker Gemini TTS voiceovers (with CineFlow Dual
+   Arabic Dialect vocalization), multimodal video/audio analysis, and Imagen/Veo/Lyria workflows
+   for https://aistudio.google.com/.
+3. `route_to_installed_plugin`: Zero-collision orchestration across the 7 installed Antigravity
+   video/motion plugins without duplicating skill definitions.
+4. `audit_skill_ecosystem_collisions`: Scans global skills & plugins roots to guarantee zero
+   conflicting active skill `name:` declarations and zero stale nested `.agents/` duplicates.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import sys
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from arabic_helpers import auto_vocalize_arabic_for_tts  # noqa: E402
+from studio_config import (  # noqa: E402
+    DUAL_LOUDNESS_TARGETS,
+    FLOWMUSIC_APP_URL,
+    GOOGLE_AI_STUDIO_URL,
+    INSTALLED_PLUGIN_ECOSYSTEM_MAP,
+    MIN_DIACRITIC_RATIO,
+    SIDECHAIN_DUCKING_DB,
+)
+
+VALID_FLOWMUSIC_MODES = {
+    "instrumental_bed",
+    "vocal_song",
+    "beat_montage_track",
+    "remix_extend",
+}
+
+VALID_AISTUDIO_MODES = {
+    "tts_single",
+    "tts_multispeaker",
+    "multimodal_video_analysis",
+    "imagen_keyframe",
+    "veo_prototype",
+    "lyria_sketch",
+    "script_json_studio",
+}
+
+_TAA_MARBUTA_PAUSE_RE = re.compile(r"ة(?=$|[\s،,.!؟؛:\-–—])")
+_ARABIC_BASE_LETTER_RE = re.compile(r"[\u0621-\u063A\u0641-\u064A]")
+_ARABIC_DIACRITIC_SET = set("\u064B\u064C\u064D\u064E\u064F\u0650\u0651\u0652\u0670")
+
+
+def _compute_diacritic_ratio(text: str) -> float:
+    """Return fraction of Arabic base letters followed by at least one haraka/diacritic."""
+    base_count = 0
+    marked_count = 0
+    text_len = len(text)
+    for idx, char in enumerate(text):
+        if _ARABIC_BASE_LETTER_RE.match(char):
+            base_count += 1
+            next_idx = idx + 1
+            has_mark = False
+            while next_idx < text_len and text[next_idx] in _ARABIC_DIACRITIC_SET:
+                has_mark = True
+                next_idx += 1
+            if has_mark:
+                marked_count += 1
+    return (marked_count / base_count) if base_count else 1.0
+
+
+def _prepare_pause_safe_arabic_tts(text: str) -> str:
+    """Apply CineFlow pause-final taa-marbuta softening (`ة -> هْ`) for external neural TTS."""
+    return _TAA_MARBUTA_PAUSE_RE.sub("هْ", text.strip())
+
+
+def build_flowmusic_prompt(
+    brief: str,
+    *,
+    mode: str = "instrumental_bed",
+    genre: str = "cinematic electronic",
+    mood: str = "uplifting, high-energy, polished",
+    bpm: int = 120,
+    duration_s: int = 60,
+    key_signature: str = "D minor",
+    language: str = "ar",
+    custom_lyrics: Optional[str] = None,
+    has_voiceover: bool = True,
+    instruments: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """Compile a production-ready soundtrack/song brief for https://www.flowmusic.app/.
+
+    Enforces:
+    - Open mid-range vocal pocket (800-3500 Hz) whenever `has_voiceover=True` or `mode='instrumental_bed'`.
+    - Explicit BPM & drop markers when `mode='beat_montage_track'` so `beat_grid.py` locks cleanly.
+    - Structured `[Verse]/[Chorus]/[Drop]/[Outro]` scaffolding when `mode='vocal_song'`.
+    - Conversational Gemini ProducerAI refinement prompts + stem separation + loudness handoff.
+    """
+    norm_mode = str(mode).strip().lower()
+    if norm_mode not in VALID_FLOWMUSIC_MODES:
+        raise ValueError(
+            f"Unsupported Flow Music mode '{mode}'. Must be one of {sorted(VALID_FLOWMUSIC_MODES)}."
+        )
+    if not brief or not str(brief).strip():
+        raise ValueError("brief must be a non-empty description of the video or musical goal.")
+    if bpm < 50 or bpm > 200:
+        raise ValueError("bpm must be between 50 and 200.")
+
+    inst_list = instruments or (
+        ["warm sub-bass", "crisp percussion", "ambient synth pads", "subtle plucked oud"]
+        if "ar" in language.lower()
+        else ["punchy sub-bass", "tight drums", "atmospheric pads", "cinematic strings"]
+    )
+    inst_str = ", ".join(inst_list)
+    vocal_pocket_safe = bool(has_voiceover or norm_mode == "instrumental_bed")
+
+    if norm_mode == "instrumental_bed":
+        prompt_en = (
+            f"Instrumental {genre} soundtrack for: {brief.strip()}. "
+            f"Mood: {mood}. Tempo: {bpm} BPM in {key_signature}. "
+            f"Instrumentation: {inst_str}. No vocals, no spoken words. "
+            f"Keep the mid-range (800Hz-3.5kHz) spacious and uncluttered for clear voiceover narration, "
+            f"with a clean rhythmic pulse and a resolved final downbeat at {duration_s}s."
+        )
+        lyrics_block = ""
+    elif norm_mode == "beat_montage_track":
+        prompt_en = (
+            f"High-energy {genre} beat-synced montage track for: {brief.strip()}. "
+            f"Strict steady {bpm} BPM in {key_signature}, mood: {mood}. "
+            f"Structure: 3-second anticipation intro with rising tension leading into a heavy bass drop at 0:03, "
+            f"driving rhythmic groove with crisp snares and kick transients through the body, "
+            f"brief melodic breakdown before the final climax drop, and a tight hard-stop downbeat at {duration_s}s. "
+            f"Instrumentation: {inst_str}. Instrumental focus."
+        )
+        lyrics_block = ""
+    elif norm_mode == "vocal_song":
+        lang_label = "Arabic" if language.lower().startswith("ar") else language
+        prompt_en = (
+            f"Full-length original {lang_label} {genre} song for: {brief.strip()}. "
+            f"Mood: {mood}. Tempo: {bpm} BPM in {key_signature}. "
+            f"Expressive lead vocals with clear diction and memorable hook chorus, backed by {inst_str}. "
+            f"Polished studio mix with clean intro and crisp resolved ending."
+        )
+        lyrics_block = (
+            custom_lyrics.strip()
+            if custom_lyrics and custom_lyrics.strip()
+            else (
+                "[Intro - Instrumental Hook]\n"
+                "[Verse 1]\n"
+                "(أضف أبيات المقطع الأول هنا)\n"
+                "[Pre-Chorus - Rising Energy]\n"
+                "[Chorus - Catchy Hook]\n"
+                "(أضف اللازمة الرئيسية هنا)\n"
+                "[Outro - Clean Resolved Beat]"
+            )
+        )
+    else:  # remix_extend
+        prompt_en = (
+            f"Conversational ProducerAI remix/extension for: {brief.strip()}. "
+            f"Keep the core harmonic progression in {key_signature} at {bpm} BPM, "
+            f"refine the arrangement with {inst_str}, enhance low-end clarity, and align energy build to {duration_s}s."
+        )
+        lyrics_block = (custom_lyrics or "").strip()
+
+    target_lufs = (
+        DUAL_LOUDNESS_TARGETS["own_human_voice_lufs"]
+        if vocal_pocket_safe and norm_mode == "instrumental_bed"
+        else DUAL_LOUDNESS_TARGETS["ai_tts_and_commercial_lufs"]
+    )
+    producer_edits = [
+        "Make the kick and sub-bass drop punchier at the chorus while keeping the tempo locked.",
+        "Open the mid-range around 1kHz-3kHz so narration sits effortlessly on top.",
+        "Separate vocal and instrumental stems if you need a clean instrumental version under spoken dialogue.",
+    ]
+
+    return {
+        "platform": "Google Labs Flow Music",
+        "platform_url": FLOWMUSIC_APP_URL,
+        "engine_family": "Google Lyria + Gemini ProducerAI",
+        "mode": norm_mode,
+        "bpm": bpm,
+        "key_signature": key_signature,
+        "target_duration_s": duration_s,
+        "vocal_pocket_safe": vocal_pocket_safe,
+        "prompt_en": prompt_en,
+        "lyrics_block": lyrics_block,
+        "producer_ai_followup_edits": producer_edits,
+        "stem_separation_recommended": norm_mode == "vocal_song" and has_voiceover,
+        "workflow_steps": [
+            f"1. Open {FLOWMUSIC_APP_URL} and sign in with your Google account.",
+            "2. Paste `prompt_en` (and `lyrics_block` if generating a vocal song) to generate candidates.",
+            "3. Iterate via Gemini ProducerAI chat (swap instruments, tighten drop, adjust mood/length).",
+            "4. Export WAV/MP3 (and extract Vocal/Instrumental stems if layering under speech).",
+            f"5. Run `python scripts/beat_grid.py --bpm {bpm} --fps 60 --duration {duration_s}` to verify real beats.",
+            f"6. Duck music by {SIDECHAIN_DUCKING_DB} dB under narration and master to {target_lufs} LUFS.",
+        ],
+        "post_production_handoff": {
+            "target_lufs": target_lufs,
+            "sidechain_ducking_db": SIDECHAIN_DUCKING_DB if has_voiceover else 0.0,
+            "beat_grid_command": f"python scripts/beat_grid.py --bpm {bpm} --time-signature 4/4 --fps 60 --duration {duration_s}",
+            "ffmpeg_normalize_cmd": (
+                f"ffmpeg -y -i flowmusic_export.wav -ar 48000 -ac 2 "
+                f"-af \"loudnorm=I={target_lufs}:TP=-1.5:LRA=8:linear=true\" music_master_48k.wav"
+            ),
+        },
+        "rights_verification_note": (
+            "Verify commercial usage rights tier in Flow Music before paid advertising or commercial distribution."
+        ),
+    }
+
+
+def build_aistudio_workflow(
+    task_mode: str,
+    prompt_or_script: str,
+    *,
+    language: str = "ar",
+    dialect: str = "Gulf / Bahraini",
+    voice_style: str = "warm, confident, broadcast-clear narrator",
+    speakers: Optional[List[Dict[str, str]]] = None,
+    media_input_path: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Build an executable workflow & prompt contract for https://aistudio.google.com/.
+
+    Covers:
+    - `tts_single` & `tts_multispeaker`: Gemini Flash TTS Speech Playground with Arabic vocalization
+      ratio checking (`>= 0.75` floor), pause-final `ة -> هْ` softening, and 48kHz `-14.0 LUFS` mastering.
+    - `multimodal_video_analysis`: Video/audio inspection for beat, hook, pacing, and transcript extraction.
+    - `imagen_keyframe`, `veo_prototype`, `lyria_sketch`, `script_json_studio`: Media & script prototyping.
+    """
+    norm_mode = str(task_mode).strip().lower()
+    if norm_mode not in VALID_AISTUDIO_MODES:
+        raise ValueError(
+            f"Unsupported Google AI Studio mode '{task_mode}'. Must be one of {sorted(VALID_AISTUDIO_MODES)}."
+        )
+    if not prompt_or_script or not str(prompt_or_script).strip():
+        raise ValueError("prompt_or_script must be non-empty.")
+
+    raw_text = prompt_or_script.strip()
+    is_arabic = language.lower().startswith("ar") or bool(re.search(r"[\u0600-\u06FF]", raw_text))
+    result: Dict[str, Any] = {
+        "platform": "Google AI Studio",
+        "platform_url": GOOGLE_AI_STUDIO_URL,
+        "task_mode": norm_mode,
+        "language": "ar" if is_arabic else language,
+        "api_cli_bridge": "Available via `gemini-api` plugin (`GEMINI_API_KEY`) or directly in browser at https://aistudio.google.com/",
+    }
+
+    if norm_mode in ("tts_single", "tts_multispeaker"):
+        tts_text = _prepare_pause_safe_arabic_tts(raw_text) if is_arabic else raw_text
+        diacritic_ratio = round(_compute_diacritic_ratio(tts_text), 3) if is_arabic else 1.0
+        auto_vocalized = _prepare_pause_safe_arabic_tts(auto_vocalize_arabic_for_tts(raw_text)) if is_arabic else raw_text
+        needs_more_vocalization = bool(is_arabic and diacritic_ratio < MIN_DIACRITIC_RATIO)
+        speaker_map = speakers or (
+            [
+                {"alias": "Speaker 1", "role": "Host / Narrator", "style": voice_style},
+                {"alias": "Speaker 2", "role": "Guest / Co-Host", "style": "conversational, natural, engaged"},
+            ]
+            if norm_mode == "tts_multispeaker"
+            else [{"alias": "Speaker 1", "role": "Primary Voiceover", "style": voice_style}]
+        )
+        style_instructions = (
+            f"Deliver in {dialect} ({'Arabic' if is_arabic else language}). "
+            f"Tone & pacing: {voice_style}. Maintain natural breath pauses, crisp consonant clarity, "
+            f"and broadcast-ready emotional phrasing without robotic rushing."
+        )
+        result.update(
+            {
+                "recommended_surface": "Speech / TTS Playground (Gemini Flash TTS / Flash-Lite TTS)",
+                "display_text": raw_text,
+                "tts_text": tts_text,
+                "auto_vocalized_tts_text": auto_vocalized,
+                "arabic_diacritic_ratio": diacritic_ratio,
+                "vocalization_floor": MIN_DIACRITIC_RATIO,
+                "vocalization_warning": (
+                    f"Arabic diacritic ratio is {diacritic_ratio} (< {MIN_DIACRITIC_RATIO}); "
+                    "add full harakat before external TTS synthesis for zero mispronunciation."
+                    if needs_more_vocalization
+                    else None
+                ),
+                "style_instructions": style_instructions,
+                "speakers": speaker_map,
+                "steps": [
+                    f"1. Open {GOOGLE_AI_STUDIO_URL} and navigate to the Speech / Generate Speech Playground.",
+                    f"2. Select Gemini Flash TTS and choose {'Multi-speaker' if norm_mode == 'tts_multispeaker' else 'Single-speaker'} mode.",
+                    "3. Paste `style_instructions` into the Style / Director prompt field and map `speakers`.",
+                    "4. Paste `tts_text` (keep `display_text` separate for clean RTL subtitles) and click Run.",
+                    "5. Download the WAV/PCM export and conform to 48kHz stereo at -14.0 LUFS (-1.5 dBTP).",
+                ],
+                "ffmpeg_master_cmd": (
+                    "ffmpeg -y -i aistudio_vo.wav -ar 48000 -ac 2 "
+                    "-af \"highpass=f=80,loudnorm=I=-14.0:TP=-1.5:LRA=7:linear=true\" vo_master_48k.wav"
+                ),
+            }
+        )
+    elif norm_mode == "multimodal_video_analysis":
+        result.update(
+            {
+                "recommended_surface": "Chat / Multimodal Playground (Gemini 2.5 Pro / Flash)",
+                "media_input_path": media_input_path or "<attach_raw_video_or_audio_file>",
+                "analysis_prompt": (
+                    f"Analyze the attached media for: {raw_text}. "
+                    "Return a JSON table with exact [start_s, end_s] timestamps, shot scale (WIDE/MEDIUM/CU), "
+                    "camera movement direction, lighting/focus quality (1-10), spoken transcript, and recommended hook/cut points."
+                ),
+                "steps": [
+                    f"1. Open {GOOGLE_AI_STUDIO_URL} and attach `{media_input_path or 'your raw video/audio'}`.",
+                    "2. Paste `analysis_prompt` with JSON Structured Output enabled.",
+                    "3. Feed the verified timestamps into `cineflow_compiler.py` or `beat_grid.py`.",
+                ],
+            }
+        )
+    else:
+        surface_map = {
+            "imagen_keyframe": "Media Playground — Imagen / Nano Banana Reference Keyframes",
+            "veo_prototype": "Media Playground — Veo Video Generation Prototype",
+            "lyria_sketch": "Media Playground — Lyria Quick Audio/Music Sketch (use flowmusic.app for full songs)",
+            "script_json_studio": "Structured Output Playground — Gemini 2.5 Pro Script & Blueprint JSON",
+        }
+        result.update(
+            {
+                "recommended_surface": surface_map[norm_mode],
+                "prompt": raw_text,
+                "steps": [
+                    f"1. Open {GOOGLE_AI_STUDIO_URL} and select `{surface_map[norm_mode]}`.",
+                    "2. Run the prompt and inspect outputs before committing paid Google Flow credits (`GATE 2`).",
+                    "3. Save approved assets into the project folder and validate via `lint_package.py`.",
+                ],
+            }
+        )
+
+    return result
+
+
+def route_to_installed_plugin(
+    intent_text: str,
+    *,
+    needs_music: bool = False,
+    needs_voiceover: bool = False,
+) -> Dict[str, Any]:
+    """Zero-collision orchestrator routing a user brief to exact installed plugins & skills.
+
+    Never duplicates skill content: delegates cleanly by exact plugin & skill identifier,
+    attaching Flow Music (flowmusic.app) and Google AI Studio (aistudio.google.com) whenever
+    soundtracks/songs or expressive TTS/multimodal tools are needed.
+    """
+    text = str(intent_text or "").strip().lower()
+    selected: List[Dict[str, Any]] = []
+
+    def _add(plugin_key: str, skills: List[str], reason: str) -> None:
+        if any(item["plugin"] == plugin_key for item in selected):
+            return
+        meta = INSTALLED_PLUGIN_ECOSYSTEM_MAP[plugin_key]
+        selected.append(
+            {
+                "plugin": plugin_key,
+                "display_name": meta["display_name"],
+                "skills": skills,
+                "reason": reason,
+            }
+        )
+
+    # 1. Beat-sync / velocity montage / AMV
+    if any(k in text for k in ("beat", "bpm", "velocity", "montage", "amv", "إيقاع", "نبض", "مونتاج سريع", "ريل")):
+        _add("beat-sync-suite", ["beat-sync-edit", "beatsync-engine", "audio-ducking"], "Beat-locked editing & audio ducking")
+        _add("vidmoat-editing-craft", ["beat-sync", "speed-ramps", "camera-motion", "seamless-loop"], "Craft standards for ramps & loops")
+
+    # 2. Arabic talking-head, product review, multicam podcast, thumbnails, ink machine explainer
+    if any(k in text for k in ("كلام", "متحدث", "talking", "سكتات", "كابشن", "إعلان", "شعر", "منتج", "مراجعة", "بودكاست", "كفر", "ثمبنيل", "اشرح لي")):
+        _add(
+            "video-ad-editor",
+            ["video-ad-editor", "montage-video", "motion-video", "podcast-video", "review-video", "thumbnail-video"],
+            "Arabic 9:16 Reels, BiRefNet soft hair cutout, captions, product reviews & 3D explainers",
+        )
+
+    # 3. B Studio live desktop timeline editing
+    if any(k in text for k in ("b studio", "b-studio", "استوديو المونتاج", "تايم لاين", "timeline")):
+        _add("b-studio", ["edit-studio", "studio-chat", "video-edit"], "B Studio desktop NLE live timeline control")
+
+    # 4. HyperFrames HTML/GSAP motion, Reverse-Any-Video, Figma-to-Video, Slideshow
+    if any(k in text for k in ("hyperframes", "seam", "cut-the-curve", "reverse", "فكك الفيديو", "قلد", "figma", "فيجما", "slideshow", "عرض تقديمي", "launch video")):
+        _add(
+            "hyperframes",
+            ["hyperframes", "motion-doctrine", "cut-the-curve", "seam-craft", "reverse-any-video", "figma"],
+            "Official HyperFrames motion doctrine, velocity seams & video recreation",
+        )
+
+    # 5. Creator workflow: Vox collage, clone creator style, YouTube dual-rush, clips, outliers, publish
+    if any(k in text for k in ("vox", "كولاج", "steal", "ستايل", "youtube", "يوتيوب", "clips", "تقطيع", "broll", "insta-audit", "outliers", "publish", "ترجمة صوت")):
+        _add(
+            "video-agent-skills",
+            ["editing", "short-editing", "youtube-editing", "clips", "vox", "steal", "broll", "publish"],
+            "Creator short/long-form workflows, Vox paper-collage, style cloning & clipping",
+        )
+
+    # 6. 3D Three.js, GSAP, Manim math, Remotion, FFmpeg local ops, Seedance/Kling/ElevenLabs/ComfyUI
+    if any(k in text for k in ("threejs", "three.js", "3d", "ثلاثي", "gsap", "manim", "مانيم", "remotion", "ريموشن", "ffmpeg", "seedance", "kling", "comfyui", "ltx", "elevenlabs", "mermaid", "d3")):
+        _add(
+            "openmontage-studio",
+            ["ffmpeg-video-edit", "openmontage-motion-graphics", "remotion-best-practices", "threejs-world-generation", "gsap-timeline", "manimce-best-practices"],
+            "Programmatic 3D/GSAP/Manim/Remotion & non-colliding FFmpeg/AI provider suite",
+        )
+
+    # Default fallback if brief is broad
+    if not selected:
+        _add("video-ad-editor", ["video-ad-editor", "montage-video"], "Default Arabic vertical video suite")
+        _add("vidmoat-editing-craft", ["pacing", "colour-grade", "sound-designer"], "Universal editing craft & audio review")
+
+    # Detect music / song need automatically
+    auto_music = needs_music or any(
+        k in text for k in ("موسيقى", "أغنية", "اغنية", "خلفية صوتية", "لحن", "أنشودة", "music", "song", "soundtrack", "bgm", "jingle", "flowmusic")
+    )
+    # Detect voiceover / AI Studio multimodal need automatically
+    auto_vo = needs_voiceover or any(
+        k in text for k in ("تعليق صوتي", "فويس أوفر", "فويس اوفر", "صوت", "حوار", "دبلجة", "voiceover", "tts", "narration", "aistudio", "ai studio", "تحليل فيديو")
+    )
+
+    return {
+        "orchestrator": "cineflow-ai-studio",
+        "anti_collision_policy": "delegate_by_exact_skill_name_zero_duplication",
+        "delegated_plugins": selected,
+        "music_and_song_provider": (
+            {
+                "enabled": True,
+                "platform": "Google Labs Flow Music",
+                "url": FLOWMUSIC_APP_URL,
+                "cli_helper": "python scripts/lint_package.py flowmusic-prompt",
+                "pipeline_route": "route_15_flowmusic_song_and_score",
+            }
+            if auto_music
+            else {"enabled": False, "url": FLOWMUSIC_APP_URL}
+        ),
+        "voiceover_and_media_provider": (
+            {
+                "enabled": True,
+                "platform": "Google AI Studio",
+                "url": GOOGLE_AI_STUDIO_URL,
+                "cli_helper": "python scripts/lint_package.py aistudio-plan",
+                "pipeline_route": "route_16_aistudio_voiceover_and_multimodal_studio",
+            }
+            if auto_vo
+            else {"enabled": False, "url": GOOGLE_AI_STUDIO_URL}
+        ),
+        "renamed_collision_guards": {
+            "openmontage-studio:video-edit": "ffmpeg-video-edit (preserves b-studio:video-edit)",
+            "openmontage-studio:motion-graphics": "openmontage-motion-graphics (preserves vidmoat-editing-craft:motion-graphics)",
+            "openmontage-studio:hyperframes-*": "openmontage-hyperframes-{core,creative,animation,media} (preserves official hyperframes plugin)",
+            "openmontage-studio:audio_and_api": "elevenlabs-{agents,music,sound-effects,speech-to-text}, heygen-text-to-speech, openmontage-{lyria-api,gemini-omni}",
+            "standalone:hussaini-production-studio": "exclusive owner of Hussaini/Islamic sacred vocal audio (Latmiya, Nai, Tawashih, Nasheed) on flowmusic.app",
+            "cineflow-ai-studio:remotion_refs": "cineflow-ref-remotion-* (prevents colliding with openmontage-studio:remotion-best-practices)",
+        },
+        "sacred_vocal_handoff": (
+            "hussaini-production-studio"
+            if any(k in text for k in ("لطمية", "لطميات", "نعي", "رادود", "حسيني", "تواشيح", "ابتهال", "مواليد", "زفة إسلامية", "latmiya", "husayni", "hussaini", "tawashih"))
+            else None
+        ),
+    }
+
+
+_MARKETPLACE_VENDORED_SUBDIRS = {"inactive-skills", "opencode", "node_modules", ".git", "__pycache__"}
+
+
+def audit_skill_ecosystem_collisions(config_root: Optional[str] = None) -> Dict[str, Any]:
+    """Scan global skills (`skills/**/SKILL.md`) and plugins (`plugins/**/SKILL.md`)
+    to verify ZERO duplicate skill names (top-level or nested user references) and ZERO stale `.agents/` shadows."""
+    base = Path(config_root) if config_root else (Path.home() / ".gemini" / "config")
+    active_files: List[Path] = []
+    stale_dirs: List[str] = []
+
+    skills_dir = base / "skills"
+    if skills_dir.is_dir():
+        for child in sorted(skills_dir.iterdir()):
+            if child.is_dir():
+                if (child / ".agents").exists():
+                    stale_dirs.append(str(child / ".agents"))
+                for skill_md in sorted(child.rglob("SKILL.md")):
+                    if not (_MARKETPLACE_VENDORED_SUBDIRS & set(skill_md.relative_to(child).parts)):
+                        active_files.append(skill_md)
+
+    plugins_dir = base / "plugins"
+    if plugins_dir.is_dir():
+        for plugin in sorted(plugins_dir.iterdir()):
+            if not plugin.is_dir():
+                continue
+            for skill_md in sorted(plugin.rglob("SKILL.md")):
+                rel_parts = set(skill_md.relative_to(plugin).parts)
+                if _MARKETPLACE_VENDORED_SUBDIRS & rel_parts:
+                    continue
+                active_files.append(skill_md)
+
+    # When auditing the real user config root, also guard against stale scratch/.agents workspace shadows
+    if config_root is None:
+        scratch_agents = Path.home() / ".gemini" / "antigravity" / "scratch" / ".agents"
+        if scratch_agents.exists():
+            stale_dirs.append(str(scratch_agents))
+
+    seen: Dict[str, str] = {}
+    collisions: List[Dict[str, str]] = []
+    missing_names: List[str] = []
+
+    for md_path in active_files:
+        content = md_path.read_text(encoding="utf-8", errors="replace")
+        match = re.search(r"(?m)^name:\s*(.+)$", content)
+        if not match:
+            missing_names.append(str(md_path))
+            continue
+        skill_name = match.group(1).strip().strip('"').strip("'")
+        if skill_name in seen:
+            collisions.append(
+                {"name": skill_name, "first": seen[skill_name], "duplicate": str(md_path)}
+            )
+        else:
+            seen[skill_name] = str(md_path)
+
+    return {
+        "valid": not collisions and not missing_names and not stale_dirs,
+        "config_root": str(base),
+        "active_skills_scanned": len(active_files),
+        "unique_skill_names": len(seen),
+        "collisions": collisions,
+        "missing_names": missing_names,
+        "stale_nested_dirs": stale_dirs,
+    }

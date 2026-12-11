@@ -128,13 +128,17 @@ def select_pipeline_route(
     style_variant: str,
     specialized_intent: Optional[str] = None,
 ) -> str:
-    """Map validated production parameters to one of the 14 autonomous CineFlow execution pipelines."""
+    """Map validated production parameters to one of the 16 autonomous CineFlow execution pipelines."""
     validate_taxonomy_inputs(purpose, video_format, style_variant)
     intent = str(specialized_intent or '').strip().lower()
     if intent in ('product_review', 'review_reel', 'route_13'):
         return 'route_13_product_review_reel'
     if intent in ('machine_explainer', 'isometric_machine', 'route_14'):
         return 'route_14_isometric_machine_explainer'
+    if intent in ('flowmusic', 'music_song', 'soundtrack', 'bgm_song', 'route_15'):
+        return 'route_15_flowmusic_song_and_score'
+    if intent in ('aistudio', 'voiceover_tts', 'multimodal_studio', 'tts_studio', 'route_16'):
+        return 'route_16_aistudio_voiceover_and_multimodal_studio'
     if purpose == "Documentaries":
         return "route_7_documentary_montage"
     if video_format in ("Animation", "Animation (2D / 3D)"):

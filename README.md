@@ -1,8 +1,8 @@
-# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v8.1.0`)
+# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v9.0.0`)
 
-**الإصدار `8.1.0` (`Precision Post-Production QA Gates, BiDi/Thumbnail/29MB Science, Omni 1.2 Native Partitioning & Multi-NLE Tool Factory`)** — الوكيل الشامل لإنتاج الفيديوهات السينمائية والإعلانية والقصيرة، وإخراج مشاريع **[Google Flow](https://flow.google.com/)** (`Gemini Omni 1.2 Flash • Nano Banana Pro • Veo 3.1 • Seedance 2.0 • Runway Gen-4 • Kling 3.0 • Hailuo Director • Wan VACE • Higgsfield DoP • MagicLight.AI`) عبر **14 مساراً إنتاجياً ذاتياً (`route_1..route_14`)**، ومصدّرات التايم لاين والمشاريع لبرامج المونتاج الاحترافية (`CapCut • Premiere Pro / FCPXML • CMX 3600 EDL • DaVinci Resolve 7-Node DWG • After Effects .jsx • Blender AgX • Remotion v4.0.539 • HyperFrames check • ManimCE AST-Verified • FFmpeg Zero-Loss`)، مع **مصنع أدوات المونتاج الفوري (`on_demand_tool_synthesizer.py`)** وبوابات التدقيق المسبق واللاحق (`preflight-audit` لـ `B Studio 21–25` وحاسبة الغلاف وسقف `29 MB`).
+**الإصدار `9.0.0` (`Flow Music Soundtrack/Song Producer, Google AI Studio TTS & Multimodal Hub, Zero-Collision 7-Plugin Orchestrator & 16 Autonomous Pipelines`)** — المنسّق الأعلى لإنتاج الفيديوهات السينمائية والإعلانية والقصيرة، وإخراج مشاريع **[Google Flow](https://flow.google.com/)** (`Gemini Omni 1.2 Flash • Nano Banana Pro • Veo 3.1`)، وتوليد الموسيقى والأغاني الأصلية عبر **[Flow Music](https://www.flowmusic.app/)** (`Lyria • Gemini ProducerAI • Vocal/Instrumental Stems`)، وتوليد التعليق الصوتي (`Gemini Flash TTS` أحادي ومتعدد المتحدثين) والتحليل متعدد الوسائط عبر **[Google AI Studio](https://aistudio.google.com/)**، عبر **16 مساراً إنتاجياً ذاتياً (`route_1..route_16`)** مع **تفويض ذكي بلا تضارب** إلى الإضافات الـ 7 المثبتة (`video-ad-editor • b-studio • beat-sync-suite • hyperframes • video-agent-skills • vidmoat-editing-craft • openmontage-studio`)، ومصدّرات برامج المونتاج ومصنع الأدوات الفوري.
 
-> 📖 **الدستور الكامل والمعمارية التفصيلية:** راجع [`SKILL.md`](SKILL.md) و[`references/13-on-demand-tool-synthesis-and-nle-automation.md`](references/13-on-demand-tool-synthesis-and-nle-automation.md) و[`references/09-google-flow-agent-scenes-and-tools-mastery.md`](references/09-google-flow-agent-scenes-and-tools-mastery.md) و[`references/10-google-flow-cli-scripting-and-automation-mastery.md`](references/10-google-flow-cli-scripting-and-automation-mastery.md) و[`references/architecture-and-pipelines.md`](references/architecture-and-pipelines.md) و[`references/b-studio-and-video-edit-mastery.md`](references/b-studio-and-video-edit-mastery.md) و[`references/11-22-tool-video-ecosystem-and-nle-mastery.md`](references/11-22-tool-video-ecosystem-and-nle-mastery.md) و[`references/12-human-cultural-dialects-and-media-psychology.md`](references/12-human-cultural-dialects-and-media-psychology.md).
+> 📖 **الدستور الكامل والمعمارية التفصيلية:** راجع [`SKILL.md`](SKILL.md) و[`references/14-flowmusic-aistudio-and-unified-plugin-orchestration.md`](references/14-flowmusic-aistudio-and-unified-plugin-orchestration.md) و[`references/13-on-demand-tool-synthesis-and-nle-automation.md`](references/13-on-demand-tool-synthesis-and-nle-automation.md) و[`references/09-google-flow-agent-scenes-and-tools-mastery.md`](references/09-google-flow-agent-scenes-and-tools-mastery.md) و[`references/10-google-flow-cli-scripting-and-automation-mastery.md`](references/10-google-flow-cli-scripting-and-automation-mastery.md) و[`references/architecture-and-pipelines.md`](references/architecture-and-pipelines.md) و[`references/b-studio-and-video-edit-mastery.md`](references/b-studio-and-video-edit-mastery.md) و[`references/11-22-tool-video-ecosystem-and-nle-mastery.md`](references/11-22-tool-video-ecosystem-and-nle-mastery.md) و[`references/12-human-cultural-dialects-and-media-psychology.md`](references/12-human-cultural-dialects-and-media-psychology.md).
 
 ---
 
@@ -43,11 +43,17 @@ python scripts/lint_package.py check examples/example_03_showrunner_package.json
 # 3. تصدير المشاريع القابلة للتعديل لجميع برامج المونتاج (CapCut, FCPXML, EDL, Resolve, AE, Blender)
 python scripts/nle_project_exporters.py export-all examples/example_03_showrunner_package.json --output studio/nle_exports
 
-# 4. صناعة أدوات المونتاج الفورية عند عدم توفر البرامج (Browser NLE Studio / FFmpeg / 48kHz SFX / Manim / HyperFrames)
-python scripts/on_demand_tool_synthesizer.py synthesize browser_nle_studio --output-dir studio/browser_nle --package examples/example_03_showrunner_package.json
-python scripts/on_demand_tool_synthesizer.py synthesize procedural_sfx_pack --output-dir studio/sfx
+# 4. توليد أوامر الموسيقى والأغاني (flowmusic.app) والتعليق الصوتي (aistudio.google.com) والتوجيه بلا تضارب
+python scripts/lint_package.py flowmusic-prompt "موسيقى إعلانية فاخرة لعطر عربي" --mode instrumental_bed --bpm 120 --duration 30
+python scripts/lint_package.py aistudio-plan tts_single "عَبيرٌ يَروي حِكايةَ الفَخامَة الأصيلَهْ." --dialect "Bahraini / Gulf"
+python scripts/lint_package.py route-ecosystem "ريل 9:16 إيقاعي مع موسيقى أصلية وتعليق صوتي"
+python scripts/lint_package.py audit-collisions
 
-# 5. تشغيل فحص المراجع والاختبارات الآلية الشاملة
+# 5. صناعة أدوات المونتاج الفورية عند عدم توفر البرامج (Browser NLE Studio / FFmpeg / 48kHz SFX / Manim / HyperFrames)
+python scripts/on_demand_tool_synthesizer.py synthesize browser_nle_studio --output-dir out/browser_nle --package examples/example_03_showrunner_package.json
+python scripts/on_demand_tool_synthesizer.py synthesize procedural_sfx_pack --output-dir out/sfx
+
+# 6. تشغيل فحص المراجع والاختبارات الآلية الشاملة
 python scripts/verify_skill_references.py
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
@@ -58,7 +64,7 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 ```text
 cineflow-ai-studio/
-├── SKILL.md                                     # الدستور الرئيسي للمهارة (name: cineflow-ai-studio — v8.1.0)
+├── SKILL.md                                     # الدستور الرئيسي للمهارة (name: cineflow-ai-studio — v9.0.0)
 ├── README.md                                    # المدخل السريع للتثبيت والاستخدام
 ├── CHANGELOG.md                                 # سجل تغييرات الإصدارات
 ├── LICENSE                                      # رخصة Apache-2.0
@@ -71,7 +77,8 @@ cineflow-ai-studio/
 │   ├── requirements.txt                         # متطلبات خادم FastMCP
 │   └── project-setup.sh                         # سكربت تثبيت المهارة وتسجيل الخادم
 ├── scripts/
-│   ├── studio_config.py                         # المصدر الموحد للثوابت وسجل النماذج والـ 14 مساراً والماكروهات البصرية
+│   ├── studio_config.py                         # المصدر الموحد للثوابت وسجل النماذج والـ 16 مساراً وخريطة الإضافات الـ 7
+│   ├── ecosystem_audio_hub.py                   # محرك Flow Music (flowmusic.app) وGoogle AI Studio (aistudio.google.com) ومنسّق منع التضارب
 │   ├── arabic_helpers.py                        # اللهجات الـ 12، الكشيدة خلف الرأس (headGap)، ترقيع الرقعة (ZWJ)، وباني أوامر Omni 1.2
 │   ├── governance_and_omni.py                   # الحوكمة، باني حمولات Omni الحفظية، ومطهر أوامر Google Flow
 │   ├── cineflow_compiler.py                     # المترجم الرئيسي لمخططات الإنتاج (JSON Blueprint Compiler)
@@ -83,11 +90,12 @@ cineflow-ai-studio/
 │   ├── validate_package.py                      # مدقق الحزم القياسي
 │   ├── estimate_cost.py                         # حاسبة الأرصدة قبل GATE 2
 │   ├── make_srt.py                              # مولد ملفات الترجمة العربية (.srt)
-│   ├── lint_package.py                          # واجهة سطر الأوامر الموحدة: check / sanitize / storyboard / tool-payload / cultural-audit / export-nle / synthesize-tool / validate-seams / preflight-audit
+│   ├── lint_package.py                          # واجهة سطر الأوامر الموحدة: check / sanitize / storyboard / tool-payload / cultural-audit / export-nle / synthesize-tool / validate-seams / preflight-audit / flowmusic-prompt / aistudio-plan / route-ecosystem / audit-collisions
 │   ├── verify_skill_references.py               # مدقق الروابط والمراجع الديناميكي للـ CI
 │   ├── sync_remotion_skills.py                  # أداة تحديث وتوثيق مراجع Remotion الرسمية
 │   └── Compile-CineFlowBlueprint.ps1            # غلاف PowerShell
 ├── references/
+│   ├── 14-flowmusic-aistudio-and-unified-plugin-orchestration.md # دليل Flow Music وGoogle AI Studio وتنسيق الإضافات الـ 7 بلا تضارب
 │   ├── 13-on-demand-tool-synthesis-and-nle-automation.md # دليل مصنع الأدوات الفوري ومصدرات NLE وبوابة HyperFrames ومحركات الصوت واللون
 │   ├── 01-team-and-roles.md .. 12-human-cultural-dialects-and-media-psychology.md
 │   ├── architecture-and-pipelines.md .. taxonomy.md
