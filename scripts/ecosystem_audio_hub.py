@@ -478,7 +478,7 @@ def audit_skill_ecosystem_collisions(config_root: Optional[str] = None) -> Dict[
                 if (child / ".agents").exists():
                     stale_dirs.append(str(child / ".agents"))
                 for skill_md in sorted(child.rglob("SKILL.md")):
-                    if not (_MARKETPLACE_VENDORED_SUBDIRS & set(skill_md.relative_to(child).parts)):
+                    if _MARKETPLACE_VENDORED_SUBDIRS.isdisjoint(skill_md.relative_to(child).parts):
                         active_files.append(skill_md)
 
     plugins_dir = base / "plugins"
