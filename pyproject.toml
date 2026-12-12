@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cineflow-ai-studio"
-version = "9.2.0"
-description = "Master Autonomous Video Production Showrunner (v9.2.0): Google Flow Omni 1.2 Flash Director, Flow Music (flowmusic.app) Song & Soundtrack Producer, Google AI Studio TTS Hub, 3D Orbit & Behind-the-Person Depth Reels, Song2MV, Huashu Launch Films, 20-Font Arabic Studio Vault, Zero-Dependency CineFlow Craft & CapCut MCP Ecosystem, and Multi-NLE Exporters."
+version = "9.3.0"
+description = "Master Autonomous Video Production Showrunner (v9.3.0): Google Flow (flow.google.com) Video & 0-Credit 2K Image Generator + flow-connector MCP, Flow Music (flowmusic.app) Song & Soundtrack Producer, Google AI Studio TTS Hub, 3D Orbit & Behind-the-Person Depth Reels, Song2MV, Huashu Launch Films, 20-Font Arabic Studio Vault, and CineFlow Craft + CapCut MCP Ecosystem."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"

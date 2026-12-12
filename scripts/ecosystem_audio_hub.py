@@ -25,11 +25,13 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from arabic_helpers import auto_vocalize_arabic_for_tts  # noqa: E402
+from governance_and_omni import sanitize_flow_video_prompt  # noqa: E402
 from studio_config import (  # noqa: E402
     DUAL_LOUDNESS_TARGETS,
     EXTERNAL_MCP_SERVERS_ECOSYSTEM,
     FLOWMUSIC_APP_URL,
     GOOGLE_AI_STUDIO_URL,
+    GOOGLE_FLOW_STUDIO_URL,
     INSTALLED_PLUGIN_ECOSYSTEM_MAP,
     MIN_DIACRITIC_RATIO,
     SIDECHAIN_DUCKING_DB,
@@ -50,6 +52,25 @@ VALID_AISTUDIO_MODES = {
     "veo_prototype",
     "lyria_sketch",
     "script_json_studio",
+}
+
+VALID_GOOGLE_FLOW_MODES = {
+    "flow-text-to-image",
+    "flow-image-to-image",
+    "flow-text-to-video",
+    "flow-frame-to-video",
+    "flow-ingredients-to-video",
+    "flow-extend-video",
+}
+
+VALID_GOOGLE_FLOW_MODELS = {
+    "nano-banana-pro",
+    "nano-banana-2",
+    "nano-banana-2-lite",
+    "omni-flash",
+    "veo-3.1-lite",
+    "veo-3.1-fast",
+    "veo-3.1-quality",
 }
 
 _TAA_MARBUTA_PAUSE_RE = re.compile(r"ة(?=$|[\s،,.!؟؛:\-–—])")
@@ -337,9 +358,88 @@ def build_aistudio_workflow(
     return result
 
 
+def build_google_flow_generation_plan(
+    prompt: str,
+    *,
+    mode: str = "flow-text-to-video",
+    model: str = "omni-flash",
+    aspect_ratio: str = "9:16",
+    duration_s: int = 5,
+    reference_images: Optional[List[str]] = None,
+) -> Dict[str, Any]:
+    """Compile a borderless-sanitized generation contract for https://flow.google.com/ & flow-connector MCP."""
+    norm_mode = str(mode).strip().lower()
+    if norm_mode not in VALID_GOOGLE_FLOW_MODES:
+        raise ValueError(f"Unsupported Google Flow mode '{mode}'. Choose from {sorted(VALID_GOOGLE_FLOW_MODES)}.")
+    norm_model = str(model).strip().lower()
+    if norm_model not in VALID_GOOGLE_FLOW_MODELS:
+        raise ValueError(f"Unsupported Google Flow model '{model}'. Choose from {sorted(VALID_GOOGLE_FLOW_MODELS)}.")
+    if not prompt or not str(prompt).strip():
+        raise ValueError("prompt must be non-empty.")
+    if aspect_ratio not in {"9:16", "16:9", "1:1", "4:5", "3:4", "4:3"}:
+        raise ValueError(f"Unsupported aspect_ratio '{aspect_ratio}'.")
+
+    sanitized_res = sanitize_flow_video_prompt(str(prompt).strip())
+    clean_prompt = sanitized_res["sanitized_prompt"]
+    is_image = norm_mode in {"flow-text-to-image", "flow-image-to-image"}
+    effective_model = "nano-banana-pro" if (is_image and not norm_model.startswith("nano-banana")) else norm_model
+    clamped_dur = max(3, min(15, int(duration_s)))
+    mcp_dur = str(min(10, max(4, ((clamped_dur + 1) // 2) * 2)))
+
+    if is_image:
+        est_credits = 0
+    elif effective_model == "omni-flash":
+        est_credits = clamped_dur * (1 if clamped_dur <= 10 else 2)
+    elif effective_model == "veo-3.1-lite":
+        est_credits = clamped_dur * 2
+    elif effective_model == "veo-3.1-fast":
+        est_credits = clamped_dur * 3
+    else:
+        est_credits = clamped_dur * 10
+
+    refs = list(reference_images or [])
+    mcp_args: Dict[str, Any] = {
+        "mode": norm_mode,
+        "prompt": clean_prompt,
+        "image_model": effective_model,
+        "aspect_ratio": aspect_ratio if aspect_ratio != "4:5" else "3:4",
+    }
+    if not is_image:
+        mcp_args["duration"] = mcp_dur
+    if refs:
+        mcp_args["image_paths"] = refs
+
+    return {
+        "platform": "Google Flow",
+        "platform_url": GOOGLE_FLOW_STUDIO_URL,
+        "mode": norm_mode,
+        "model": effective_model,
+        "is_image_plate": is_image,
+        "aspect_ratio": aspect_ratio,
+        "duration_s": 0 if is_image else clamped_dur,
+        "estimated_flow_credits": est_credits,
+        "sanitized_prompt": clean_prompt,
+        "applied_fixes": sanitized_res["applied_fixes"],
+        "flow_connector_mcp_call": {
+            "server": "flow-connector",
+            "status_precheck_tool": "flow_status",
+            "generate_tool": "flow_generate",
+            "arguments": mcp_args,
+            "poll_tool": "flow_get_job",
+        },
+        "browser_fallback_steps": [
+            f"1. Open {GOOGLE_FLOW_STUDIO_URL} in the authenticated browser session.",
+            f"2. Switch aspect ratio to {aspect_ratio} ({'Portrait' if aspect_ratio == '9:16' else 'Landscape'}) and select {'Images (Nano Banana)' if is_image else f'Videos ({effective_model})'}.",
+            "3. Submit `sanitized_prompt` (attaching `reference_images` if using Frame/Ingredients mode).",
+            "4. Download the generated asset at original resolution (2K image or 720p/1080p MP4) for local 60fps compositing.",
+        ],
+    }
+
+
 def route_to_installed_plugin(
     intent_text: str,
     *,
+    needs_visual_gen: bool = False,
     needs_music: bool = False,
     needs_voiceover: bool = False,
 ) -> Dict[str, Any]:
@@ -378,12 +478,12 @@ def route_to_installed_plugin(
             }
         )
 
-    # 1. Beat-sync / velocity montage / AMV / Song2MV lyric video / CapCut Reels
-    if any(k in text for k in ("beat", "bpm", "velocity", "montage", "amv", "song2mv", "lyric", "capcut", "كاب كات", "كليب", "كاريوكي", "كلمات أغنية", "إيقاع", "نبض", "مونتاج سريع", "ريل")):
+    # 1. Beat-sync / velocity montage / AMV / Song2MV lyric video / CapCut Reels / Google Flow generation
+    if any(k in text for k in ("beat", "bpm", "velocity", "montage", "amv", "song2mv", "lyric", "capcut", "كاب كات", "flow.google", "توليد فيديو", "توليد صور", "كليب", "كاريوكي", "كلمات أغنية", "إيقاع", "نبض", "مونتاج سريع", "ريل")):
         _add(
             "beat-sync-suite",
-            ["beat-sync-edit", "beatsync-engine", "song2mv", "capcut-reels", "ffmpeg-skill", "video-agents-atlas", "audio-ducking"],
-            "Beat-locked editing, Song2MV code-drawn music/lyric videos, CapCut Reels MCP pipeline, local FFmpeg & 890+ effect recipes",
+            ["beat-sync-edit", "beatsync-engine", "song2mv", "google-flow-studio", "capcut-reels", "ffmpeg-skill", "video-agents-atlas", "audio-ducking"],
+            "Beat-locked editing, Google Flow AI shots/plates, Song2MV code-drawn music/lyric videos, CapCut Reels MCP pipeline, local FFmpeg & 890+ effect recipes",
         )
         _add("vidmoat-editing-craft", ["beat-sync", "speed-ramps", "camera-motion", "seamless-loop"], "Craft standards for ramps & loops")
         _add_native(
@@ -512,6 +612,10 @@ def route_to_installed_plugin(
             "references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md",
         )
 
+    # Detect Google Flow visual generation (video clips / bridging transitions / images) need automatically
+    auto_flow = needs_visual_gen or any(
+        k in text for k in ("flow.google", "google flow", "توليد فيديو", "توليد مقاطع", "توليد صور", "لقطات ذكاء", "بوابة", "انتقال مستحيل", "generate video", "generate image", "ai b-roll", "omni 1.2", "nano banana", "veo")
+    )
     # Detect music / song need automatically
     auto_music = needs_music or any(
         k in text for k in ("موسيقى", "أغنية", "اغنية", "خلفية صوتية", "لحن", "أنشودة", "music", "song", "soundtrack", "bgm", "jingle", "flowmusic")
@@ -527,6 +631,18 @@ def route_to_installed_plugin(
         "anti_collision_policy": "standalone_native_engines_plus_zero_collision_plugin_delegation",
         "standalone_native_engines": standalone_engines,
         "delegated_plugins": selected,
+        "visual_generation_provider": (
+            {
+                "enabled": True,
+                "platform": "Google Flow",
+                "url": GOOGLE_FLOW_STUDIO_URL,
+                "mcp_server": "flow-connector",
+                "skill": "google-flow-studio",
+                "cli_helper": "python scripts/lint_package.py google-flow-plan",
+            }
+            if auto_flow
+            else {"enabled": False, "url": GOOGLE_FLOW_STUDIO_URL, "mcp_server": "flow-connector"}
+        ),
         "music_and_song_provider": (
             {
                 "enabled": True,

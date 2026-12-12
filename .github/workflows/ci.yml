@@ -112,6 +112,8 @@ jobs:
           test -s /tmp/test_council.json
           python scripts/lint_package.py font-pairing "ريل تراثي بحريني عن الخيل والمحرق" > /tmp/test_font_pairing.json
           test -s /tmp/test_font_pairing.json
+          python scripts/lint_package.py google-flow-plan "35mm f/1.4 FPV flythrough ancient Dilmun arches into Manama skyline, no text" --mode flow-text-to-video --model omni-flash --aspect-ratio 9:16 --duration 5 > /tmp/test_gflow_plan.json
+          test -s /tmp/test_gflow_plan.json
           python scripts/lint_package.py depth-reel-plan --mode orbit_reel_3d --duration 30 --bpm 110 --cards 5 > /tmp/test_depth_reel.json
           test -s /tmp/test_depth_reel.json
           printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | python mcp/craft_stdio_server.py > /tmp/test_craft_mcp.jsonl

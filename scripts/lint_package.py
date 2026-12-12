@@ -38,6 +38,7 @@ from ecosystem_audio_hub import (  # noqa: E402
     audit_skill_ecosystem_collisions,
     build_aistudio_workflow,
     build_flowmusic_prompt,
+    build_google_flow_generation_plan,
     route_to_installed_plugin,
 )
 from governance_and_omni import (  # noqa: E402
@@ -408,9 +409,27 @@ def _cmd_aistudio_plan(args: argparse.Namespace) -> int:
 def _cmd_route_ecosystem(args: argparse.Namespace) -> int:
     res = route_to_installed_plugin(
         args.intent,
+        needs_visual_gen=args.needs_flow,
         needs_music=args.needs_music,
         needs_voiceover=args.needs_voiceover,
     )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_google_flow_plan(args: argparse.Namespace) -> int:
+    try:
+        res = build_google_flow_generation_plan(
+            args.prompt,
+            mode=args.mode,
+            model=args.model,
+            aspect_ratio=args.aspect_ratio,
+            duration_s=args.duration,
+            reference_images=args.images,
+        )
+    except ValueError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0
 
@@ -613,11 +632,36 @@ def build_parser() -> argparse.ArgumentParser:
     aistudio_p.add_argument("--media", default=None)
     aistudio_p.set_defaults(func=_cmd_aistudio_plan)
 
-    route_p = sub.add_parser("route-ecosystem", help="zero-collision orchestrator router across installed plugins, Flow Music & AI Studio")
+    route_p = sub.add_parser("route-ecosystem", help="zero-collision orchestrator router across installed plugins, Google Flow, Flow Music & AI Studio")
     route_p.add_argument("intent", help="project request or creative brief")
+    route_p.add_argument("--needs-flow", action="store_true")
     route_p.add_argument("--needs-music", action="store_true")
     route_p.add_argument("--needs-voiceover", action="store_true")
     route_p.set_defaults(func=_cmd_route_ecosystem)
+
+    gflow_p = sub.add_parser("google-flow-plan", help="compile a sanitized Google Flow (flow.google.com) + flow-connector MCP video/image generation plan")
+    gflow_p.add_argument("prompt", help="visual scene or keyframe prompt")
+    gflow_p.add_argument(
+        "--mode",
+        default="flow-text-to-video",
+        choices=[
+            "flow-text-to-image",
+            "flow-image-to-image",
+            "flow-text-to-video",
+            "flow-frame-to-video",
+            "flow-ingredients-to-video",
+            "flow-extend-video",
+        ],
+    )
+    gflow_p.add_argument(
+        "--model",
+        default="omni-flash",
+        choices=["nano-banana-pro", "nano-banana-2", "nano-banana-2-lite", "omni-flash", "veo-3.1-lite", "veo-3.1-fast", "veo-3.1-quality"],
+    )
+    gflow_p.add_argument("--aspect-ratio", default="9:16", choices=["9:16", "16:9", "1:1", "4:5", "3:4", "4:3"])
+    gflow_p.add_argument("--duration", type=int, default=5)
+    gflow_p.add_argument("--images", nargs="*", default=None)
+    gflow_p.set_defaults(func=_cmd_google_flow_plan)
 
     col_p = sub.add_parser("audit-collisions", help="verify zero duplicate active skill names across global skills and plugins")
     col_p.add_argument("--config-root", default=None, help="optional config directory (defaults to ~/.gemini/config)")

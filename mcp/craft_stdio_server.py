@@ -24,6 +24,7 @@ from ecosystem_audio_hub import (  # noqa: E402  # pylint: disable=wrong-import-
     audit_skill_ecosystem_collisions,
     build_aistudio_workflow,
     build_flowmusic_prompt,
+    build_google_flow_generation_plan,
     route_to_installed_plugin,
 )
 from nle_project_exporters import export_capcut_project  # noqa: E402  # pylint: disable=wrong-import-position
@@ -134,6 +135,45 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                 "bpm": {"type": "number", "default": 120.0},
                 "card_count": {"type": "integer", "default": 5},
             },
+        },
+    },
+    {
+        "name": "cineflow_google_flow_plan",
+        "description": "Compile a borderless-sanitized video or 0-credit 2K image generation contract for https://flow.google.com/ & flow-connector MCP.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "prompt": {"type": "string", "description": "Visual motion or image prompt."},
+                "mode": {
+                    "type": "string",
+                    "enum": [
+                        "flow-text-to-image",
+                        "flow-image-to-image",
+                        "flow-text-to-video",
+                        "flow-frame-to-video",
+                        "flow-ingredients-to-video",
+                        "flow-extend-video",
+                    ],
+                    "default": "flow-text-to-video",
+                },
+                "model": {
+                    "type": "string",
+                    "enum": [
+                        "nano-banana-pro",
+                        "nano-banana-2",
+                        "nano-banana-2-lite",
+                        "omni-flash",
+                        "veo-3.1-lite",
+                        "veo-3.1-fast",
+                        "veo-3.1-quality",
+                    ],
+                    "default": "omni-flash",
+                },
+                "aspect_ratio": {"type": "string", "default": "9:16"},
+                "duration_s": {"type": "integer", "default": 5},
+                "reference_images": {"type": "array", "items": {"type": "string"}},
+            },
+            "required": ["prompt"],
         },
     },
     {
@@ -258,8 +298,17 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
     handlers: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]] = {
         "cineflow_route_ecosystem": lambda a: route_to_installed_plugin(
             str(a.get("intent", "")),
+            needs_visual_gen=bool(a.get("needs_visual_gen", False)),
             needs_music=bool(a.get("needs_music", False)),
             needs_voiceover=bool(a.get("needs_voiceover", False)),
+        ),
+        "cineflow_google_flow_plan": lambda a: build_google_flow_generation_plan(
+            str(a.get("prompt", "")),
+            mode=str(a.get("mode", "flow-text-to-video")),
+            model=str(a.get("model", "omni-flash")),
+            aspect_ratio=str(a.get("aspect_ratio", "9:16")),
+            duration_s=int(a.get("duration_s", 5)),
+            reference_images=list(a.get("reference_images") or []),
         ),
         "cineflow_plan_beat_edl": lambda a: plan_energy_matched_beat_edl(
             a.get("clips") or _default_sample_clips(),

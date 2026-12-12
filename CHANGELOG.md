@@ -2,6 +2,14 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [9.3.0] — 2026-12-12
+### Added & Upgraded (Google Flow `https://flow.google.com/` On-Demand Video & 2K Image Generator, `flow-connector` MCP Bridge & `cineflow_google_flow_plan` MCP Tool)
+- **On-Demand Google Flow Video & Image Generation Planner (`build_google_flow_generation_plan`, `lint_package.py google-flow-plan` & `cineflow_google_flow_plan` MCP Tool)**:
+  - Added `build_google_flow_generation_plan` in `scripts/ecosystem_audio_hub.py` compiling borderless-sanitized `9:16` / `16:9` generation payloads for **`https://flow.google.com/`** across `flow-text-to-image`, `flow-image-to-image` (`0-credit` `Nano Banana Pro / 2 / 3` 2K visual plates), `flow-text-to-video`, `flow-frame-to-video`, `flow-ingredients-to-video`, and `flow-extend-video` (`Gemini Omni 1.2 Flash` & `Veo 3.1 Lite/Fast/Quality`).
+  - Automatically emits ready-to-call **`flow-connector` MCP arguments** (`flow_status` -> `flow_generate` -> `flow_get_job`) plus authenticated browser session fallback steps and credit estimates.
+  - Added **`cineflow_google_flow_plan`** as the 12th live tool in `mcp/craft_stdio_server.py` (`cineflow-craft-mcp`), completing the full **Google Creative Trinity** over MCP (`flow.google.com` + `flowmusic.app` + `aistudio.google.com`).
+  - Upgraded `route_to_installed_plugin` (`route-ecosystem`) to attach `visual_generation_provider` (`https://flow.google.com/` + `flow-connector` MCP + `google-flow-studio` skill) automatically whenever a project needs bridging AI video clips, impossible transitions, or high-resolution visual plates.
+
 ## [9.2.0] — 2026-12-12
 ### Added & Upgraded (Zero-Dependency CineFlow Craft MCP Server, CapCut & Craft CMS MCP Interoperability, 3D Depth Reels, Song2MV, Huashu Launch Films, 10-Plugin Ecosystem & 20-Font Arabic Studio Vault)
 - **Bundled Zero-Dependency Stdio MCP Server (`mcp/craft_stdio_server.py` — `cineflow-craft-mcp`) & Multi-MCP Ecosystem**:

@@ -63,7 +63,7 @@ VIDEO_LAYOUT_MAX_FOCAL_POINTS_PER_SCENE: int = 1
 
 # Gemini Omni Flash Stateful Interactions API & FastMCP Agent (`omni-skill-agy`)
 # Single Source of Truth for Model IDs and Verification Metadata
-STUDIO_VERSION: str = "9.2.0"
+STUDIO_VERSION: str = "9.3.0"
 MODEL_REGISTRY_LAST_VERIFIED: str = "2026-12-12"
 OMNI_FLASH_MODEL_DEFAULT: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_STABLE_MODEL: str = "gemini-omni-1.2-flash"
@@ -776,6 +776,7 @@ HYPERFRAMES_9_OFFICIAL_SKILLS: Tuple[str, ...] = (
 HYPERFRAMES_SKILLS_UPDATE_COMMAND: str = "npx hyperframes skills update"
 
 # v9.0.0 — Flow Music (flowmusic.app), Google AI Studio (aistudio.google.com) & Zero-Collision Plugin Hub
+GOOGLE_FLOW_STUDIO_URL: str = "https://flow.google.com/"
 FLOWMUSIC_APP_URL: str = "https://www.flowmusic.app/"
 GOOGLE_AI_STUDIO_URL: str = "https://aistudio.google.com/"
 
@@ -799,11 +800,17 @@ ECOSYSTEM_EXTENDED_TOOLS_REGISTRY["google_ai_studio"] = {
 ARABIC_STUDIO_FONT_VAULT_DIR: str = (Path.home() / ".gemini" / "config" / "fonts" / "arabic-studio").as_posix()
 
 EXTERNAL_MCP_SERVERS_ECOSYSTEM: Dict[str, Dict[str, str]] = {
+    "flow-connector": {
+        "repo": "https://flow.google.com/",
+        "transport": "stdio",
+        "entrypoint": "flow-auto-mcp",
+        "role": "Browser-session bridge for https://flow.google.com/ (flow_status, flow_generate, flow_get_job, flow_list_jobs: Nano Banana 0-credit 2K images & Omni 1.2 Flash / Veo 3.1 9:16/16:9 videos)",
+    },
     "cineflow-craft-mcp": {
         "repo": "https://github.com/husainalmualif/cineflow-ai-studio",
         "transport": "stdio",
         "entrypoint": "mcp/craft_stdio_server.py",
-        "role": "Zero-dependency Python stdlib MCP server exposing 11 CineFlow Editing Craft, Beat-EDL, 20-Font Vault, Depth Reels, Flow Music, AI Studio & CapCut Draft tools",
+        "role": "Zero-dependency Python stdlib MCP server exposing 12 CineFlow Editing Craft, Beat-EDL, 20-Font Vault, Depth Reels, Google Flow, Flow Music, AI Studio & CapCut Draft tools",
     },
     "capcut-drafts": {
         "repo": "https://github.com/JmsLdrn/capcut-mcp",
@@ -837,12 +844,13 @@ INSTALLED_PLUGIN_ECOSYSTEM_MAP: Dict[str, Dict[str, Any]] = {
         "core_skills": ("edit-studio", "studio-chat", "video-edit"),
     },
     "beat-sync-suite": {
-        "display_name": "Beat-Sync, Song2MV, CapCut Reels, Local FFmpeg & Effects Atlas Suite",
-        "skill_count": 8,
+        "display_name": "Beat-Sync, Song2MV, Google Flow Studio, CapCut Reels, Local FFmpeg & Effects Atlas Suite",
+        "skill_count": 9,
         "core_skills": (
             "beat-sync-edit",
             "beatsync-engine",
             "song2mv",
+            "google-flow-studio",
             "capcut-reels",
             "ffmpeg-skill",
             "video-agents-atlas",

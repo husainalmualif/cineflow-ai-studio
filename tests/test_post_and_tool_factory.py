@@ -27,6 +27,7 @@ from ecosystem_audio_hub import (  # noqa: E402
     audit_skill_ecosystem_collisions,
     build_aistudio_workflow,
     build_flowmusic_prompt,
+    build_google_flow_generation_plan,
     route_to_installed_plugin,
 )
 from governance_and_omni import (  # noqa: E402
@@ -80,6 +81,7 @@ from studio_config import (  # noqa: E402
     EXTERNAL_MCP_SERVERS_ECOSYSTEM,
     FLOWMUSIC_APP_URL,
     GOOGLE_AI_STUDIO_URL,
+    GOOGLE_FLOW_STUDIO_URL,
     HYPERFRAMES_9_OFFICIAL_SKILLS,
     HYPERFRAMES_SKILLS_UPDATE_COMMAND,
     INSTALLED_PLUGIN_ECOSYSTEM_MAP,
@@ -274,7 +276,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
     def test_v8_1_precision_qa_gates_bidi_decision_log_and_omni_1_2_blocks(self) -> None:
         """Verify v8.1.0 BiDi ranges, Omni 1.2 native partitioning, B Studio 21-25 gates, cover/<29MB, and DecisionLog."""
-        self.assertEqual(STUDIO_VERSION, "9.2.0")
+        self.assertEqual(STUDIO_VERSION, "9.3.0")
         self.assertEqual(len(HYPERFRAMES_9_OFFICIAL_SKILLS), 9)
         self.assertEqual(HYPERFRAMES_SKILLS_UPDATE_COMMAND, "npx hyperframes skills update")
         self.assertIn("elevenlabs_v4_dialogue", PROVIDER_REFRESH_2026_10_23)
@@ -381,7 +383,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
         routes 15-16, zero-collision 7-plugin orchestration, and all 4 new CLI subcommands."""
         self.assertEqual(len(AUTONOMOUS_16_PIPELINES), 16)
         self.assertEqual(len(INSTALLED_PLUGIN_ECOSYSTEM_MAP), 10)
-        self.assertEqual(len(EXTERNAL_MCP_SERVERS_ECOSYSTEM), 4)
+        self.assertEqual(len(EXTERNAL_MCP_SERVERS_ECOSYSTEM), 5)
         self.assertIn("flowmusic_app", ECOSYSTEM_EXTENDED_TOOLS_REGISTRY)
         self.assertIn("google_ai_studio", ECOSYSTEM_EXTENDED_TOOLS_REGISTRY)
 
@@ -639,20 +641,20 @@ class TestCineFlowV8Engines(unittest.TestCase):
         self.assertIn("cineflow-craft-mcp", routed_v92["mcp_servers_ecosystem"])
 
         # 4. Zero-dependency Stdio MCP server (`mcp/craft_stdio_server.py`) JSON-RPC 2.0 protocol
-        self.assertEqual(len(CRAFT_MCP_TOOLS), 11)
+        self.assertEqual(len(CRAFT_MCP_TOOLS), 12)
         init_resp = handle_jsonrpc_message(
             {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}}
         )
         self.assertIsNotNone(init_resp)
         assert init_resp is not None
         self.assertEqual(init_resp["result"]["serverInfo"]["name"], "cineflow-craft-mcp")
-        self.assertEqual(init_resp["result"]["serverInfo"]["version"], "9.2.0")
+        self.assertEqual(init_resp["result"]["serverInfo"]["version"], "9.3.0")
 
         self.assertIsNone(handle_jsonrpc_message({"jsonrpc": "2.0", "method": "notifications/initialized"}))
 
         list_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
         assert list_resp is not None
-        self.assertEqual(len(list_resp["result"]["tools"]), 11)
+        self.assertEqual(len(list_resp["result"]["tools"]), 12)
 
         call_font = handle_jsonrpc_message(
             {
@@ -688,14 +690,56 @@ class TestCineFlowV8Engines(unittest.TestCase):
         assert bad_tool is not None
         self.assertTrue(bad_tool["result"]["isError"])
 
-        # 5. CLI smoke tests for v9.2.0 subcommands
+        # 5. CLI smoke tests for v9.2.0 & v9.3.0 subcommands
         for cli_args in (
             ["font-pairing", "ريل تراثي بحريني"],
             ["depth-reel-plan", "--mode", "orbit_reel_3d", "--duration", "30", "--bpm", "110"],
+            ["google-flow-plan", "35mm f/1.4 FPV archway portal into Manama skyline, no text", "--mode", "flow-text-to-video", "--aspect-ratio", "9:16"],
         ):
             with self.assertRaises(SystemExit) as cm_v92:
                 lint_main(cli_args)
             self.assertEqual(cm_v92.exception.code, 0)
+
+        # 6. Google Flow (https://flow.google.com/) Video & 0-Credit Image Generation Planner + MCP tool
+        gf_vid = build_google_flow_generation_plan(
+            "35mm f/1.4 FPV archway flythrough into Manama skyline, Kodak Vision3 500T, no text",
+            mode="flow-text-to-video",
+            model="omni-flash",
+            aspect_ratio="9:16",
+            duration_s=5,
+        )
+        self.assertEqual(gf_vid["platform_url"], GOOGLE_FLOW_STUDIO_URL)
+        self.assertFalse(gf_vid["is_image_plate"])
+        self.assertEqual(gf_vid["estimated_flow_credits"], 5)
+        self.assertNotIn("35mm", gf_vid["sanitized_prompt"].lower())
+        self.assertEqual(gf_vid["flow_connector_mcp_call"]["server"], "flow-connector")
+
+        gf_img = build_google_flow_generation_plan(
+            "Extreme macro luminous Bahraini pearl inside oyster shell underwater",
+            mode="flow-text-to-image",
+            model="nano-banana-pro",
+            aspect_ratio="9:16",
+        )
+        self.assertTrue(gf_img["is_image_plate"])
+        self.assertEqual(gf_img["estimated_flow_credits"], 0)
+
+        routed_flow = route_to_installed_plugin("مونتاج ريل مع توليد مقاطع فيديو وصور من flow.google.com وموسيقى وتعليق صوتي")
+        self.assertTrue(routed_flow["visual_generation_provider"]["enabled"])
+        self.assertEqual(routed_flow["visual_generation_provider"]["url"], GOOGLE_FLOW_STUDIO_URL)
+
+        mcp_flow = handle_jsonrpc_message(
+            {
+                "jsonrpc": "2.0",
+                "id": 9,
+                "method": "tools/call",
+                "params": {
+                    "name": "cineflow_google_flow_plan",
+                    "arguments": {"prompt": "Macro Bahraini pearl underwater", "mode": "flow-text-to-image"},
+                },
+            }
+        )
+        assert mcp_flow is not None
+        self.assertFalse(mcp_flow["result"]["isError"])
 
 
 if __name__ == "__main__":
