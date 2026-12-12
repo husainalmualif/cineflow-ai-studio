@@ -364,10 +364,33 @@ def route_to_installed_plugin(
             }
         )
 
+    standalone_engines: List[Dict[str, str]] = []
+
+    def _add_native(engine_id: str, cli_cmd: str, reference_doc: str) -> None:
+        if any(item["engine_id"] == engine_id for item in standalone_engines):
+            return
+        standalone_engines.append(
+            {
+                "engine_id": engine_id,
+                "cli_command": cli_cmd,
+                "reference_manual": reference_doc,
+            }
+        )
+
     # 1. Beat-sync / velocity montage / AMV
     if any(k in text for k in ("beat", "bpm", "velocity", "montage", "amv", "إيقاع", "نبض", "مونتاج سريع", "ريل")):
         _add("beat-sync-suite", ["beat-sync-edit", "beatsync-engine", "audio-ducking"], "Beat-locked editing & audio ducking")
         _add("vidmoat-editing-craft", ["beat-sync", "speed-ramps", "camera-motion", "seamless-loop"], "Craft standards for ramps & loops")
+        _add_native(
+            "plan_energy_matched_beat_edl",
+            "python scripts/lint_package.py plan-beat-edl",
+            "references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md",
+        )
+        _add_native(
+            "build_speech_ducking_envelope",
+            "python scripts/lint_package.py ducking-envelope",
+            "references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md",
+        )
 
     # 2. Arabic talking-head, product review, multicam podcast, thumbnails, ink machine explainer
     if any(k in text for k in ("كلام", "متحدث", "talking", "سكتات", "كابشن", "إعلان", "شعر", "منتج", "مراجعة", "بودكاست", "كفر", "ثمبنيل", "اشرح لي")):
@@ -376,10 +399,25 @@ def route_to_installed_plugin(
             ["video-ad-editor", "montage-video", "motion-video", "podcast-video", "review-video", "thumbnail-video"],
             "Arabic 9:16 Reels, BiRefNet soft hair cutout, captions, product reviews & 3D explainers",
         )
+        _add_native(
+            "audit_mobile_caption_styling",
+            "python scripts/lint_package.py caption-audit",
+            "references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md",
+        )
+        _add_native(
+            "arabic_visual_polish_and_review_council",
+            "python scripts/lint_package.py craft-council --specialist arabic_visual_polish",
+            "references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md",
+        )
 
     # 3. B Studio live desktop timeline editing
     if any(k in text for k in ("b studio", "b-studio", "استوديو المونتاج", "تايم لاين", "timeline")):
         _add("b-studio", ["edit-studio", "studio-chat", "video-edit"], "B Studio desktop NLE live timeline control")
+        _add_native(
+            "bstudio_preflight_and_browser_nle",
+            "python scripts/lint_package.py preflight-audit",
+            "references/b-studio-and-video-edit-mastery.md",
+        )
 
     # 4. HyperFrames HTML/GSAP motion, Reverse-Any-Video, Figma-to-Video, Slideshow
     if any(k in text for k in ("hyperframes", "seam", "cut-the-curve", "reverse", "فكك الفيديو", "قلد", "figma", "فيجما", "slideshow", "عرض تقديمي", "launch video")):
@@ -388,27 +426,47 @@ def route_to_installed_plugin(
             ["hyperframes", "motion-doctrine", "cut-the-curve", "seam-craft", "reverse-any-video", "figma"],
             "Official HyperFrames motion doctrine, velocity seams & video recreation",
         )
+        _add_native(
+            "hyperframes_5_velocity_seams",
+            "python scripts/lint_package.py craft-council --specialist hyperframes_5_seams",
+            "references/16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md",
+        )
 
     # 5. Creator workflow: Vox collage, clone creator style, YouTube dual-rush, clips, outliers, publish
-    if any(k in text for k in ("vox", "كولاج", "steal", "ستايل", "youtube", "يوتيوب", "clips", "تقطيع", "broll", "insta-audit", "outliers", "publish", "ترجمة صوت")):
+    if any(k in text for k in ("vox", "كولاج", "steal", "ستايل", "youtube", "يوتيوب", "clips", "تقطيع", "broll", "insta-audit", "outliers", "publish", "ترجمة صوت", "hook", "هوك")):
         _add(
             "video-agent-skills",
             ["editing", "short-editing", "youtube-editing", "clips", "vox", "steal", "broll", "publish"],
             "Creator short/long-form workflows, Vox paper-collage, style cloning & clipping",
         )
+        _add_native(
+            "generate_viral_hooks_and_outliers_plan",
+            "python scripts/lint_package.py hooks-outliers",
+            "references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md",
+        )
 
     # 6. 3D Three.js, GSAP, Manim math, Remotion, FFmpeg local ops, Seedance/Kling/ElevenLabs/ComfyUI
-    if any(k in text for k in ("threejs", "three.js", "3d", "ثلاثي", "gsap", "manim", "مانيم", "remotion", "ريموشن", "ffmpeg", "seedance", "kling", "comfyui", "ltx", "elevenlabs", "mermaid", "d3")):
+    if any(k in text for k in ("threejs", "three.js", "3d", "ثلاثي", "gsap", "manim", "مانيم", "remotion", "ريموشن", "ffmpeg", "seedance", "kling", "comfyui", "ltx", "elevenlabs", "mermaid", "d3", "rig")):
         _add(
             "openmontage-studio",
             ["ffmpeg-video-edit", "openmontage-motion-graphics", "remotion-best-practices", "threejs-world-generation", "gsap-timeline", "manimce-best-practices"],
             "Programmatic 3D/GSAP/Manim/Remotion & non-colliding FFmpeg/AI provider suite",
+        )
+        _add_native(
+            "threejs_gsap_manim_rig_council",
+            "python scripts/lint_package.py craft-council --specialist threejs_gsap_manim_rig",
+            "references/16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md",
         )
 
     # Default fallback if brief is broad
     if not selected:
         _add("video-ad-editor", ["video-ad-editor", "montage-video"], "Default Arabic vertical video suite")
         _add("vidmoat-editing-craft", ["pacing", "colour-grade", "sound-designer"], "Universal editing craft & audio review")
+        _add_native(
+            "specialist_craft_council_all",
+            "python scripts/lint_package.py craft-council --specialist all",
+            "references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md",
+        )
 
     # Detect music / song need automatically
     auto_music = needs_music or any(
@@ -421,7 +479,9 @@ def route_to_installed_plugin(
 
     return {
         "orchestrator": "cineflow-ai-studio",
-        "anti_collision_policy": "delegate_by_exact_skill_name_zero_duplication",
+        "standalone_ready": True,
+        "anti_collision_policy": "standalone_native_engines_plus_zero_collision_plugin_delegation",
+        "standalone_native_engines": standalone_engines,
         "delegated_plugins": selected,
         "music_and_song_provider": (
             {

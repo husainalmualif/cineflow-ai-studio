@@ -53,6 +53,13 @@ from post_production_engine import (  # noqa: E402
     run_bstudio_preflight_and_post_audit,
     validate_cover_thumbnail_and_delivery_size,
 )
+from standalone_craft_engines import (  # noqa: E402
+    audit_mobile_caption_styling,
+    build_speech_ducking_envelope,
+    generate_viral_hooks_and_outliers_plan,
+    plan_energy_matched_beat_edl,
+    run_specialist_craft_council,
+)
 from validate_package import convert_scene_breakdown_to_package  # noqa: E402
 
 # Package block modes (Google Flow UI names) -> machine mode names in FLOW_SURFACE_MODE_DURATIONS.
@@ -412,6 +419,93 @@ def _cmd_audit_collisions(args: argparse.Namespace) -> int:
     return 0 if res["valid"] else 1
 
 
+def _cmd_plan_beat_edl(args: argparse.Namespace) -> int:
+    spec = _load_json(args.spec) if args.spec else {}
+    clips = spec.get("clips") or [
+        {"id": "clip_hook_wide", "duration_s": 6.0, "energy": 0.90, "scale": "WIDE", "motion": "push_in", "quality": 9.2},
+        {"id": "clip_detail_cu", "duration_s": 5.0, "energy": 0.62, "scale": "CU", "motion": "tracking", "quality": 8.8},
+        {"id": "clip_action_med", "duration_s": 6.0, "energy": 0.82, "scale": "MEDIUM", "motion": "whip_pan", "quality": 9.0},
+    ]
+    try:
+        res = plan_energy_matched_beat_edl(
+            clips,
+            beats_s=spec.get("beats_s"),
+            bpm=float(spec.get("bpm", args.bpm)),
+            duration_s=float(spec.get("duration_s", args.duration)),
+            energy_wave=spec.get("energy_wave"),
+            beat_stride=int(spec.get("beat_stride", args.beat_stride)),
+            exclude_ids=spec.get("exclude_ids"),
+            lead_clip_id=spec.get("lead_clip_id", args.lead_clip),
+            finish_style=str(spec.get("finish_style", args.finish_style)),
+        )
+    except ValueError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res["valid"] else 1
+
+
+def _cmd_ducking_envelope(args: argparse.Namespace) -> int:
+    segments = _load_json(args.segments) if args.segments else [
+        {"start_s": 0.40, "end_s": 3.20},
+        {"start_s": 3.75, "end_s": 7.10},
+        {"start_s": 9.50, "end_s": 13.00},
+    ]
+    res = build_speech_ducking_envelope(
+        segments,
+        music_base_db=args.music_db,
+        duck_depth_db=args.duck_db,
+        pause_bridge_s=args.pause_bridge,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_caption_audit(args: argparse.Namespace) -> int:
+    cues = _load_json(args.cues) if args.cues else [
+        {"start_s": 0.20, "end_s": 2.40, "text": "خطاف بصري يخطف\nالانتباه فوراً"},
+        {"start_s": 2.50, "end_s": 4.90, "text": "مع كابشن واضح\nفوق منطقة الأزرار"},
+    ]
+    res = audit_mobile_caption_styling(
+        cues,
+        aspect_ratio=args.aspect_ratio,
+        font_px=args.font_px,
+        caption_mode=args.mode,
+        y_bottom_margin_px=args.bottom_margin,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res["valid"] else 1
+
+
+def _cmd_hooks_outliers(args: argparse.Namespace) -> int:
+    reels = _load_json(args.reels_json) if args.reels_json else None
+    try:
+        res = generate_viral_hooks_and_outliers_plan(
+            args.topic,
+            proof_metric=args.proof,
+            language=args.lang,
+            script_draft=args.script,
+            reels_metrics=reels,
+            outlier_threshold_x=args.threshold_x,
+        )
+    except ValueError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_craft_council(args: argparse.Namespace) -> int:
+    spec = _load_json(args.spec) if args.spec else {"duration_s": args.duration, "bpm": args.bpm}
+    try:
+        res = run_specialist_craft_council(spec, specialist=args.specialist)
+    except ValueError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res["valid"] else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -505,6 +599,60 @@ def build_parser() -> argparse.ArgumentParser:
     col_p = sub.add_parser("audit-collisions", help="verify zero duplicate active skill names across global skills and plugins")
     col_p.add_argument("--config-root", default=None, help="optional config directory (defaults to ~/.gemini/config)")
     col_p.set_defaults(func=_cmd_audit_collisions)
+
+    edl_p = sub.add_parser("plan-beat-edl", help="compile an energy-matched, scale-alternating beat-locked EDL")
+    edl_p.add_argument("--spec", default=None, help="optional JSON spec with clips, beats_s, energy_wave")
+    edl_p.add_argument("--bpm", type=float, default=120.0)
+    edl_p.add_argument("--duration", type=float, default=24.0)
+    edl_p.add_argument("--beat-stride", type=int, default=1)
+    edl_p.add_argument("--lead-clip", default=None)
+    edl_p.add_argument("--finish-style", default="clean_cut", choices=["clean_cut", "white_flash_montage", "overunder_960x1080"])
+    edl_p.set_defaults(func=_cmd_plan_beat_edl)
+
+    duck_p = sub.add_parser("ducking-envelope", help="compute non-pumping speech-lookahead music ducking envelope")
+    duck_p.add_argument("--segments", default=None, help="optional JSON list of {start_s, end_s} speech segments")
+    duck_p.add_argument("--music-db", type=float, default=-6.0)
+    duck_p.add_argument("--duck-db", type=float, default=-12.0)
+    duck_p.add_argument("--pause-bridge", type=float, default=0.85)
+    duck_p.set_defaults(func=_cmd_ducking_envelope)
+
+    cap_p = sub.add_parser("caption-audit", help="validate mobile/broadcast caption safe-width, CPS & UI safe zones")
+    cap_p.add_argument("--cues", default=None, help="optional JSON list of {start_s, end_s, text} cues")
+    cap_p.add_argument("--aspect-ratio", default="9:16", choices=["9:16", "16:9"])
+    cap_p.add_argument("--font-px", type=int, default=68)
+    cap_p.add_argument("--mode", default="sentence", choices=["sentence", "punchy_shortform"])
+    cap_p.add_argument("--bottom-margin", type=int, default=430)
+    cap_p.set_defaults(func=_cmd_caption_audit)
+
+    hook_p = sub.add_parser("hooks-outliers", help="generate 22-archetype viral hooks, humanizer score & 3x-median outlier remakes")
+    hook_p.add_argument("topic", help="video topic or core idea")
+    hook_p.add_argument("--proof", default="3.4x watch-time lift", help="concrete proof metric or outcome")
+    hook_p.add_argument("--lang", default="ar", help="ar or en")
+    hook_p.add_argument("--script", default=None, help="optional draft script to run through anti-AI humanizer")
+    hook_p.add_argument("--reels-json", default=None, help="optional JSON list of account reels for 3x median outlier ranking")
+    hook_p.add_argument("--threshold-x", type=float, default=3.0)
+    hook_p.set_defaults(func=_cmd_hooks_outliers)
+
+    council_p = sub.add_parser("craft-council", help="run multi-specialist editing craft council, HyperFrames 5-seam law & 3D/rig blueprints")
+    council_p.add_argument(
+        "--specialist",
+        default="all",
+        choices=[
+            "all",
+            "shortform_strategist",
+            "retention_editor",
+            "trailer_editor",
+            "seamless_loop",
+            "podcast_and_review",
+            "arabic_visual_polish",
+            "hyperframes_5_seams",
+            "threejs_gsap_manim_rig",
+        ],
+    )
+    council_p.add_argument("--spec", default=None, help="optional project spec JSON")
+    council_p.add_argument("--duration", type=float, default=48.0)
+    council_p.add_argument("--bpm", type=float, default=120.0)
+    council_p.set_defaults(func=_cmd_craft_council)
     return parser
 
 

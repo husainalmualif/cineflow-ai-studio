@@ -314,11 +314,24 @@
     {
       "id": "EVAL_POS_18",
       "category": "positive",
-      "prompt": "وجّه مشروع ريل 9:16 على الإيقاع مع موسيقى أصلية وتعليق صوتي إلى الإضافات المثبتة بدون أي تضارب أو تكرار بين المهارات",
+      "prompt": "وجّه مشروع ريل 9:16 على الإيقاع مع موسيقى أصلية وتعليق صوتي إلى المحركات المستقلة المدمجة والإضافات المثبتة بدون أي تضارب أو تكرار بين المهارات",
       "should_trigger": true,
       "expected": {
-        "anti_collision_policy": "delegate_by_exact_skill_name_zero_duplication",
+        "standalone_ready": true,
+        "anti_collision_policy": "standalone_native_engines_plus_zero_collision_plugin_delegation",
         "zero_collisions": true
+      }
+    },
+    {
+      "id": "EVAL_POS_19",
+      "category": "positive",
+      "prompt": "خطط مونتاج Beat-EDL بفلاش أبيض مع خفض موسيقى استباقي بلا ضخ وفحص كابشن الجوال وتوليد 22 خطافاً ومراجعة وصلات HyperFrames الخمس وعالم Three.js الإنتاجي بشكل مستقل تماماً",
+      "should_trigger": true,
+      "expected": {
+        "standalone_engine": "scripts/standalone_craft_engines.py",
+        "hooks_count": 22,
+        "hyperframes_seams_count": 5,
+        "pause_bridge_s": 0.85
       }
     }
   ]

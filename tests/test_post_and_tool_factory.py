@@ -261,7 +261,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
     def test_v8_1_precision_qa_gates_bidi_decision_log_and_omni_1_2_blocks(self) -> None:
         """Verify v8.1.0 BiDi ranges, Omni 1.2 native partitioning, B Studio 21-25 gates, cover/<29MB, and DecisionLog."""
-        self.assertEqual(STUDIO_VERSION, "9.0.0")
+        self.assertEqual(STUDIO_VERSION, "9.1.0")
         self.assertEqual(len(HYPERFRAMES_9_OFFICIAL_SKILLS), 9)
         self.assertEqual(HYPERFRAMES_SKILLS_UPDATE_COMMAND, "npx hyperframes skills update")
         self.assertIn("elevenlabs_v4_dialogue", PROVIDER_REFRESH_2026_10_23)
@@ -426,7 +426,9 @@ class TestCineFlowV8Engines(unittest.TestCase):
         routed = route_to_installed_plugin(
             "أريد مونتاج ريل 9:16 على الإيقاع مع موسيقى أصلية وتعليق صوتي خليجي ومشاهد Three.js"
         )
-        self.assertEqual(routed["anti_collision_policy"], "delegate_by_exact_skill_name_zero_duplication")
+        self.assertTrue(routed["standalone_ready"])
+        self.assertEqual(routed["anti_collision_policy"], "standalone_native_engines_plus_zero_collision_plugin_delegation")
+        self.assertGreaterEqual(len(routed["standalone_native_engines"]), 2)
         self.assertTrue(routed["music_and_song_provider"]["enabled"])
         self.assertEqual(routed["music_and_song_provider"]["url"], FLOWMUSIC_APP_URL)
         self.assertTrue(routed["voiceover_and_media_provider"]["enabled"])
@@ -452,7 +454,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
             self.assertFalse(bad_audit["valid"])
             self.assertEqual(len(bad_audit["collisions"]), 1)
 
-        # 6. CLI verification for all 4 new subcommands
+        # 6. CLI verification for all 4 v9.0 subcommands
         for cli_args in (
             ["flowmusic-prompt", "خلفية سينمائية", "--mode", "beat_montage_track", "--bpm", "120"],
             ["aistudio-plan", "tts_single", "مَرحَباً بِكُم فِي سِينِمَا فْلُو"],
@@ -462,6 +464,127 @@ class TestCineFlowV8Engines(unittest.TestCase):
             with self.assertRaises(SystemExit) as cm_v9:
                 lint_main(cli_args)
             self.assertEqual(cm_v9.exception.code, 0)
+
+    def test_v9_1_standalone_craft_and_growth_engines(self) -> None:
+        """Verify v9.1.0 standalone Beat-EDL, speech-ducking, mobile caption audit,
+        22-hook/humanizer/3x-median outlier engine, and multi-specialist craft council."""
+        from lint_package import main as lint_main
+        from standalone_craft_engines import (
+            audit_mobile_caption_styling,
+            build_speech_ducking_envelope,
+            generate_viral_hooks_and_outliers_plan,
+            humanize_script_check,
+            plan_energy_matched_beat_edl,
+            run_specialist_craft_council,
+        )
+
+        # 1. Energy-wave Beat-EDL planner (pins, lead clip, scale alternation, white-flash & over-under)
+        clips = [
+            {"id": "c_wide", "duration_s": 8.0, "energy": 0.90, "scale": "WIDE", "quality": 9.5},
+            {"id": "c_cu", "duration_s": 8.0, "energy": 0.55, "scale": "CU", "quality": 8.7},
+            {"id": "c_med", "duration_s": 8.0, "energy": 0.80, "scale": "MEDIUM", "quality": 9.0},
+            {"id": "c_drop", "duration_s": 8.0, "energy": 0.95, "scale": "CU", "quality": 9.4},
+        ]
+        edl = plan_energy_matched_beat_edl(
+            clips,
+            bpm=120.0,
+            duration_s=16.0,
+            lead_clip_id="c_drop",
+            pin_map={4: "c_wide"},
+            exclude_ids=["c_med"],
+            finish_style="white_flash_montage",
+        )
+        self.assertTrue(edl["valid"])
+        self.assertEqual(edl["cuts"][0]["clip_id"], "c_drop")
+        self.assertTrue(all(cut["clip_id"] != "c_med" for cut in edl["cuts"]))
+        self.assertIn("exp(-14*T)", edl["ffmpeg_layout_filter"])
+
+        overunder = plan_energy_matched_beat_edl(clips, bpm=120.0, duration_s=8.0, finish_style="overunder_960x1080")
+        self.assertIn("vstack=inputs=2", overunder["ffmpeg_layout_filter"])
+
+        # 2. Speech-lookahead audio ducking (merges <0.85s breath pauses so music never pumps)
+        duck = build_speech_ducking_envelope(
+            [
+                {"start_s": 1.0, "end_s": 3.0},
+                {"start_s": 3.5, "end_s": 6.0},
+                {"start_s": 8.0, "end_s": 10.0},
+            ],
+            pause_bridge_s=0.85,
+        )
+        self.assertEqual(duck["raw_segment_count"], 3)
+        self.assertEqual(duck["merged_window_count"], 2)
+        self.assertEqual(duck["bridged_breath_pauses"], 1)
+        self.assertIn("volume=", duck["ffmpeg_keyframed_volume_filter"])
+
+        # 3. Mobile & broadcast caption styling audit
+        good_caps = audit_mobile_caption_styling(
+            [
+                {"start_s": 0.0, "end_s": 2.0, "text": "خطاف بصري سريع"},
+                {"start_s": 2.1, "end_s": 4.2, "text": "واضح فوق أزرار التطبيق"},
+            ],
+            aspect_ratio="9:16",
+            font_px=68,
+            y_bottom_margin_px=430,
+        )
+        self.assertTrue(good_caps["valid"])
+
+        bad_caps = audit_mobile_caption_styling(
+            [
+                {"start_s": 0.0, "end_s": 0.6, "text": "سطر طويل جداً يتجاوز العرض الآمن لشاشة الجوال العمودية بالكامل"},
+                {"start_s": 0.62, "end_s": 2.0, "text": "فجوة فلاش"},
+            ],
+            aspect_ratio="9:16",
+            font_px=72,
+            y_bottom_margin_px=300,
+        )
+        self.assertFalse(bad_caps["valid"])
+        self.assertGreaterEqual(len(bad_caps["issues"]), 3)
+
+        # 4. 22 Viral Hooks, Anti-AI Humanizer & 3x-Median Outlier Detector
+        slop_check = humanize_script_check("في عالمنا المتسارع دعونا نتعمق في نقلة نوعية غير مسبوقة.")
+        self.assertFalse(slop_check["valid"])
+        self.assertLess(slop_check["human_score"], 70)
+
+        sample_reels = [
+            {"id": f"r{idx}", "views": 10000 + idx * 200, "age_days": 30, "caption": "organic"}
+            for idx in range(10)
+        ] + [
+            {"id": "r_viral", "views": 48000, "age_days": 25, "caption": "outlier win", "hook_line": "Why 90% fail"},
+            {"id": "r_ad", "views": 95000, "age_days": 20, "caption": "promo #ad", "is_sponsored": True},
+        ]
+        growth = generate_viral_hooks_and_outliers_plan(
+            "مونتاج الفيديو الإيقاعي",
+            proof_metric="4.2x retention",
+            language="ar",
+            reels_metrics=sample_reels,
+        )
+        self.assertEqual(len(growth["all_22_hooks"]), 22)
+        self.assertEqual(growth["outlier_analysis"]["status"], "ok")
+        self.assertEqual(len(growth["outlier_analysis"]["outliers"]), 1)
+        self.assertEqual(growth["outlier_analysis"]["outliers"][0]["id"], "r_viral")
+        self.assertEqual(len(growth["outlier_analysis"]["remake_angles"]), 5)
+
+        # 5. Multi-specialist editing craft council & HyperFrames 5 seams / 3D world contract
+        council_ok = run_specialist_craft_council({"duration_s": 48.0, "bpm": 120.0, "hyperframes_seam": "zoom_through"})
+        self.assertTrue(council_ok["valid"])
+        self.assertEqual(len(council_ok["reviews"]["hyperframes_5_seams"]["all_5_seams"]), 5)
+
+        council_warn = run_specialist_craft_council(
+            {"duration_s": 45.0, "bpm": 120.0, "first_cut_s": 4.5, "glb_asset_count": 3, "world_tier": "production"}
+        )
+        self.assertFalse(council_warn["valid"])
+
+        # 6. CLI smoke checks for all 5 new v9.1.0 subcommands
+        for cli_args in (
+            ["plan-beat-edl", "--bpm", "120", "--duration", "16", "--finish-style", "white_flash_montage"],
+            ["ducking-envelope", "--music-db", "-6", "--duck-db", "-12"],
+            ["caption-audit", "--aspect-ratio", "9:16", "--font-px", "68", "--bottom-margin", "430"],
+            ["hooks-outliers", "مونتاج الريلز", "--lang", "ar"],
+            ["craft-council", "--specialist", "all", "--duration", "48", "--bpm", "120"],
+        ):
+            with self.assertRaises(SystemExit) as cm_v91:
+                lint_main(cli_args)
+            self.assertEqual(cm_v91.exception.code, 0)
 
 
 if __name__ == "__main__":

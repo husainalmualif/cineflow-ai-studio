@@ -9,7 +9,7 @@ on:
 
 jobs:
   validate-skill-and-compiler:
-    name: Validate Skill References, Pylint (22 Modules), Pytest (5 Suites), Multi-NLE & v9.0.0 Audio/Plugin Hub
+    name: Validate Skill References, Pylint (23 Modules), Pytest (5 Suites), Multi-NLE & v9.1.0 Standalone Craft Suite
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -40,7 +40,7 @@ jobs:
 
       - name: Lint All Scripts, MCP Server & Unit Tests with Pylint (via pyproject.toml)
         run: |
-          pylint scripts/studio_config.py scripts/arabic_helpers.py scripts/governance_and_omni.py scripts/ecosystem_audio_hub.py scripts/beat_grid.py scripts/cineflow_compiler.py scripts/multi_agent_orchestrator.py scripts/validate_package.py scripts/estimate_cost.py scripts/make_srt.py scripts/verify_skill_references.py scripts/sync_remotion_skills.py scripts/lint_package.py scripts/post_production_engine.py scripts/nle_project_exporters.py scripts/on_demand_tool_synthesizer.py mcp/server.py tests/test_cineflow_compiler.py tests/test_montage.py tests/test_omni_agent.py tests/test_lint_package.py tests/test_post_and_tool_factory.py
+          pylint scripts/studio_config.py scripts/arabic_helpers.py scripts/governance_and_omni.py scripts/ecosystem_audio_hub.py scripts/standalone_craft_engines.py scripts/beat_grid.py scripts/cineflow_compiler.py scripts/multi_agent_orchestrator.py scripts/validate_package.py scripts/estimate_cost.py scripts/make_srt.py scripts/verify_skill_references.py scripts/sync_remotion_skills.py scripts/lint_package.py scripts/post_production_engine.py scripts/nle_project_exporters.py scripts/on_demand_tool_synthesizer.py mcp/server.py tests/test_cineflow_compiler.py tests/test_montage.py tests/test_omni_agent.py tests/test_lint_package.py tests/test_post_and_tool_factory.py
 
       - name: Run Automated Unit, Montage, MCP Agent & v9.0.0 Post/NLE/Audio-Hub Tests with Pytest
         run: |
@@ -100,3 +100,13 @@ jobs:
           test -s /tmp/test_route.json
           python scripts/lint_package.py audit-collisions > /tmp/test_collisions.json
           test -s /tmp/test_collisions.json
+          python scripts/lint_package.py plan-beat-edl --bpm 120 --duration 24 --finish-style white_flash_montage > /tmp/test_beat_edl.json
+          test -s /tmp/test_beat_edl.json
+          python scripts/lint_package.py ducking-envelope --music-db -6 --duck-db -12 --pause-bridge 0.85 > /tmp/test_ducking.json
+          test -s /tmp/test_ducking.json
+          python scripts/lint_package.py caption-audit --aspect-ratio 9:16 --font-px 68 --bottom-margin 430 > /tmp/test_caption_audit.json
+          test -s /tmp/test_caption_audit.json
+          python scripts/lint_package.py hooks-outliers "AI Video Editing" --proof "3.4x retention" --lang en > /tmp/test_hooks.json
+          test -s /tmp/test_hooks.json
+          python scripts/lint_package.py craft-council --specialist all --duration 48 --bpm 120 > /tmp/test_council.json
+          test -s /tmp/test_council.json

@@ -1,8 +1,8 @@
-# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v9.0.0`)
+# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v9.1.0`)
 
-**الإصدار `9.0.0` (`Flow Music Soundtrack/Song Producer, Google AI Studio TTS & Multimodal Hub, Zero-Collision 7-Plugin Orchestrator & 16 Autonomous Pipelines`)** — المنسّق الأعلى لإنتاج الفيديوهات السينمائية والإعلانية والقصيرة، وإخراج مشاريع **[Google Flow](https://flow.google.com/)** (`Gemini Omni 1.2 Flash • Nano Banana Pro • Veo 3.1`)، وتوليد الموسيقى والأغاني الأصلية عبر **[Flow Music](https://www.flowmusic.app/)** (`Lyria • Gemini ProducerAI • Vocal/Instrumental Stems`)، وتوليد التعليق الصوتي (`Gemini Flash TTS` أحادي ومتعدد المتحدثين) والتحليل متعدد الوسائط عبر **[Google AI Studio](https://aistudio.google.com/)**، عبر **16 مساراً إنتاجياً ذاتياً (`route_1..route_16`)** مع **تفويض ذكي بلا تضارب** إلى الإضافات الـ 7 المثبتة (`video-ad-editor • b-studio • beat-sync-suite • hyperframes • video-agent-skills • vidmoat-editing-craft • openmontage-studio`)، ومصدّرات برامج المونتاج ومصنع الأدوات الفوري.
+**الإصدار `9.1.0` (`100% Standalone Editing Craft, Energy-Wave Beat-EDL, Speech-Lookahead Ducking, 22-Hook/Outlier Growth, HyperFrames 5-Seam/3D/Rigging Suite, Flow Music & Google AI Studio Hub`)** — المنسّق الأعلى والمستقل بالكامل لإنتاج الفيديوهات السينمائية والإعلانية والقصيرة، وإخراج مشاريع **[Google Flow](https://flow.google.com/)** (`Gemini Omni 1.2 Flash • Nano Banana Pro • Veo 3.1`)، وتوليد الموسيقى والأغاني الأصلية عبر **[Flow Music](https://www.flowmusic.app/)** (`Lyria • Gemini ProducerAI • Vocal/Instrumental Stems`)، وتوليد التعليق الصوتي (`Gemini Flash TTS` أحادي ومتعدد المتحدثين) والتحليل متعدد الوسائط عبر **[Google AI Studio](https://aistudio.google.com/)**، مدعوماً بمحركات بايثون مستقلة (`Apache-2.0`) لتخطيط المونتاج الإيقاعي (`Beat-EDL`)، وخفض الموسيقى الاستباقي بلا ضخّ، وهندسة الكابشن للجوال، و22 قالب خطاف مع كاشف فيديوهات `3x Median` الشاذة، ومجلس المراجعة التخصصي ووصلات `HyperFrames` وعوالم `Three.js` وتحريك الشخصيات، مع **تفويض اختياري بلا تضارب** إلى الإضافات الـ 7 المحلية عند توفرها.
 
-> 📖 **الدستور الكامل والمعمارية التفصيلية:** راجع [`SKILL.md`](SKILL.md) و[`references/14-flowmusic-aistudio-and-unified-plugin-orchestration.md`](references/14-flowmusic-aistudio-and-unified-plugin-orchestration.md) و[`references/13-on-demand-tool-synthesis-and-nle-automation.md`](references/13-on-demand-tool-synthesis-and-nle-automation.md) و[`references/09-google-flow-agent-scenes-and-tools-mastery.md`](references/09-google-flow-agent-scenes-and-tools-mastery.md) و[`references/10-google-flow-cli-scripting-and-automation-mastery.md`](references/10-google-flow-cli-scripting-and-automation-mastery.md) و[`references/architecture-and-pipelines.md`](references/architecture-and-pipelines.md) و[`references/b-studio-and-video-edit-mastery.md`](references/b-studio-and-video-edit-mastery.md) و[`references/11-22-tool-video-ecosystem-and-nle-mastery.md`](references/11-22-tool-video-ecosystem-and-nle-mastery.md) و[`references/12-human-cultural-dialects-and-media-psychology.md`](references/12-human-cultural-dialects-and-media-psychology.md).
+> 📖 **الدستور الكامل والمعمارية التفصيلية:** راجع [`SKILL.md`](SKILL.md) و[`references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md`](references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md) و[`references/16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md`](references/16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md) و[`references/14-flowmusic-aistudio-and-unified-plugin-orchestration.md`](references/14-flowmusic-aistudio-and-unified-plugin-orchestration.md) و[`references/13-on-demand-tool-synthesis-and-nle-automation.md`](references/13-on-demand-tool-synthesis-and-nle-automation.md) و[`references/09-google-flow-agent-scenes-and-tools-mastery.md`](references/09-google-flow-agent-scenes-and-tools-mastery.md) و[`references/10-google-flow-cli-scripting-and-automation-mastery.md`](references/10-google-flow-cli-scripting-and-automation-mastery.md) و[`references/architecture-and-pipelines.md`](references/architecture-and-pipelines.md) و[`references/b-studio-and-video-edit-mastery.md`](references/b-studio-and-video-edit-mastery.md).
 
 ---
 
@@ -41,11 +41,16 @@ python scripts/make_srt.py examples/example_03_showrunner_package.json examples/
 python scripts/lint_package.py check examples/example_03_showrunner_package.json
 
 # 3. تصدير المشاريع القابلة للتعديل لجميع برامج المونتاج (CapCut, FCPXML, EDL, Resolve, AE, Blender)
-python scripts/nle_project_exporters.py export-all examples/example_03_showrunner_package.json --output studio/nle_exports
+python scripts/nle_project_exporters.py export-all examples/example_03_showrunner_package.json --output out/nle_exports
 
-# 4. توليد أوامر الموسيقى والأغاني (flowmusic.app) والتعليق الصوتي (aistudio.google.com) والتوجيه بلا تضارب
+# 4. توليد أوامر الموسيقى والأغاني (flowmusic.app) والتعليق الصوتي (aistudio.google.com) والمحركات المستقلة (v9.1.0)
 python scripts/lint_package.py flowmusic-prompt "موسيقى إعلانية فاخرة لعطر عربي" --mode instrumental_bed --bpm 120 --duration 30
 python scripts/lint_package.py aistudio-plan tts_single "عَبيرٌ يَروي حِكايةَ الفَخامَة الأصيلَهْ." --dialect "Bahraini / Gulf"
+python scripts/lint_package.py plan-beat-edl --bpm 120 --duration 24 --finish-style white_flash_montage
+python scripts/lint_package.py ducking-envelope --music-db -6 --duck-db -12 --pause-bridge 0.85
+python scripts/lint_package.py caption-audit --aspect-ratio 9:16 --font-px 68 --bottom-margin 430
+python scripts/lint_package.py hooks-outliers "إنتاج الفيديو بالذكاء الاصطناعي" --proof "3.4x watch-time" --lang ar
+python scripts/lint_package.py craft-council --specialist all --duration 48 --bpm 120
 python scripts/lint_package.py route-ecosystem "ريل 9:16 إيقاعي مع موسيقى أصلية وتعليق صوتي"
 python scripts/lint_package.py audit-collisions
 
@@ -64,7 +69,7 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 ```text
 cineflow-ai-studio/
-├── SKILL.md                                     # الدستور الرئيسي للمهارة (name: cineflow-ai-studio — v9.0.0)
+├── SKILL.md                                     # الدستور الرئيسي للمهارة (name: cineflow-ai-studio — v9.1.0)
 ├── README.md                                    # المدخل السريع للتثبيت والاستخدام
 ├── CHANGELOG.md                                 # سجل تغييرات الإصدارات
 ├── LICENSE                                      # رخصة Apache-2.0
@@ -78,6 +83,7 @@ cineflow-ai-studio/
 │   └── project-setup.sh                         # سكربت تثبيت المهارة وتسجيل الخادم
 ├── scripts/
 │   ├── studio_config.py                         # المصدر الموحد للثوابت وسجل النماذج والـ 16 مساراً وخريطة الإضافات الـ 7
+│   ├── standalone_craft_engines.py              # محركات v9.1.0 المستقلة: Beat-EDL، خفض الموسيقى الاستباقي، فحص الكابشن، 22 خطافاً وOutliers، ومجلس الحرفة ووصلات HyperFrames/3D/Rigging
 │   ├── ecosystem_audio_hub.py                   # محرك Flow Music (flowmusic.app) وGoogle AI Studio (aistudio.google.com) ومنسّق منع التضارب
 │   ├── arabic_helpers.py                        # اللهجات الـ 12، الكشيدة خلف الرأس (headGap)، ترقيع الرقعة (ZWJ)، وباني أوامر Omni 1.2
 │   ├── governance_and_omni.py                   # الحوكمة، باني حمولات Omni الحفظية، ومطهر أوامر Google Flow
@@ -95,6 +101,8 @@ cineflow-ai-studio/
 │   ├── sync_remotion_skills.py                  # أداة تحديث وتوثيق مراجع Remotion الرسمية
 │   └── Compile-CineFlowBlueprint.ps1            # غلاف PowerShell
 ├── references/
+│   ├── 16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md # دليل وصلات HyperFrames الخمس وعوالم Three.js وGSAP وManim وتحريك الشخصيات 2D
+│   ├── 15-unified-editing-craft-beat-edl-and-creator-growth-manual.md # دليل Beat-EDL وخفض الصوت وهندسة الكابشن ومجلس المراجعة التخصصي ونمو صناع المحتوى
 │   ├── 14-flowmusic-aistudio-and-unified-plugin-orchestration.md # دليل Flow Music وGoogle AI Studio وتنسيق الإضافات الـ 7 بلا تضارب
 │   ├── 13-on-demand-tool-synthesis-and-nle-automation.md # دليل مصنع الأدوات الفوري ومصدرات NLE وبوابة HyperFrames ومحركات الصوت واللون
 │   ├── 01-team-and-roles.md .. 12-human-cultural-dialects-and-media-psychology.md
@@ -114,4 +122,5 @@ cineflow-ai-studio/
 ## 4. نسب المصادر الخارجية والترخيص (External Attribution & License)
 
 - **مكتبة قواعد Remotion الرسمية ([`references/remotion_skills_official/`](references/remotion_skills_official/UPSTREAM_ATTRIBUTION.md)):** منسوخة من [`remotion-dev/remotion`](https://github.com/remotion-dev/remotion/tree/v4.0.539/packages/skills/skills/remotion) (`v4.0.539`).
+- **إلهامات المعايير الحرفية المفتوحة (`Clean-Room Apache-2.0 Synthesis`):** جميع محركات [`scripts/standalone_craft_engines.py`](scripts/standalone_craft_engines.py) والمراجع [`15`](references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md) و[`16`](references/16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md) مكتوبة بالكامل كشيفرة أصلية نظيفة (`Apache-2.0`) مع تقدير المفاهيم المجتمعية المفتوحة من `heygen-com/hyperframes` (`Apache-2.0`) و`vidmoat/skills` (`Apache-2.0 / CC-BY-4.0`) و`ziadabdelkarim/beat-synced-edit` (`MIT`) و`majedalzaabi/video-ad-editor` (`MIT`) و`melvynx/video-agent-skills` (`MIT`).
 - **ترخيص المستودع:** مرخص بموجب رخصة [**Apache License 2.0**](LICENSE).

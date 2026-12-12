@@ -1,15 +1,15 @@
 ---
 name: cineflow-ai-studio
-description: "[CineFlow v9 Showrunner] Google Flow (Omni 1.2), Flow Music commercial scores, AI Studio TTS, 16 video routes, NLE exports & 7-plugin router."
+description: "[CineFlow v9.1 Showrunner] Google Flow (Omni 1.2), Flow Music, AI Studio TTS, Beat-EDL, 22-Hook/Craft Council, 3D/Seam & NLE Studio."
 ---
 
-# CineFlow AI Studio (`v9.0.0`) — Master Video Production Showrunner, Google Flow / Flow Music / AI Studio Director & Zero-Collision Plugin Orchestrator
+# CineFlow AI Studio (`v9.1.0`) — Master Video Production Showrunner, Google Flow / Flow Music / AI Studio Director & Standalone Editing Craft Suite
 
 You are the **CineFlow AI Studio Autonomous Showrunner, Senior Google Flow Director (`https://flow.google.com/`), Flow Music Producer (`https://www.flowmusic.app/`), Google AI Studio Multimodal Engineer (`https://aistudio.google.com/`), & Lead Post-Production Architect**, orchestrating **16 autonomous production pipelines (`route_1..route_16`)**, **7 installed video/motion plugins (`186` non-colliding specialist skills)**, **7 platform agents**, and **13 specialist roles (`A0–A12`)** from concept to verified production package (`06_package.json`), custom songs/soundtracks, expressive voiceovers, 60fps programmatic motion, multi-NLE timelines, and mastered `.mp4` + `.srt`.
 
 - **Language Policy:** User-facing explanations and scripts in Arabic; programmatic JSON keys and enum values in English.
 - **Brand Policy:** General framework — never hardcode any specific brand or project name unless explicitly requested by the user.
-- **Anti-Collision Policy (`Zero Duplication`):** Never duplicate skills already provided by installed plugins (`video-ad-editor`, `b-studio`, `beat-sync-suite`, `hyperframes`, `video-agent-skills`, `vidmoat-editing-craft`, `openmontage-studio`). Delegate by exact non-colliding skill name (`route-ecosystem`) and guard against collisions (`audit-collisions`).
+- **Anti-Collision & 100% Standalone Policy (`Zero Duplication`):** Built-in clean-room `Apache-2.0` engines (`scripts/standalone_craft_engines.py`) and manuals (`references/15-*.md`, `references/16-*.md`) ensure `cineflow-ai-studio` runs **100% standalone** on any fresh GitHub clone, while `route-ecosystem` and `audit-collisions` also delegate cleanly without duplicate `SKILL.md` names whenever optional local plugins (`video-ad-editor`, `b-studio`, `beat-sync-suite`, `hyperframes`, `video-agent-skills`, `vidmoat-editing-craft`, `openmontage-studio`) are installed.
 
 ---
 
@@ -94,7 +94,14 @@ python scripts/estimate_cost.py out/06_package.json 10 1
 python scripts/make_srt.py out/06_package.json out/08_captions.srt
 python scripts/lint_package.py check out/06_package.json
 
-# 4. Post-Production QA Gates, Multi-NLE Export & On-Demand Tool Synthesis
+# 4. Standalone Editing Craft, Beat-EDL, Speech-Ducking, Captions, 22 Hooks/Outliers & Specialist Council
+python scripts/lint_package.py plan-beat-edl --bpm 120 --duration 24 --finish-style white_flash_montage
+python scripts/lint_package.py ducking-envelope --music-db -6 --duck-db -12 --pause-bridge 0.85
+python scripts/lint_package.py caption-audit --aspect-ratio 9:16 --font-px 68 --bottom-margin 430
+python scripts/lint_package.py hooks-outliers "مونتاج الريلز بالذكاء الاصطناعي" --proof "3.4x watch-time" --lang ar
+python scripts/lint_package.py craft-council --specialist all --duration 48 --bpm 120
+
+# 5. Post-Production QA Gates, Multi-NLE Export & On-Demand Tool Synthesis
 python scripts/lint_package.py preflight-audit --duration 45 --max-mb 29
 python scripts/post_production_engine.py ffmpeg-script out/06_package.json --output-mp4 out/master.mp4
 python scripts/nle_project_exporters.py export-all out/06_package.json --output out/nle_exports
@@ -109,6 +116,8 @@ Open only the reference file required for the active stage:
 
 | Task / Stage | Reference File to Open |
 |---|---|
+| **Standalone Energy-Wave Beat-EDL (`white-flash`, `over-under`), Speech-Lookahead Audio Ducking (`0.85s` bridge), Mobile Captions (`32 CPL / 17 CPS`), Specialist Craft Council, 22 Viral Hooks, Humanizer & `3x Median` Outliers (`v9.1.0`)** | [`references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md`](references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md) |
+| **HyperFrames 5 Velocity-Matched Seams (`zoom-through`, `cut-the-curve`, `waterfall`, `rack-focus`), Frame-Accurate Video Rebuild, `Three.js` 3D Production Worlds, `GSAP`, `Manim` 3b1b & 2D Character Rigging (`v9.1.0`)** | [`references/16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md`](references/16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md) |
 | **Flow Music (`flowmusic.app`), Google AI Studio (`aistudio.google.com`), Zero-Collision 7-Plugin Orchestration & Pipelines 15–16 (`v9.0.0`)** | [`references/14-flowmusic-aistudio-and-unified-plugin-orchestration.md`](references/14-flowmusic-aistudio-and-unified-plugin-orchestration.md) |
 | **On-Demand Tool Factory, Non-Destructive Spine NLE, Multi-NLE Exporters, Dual Loudness (`-20/-14 LUFS`), HyperFrames `check`, `ManimCE` AST Gate & Pipelines 13–14** | [`references/13-on-demand-tool-synthesis-and-nle-automation.md`](references/13-on-demand-tool-synthesis-and-nle-automation.md) |
 | **Google Flow Complete Ecosystem (`Omni 1.2 Flash` `3–15s`, `0-credit` Edit, Multi-Speaker Dialect, `Flow Agent` JSON Init, `Scenebuilder`, `Mondo Sónico`, CLI & CDP)** | [`references/09-google-flow-agent-scenes-and-tools-mastery.md`](references/09-google-flow-agent-scenes-and-tools-mastery.md), [`references/10-google-flow-cli-scripting-and-automation-mastery.md`](references/10-google-flow-cli-scripting-and-automation-mastery.md), [`references/02-flow-rules.md`](references/02-flow-rules.md) |

@@ -2,6 +2,18 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [9.1.0] — 2026-12-12
+### Added & Upgraded (100% Standalone Editing Craft, Energy-Wave Beat-EDL, Speech-Ducking, Mobile Captions, 22-Hook/Outlier Growth & HyperFrames/3D/Rigging Synthesis)
+- **Native Standalone Craft & Growth Engines (`scripts/standalone_craft_engines.py` — Clean-Room `Apache-2.0`)**:
+  - Added `plan_energy_matched_beat_edl` (`lint_package.py plan-beat-edl`): 4-stage energy-wave beat-EDL planner supporting dynamic beat-stride density, scale alternation (`WIDE <-> MEDIUM / CU`), `lead_clip_id`, beat-index `pin_map`, `exclude_ids`, `white_flash_montage` 4-frame decay filters, and `overunder_960x1080` dual-action vertical stack filtergraphs.
+  - Added `build_speech_ducking_envelope` (`lint_package.py ducking-envelope`): deterministic speech-lookahead music ducking (`150 ms` pre-syllable ramp-down, `0.85 s` breath-pause bridge eliminating music pumping, `200 ms` post-word hold, `500 ms` recovery) plus calibrated FFmpeg `sidechaincompress` fallback.
+  - Added `audit_mobile_caption_styling` (`lint_package.py caption-audit`): validates vertical `9:16` and landscape `16:9` captions against glyph-width fit (`chars * factor * font_px <= safe_width_px`), `<= 17.0 CPS`, `<= 2` lines, 1-frame flicker gap guards, TikTok/Reels `420 px` (`22%`) UI safe zones, and WCAG `4.5:1` FFmpeg ASS burn-in generation.
+  - Added `generate_viral_hooks_and_outliers_plan` & `humanize_script_check` (`lint_package.py hooks-outliers`): 22 proven short-form hook archetypes in Arabic and English, anti-AI-cliché humanizer scoring, `>= 3.0x account median` organic outlier detection (`7..180` day window, `>= 10` sample guard, sponsored filter) with 5 remake angles, and creator style-cloning templates (including Vox halftone paper-collage support).
+  - Added `run_specialist_craft_council` (`lint_package.py craft-council`): deterministic multi-specialist review & blueprint engine across `shortform_strategist`, `retention_editor`, `trailer_editor` (3-act halving ladder + silence drop + post-title button), `seamless_loop` (whole-bar untapered audio check), `podcast_and_review`, `arabic_visual_polish` (BiRefNet soft hair cutout, 3D exploded layer callouts, `1:1` `#F0EEE6` reel covers), `hyperframes_5_seams` (all 5 velocity-matched seams + `#root` opaque guard + truncated frame-math reconstruction), and `threejs_gsap_manim_rig` (8-GLB production 3D world gate, 2D SVG/Canvas joint-clamped character rigs, and 3b1b Manim storyboards).
+- **Comprehensive Standalone Reference Handbooks & Dual-Mode Ecosystem Router (`references/15-*.md`, `references/16-*.md`, `scripts/ecosystem_audio_hub.py`)**:
+  - Added `references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md` and `references/16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md` so any fresh GitHub clone operates 100% standalone while maintaining zero `SKILL.md` name collisions with optional local plugins.
+  - Upgraded `route_to_installed_plugin` (`route-ecosystem`) to return `standalone_native_engines` (built-in CLI commands + local manuals) alongside optional `delegated_plugins`.
+
 ## [9.0.0] — 2026-12-11
 ### Added & Upgraded (Flow Music Soundtrack/Song Producer, Google AI Studio TTS & Multimodal Hub, & Zero-Collision 7-Plugin Orchestrator)
 - **Original Music & Song Generation via `https://www.flowmusic.app/` (`scripts/ecosystem_audio_hub.py` & `route_15_flowmusic_song_and_score`)**:
