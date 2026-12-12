@@ -62,6 +62,14 @@ from post_production_engine import (  # noqa: E402
     validate_cover_thumbnail_and_delivery_size,
     verify_zero_loss_voice_correlation,
 )
+from standalone_craft_engines import (  # noqa: E402
+    audit_mobile_caption_styling,
+    build_speech_ducking_envelope,
+    generate_viral_hooks_and_outliers_plan,
+    humanize_script_check,
+    plan_energy_matched_beat_edl,
+    run_specialist_craft_council,
+)
 from studio_config import (  # noqa: E402
     AUTONOMOUS_16_PIPELINES,
     ECOSYSTEM_EXTENDED_TOOLS_REGISTRY,
@@ -468,16 +476,6 @@ class TestCineFlowV8Engines(unittest.TestCase):
     def test_v9_1_standalone_craft_and_growth_engines(self) -> None:
         """Verify v9.1.0 standalone Beat-EDL, speech-ducking, mobile caption audit,
         22-hook/humanizer/3x-median outlier engine, and multi-specialist craft council."""
-        from lint_package import main as lint_main
-        from standalone_craft_engines import (
-            audit_mobile_caption_styling,
-            build_speech_ducking_envelope,
-            generate_viral_hooks_and_outliers_plan,
-            humanize_script_check,
-            plan_energy_matched_beat_edl,
-            run_specialist_craft_council,
-        )
-
         # 1. Energy-wave Beat-EDL planner (pins, lead clip, scale alternation, white-flash & over-under)
         clips = [
             {"id": "c_wide", "duration_s": 8.0, "energy": 0.90, "scale": "WIDE", "quality": 9.5},
