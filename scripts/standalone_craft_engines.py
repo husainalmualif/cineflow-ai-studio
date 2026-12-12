@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 import re
 import statistics
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
@@ -887,3 +888,225 @@ def run_specialist_craft_council(
         "specialist_scope": specialist,
         "reviews": reviews,
     }
+
+
+ARABIC_20_FONT_PAIRING_MATRIX: Dict[str, Dict[str, Any]] = {
+    "viral_hook_reel": {
+        "preset_id": "viral_hook_reel",
+        "headline_font": "TS Zunburk VF",
+        "headline_weight": 900,
+        "headline_file": "TSZunburkVF-Black.ttf",
+        "caption_font": "Lyon Arabic Display",
+        "caption_weight": 700,
+        "caption_file": "LyonArabic-DisplayBold.ttf",
+        "latin_accent_font": "Guesswhat",
+        "latin_accent_file": "Guesswhat-Exceptional.otf",
+        "separator_glyph": "·",
+        "use_cases": ("viral 9:16 reels", "behind-the-person titles", "1:1 reel covers", "3s hook punch"),
+    },
+    "national_khaleeji_heritage": {
+        "preset_id": "national_khaleeji_heritage",
+        "headline_font": "Tasees",
+        "headline_weight": 400,
+        "headline_file": "Tasees-Regular.ttf",
+        "caption_font": "Lyon Arabic Display",
+        "caption_weight": 700,
+        "caption_file": "LyonArabic-DisplayBold.ttf",
+        "emblem_font": "Arslan Wessam",
+        "emblem_file": "ArslanWessam-Regular.ttf",
+        "latin_accent_font": "Guesswhat",
+        "latin_accent_file": "Guesswhat-Exceptional.otf",
+        "separator_glyph": "·",
+        "use_cases": ("Bahrain & Gulf heritage", "national celebrations", "Arabian horses & architecture"),
+    },
+    "paper_collage_and_aldaheeh": {
+        "preset_id": "paper_collage_and_aldaheeh",
+        "headline_font": "Aref Ruqaa",
+        "headline_weight": 700,
+        "headline_file": "ArefRuqaa-Bold.ttf",
+        "caption_font": "Khalid Art",
+        "caption_weight": 700,
+        "caption_file": "KhalidArt-Bold.ttf",
+        "quote_font": "Amiri",
+        "quote_file": "Amiri-Bold.ttf",
+        "requires_ruqaa_zwj_guard": True,
+        "separator_glyph": "·",
+        "use_cases": ("Vox paper collage", "Hojas Paper & Al-Daheeh styles", "educational explainers"),
+    },
+    "poetic_majlis_and_calligraphy": {
+        "preset_id": "poetic_majlis_and_calligraphy",
+        "headline_font": "Arslan Wessam",
+        "headline_weight": 400,
+        "headline_file": "ArslanWessam-Regular.ttf",
+        "caption_font": "Amiri",
+        "caption_weight": 700,
+        "caption_file": "Amiri-Bold.ttf",
+        "swash_font": "DecoType Naskh Swashes",
+        "swash_file": "DecoTypeNaskh-Swashes.ttf",
+        "nastaliq_font": "Urdu Typesetting",
+        "nastaliq_file": "UrduTypesetting-Bold.ttf",
+        "separator_glyph": "ـ",
+        "use_cases": ("vocalized Arabic poetry", "majlis & spiritual storytelling", "manuscript Naskh"),
+    },
+    "modern_commercial_launch": {
+        "preset_id": "modern_commercial_launch",
+        "headline_font": "Khalid Art",
+        "headline_weight": 700,
+        "headline_file": "KhalidArt-Bold.ttf",
+        "caption_font": "Lyon Arabic Display",
+        "caption_weight": 700,
+        "caption_file": "LyonArabic-DisplayBold.ttf",
+        "emphasis_file": "LyonArabic-DisplayBoldSlanted.ttf",
+        "latin_accent_font": "Guesswhat",
+        "latin_accent_file": "Guesswhat-Exceptional.otf",
+        "separator_glyph": "|",
+        "use_cases": ("product reviews", "Huashu/OpenMotion launch films", "tech & e-commerce ads"),
+    },
+}
+
+
+def select_arabic_font_pairing(
+    brief_or_style: str,
+    *,
+    vault_dir: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Select an optimal 2-family Arabic + 1 Latin accent pairing from the 20-font vault."""
+    resolved_vault = vault_dir or (Path.home() / ".gemini" / "config" / "fonts" / "arabic-studio").as_posix()
+    text = str(brief_or_style or "").strip().lower()
+    if any(k in text for k in ("تراث", "بحرين", "خليجي", "وطني", "خيل", "تأسيس", "heritage", "national", "bahrain", "khaleeji")):
+        key = "national_khaleeji_heritage"
+    elif any(k in text for k in ("ورق", "كولاج", "الدحيح", "رقعة", "شرح", "vox", "paper", "collage", "explainer", "ruqaa")):
+        key = "paper_collage_and_aldaheeh"
+    elif any(k in text for k in ("شعر", "قصيدة", "مجلس", "أدب", "نسخ", "نستعليق", "حركات", "poem", "poetic", "majlis", "naskh")):
+        key = "poetic_majlis_and_calligraphy"
+    elif any(k in text for k in ("منتج", "إعلان", "إطلاق", "مراجعة", "تقني", "launch", "product", "commercial", "huashu", "ad")):
+        key = "modern_commercial_launch"
+    else:
+        key = "viral_hook_reel"
+
+    preset = dict(ARABIC_20_FONT_PAIRING_MATRIX[key])
+    norm_vault = resolved_vault.rstrip("/\\").replace("\\", "/")
+    headline_abs = f"{norm_vault}/{preset['headline_file']}"
+    caption_abs = f"{norm_vault}/{preset['caption_file']}"
+    return {
+        "selected_preset": key,
+        "vault_dir": norm_vault,
+        "fonts_css_path": f"{norm_vault}/fonts.css",
+        "font_registry_path": f"{norm_vault}/font_registry.json",
+        "pairing": preset,
+        "ffmpeg_headline_fontfile": headline_abs.replace(":", "\\:"),
+        "ffmpeg_caption_fontfile": caption_abs.replace(":", "\\:"),
+        "canvas_rtl_rules": {
+            "ctx_direction": "rtl",
+            "highlight_word_gap_formula": "Math.round(fontSize * 0.27)",
+            "preload_await": "await Promise.all([...document.fonts].map(f => f.load()))",
+            "max_arabic_families_per_video": 2,
+        },
+    }
+
+
+def plan_depth_composited_reel_or_mv(
+    mode: str = "orbit_reel_3d",
+    *,
+    duration_s: float = 30.0,
+    bpm: float = 120.0,
+    card_count: int = 5,
+) -> Dict[str, Any]:
+    """Compile mathematical staging contracts for Depth Reels, Song2MV & Huashu Launch Films."""
+    supported = {
+        "orbit_reel_3d",
+        "behind_the_person",
+        "shape_shift_match_cut",
+        "trial_reels_3x",
+        "ranking_list_tier",
+        "song2mv_code_mv",
+        "huashu_launch_film",
+    }
+    norm_mode = str(mode).strip().lower()
+    if norm_mode not in supported:
+        raise ValueError(f"Unsupported mode '{mode}'. Choose from {sorted(supported)}.")
+    if duration_s <= 0 or bpm <= 0:
+        raise ValueError("duration_s and bpm must be positive.")
+
+    beat_s = 60.0 / bpm
+    plan: Dict[str, Any] = {
+        "mode": norm_mode,
+        "duration_s": round(duration_s, 3),
+        "bpm": round(bpm, 2),
+        "beat_interval_s": round(beat_s, 4),
+    }
+
+    if norm_mode == "orbit_reel_3d":
+        cards = []
+        for idx in range(max(3, card_count)):
+            phase_rad = round((2.0 * math.pi * idx) / max(3, card_count), 4)
+            cards.append(
+                {
+                    "card_index": idx,
+                    "initial_phase_rad": phase_rad,
+                    "z_depth_rule": "z < 0 renders in back_layer (behind speaker cutout); z >= 0 renders in front_layer (Y >= 820 chest band)",
+                }
+            )
+        plan["orbit_3d_ring"] = {
+            "radius_x_px": 410,
+            "radius_z_px": 280,
+            "tilt_deg": 11.5,
+            "angular_speed_rad_per_s": round((2.0 * math.pi) / max(6.0, 8.0 * beat_s), 4),
+            "layer_order": ["0_bg_plate", "1_orbit_back_z_neg", "2_speaker_birefnet_cutout", "3_orbit_front_z_pos", "4_captions"],
+            "cards": cards,
+        }
+    elif norm_mode == "behind_the_person":
+        plan["depth_title_stack"] = {
+            "layer_order": ["0_bg_plate", "1_giant_arabic_hook_text", "2_speaker_birefnet_cutout", "3_foreground_word_captions"],
+            "recommended_font": "TS Zunburk VF (900, 170-230px)",
+            "title_y_band_px": [340, 760],
+            "cutout_edge_contract": {"alpha_feather_px": 1.5, "spill_desat_px": 3},
+        }
+    elif norm_mode == "shape_shift_match_cut":
+        plan["geometric_anchor_lock"] = {
+            "anchor_center_px": [540, 560],
+            "anchor_radius_px": 250,
+            "cut_cadence_s": round(beat_s, 3),
+            "speaker_zone_y_px": [1020, 1920],
+        }
+    elif norm_mode == "trial_reels_3x":
+        plan["trial_variants"] = [
+            {"variant": "A_bold_behind_head", "hook_style": "Giant TS Zunburk VF title behind cutout + hard 0.3s zoom punch"},
+            {"variant": "B_split_visual_stage", "hook_style": "Upper 960px animated visual proof + lower 960px framed speaker"},
+            {"variant": "C_editorial_karaoke", "hook_style": "Full-bleed 4K speaker + Lyon Arabic gold keyword karaoke pill"},
+        ]
+    elif norm_mode == "ranking_list_tier":
+        plan["tier_board"] = {
+            "tiers": ["S", "A", "B", "C", "F"],
+            "board_box_px": [64, 240, 1016, 980],
+            "speaker_box_px": [180, 1040, 900, 1920],
+        }
+    elif norm_mode == "song2mv_code_mv":
+        plan["song2mv_pipeline"] = {
+            "stages": [
+                "1_ear_check_click_track_clips",
+                "2_lyric_key_word_event_map",
+                "3_concept_stills_and_character_turn_sheet",
+                "4_gallery_1x1_and_touch_fit_tiles",
+                "5_dual_render_16x9_and_9x16_objective_check",
+            ],
+            "top_failure_guards": {
+                "framing_face_crop_pct": 54,
+                "prop_clothing_continuity_pct": 46,
+                "pose_hand_anatomy_pct": 44,
+            },
+        }
+    else:  # huashu_launch_film
+        plan["huashu_energy_curve"] = {
+            "hook_window_s": [0.0, min(3.0, round(duration_s * 0.12, 2))],
+            "burst_window_s": [min(3.0, round(duration_s * 0.12, 2)), round(duration_s * 0.48, 2)],
+            "deliberate_stop_breath_s": [round(duration_s * 0.48, 2), round(duration_s * 0.56, 2)],
+            "climax_peak_s": [round(duration_s * 0.56, 2), round(duration_s * 0.88, 2)],
+            "resolved_landing_s": [round(duration_s * 0.88, 2), round(duration_s, 2)],
+            "three_bar_tests": [
+                "1_cover_the_logo_is_it_uniquely_this_product",
+                "2_energy_per_second_has_hook_burst_stop_peak_landing",
+                "3_zero_static_slide_stretches_every_beat_has_own_scale_and_move",
+            ],
+        }
+    return plan

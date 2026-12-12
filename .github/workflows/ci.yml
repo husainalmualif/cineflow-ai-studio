@@ -9,7 +9,7 @@ on:
 
 jobs:
   validate-skill-and-compiler:
-    name: Validate Skill References, Pylint (23 Modules), Pytest (5 Suites), Multi-NLE & v9.1.0 Standalone Craft Suite
+    name: Validate Skill References, Pylint (24 Modules), Pytest (5 Suites), Multi-NLE, Craft MCP & v9.2.0 Suite
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -38,9 +38,9 @@ jobs:
         run: |
           python scripts/verify_skill_references.py
 
-      - name: Lint All Scripts, MCP Server & Unit Tests with Pylint (via pyproject.toml)
+      - name: Lint All Scripts, MCP Servers & Unit Tests with Pylint (via pyproject.toml)
         run: |
-          pylint scripts/studio_config.py scripts/arabic_helpers.py scripts/governance_and_omni.py scripts/ecosystem_audio_hub.py scripts/standalone_craft_engines.py scripts/beat_grid.py scripts/cineflow_compiler.py scripts/multi_agent_orchestrator.py scripts/validate_package.py scripts/estimate_cost.py scripts/make_srt.py scripts/verify_skill_references.py scripts/sync_remotion_skills.py scripts/lint_package.py scripts/post_production_engine.py scripts/nle_project_exporters.py scripts/on_demand_tool_synthesizer.py mcp/server.py tests/test_cineflow_compiler.py tests/test_montage.py tests/test_omni_agent.py tests/test_lint_package.py tests/test_post_and_tool_factory.py
+          pylint scripts/studio_config.py scripts/arabic_helpers.py scripts/governance_and_omni.py scripts/ecosystem_audio_hub.py scripts/standalone_craft_engines.py scripts/beat_grid.py scripts/cineflow_compiler.py scripts/multi_agent_orchestrator.py scripts/validate_package.py scripts/estimate_cost.py scripts/make_srt.py scripts/verify_skill_references.py scripts/sync_remotion_skills.py scripts/lint_package.py scripts/post_production_engine.py scripts/nle_project_exporters.py scripts/on_demand_tool_synthesizer.py mcp/server.py mcp/craft_stdio_server.py tests/test_cineflow_compiler.py tests/test_montage.py tests/test_omni_agent.py tests/test_lint_package.py tests/test_post_and_tool_factory.py
 
       - name: Run Automated Unit, Montage, MCP Agent & v9.0.0 Post/NLE/Audio-Hub Tests with Pytest
         run: |
@@ -110,3 +110,9 @@ jobs:
           test -s /tmp/test_hooks.json
           python scripts/lint_package.py craft-council --specialist all --duration 48 --bpm 120 > /tmp/test_council.json
           test -s /tmp/test_council.json
+          python scripts/lint_package.py font-pairing "ريل تراثي بحريني عن الخيل والمحرق" > /tmp/test_font_pairing.json
+          test -s /tmp/test_font_pairing.json
+          python scripts/lint_package.py depth-reel-plan --mode orbit_reel_3d --duration 30 --bpm 110 --cards 5 > /tmp/test_depth_reel.json
+          test -s /tmp/test_depth_reel.json
+          printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | python mcp/craft_stdio_server.py > /tmp/test_craft_mcp.jsonl
+          test -s /tmp/test_craft_mcp.jsonl

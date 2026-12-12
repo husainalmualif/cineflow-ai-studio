@@ -6,6 +6,7 @@ Single Source of Truth (fixes H2, H3, H5, H6, D4, D6):
   make_srt.py, multi_agent_orchestrator.py) import thresholds from this module.
 """
 
+from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 
 # ---------------------------------------------------------------------------
@@ -62,8 +63,8 @@ VIDEO_LAYOUT_MAX_FOCAL_POINTS_PER_SCENE: int = 1
 
 # Gemini Omni Flash Stateful Interactions API & FastMCP Agent (`omni-skill-agy`)
 # Single Source of Truth for Model IDs and Verification Metadata
-STUDIO_VERSION: str = "9.1.0"
-MODEL_REGISTRY_LAST_VERIFIED: str = "2026-12-11"
+STUDIO_VERSION: str = "9.2.0"
+MODEL_REGISTRY_LAST_VERIFIED: str = "2026-12-12"
 OMNI_FLASH_MODEL_DEFAULT: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_STABLE_MODEL: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_LEGACY_MODEL: str = "gemini-omni-1.1-flash"
@@ -795,9 +796,38 @@ ECOSYSTEM_EXTENDED_TOOLS_REGISTRY["google_ai_studio"] = {
     "automation": "Gemini Flash TTS single/multi-speaker Arabic voiceover, multimodal video/audio analysis, Imagen/Veo/Lyria & JSON studio",
 }
 
+ARABIC_STUDIO_FONT_VAULT_DIR: str = (Path.home() / ".gemini" / "config" / "fonts" / "arabic-studio").as_posix()
+
+EXTERNAL_MCP_SERVERS_ECOSYSTEM: Dict[str, Dict[str, str]] = {
+    "cineflow-craft-mcp": {
+        "repo": "https://github.com/husainalmualif/cineflow-ai-studio",
+        "transport": "stdio",
+        "entrypoint": "mcp/craft_stdio_server.py",
+        "role": "Zero-dependency Python stdlib MCP server exposing 11 CineFlow Editing Craft, Beat-EDL, 20-Font Vault, Depth Reels, Flow Music, AI Studio & CapCut Draft tools",
+    },
+    "capcut-drafts": {
+        "repo": "https://github.com/JmsLdrn/capcut-mcp",
+        "transport": "stdio",
+        "entrypoint": "src/server.js",
+        "role": "Direct local CapCut Desktop draft reader/editor (17 tools: list/read/clone/add_video/add_text/add_audio/split/trim/validate/save)",
+    },
+    "capcut-pro-api": {
+        "repo": "https://github.com/Atx-Guy/capcut-mcp-server",
+        "transport": "stdio_or_streamable_http",
+        "entrypoint": "dist/index.js",
+        "role": "TypeScript MCP server driving VectCutAPI / CapCut Pro HTTP automation on CAPCUT_API_URL (11 tools: keyframes, subtitles, effects, stickers)",
+    },
+    "craft-cms": {
+        "repo": "https://github.com/stimmtdigital/craft-mcp",
+        "transport": "streamable_http_or_php_stdio",
+        "entrypoint": "https://<craft-cms-host>/mcp",
+        "role": "Craft CMS 5.12+ PHP 8.3 content/asset management & validated publishing MCP endpoint",
+    },
+}
+
 INSTALLED_PLUGIN_ECOSYSTEM_MAP: Dict[str, Dict[str, Any]] = {
     "video-ad-editor": {
-        "display_name": "Video Ad Editor (Arabic Reels, Motion & Montage)",
+        "display_name": "Video Ad Editor (Arabic Reels, BiRefNet Cutout, Motion & Montage)",
         "skill_count": 6,
         "core_skills": ("video-ad-editor", "montage-video", "motion-video", "podcast-video", "review-video", "thumbnail-video"),
     },
@@ -807,9 +837,64 @@ INSTALLED_PLUGIN_ECOSYSTEM_MAP: Dict[str, Dict[str, Any]] = {
         "core_skills": ("edit-studio", "studio-chat", "video-edit"),
     },
     "beat-sync-suite": {
-        "display_name": "Beat-Sync Editing & Audio/Caption Core Suite",
-        "skill_count": 4,
-        "core_skills": ("beat-sync-edit", "beatsync-engine", "audio-ducking", "caption-styling"),
+        "display_name": "Beat-Sync, Song2MV, CapCut Reels, Local FFmpeg & Effects Atlas Suite",
+        "skill_count": 8,
+        "core_skills": (
+            "beat-sync-edit",
+            "beatsync-engine",
+            "song2mv",
+            "capcut-reels",
+            "ffmpeg-skill",
+            "video-agents-atlas",
+            "audio-ducking",
+            "caption-styling",
+        ),
+    },
+    "arabic-creator-motion": {
+        "display_name": "Arabic Motion Graphics, Hojas Studio, Content Studio & 20-Font Vault",
+        "skill_count": 11,
+        "core_skills": (
+            "arabic-motion-graphics",
+            "hojas-studio",
+            "arabic-typography-fonts",
+            "arabic-hooks-library",
+            "arabic-content-producer",
+            "arabic-brand-voice",
+            "arabic-culture-guide",
+            "arabic-seo-distributor",
+        ),
+    },
+    "claude-editing-reels": {
+        "display_name": "Claude Editing Reels (3D Orbit, Behind-the-Person, Trial Reels & Creator Suite)",
+        "skill_count": 22,
+        "core_skills": (
+            "behind-the-person",
+            "orbit-reel",
+            "shape-shift",
+            "trial-reels",
+            "ranking-list",
+            "scene-switch",
+            "picture-stack",
+            "visual-notes",
+            "tenfold-reel-edit",
+            "creator-video",
+        ),
+    },
+    "openmotion-huashu": {
+        "display_name": "OpenMotion Director (104 Recipes), Huashu Launch Films & Code Motion",
+        "skill_count": 28,
+        "core_skills": (
+            "huashu-motion",
+            "openmotion",
+            "openmotion-director",
+            "openmotion-design-remix",
+            "openmotion-template-to-video",
+            "animated-infographic",
+            "chart-animation",
+            "repo-launch-video",
+            "talking-head-b-roll",
+            "lower-thirds",
+        ),
     },
     "hyperframes": {
         "display_name": "HyperFrames Official Motion & Video Engine",

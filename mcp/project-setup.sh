@@ -72,6 +72,7 @@ fi
 mkdir -p "$DEST/mcp" "$DEST/references" "$DEST/scripts" "$DEST/templates" "$DEST/resources"
 cp "$SKILL_SRC/SKILL.md" "$DEST/SKILL.md"
 cp "$SKILL_SRC/mcp/server.py" "$DEST/mcp/server.py"
+cp "$SKILL_SRC/mcp/craft_stdio_server.py" "$DEST/mcp/craft_stdio_server.py"
 cp "$SKILL_SRC/mcp/requirements.txt" "$DEST/mcp/requirements.txt"
 cp "$SKILL_SRC/mcp/project-setup.sh" "$DEST/mcp/project-setup.sh"
 chmod +x "$DEST/mcp/project-setup.sh" 2>/dev/null || true
@@ -134,6 +135,10 @@ servers[os.environ["SERVER_NAME"]] = {
     "command": "python3",
     "args": [os.environ["DEST"] + "/mcp/server.py"],
     "env": env,
+}
+servers["cineflow-craft-mcp"] = {
+    "command": "python3",
+    "args": [os.environ["DEST"] + "/mcp/craft_stdio_server.py"],
 }
 with open(config_file, "w", encoding="utf-8") as f:
     json.dump(data, f, indent=2)

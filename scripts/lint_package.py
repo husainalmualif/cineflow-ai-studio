@@ -57,8 +57,10 @@ from standalone_craft_engines import (  # noqa: E402
     audit_mobile_caption_styling,
     build_speech_ducking_envelope,
     generate_viral_hooks_and_outliers_plan,
+    plan_depth_composited_reel_or_mv,
     plan_energy_matched_beat_edl,
     run_specialist_craft_council,
+    select_arabic_font_pairing,
 )
 from validate_package import convert_scene_breakdown_to_package  # noqa: E402
 
@@ -506,6 +508,27 @@ def _cmd_craft_council(args: argparse.Namespace) -> int:
     return 0 if res["valid"] else 1
 
 
+def _cmd_font_pairing(args: argparse.Namespace) -> int:
+    res = select_arabic_font_pairing(args.brief)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_depth_reel_plan(args: argparse.Namespace) -> int:
+    try:
+        res = plan_depth_composited_reel_or_mv(
+            args.mode,
+            duration_s=args.duration,
+            bpm=args.bpm,
+            card_count=args.cards,
+        )
+    except ValueError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -653,6 +676,29 @@ def build_parser() -> argparse.ArgumentParser:
     council_p.add_argument("--duration", type=float, default=48.0)
     council_p.add_argument("--bpm", type=float, default=120.0)
     council_p.set_defaults(func=_cmd_craft_council)
+
+    font_p = sub.add_parser("font-pairing", help="recommend an optimal Arabic + Latin font pairing from the 20-font vault")
+    font_p.add_argument("brief", help="creative brief, genre, or visual style")
+    font_p.set_defaults(func=_cmd_font_pairing)
+
+    depth_p = sub.add_parser("depth-reel-plan", help="compile 3D Orbit, Behind-the-Person, Shape-Shift, Trial Reels, Song2MV, or Huashu Launch plans")
+    depth_p.add_argument(
+        "--mode",
+        default="orbit_reel_3d",
+        choices=[
+            "orbit_reel_3d",
+            "behind_the_person",
+            "shape_shift_match_cut",
+            "trial_reels_3x",
+            "ranking_list_tier",
+            "song2mv_code_mv",
+            "huashu_launch_film",
+        ],
+    )
+    depth_p.add_argument("--duration", type=float, default=30.0)
+    depth_p.add_argument("--bpm", type=float, default=120.0)
+    depth_p.add_argument("--cards", type=int, default=5)
+    depth_p.set_defaults(func=_cmd_depth_reel_plan)
     return parser
 
 

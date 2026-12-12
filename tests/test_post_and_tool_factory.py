@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR / "scripts"))
+sys.path.insert(0, str(ROOT_DIR / "mcp"))
 
 from arabic_helpers import (  # noqa: E402
     compile_multi_platform_tool_payload,
@@ -21,6 +22,7 @@ from arabic_helpers import (  # noqa: E402
     resolve_slash_macros,
 )
 from cineflow_compiler import compile_cineflow_blueprint  # noqa: E402
+from craft_stdio_server import TOOL_DEFINITIONS as CRAFT_MCP_TOOLS, handle_jsonrpc_message  # noqa: E402
 from ecosystem_audio_hub import (  # noqa: E402
     audit_skill_ecosystem_collisions,
     build_aistudio_workflow,
@@ -67,12 +69,15 @@ from standalone_craft_engines import (  # noqa: E402
     build_speech_ducking_envelope,
     generate_viral_hooks_and_outliers_plan,
     humanize_script_check,
+    plan_depth_composited_reel_or_mv,
     plan_energy_matched_beat_edl,
     run_specialist_craft_council,
+    select_arabic_font_pairing,
 )
 from studio_config import (  # noqa: E402
     AUTONOMOUS_16_PIPELINES,
     ECOSYSTEM_EXTENDED_TOOLS_REGISTRY,
+    EXTERNAL_MCP_SERVERS_ECOSYSTEM,
     FLOWMUSIC_APP_URL,
     GOOGLE_AI_STUDIO_URL,
     HYPERFRAMES_9_OFFICIAL_SKILLS,
@@ -269,7 +274,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
     def test_v8_1_precision_qa_gates_bidi_decision_log_and_omni_1_2_blocks(self) -> None:
         """Verify v8.1.0 BiDi ranges, Omni 1.2 native partitioning, B Studio 21-25 gates, cover/<29MB, and DecisionLog."""
-        self.assertEqual(STUDIO_VERSION, "9.1.0")
+        self.assertEqual(STUDIO_VERSION, "9.2.0")
         self.assertEqual(len(HYPERFRAMES_9_OFFICIAL_SKILLS), 9)
         self.assertEqual(HYPERFRAMES_SKILLS_UPDATE_COMMAND, "npx hyperframes skills update")
         self.assertIn("elevenlabs_v4_dialogue", PROVIDER_REFRESH_2026_10_23)
@@ -375,7 +380,8 @@ class TestCineFlowV8Engines(unittest.TestCase):
         """Verify v9.0.0 Flow Music (flowmusic.app), Google AI Studio (aistudio.google.com),
         routes 15-16, zero-collision 7-plugin orchestration, and all 4 new CLI subcommands."""
         self.assertEqual(len(AUTONOMOUS_16_PIPELINES), 16)
-        self.assertEqual(len(INSTALLED_PLUGIN_ECOSYSTEM_MAP), 7)
+        self.assertEqual(len(INSTALLED_PLUGIN_ECOSYSTEM_MAP), 10)
+        self.assertEqual(len(EXTERNAL_MCP_SERVERS_ECOSYSTEM), 4)
         self.assertIn("flowmusic_app", ECOSYSTEM_EXTENDED_TOOLS_REGISTRY)
         self.assertIn("google_ai_studio", ECOSYSTEM_EXTENDED_TOOLS_REGISTRY)
 
@@ -583,6 +589,113 @@ class TestCineFlowV8Engines(unittest.TestCase):
             with self.assertRaises(SystemExit) as cm_v91:
                 lint_main(cli_args)
             self.assertEqual(cm_v91.exception.code, 0)
+
+    def test_v9_2_depth_reels_font_vault_and_craft_mcp_server(self) -> None:
+        """Verify v9.2.0 20-font Arabic pairing matrix, Depth Reels/Song2MV/Huashu planners,
+        10-plugin ecosystem routing, and zero-dependency CineFlow Craft Stdio MCP server."""
+        # 1. All 5 Arabic 20-Font Vault pairing presets
+        p_bh = select_arabic_font_pairing("ريل تراثي بحريني عن الخيل")
+        self.assertEqual(p_bh["selected_preset"], "national_khaleeji_heritage")
+        self.assertEqual(p_bh["pairing"]["headline_font"], "Tasees")
+
+        p_vox = select_arabic_font_pairing("شرح ورق متحرك بأسلوب الدحيح")
+        self.assertEqual(p_vox["selected_preset"], "paper_collage_and_aldaheeh")
+        self.assertTrue(p_vox["pairing"]["requires_ruqaa_zwj_guard"])
+
+        p_poem = select_arabic_font_pairing("قصيدة شعر مشكولة بالحركات")
+        self.assertEqual(p_poem["selected_preset"], "poetic_majlis_and_calligraphy")
+
+        p_ad = select_arabic_font_pairing("إعلان إطلاق منتج تقني")
+        self.assertEqual(p_ad["selected_preset"], "modern_commercial_launch")
+
+        p_hook = select_arabic_font_pairing("هوك سريع")
+        self.assertEqual(p_hook["selected_preset"], "viral_hook_reel")
+        self.assertEqual(p_hook["pairing"]["headline_font"], "TS Zunburk VF")
+
+        # 2. All 7 Depth Reel / Song2MV / Huashu modes
+        for mode in (
+            "orbit_reel_3d",
+            "behind_the_person",
+            "shape_shift_match_cut",
+            "trial_reels_3x",
+            "ranking_list_tier",
+            "song2mv_code_mv",
+            "huashu_launch_film",
+        ):
+            plan = plan_depth_composited_reel_or_mv(mode, duration_s=30.0, bpm=110.0, card_count=5)
+            self.assertEqual(plan["mode"], mode)
+
+        # 3. 10-Plugin ecosystem router delegates to new plugins & exposes MCP ecosystem
+        routed_v92 = route_to_installed_plugin(
+            "ريل عربي بأسلوب orbit خلف المتحدث مع خطوط تراثية وفيديو كليب song2mv وإطلاق huashu ومشروع capcut"
+        )
+        delegated_names = {item["plugin"] for item in routed_v92["delegated_plugins"]}
+        self.assertIn("arabic-creator-motion", delegated_names)
+        self.assertIn("claude-editing-reels", delegated_names)
+        self.assertIn("openmotion-huashu", delegated_names)
+        self.assertIn("beat-sync-suite", delegated_names)
+        self.assertIn("capcut-drafts", routed_v92["mcp_servers_ecosystem"])
+        self.assertIn("capcut-pro-api", routed_v92["mcp_servers_ecosystem"])
+        self.assertIn("cineflow-craft-mcp", routed_v92["mcp_servers_ecosystem"])
+
+        # 4. Zero-dependency Stdio MCP server (`mcp/craft_stdio_server.py`) JSON-RPC 2.0 protocol
+        self.assertEqual(len(CRAFT_MCP_TOOLS), 11)
+        init_resp = handle_jsonrpc_message(
+            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}}
+        )
+        self.assertIsNotNone(init_resp)
+        assert init_resp is not None
+        self.assertEqual(init_resp["result"]["serverInfo"]["name"], "cineflow-craft-mcp")
+        self.assertEqual(init_resp["result"]["serverInfo"]["version"], "9.2.0")
+
+        self.assertIsNone(handle_jsonrpc_message({"jsonrpc": "2.0", "method": "notifications/initialized"}))
+
+        list_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
+        assert list_resp is not None
+        self.assertEqual(len(list_resp["result"]["tools"]), 11)
+
+        call_font = handle_jsonrpc_message(
+            {
+                "jsonrpc": "2.0",
+                "id": 3,
+                "method": "tools/call",
+                "params": {"name": "cineflow_font_pairing", "arguments": {"brief": "ريل بحريني تراثي"}},
+            }
+        )
+        assert call_font is not None
+        self.assertFalse(call_font["result"]["isError"])
+        self.assertIn("national_khaleeji_heritage", call_font["result"]["content"][0]["text"])
+
+        with tempfile.TemporaryDirectory() as td:
+            cc_call = handle_jsonrpc_message(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 4,
+                    "method": "tools/call",
+                    "params": {
+                        "name": "cineflow_export_capcut_draft",
+                        "arguments": {"package": self.pkg, "output_dir": str(Path(td) / "cc_draft")},
+                    },
+                }
+            )
+            assert cc_call is not None
+            self.assertFalse(cc_call["result"]["isError"])
+            self.assertTrue((Path(td) / "cc_draft" / "draft_content.json").is_file())
+
+        bad_tool = handle_jsonrpc_message(
+            {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "nonexistent_tool", "arguments": {}}}
+        )
+        assert bad_tool is not None
+        self.assertTrue(bad_tool["result"]["isError"])
+
+        # 5. CLI smoke tests for v9.2.0 subcommands
+        for cli_args in (
+            ["font-pairing", "ريل تراثي بحريني"],
+            ["depth-reel-plan", "--mode", "orbit_reel_3d", "--duration", "30", "--bpm", "110"],
+        ):
+            with self.assertRaises(SystemExit) as cm_v92:
+                lint_main(cli_args)
+            self.assertEqual(cm_v92.exception.code, 0)
 
 
 if __name__ == "__main__":

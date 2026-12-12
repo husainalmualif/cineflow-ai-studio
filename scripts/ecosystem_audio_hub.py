@@ -27,6 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from arabic_helpers import auto_vocalize_arabic_for_tts  # noqa: E402
 from studio_config import (  # noqa: E402
     DUAL_LOUDNESS_TARGETS,
+    EXTERNAL_MCP_SERVERS_ECOSYSTEM,
     FLOWMUSIC_APP_URL,
     GOOGLE_AI_STUDIO_URL,
     INSTALLED_PLUGIN_ECOSYSTEM_MAP,
@@ -377,9 +378,13 @@ def route_to_installed_plugin(
             }
         )
 
-    # 1. Beat-sync / velocity montage / AMV
-    if any(k in text for k in ("beat", "bpm", "velocity", "montage", "amv", "إيقاع", "نبض", "مونتاج سريع", "ريل")):
-        _add("beat-sync-suite", ["beat-sync-edit", "beatsync-engine", "audio-ducking"], "Beat-locked editing & audio ducking")
+    # 1. Beat-sync / velocity montage / AMV / Song2MV lyric video / CapCut Reels
+    if any(k in text for k in ("beat", "bpm", "velocity", "montage", "amv", "song2mv", "lyric", "capcut", "كاب كات", "كليب", "كاريوكي", "كلمات أغنية", "إيقاع", "نبض", "مونتاج سريع", "ريل")):
+        _add(
+            "beat-sync-suite",
+            ["beat-sync-edit", "beatsync-engine", "song2mv", "capcut-reels", "ffmpeg-skill", "video-agents-atlas", "audio-ducking"],
+            "Beat-locked editing, Song2MV code-drawn music/lyric videos, CapCut Reels MCP pipeline, local FFmpeg & 890+ effect recipes",
+        )
         _add("vidmoat-editing-craft", ["beat-sync", "speed-ramps", "camera-motion", "seamless-loop"], "Craft standards for ramps & loops")
         _add_native(
             "plan_energy_matched_beat_edl",
@@ -390,6 +395,45 @@ def route_to_installed_plugin(
             "build_speech_ducking_envelope",
             "python scripts/lint_package.py ducking-envelope",
             "references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md",
+        )
+
+    # 1b. Arabic Motion Graphics, Hojas Studio, Arabic Hooks & 20-Font Typography Vault
+    if any(k in text for k in ("عربي", "خط", "خطوط", "موشن", "هوجاس", "hojas", "الدحيح", "ورق متحرك", "رقعة", "نسخ", "ليون", "تأسيس", "زنبرك", "تراث", "بحرين", "خليجي", "arabic")):
+        _add(
+            "arabic-creator-motion",
+            ["arabic-motion-graphics", "hojas-studio", "arabic-typography-fonts", "arabic-hooks-library", "arabic-content-producer", "arabic-culture-guide"],
+            "Arabic RTL code motion, Hojas Studio 4.70 timeline, Arabic hooks & 20-font Arabic Studio Vault",
+        )
+        _add_native(
+            "select_arabic_font_pairing",
+            "python scripts/lint_package.py font-pairing",
+            "references/17-depth-reels-song2mv-huashu-and-arabic-20-font-vault.md",
+        )
+
+    # 1c. Depth-Composited Talking-Head Reels (3D Orbit, Behind-the-Person, Shape-Shift, Trial Reels, Ranking)
+    if any(k in text for k in ("orbit", "خلف المتحدث", "خلف الرأس", "behind", "shape-shift", "trial", "تجربة", "ranking", "تصنيف", "tier", "picture-stack", "tenfold")):
+        _add(
+            "claude-editing-reels",
+            ["orbit-reel", "behind-the-person", "shape-shift", "trial-reels", "ranking-list", "picture-stack", "tenfold-reel-edit"],
+            "3D Orbit cards, Behind-the-Person depth cutout titles, Shape-Shift match cuts & 3x Trial Reels",
+        )
+        _add_native(
+            "plan_depth_composited_reel_or_mv",
+            "python scripts/lint_package.py depth-reel-plan",
+            "references/17-depth-reels-song2mv-huashu-and-arabic-20-font-vault.md",
+        )
+
+    # 1d. Huashu Launch Films, OpenMotion 104 Style Recipes, Animated Charts & Infographics
+    if any(k in text for k in ("launch", "إطلاق", "huashu", "openmotion", "chart", "رسم بياني", "إنفوجرافيك", "infographic", "lower-third", "repo")):
+        _add(
+            "openmotion-huashu",
+            ["huashu-motion", "openmotion-director", "openmotion-template-to-video", "animated-infographic", "chart-animation", "repo-launch-video", "lower-thirds"],
+            "Huashu commercial launch films, OpenMotion 104 recipes & animated charts/infographics",
+        )
+        _add_native(
+            "plan_depth_composited_reel_or_mv",
+            "python scripts/lint_package.py depth-reel-plan --mode huashu_launch_film",
+            "references/17-depth-reels-song2mv-huashu-and-arabic-20-font-vault.md",
         )
 
     # 2. Arabic talking-head, product review, multicam podcast, thumbnails, ink machine explainer
@@ -507,12 +551,17 @@ def route_to_installed_plugin(
         ),
         "renamed_collision_guards": {
             "openmontage-studio:video-edit": "ffmpeg-video-edit (preserves b-studio:video-edit)",
+            "claude-editing-reels:video-edit": "tenfold-reel-edit (preserves b-studio:video-edit)",
+            "claude-editing-reels:split-screen": "claude-split-screen (preserves vidmoat-editing-craft:split-screen)",
+            "arabic-creator-motion:content_studio": "arabic-logo-designer & arabic-podcast-production (clear Arabic namespace)",
+            "openmotion-huashu:104_style_recipes": "stored as recipe-catalog/*/RECIPE.md + recipe_index.json (zero prompt bloat & zero collision with superpowers:brainstorming or gsap-*)",
             "openmontage-studio:motion-graphics": "openmontage-motion-graphics (preserves vidmoat-editing-craft:motion-graphics)",
             "openmontage-studio:hyperframes-*": "openmontage-hyperframes-{core,creative,animation,media} (preserves official hyperframes plugin)",
             "openmontage-studio:audio_and_api": "elevenlabs-{agents,music,sound-effects,speech-to-text}, heygen-text-to-speech, openmontage-{lyria-api,gemini-omni}",
             "standalone:hussaini-production-studio": "exclusive owner of Hussaini/Islamic sacred vocal audio (Latmiya, Nai, Tawashih, Nasheed) on flowmusic.app",
             "cineflow-ai-studio:remotion_refs": "cineflow-ref-remotion-* (prevents colliding with openmontage-studio:remotion-best-practices)",
         },
+        "mcp_servers_ecosystem": EXTERNAL_MCP_SERVERS_ECOSYSTEM,
         "sacred_vocal_handoff": (
             "hussaini-production-studio"
             if any(k in text for k in ("لطمية", "لطميات", "نعي", "رادود", "حسيني", "تواشيح", "ابتهال", "مواليد", "زفة إسلامية", "latmiya", "husayni", "hussaini", "tawashih"))

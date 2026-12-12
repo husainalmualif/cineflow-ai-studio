@@ -2,6 +2,18 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [9.2.0] — 2026-12-12
+### Added & Upgraded (Zero-Dependency CineFlow Craft MCP Server, CapCut & Craft CMS MCP Interoperability, 3D Depth Reels, Song2MV, Huashu Launch Films, 10-Plugin Ecosystem & 20-Font Arabic Studio Vault)
+- **Bundled Zero-Dependency Stdio MCP Server (`mcp/craft_stdio_server.py` — `cineflow-craft-mcp`) & Multi-MCP Ecosystem**:
+  - Added `mcp/craft_stdio_server.py` (100% Python 3.9+ stdlib JSON-RPC 2.0 MCP server) exposing **11 live MCP tools**: `cineflow_route_ecosystem`, `cineflow_plan_beat_edl`, `cineflow_ducking_envelope`, `cineflow_font_pairing`, `cineflow_depth_reel_plan`, `cineflow_flowmusic_prompt`, `cineflow_aistudio_plan`, `cineflow_craft_council`, `cineflow_hooks_and_captions`, `cineflow_export_capcut_draft`, and `cineflow_audit_collisions`.
+  - Documented and integrated zero-collision multi-MCP setup (`EXTERNAL_MCP_SERVERS_ECOSYSTEM` in `scripts/studio_config.py` and `references/17-depth-reels-song2mv-huashu-and-arabic-20-font-vault.md`) pairing `cineflow_export_capcut_draft` directly with **`capcut-drafts`** (`JmsLdrn/capcut-mcp`, 17 local CapCut Desktop draft tools), **`capcut-pro-api`** (`Atx-Guy/capcut-mcp-server`, 11 `VectCutAPI` HTTP tools), and **`craft-cms`** (`stimmtdigital/craft-mcp`, Craft CMS 5.12+ Streamable HTTP publishing/asset tools).
+- **20-Font Arabic Studio Typography Pairing Engine (`select_arabic_font_pairing` & `lint_package.py font-pairing`)**:
+  - Added `ARABIC_20_FONT_PAIRING_MATRIX` and `select_arabic_font_pairing` supporting 5 deterministic Arabic + Latin pairings (`viral_hook_reel` [`TS Zunburk VF` + `Lyon Arabic Display`], `national_khaleeji_heritage` [`Tasees` + `Lyon Arabic Display` + `Arslan Wessam`], `paper_collage_and_aldaheeh` [`Aref Ruqaa` + `Khalid Art` + `Amiri`], `poetic_majlis_and_calligraphy` [`Arslan Wessam` + `Amiri` + `DecoType Naskh Swashes` / `Urdu Typesetting`], and `modern_commercial_launch` [`Khalid Art` + `Lyon Arabic Display` + `Guesswhat`]) with `@font-face` CSS, escaped FFmpeg `fontfile=` paths, and Canvas 2D RTL `wordGap` rules.
+- **Depth-Composited Reels, Song2MV & Huashu Launch Film Planner (`plan_depth_composited_reel_or_mv` & `lint_package.py depth-reel-plan`)**:
+  - Added mathematical staging planners for `orbit_reel_3d` (3D card ring split across `z < 0` behind speaker cutout and `z >= 0` across lower chest band), `behind_the_person`, `shape_shift_match_cut`, `trial_reels_3x` (3 Instagram Trial Reel hook variants), `ranking_list_tier` (`S-to-F`), `song2mv_code_mv` (5-stage lyric/beat code-drawn MV pipeline), and `huashu_launch_film` (anti-slide energy-per-second curve).
+- **10-Plugin Zero-Collision Orchestration (`251` Video/Motion Skills)**:
+  - Expanded `INSTALLED_PLUGIN_ECOSYSTEM_MAP` and `route_to_installed_plugin` across `arabic-creator-motion` (`11`), `claude-editing-reels` (`22`), `openmotion-huashu` (`28` + `104` style recipes), and expanded `beat-sync-suite` (`8` skills including `song2mv`, `capcut-reels`, `ffmpeg-skill`, `video-agents-atlas`).
+
 ## [9.1.0] — 2026-12-12
 ### Added & Upgraded (100% Standalone Editing Craft, Energy-Wave Beat-EDL, Speech-Ducking, Mobile Captions, 22-Hook/Outlier Growth & HyperFrames/3D/Rigging Synthesis)
 - **Native Standalone Craft & Growth Engines (`scripts/standalone_craft_engines.py` — Clean-Room `Apache-2.0`)**:
