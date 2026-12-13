@@ -902,6 +902,7 @@ ARABIC_20_FONT_PAIRING_MATRIX: Dict[str, Dict[str, Any]] = {
         "latin_accent_font": "Guesswhat",
         "latin_accent_file": "Guesswhat-Exceptional.otf",
         "separator_glyph": "·",
+        "dot_ligature_warning": "TS Zunburk VF renders 3 calligraphic dots under final -ين/-تين/-بين (e.g. البراكين); switch headline to Lyon Arabic Display Bold whenever a title word ends in -ين.",
         "use_cases": ("viral 9:16 reels", "behind-the-person titles", "1:1 reel covers", "3s hook punch"),
     },
     "national_khaleeji_heritage": {
@@ -1110,3 +1111,216 @@ def plan_depth_composited_reel_or_mv(
             ],
         }
     return plan
+
+
+_PROP_STATE_CHANGE_PATTERNS: Tuple[str, ...] = (
+    "turn off",
+    "turns off",
+    "switch off",
+    "switches off",
+    "extinguish",
+    "smother",
+    "clicks off",
+    "flame off",
+    "places lid",
+    "place lid",
+    "covers pan",
+    "cover pan",
+    "metal lid",
+    "picks up",
+    "pick up",
+    "catches",
+    "catch ",
+    "grips",
+    "grip ",
+    "pours",
+    "pour ",
+    "يطفئ",
+    "طف النار",
+    "طفي النار",
+    "تطفئ",
+    "يغطي",
+    "غط المقلة",
+    "غطاء",
+    "يمسك",
+    "يلتقط",
+    "يصب",
+)
+
+_WORD_TOKEN_RE = re.compile(r"[\w\u0600-\u06FF]+", re.UNICODE)
+
+
+def _count_spoken_words(text: str) -> int:
+    """Count real spoken Arabic/Latin word tokens (ignoring pure punctuation)."""
+    return len(_WORD_TOKEN_RE.findall(str(text or "")))
+
+
+def audit_generative_shot_feasibility(
+    duration_s: float,
+    dialogue_turns: List[Dict[str, Any]],
+    physical_actions: Optional[List[str]] = None,
+    *,
+    mode: str = "ingredients",
+    max_wps: float = 2.0,
+    max_actions_per_shot: int = 2,
+) -> Dict[str, Any]:
+    """Hard Pre-Flight Shot Feasibility & Prop-Physics Gate (`GATE 1B`).
+
+    Prevents single-shot dialogue cramming, dropped clauses, floating props, unextinguished
+    flames, and post-hoc audio splicing BEFORE spending a single Google Flow credit:
+    1. Enforces `<= max_wps` (`2.0` words/sec default) inside every speaker's `[start_s, end_s]` window.
+    2. Enforces `<= max_actions_per_shot` (`2` physical prop actions/shot default).
+    3. Flags prop hand-grips and emitter state transitions (e.g. turning off a gas flame, gripping
+       and placing a metal lid) unless locked by `0-credit` `Nano Banana 3` Start + End `frames`.
+    4. Emits an explicit Arabic user warning + `Scenebuilder` multi-shot decomposition plan.
+    """
+    if duration_s <= 0:
+        raise ValueError("duration_s must be positive.")
+    norm_mode = str(mode or "ingredients").strip().lower()
+    actions = [str(a).strip() for a in (physical_actions or []) if str(a).strip()]
+
+    turn_reports: List[Dict[str, Any]] = []
+    violations: List[Dict[str, Any]] = []
+    total_words = 0
+    total_min_natural_s = 0.0
+
+    for idx, turn in enumerate(dialogue_turns or [], start=1):
+        speaker = str(turn.get("speaker") or f"Speaker {idx}").strip()
+        text = str(turn.get("text") or "").strip()
+        words = _count_spoken_words(text)
+        start_s = float(turn.get("start_s", 0.0))
+        end_s = float(turn.get("end_s", duration_s))
+        window_s = max(0.5, round(end_s - start_s, 3))
+        wps = round(words / window_s, 2) if words > 0 else 0.0
+        min_natural_s = round((words / max_wps) + (0.4 if words > 0 else 0.0), 2)
+        over_by_s = round(max(0.0, min_natural_s - window_s), 2)
+
+        total_words += words
+        total_min_natural_s += min_natural_s
+
+        turn_ok = wps <= max_wps
+        turn_reports.append(
+            {
+                "turn_index": idx,
+                "speaker": speaker,
+                "word_count": words,
+                "window_s": window_s,
+                "words_per_sec": wps,
+                "max_allowed_wps": max_wps,
+                "min_natural_duration_s": min_natural_s,
+                "over_by_sec": over_by_s,
+                "passed": turn_ok,
+            }
+        )
+        if not turn_ok:
+            violations.append(
+                {
+                    "code": "WPS_SPEAKING_WINDOW_OVERLOAD",
+                    "speaker": speaker,
+                    "message": (
+                        f"{speaker} has {words} words inside a {window_s}s window ({wps} w/s > {max_wps} w/s max); "
+                        f"needs at least {min_natural_s}s (+{over_by_s}s) to avoid dropped lines or tangled speech."
+                    ),
+                }
+            )
+
+    overall_wps = round(total_words / duration_s, 2)
+    if overall_wps > max_wps and not any(v["code"] == "WPS_SPEAKING_WINDOW_OVERLOAD" for v in violations):
+        violations.append(
+            {
+                "code": "SHOT_TOTAL_WPS_OVERLOAD",
+                "message": (
+                    f"Shot packs {total_words} spoken words into {duration_s}s ({overall_wps} w/s > {max_wps} w/s max)."
+                ),
+            }
+        )
+
+    if len(actions) > max_actions_per_shot:
+        violations.append(
+            {
+                "code": "PROP_ACTION_OVERLOAD",
+                "message": (
+                    f"Shot requests {len(actions)} sequential physical actions (> {max_actions_per_shot} max reliable per shot); "
+                    "intermediate hand grips or state changes will be skipped or float."
+                ),
+            }
+        )
+
+    state_change_hits = [
+        act
+        for act in actions
+        if any(pat in act.lower() for pat in _PROP_STATE_CHANGE_PATTERNS)
+    ]
+    requires_frames_lock = bool(state_change_hits) and (norm_mode != "frames" or len(actions) > max_actions_per_shot)
+    if requires_frames_lock:
+        violations.append(
+            {
+                "code": "PROP_PHYSICS_REQUIRES_NANO_BANANA_3_FRAMES",
+                "matched_actions": state_change_hits,
+                "message": (
+                    "Physical prop grip / emitter state transition detected "
+                    f"({', '.join(state_change_hits[:3])}) without an isolated <=2-action `frames` (Start -> End) lock. "
+                    "Generate 0-credit Nano Banana 3 Start & End keyframes first to verify fingers grip the prop and "
+                    "flames/lights change state, then animate via Google Flow `Frames (Start + End)`."
+                ),
+            }
+        )
+
+    recommended_total_s = max(
+        int(math.ceil(duration_s)),
+        int(math.ceil(total_min_natural_s + max(0, len(actions) - 1) * 1.0)),
+    )
+    recommended_shots = max(
+        1 if not violations else 2,
+        int(math.ceil(len(actions) / max(1, max_actions_per_shot))) if actions else 1,
+        int(math.ceil(recommended_total_s / 8.0)) if requires_frames_lock else int(math.ceil(recommended_total_s / 15.0)),
+    )
+
+    is_valid = len(violations) == 0
+    if is_valid:
+        ar_warning = None
+        strategy = "single_shot_ready"
+    elif recommended_total_s <= 15 and len(actions) <= max_actions_per_shot and not requires_frames_lock:
+        strategy = f"extend_single_shot_to_{recommended_total_s}s_with_user_approval"
+        ar_warning = (
+            f"⚠️ تنبيه مسبق قبل التوليد وصرف الرصيد (GATE 1B): النص يحتوي على {total_words} كلمة "
+            f"تحتاج على الأقل {round(total_min_natural_s, 1)} ثانية لإلقاء طبيعي غير مُسرّع أو متشابك، بينما المدة الحالية {duration_s} ثانية فقط. "
+            f"يُنصح بتمديد اللقطة إلى {recommended_total_s} ثانية أو تقليص جملة فرعية بموافقتك قبل بدء التوليد."
+        )
+    else:
+        strategy = f"split_into_{recommended_shots}_scenebuilder_shots_with_nano_banana_3_start_end_frames"
+        ar_warning = (
+            f"⚠️ تنبيه مسبق إلزامي قبل التوليد وصرف الرصيد (GATE 1B): المشهد يجمع {total_words} كلمة حوارية "
+            f"مع {len(actions)} حركات فيزيائية متتابعة داخل {duration_s} ثانية واحدة (الحد الموثوق: <= {max_wps} كلمة/ثانية و<= {max_actions_per_shot} حركتين لكل لقطة). "
+            f"توليد هذا المشهد في لقطة واحدة سيؤدي إلى حذف جمل أو تشابك الكلمات أو عدم إطفاء النار/عدم إمساك الغطاء باليد. "
+            f"الحل الاحترافي الموصى به قبل صرف أي رصيد: تقسيم المشهد في `Scenebuilder` إلى {recommended_shots} لقطات متتالية (إجمالي ~{recommended_total_s} ثانية) "
+            f"مع توليد إطارات بداية ونهاية مجانية (`0 credits`) عبر `Nano Banana 3` لقفل إمساك اليد وإطفاء الشعلة 100% وتثبيت نفس الصوت من تبويب `Voices`."
+        )
+
+    return {
+        "valid": is_valid,
+        "gate": "GATE_1B_PRE_FLIGHT_FEASIBILITY",
+        "verdict": "PASS_READY_TO_GENERATE" if is_valid else "BLOCK_WARN_USER_BEFORE_CREDITS",
+        "must_warn_user_before_credits": not is_valid,
+        "duration_s": duration_s,
+        "mode": norm_mode,
+        "total_words": total_words,
+        "overall_wps": overall_wps,
+        "action_count": len(actions),
+        "state_change_actions": state_change_hits,
+        "turns": turn_reports,
+        "violations": violations,
+        "recommended_strategy": strategy,
+        "recommended_total_duration_s": recommended_total_s,
+        "recommended_scenebuilder_shots": recommended_shots,
+        "arabic_user_warning": ar_warning,
+        "zero_audio_frankenstein_law": (
+            "STRICTLY FORBIDDEN: Never splice speech from a second take or apply atempo speed-warping "
+            "over a visible speaking character's mouth, and never silently omit user dialogue lines."
+        ),
+        "post_gen_forensic_qa_checklist": [
+            "1. Inspect full-resolution (720p/1080p) Start/Mid/End frames (never 320px thumbnails) + verify hand-prop grip & flame/emitter state via Gemini Robotics-ER 2.",
+            "2. Listen to the entire audio track start-to-finish + run Gemini Transcribe 1 word-level dialect & entangled-syllable check.",
+            "3. Run Gemini Decision 1 binary PASS/FAIL rubric check against every user prompt requirement before delivery.",
+        ],
+    }

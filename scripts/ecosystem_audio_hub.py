@@ -48,9 +48,11 @@ VALID_AISTUDIO_MODES = {
     "tts_single",
     "tts_multispeaker",
     "multimodal_video_analysis",
+    "forensic_video_qa",
     "imagen_keyframe",
     "veo_prototype",
     "lyria_sketch",
+    "genie_4_world",
     "script_json_studio",
 }
 
@@ -64,6 +66,8 @@ VALID_GOOGLE_FLOW_MODES = {
 }
 
 VALID_GOOGLE_FLOW_MODELS = {
+    "nano-banana-3",
+    "nano-banana-2.1",
     "nano-banana-pro",
     "nano-banana-2",
     "nano-banana-2-lite",
@@ -292,7 +296,7 @@ def build_aistudio_workflow(
         )
         result.update(
             {
-                "recommended_surface": "Speech / TTS Playground (Gemini Flash TTS / Flash-Lite TTS)",
+                "recommended_surface": "Speech / TTS Playground — Gemini 3.8 Flash TTS (/generate-speech, 40 vocal tags, 2,000+ voices)",
                 "display_text": raw_text,
                 "tts_text": tts_text,
                 "auto_vocalized_tts_text": auto_vocalized,
@@ -305,10 +309,11 @@ def build_aistudio_workflow(
                     else None
                 ),
                 "style_instructions": style_instructions,
+                "supported_inline_vocal_tags": ["<gasp>", "<sigh>", "<chuckle>", "<phew>", "<short pause>", "<whisper>"],
                 "speakers": speaker_map,
                 "steps": [
-                    f"1. Open {GOOGLE_AI_STUDIO_URL} and navigate to the Speech / Generate Speech Playground.",
-                    f"2. Select Gemini Flash TTS and choose {'Multi-speaker' if norm_mode == 'tts_multispeaker' else 'Single-speaker'} mode.",
+                    f"1. Open {GOOGLE_AI_STUDIO_URL}generate-speech and select Gemini 3.8 Flash TTS.",
+                    f"2. Choose {'Multi-speaker (+ Add speech block)' if norm_mode == 'tts_multispeaker' else 'Single-speaker'} mode (note: steer Arabic dialect via Style/Voice Design since dropdown has no Arabic filter chip).",
                     "3. Paste `style_instructions` into the Style / Director prompt field and map `speakers`.",
                     "4. Paste `tts_text` (keep `display_text` separate for clean RTL subtitles) and click Run.",
                     "5. Download the WAV/PCM export and conform to 48kHz stereo at -14.0 LUFS (-1.5 dBTP).",
@@ -319,10 +324,36 @@ def build_aistudio_workflow(
                 ),
             }
         )
+    elif norm_mode == "forensic_video_qa":
+        result.update(
+            {
+                "recommended_surface": "Forensic QA Trinity — Gemini Decision 1 + Gemini Transcribe 1 + Gemini Robotics-ER 2 Preview",
+                "media_input_path": media_input_path or "<attach_rendered_master_mp4>",
+                "forensic_models": {
+                    "physical_prop_and_flame_audit": "gemini-robotics-er-2-preview",
+                    "dialect_and_syllable_entanglement_audit": "gemini-transcribe-1",
+                    "binary_pass_fail_rubric_judge": "gemini-decision-1",
+                },
+                "forensic_rubric_prompt": (
+                    f"Forensically audit the attached video against every requirement in: {raw_text}. "
+                    "1) Verify hand-to-prop finger grip contact (no floating lids/glasses) and emitter state transitions "
+                    "(e.g. gas stove flame 100% extinguished when knob is turned off). "
+                    "2) Transcribe every spoken Arabic word with timestamps, flagging any dropped clauses, MSA drift, "
+                    "or tangled/rushed syllables. "
+                    "3) Return strict JSON {passed: bool, physical_defects: [], audio_dialect_defects: [], fix_plan: str}."
+                ),
+                "steps": [
+                    f"1. Upload `{media_input_path or 'rendered_clip.mp4'}` at full resolution to {GOOGLE_AI_STUDIO_URL}.",
+                    "2. Run `gemini-robotics-er-2-preview` on Start/Mid/End action frames to verify finger grips & prop states.",
+                    "3. Run `gemini-transcribe-1` on the audio track to verify 100% verbatim dialect words & clean pacing.",
+                    "4. Gate final delivery through `gemini-decision-1` (`passed: true` required before shipping).",
+                ],
+            }
+        )
     elif norm_mode == "multimodal_video_analysis":
         result.update(
             {
-                "recommended_surface": "Chat / Multimodal Playground (Gemini 2.5 Pro / Flash)",
+                "recommended_surface": "Chat / Multimodal Playground (Gemini 2.5 Pro / Flash + Gemini Transcribe 1)",
                 "media_input_path": media_input_path or "<attach_raw_video_or_audio_file>",
                 "analysis_prompt": (
                     f"Analyze the attached media for: {raw_text}. "
@@ -338,10 +369,11 @@ def build_aistudio_workflow(
         )
     else:
         surface_map = {
-            "imagen_keyframe": "Media Playground — Imagen / Nano Banana Reference Keyframes",
-            "veo_prototype": "Media Playground — Veo Video Generation Prototype",
-            "lyria_sketch": "Media Playground — Lyria Quick Audio/Music Sketch (use flowmusic.app for full songs)",
-            "script_json_studio": "Structured Output Playground — Gemini 2.5 Pro Script & Blueprint JSON",
+            "imagen_keyframe": "Images Playground — Nano Banana 3 (1K/2K/4K/8K, Background: Transparent RGBA + Acetate layer splitter)",
+            "veo_prototype": "Video Playground — Gemini Omni 1.2 Flash (360p/720p/1080p/4K up to 15s 24fps)",
+            "lyria_sketch": "Music Playground — Lyria 3.5 (/new_music section arranger + Score your video with Lyria)",
+            "genie_4_world": "3D World Playground — Genie 4 real-time interactive 3D world & camera blocking scout",
+            "script_json_studio": "Structured Output Playground — Gemini 2.5 Pro / Gemini Decision 1 Script & Blueprint JSON",
         }
         result.update(
             {
@@ -382,16 +414,21 @@ def build_google_flow_generation_plan(
     sanitized_res = sanitize_flow_video_prompt(str(prompt).strip())
     clean_prompt = sanitized_res["sanitized_prompt"]
     is_image = norm_mode in {"flow-text-to-image", "flow-image-to-image"}
-    effective_model = "nano-banana-pro" if (is_image and not norm_model.startswith("nano-banana")) else norm_model
+    effective_model = "nano-banana-3" if (is_image and not norm_model.startswith("nano-banana")) else norm_model
+    deprecation_warning = (
+        "Nano Banana Pro is marked 'Leaving Dec 22' on flow.google.com; prefer 'nano-banana-3' (0 credits, 1K/2K + RGBA transparency)."
+        if effective_model == "nano-banana-pro"
+        else None
+    )
     clamped_dur = max(3, min(15, int(duration_s)))
     mcp_dur = str(min(10, max(4, ((clamped_dur + 1) // 2) * 2)))
 
     if is_image:
         est_credits = 0
     elif effective_model == "omni-flash":
-        est_credits = clamped_dur * (1 if clamped_dur <= 10 else 2)
+        est_credits = clamped_dur if clamped_dur <= 10 else (10 + (clamped_dur - 10) * 2)
     elif effective_model == "veo-3.1-lite":
-        est_credits = clamped_dur * 2
+        est_credits = 5
     elif effective_model == "veo-3.1-fast":
         est_credits = clamped_dur * 3
     else:
@@ -418,6 +455,9 @@ def build_google_flow_generation_plan(
         "aspect_ratio": aspect_ratio,
         "duration_s": 0 if is_image else clamped_dur,
         "estimated_flow_credits": est_credits,
+        "upscale_720p_from_360p_credits": 0 if is_image else 2,
+        "deprecation_warning": deprecation_warning,
+        "preflight_gate_reminder": "Run `python scripts/lint_package.py shot-feasibility` BEFORE spending credits whenever dialogue or >2 prop actions are present.",
         "sanitized_prompt": clean_prompt,
         "applied_fixes": sanitized_res["applied_fixes"],
         "flow_connector_mcp_call": {
@@ -602,6 +642,58 @@ def route_to_installed_plugin(
             "references/16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md",
         )
 
+    # 7. Short-Film Pre-Flight Direction, Storyboard->Frames Continuity, AI Studio Forensic QA, Explainers & Dubbing
+    if any(
+        k in text
+        for k in (
+            "فيلم",
+            "مشهد",
+            "تمثيل",
+            "شخصيات",
+            "بيكسار",
+            "pixar",
+            "short film",
+            "storyboard",
+            "ستوري بورد",
+            "حوار",
+            "orkas",
+            "showtime",
+            "brief2mp4",
+            "فحص فيديو",
+            "forensic",
+            "aistudio",
+            "ai studio",
+            "دبلجة",
+            "krillin",
+            "عرض عربي",
+            "شرائح",
+            "انيميشن",
+            "كرتون",
+        )
+    ):
+        _add(
+            "cineflow-filmmaker-pack",
+            [
+                "make-the-film",
+                "cinematic-film",
+                "orkas-video-studio",
+                "orkas-video-craft",
+                "brief2mp4",
+                "showtime-studio",
+                "aistudio-media-director",
+                "video-director",
+                "arabic-video-studio",
+                "arabic-html-presentation",
+                "krillinai-cli",
+            ],
+            "Filmmaking pre-flight timing, Start->End Frames continuity, AI Studio forensic QA (Decision 1 / Transcribe 1 / Robotics-ER 2), 82 art forms & dubbing",
+        )
+        _add_native(
+            "audit_generative_shot_feasibility",
+            "python scripts/lint_package.py shot-feasibility",
+            "references/09-google-flow-agent-scenes-and-tools-mastery.md",
+        )
+
     # Default fallback if brief is broad
     if not selected:
         _add("video-ad-editor", ["video-ad-editor", "montage-video"], "Default Arabic vertical video suite")
@@ -676,6 +768,7 @@ def route_to_installed_plugin(
             "openmontage-studio:audio_and_api": "elevenlabs-{agents,music,sound-effects,speech-to-text}, heygen-text-to-speech, openmontage-{lyria-api,gemini-omni}",
             "standalone:hussaini-production-studio": "exclusive owner of Hussaini/Islamic sacred vocal audio (Latmiya, Nai, Tawashih, Nasheed) on flowmusic.app",
             "cineflow-ai-studio:remotion_refs": "cineflow-ref-remotion-* (prevents colliding with openmontage-studio:remotion-best-practices)",
+            "cineflow-filmmaker-pack:disambiguations": "orkas-video-studio vs arabic-video-studio, vox-collage-director (preserves video-agent-skills:vox), skipped duplicate explainer-video & huashu-art-motion",
         },
         "mcp_servers_ecosystem": EXTERNAL_MCP_SERVERS_ECOSYSTEM,
         "sacred_vocal_handoff": (

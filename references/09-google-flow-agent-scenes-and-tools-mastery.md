@@ -241,5 +241,28 @@ Instead of treating Google Flow as an isolated clip generator, use its built-in 
 ### 4.3 Flow `Tools` Ecosystem (`Explore tools` · `Mondo Sónico` · `+ Create tool`)
 - **`Explore tools` (`Community` & `Templates`)**:
   - **`Mondo Sónico`** (*by Ricardo Villavicencio & Sebastián Carvallo*): Built-in professional multi-track sound design studio inside Google Flow featuring **cross-layer fade synchronization for `Ambiance`, `Foley`, and `SFX`**. Use it to layer authentic courtyard rain, footsteps on wet stone, tea pouring, and prayer-bead clicks with frame-accurate crossfades.
-- **`+ Create tool` (Custom Studio Mini-Apps)**:
-  - Allows building a custom tool inside Google Flow (`My Tools`) using natural language instructions — e.g., a **"Gulf Dialect Cinematic Shot Compiler"** that takes `(Character @tag, Scene Action, Dialect Line)` and automatically outputs a clean, lens-number-free, dialect-locked video generation block.
+- ** **`+ Create tool` (Custom Studio Mini-Apps)**:
+  - Allows building a custom tool inside Google Flow (`My Tools`, `0 credits`) using natural language instructions — e.g., a **"Gulf Dialect Cinematic Shot Compiler"** that takes `(Character @tag, Scene Action, Dialect Line)` and automatically outputs a clean, lens-number-free, dialect-locked video generation block. Other verified community/template tools include **`Storyboard Studio`**, **`Character Persona Generator`** (22+ angles), **`Transition Machine`**, **`CaptionCast`**, and **`ThumbnailForge`**.
+
+---
+
+## 5. Live Dec-2026 Verified Tool Map, Pre-Flight Gate (`GATE 1B`), `Nano Banana 3` `Frames` Physics Lock & Zero Audio-Frankenstein Law (`v9.4.0`)
+
+### 5.1 Live Dec-2026 Models & Credit Truths on `https://flow.google.com/`
+1. **Image Models (`0 credits`, `14` Aspect Ratios):**
+   - **`🍌 Nano Banana 3`** is now the flagship (`1K / 2K`, native transparency, `Thinking level: Low / Medium / High`).
+   - **`🍌 Nano Banana Pro` is marked `Leaving Dec 22`** (`Nano Banana 2.1` and `Nano Banana 2 Lite` remain available).
+2. **Video Models & Web Composer Resolutions:**
+   - **`Omni 1.2 Flash`**: Continuous `3s–15s` slider (`1s` steps). The Flow web composer exposes **`360p` and `720p`** (`1080p/4K` native selection lives in Google AI Studio / API).
+   - **62% Credit-Saving Path**: `360p` @ `12s = 14 credits` + **`720p Upscaled = +2 credits`** (`16 credits` total vs `42 credits` direct `720p`!). Direct `720p` @ `15s = 60 credits`.
+   - **`Veo 3.1 - Lite`**: `720p`, `4s / 6s / 8s`, flat **`5 credits`** (`x1`).
+3. **Asset Picker `Voices` (`28` Built-in Gemini Voices) & `Style` (`15` Presets):**
+   - **`Voices` (`28` voices)**: `Charon`, `Orus`, `Alnilam`, `Algenib`, `Schedar`, `Fenrir`, `Puck`, `Leda`, `Sulafat`, `Zephyr`, etc., with `Sample dialogue (0/120)` preview + **`Customize performance`** style box (`Add to prompt`) so voice timbre stays 100% identical across multi-shot `Scenebuilder` cuts.
+   - **`Style` (`15` presets)**: `Golden hour`, `Motion blur`, `Blue hour`, `Nighttime`, `Light patterns`, `Direct flash`, `Backlit`, `Bird's-eye view`, `Extended scene`, `High angle`, `Low angle`, `Dual-tone`, `Close-up`, `Midnight grain`, `Monochrome`.
+   - **`Flow Agent` Side-Panel**: Keep **`Confirm before generating: Always`** enabled and attach persistent character portraits inside **`Memory`** rule cards (`+ Add reference`).
+
+### 5.2 Hard Pre-Flight Gate (`GATE 1B` — `lint_package.py shot-feasibility`)
+Before spending **any** Google Flow credits:
+- **Rule 1 (`<= 2.0` Dialect Words/Sec per Speaking Window):** If a speaker's turn exceeds `2.0` conversational words/sec inside `[start_s, end_s]`, **STOP and warn the user upfront** (never silently omit clauses).
+- **Rule 2 (`<= 2` Physical Prop Actions per Shot + `Nano Banana 3` `Frames: Start -> End` Physics Lock):** Single-shot `Ingredients` prompts with `> 2` sequential prop actions skip finger grips (floating lids) and fail to extinguish persistent emitters (blue gas stove flames). Split into `2–3` chronological `Scenebuilder` shots (`5–8s` each), generate `0-credit` **`Nano Banana 3` Start Frame & End Frame** plates, inspect at full resolution that fingers grip the handle and the flame is 100% dark, and animate via **`Video -> Frames (Start + End)`**.
+- **Rule 3 (`Zero Audio-Frankenstein Law`):** **NEVER** splice external speech from another take or apply `atempo` time-warping over a visible speaking character's mouth. Always verify rendered clips at full resolution (`720p/1080p`, never `320px` thumbnails) and listen start-to-finish before delivery.

@@ -29,6 +29,7 @@ from ecosystem_audio_hub import (  # noqa: E402  # pylint: disable=wrong-import-
 )
 from nle_project_exporters import export_capcut_project  # noqa: E402  # pylint: disable=wrong-import-position
 from standalone_craft_engines import (  # noqa: E402  # pylint: disable=wrong-import-position
+    audit_generative_shot_feasibility,
     audit_mobile_caption_styling,
     build_speech_ducking_envelope,
     generate_viral_hooks_and_outliers_plan,
@@ -44,7 +45,7 @@ PROTOCOL_VERSION = "2024-11-05"
 TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     {
         "name": "cineflow_route_ecosystem",
-        "description": "Route a video/motion brief across all 10 installed plugins (250+ skills), Flow Music, Google AI Studio & CapCut MCP without collisions.",
+        "description": "Route a video/motion brief across all 11 installed plugins (288+ plugin skills, 385 total skills), Flow Music, Google AI Studio & CapCut MCP without collisions.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -159,6 +160,8 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                 "model": {
                     "type": "string",
                     "enum": [
+                        "nano-banana-3",
+                        "nano-banana-2.1",
                         "nano-banana-pro",
                         "nano-banana-2",
                         "nano-banana-2-lite",
@@ -197,7 +200,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_aistudio_plan",
-        "description": "Compile a vocalized Arabic TTS voiceover or multimodal video analysis workflow for https://aistudio.google.com/.",
+        "description": "Compile a Gemini 3.8 Flash TTS voiceover, Forensic Video QA (Decision 1 / Transcribe 1 / Robotics-ER 2), Nano Banana 3 RGBA, or Genie 4 workflow for https://aistudio.google.com/.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -207,15 +210,18 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                         "tts_single",
                         "tts_multispeaker",
                         "multimodal_video_analysis",
+                        "forensic_video_qa",
                         "imagen_keyframe",
                         "veo_prototype",
                         "lyria_sketch",
+                        "genie_4_world",
                         "script_json_studio",
                     ],
                     "default": "tts_single",
                 },
                 "text": {"type": "string"},
                 "dialect": {"type": "string", "default": "Gulf / Bahraini"},
+                "media_input_path": {"type": "string"},
             },
             "required": ["text"],
         },
@@ -282,6 +288,38 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "cineflow_shot_feasibility_gate",
+        "description": "GATE 1B hard pre-flight check BEFORE spending Google Flow credits: flags dialogue >2.0 words/sec overload, >2 physical prop actions/shot, and unanchored hand-grip/flame-off physics requiring 0-credit Nano Banana 3 Start->End Frames.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "duration_s": {"type": "number", "default": 12.0},
+                "dialogue_turns": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "speaker": {"type": "string"},
+                            "text": {"type": "string"},
+                            "start_s": {"type": "number"},
+                            "end_s": {"type": "number"},
+                        },
+                        "required": ["text"],
+                    },
+                },
+                "physical_actions": {"type": "array", "items": {"type": "string"}},
+                "mode": {
+                    "type": "string",
+                    "enum": ["ingredients", "text", "frames", "extend"],
+                    "default": "ingredients",
+                },
+                "max_wps": {"type": "number", "default": 2.0},
+                "max_actions_per_shot": {"type": "integer", "default": 2},
+            },
+            "required": ["duration_s", "dialogue_turns"],
+        },
+    },
 ]
 
 
@@ -341,6 +379,7 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             str(a.get("mode", "tts_single")),
             str(a.get("text", "")),
             dialect=str(a.get("dialect", "Gulf / Bahraini")),
+            media_input_path=a.get("media_input_path"),
         ),
         "cineflow_craft_council": lambda a: run_specialist_craft_council(
             {"duration_s": float(a.get("duration_s", 60.0)), "bpm": float(a.get("bpm", 120.0))},
@@ -359,6 +398,14 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         },
         "cineflow_export_capcut_draft": _handle_capcut_export,
         "cineflow_audit_collisions": lambda a: audit_skill_ecosystem_collisions(a.get("config_root")),
+        "cineflow_shot_feasibility_gate": lambda a: audit_generative_shot_feasibility(
+            float(a.get("duration_s", 12.0)),
+            list(a.get("dialogue_turns") or []),
+            list(a.get("physical_actions") or []),
+            mode=str(a.get("mode", "ingredients")),
+            max_wps=float(a.get("max_wps", 2.0)),
+            max_actions_per_shot=int(a.get("max_actions_per_shot", 2)),
+        ),
     }
     if name not in handlers:
         raise KeyError(f"Unknown MCP tool: {name}")

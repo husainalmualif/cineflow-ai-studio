@@ -63,37 +63,49 @@ VIDEO_LAYOUT_MAX_FOCAL_POINTS_PER_SCENE: int = 1
 
 # Gemini Omni Flash Stateful Interactions API & FastMCP Agent (`omni-skill-agy`)
 # Single Source of Truth for Model IDs and Verification Metadata
-STUDIO_VERSION: str = "9.3.0"
-MODEL_REGISTRY_LAST_VERIFIED: str = "2026-12-12"
+STUDIO_VERSION: str = "9.4.0"
+MODEL_REGISTRY_LAST_VERIFIED: str = "2026-12-13"
 OMNI_FLASH_MODEL_DEFAULT: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_STABLE_MODEL: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_LEGACY_MODEL: str = "gemini-omni-1.1-flash"
 VEO_PRIMARY_MODEL: str = "veo-3.1-quality"
 SEEDANCE_PRIMARY_MODEL: str = "seedance-2.0"
-KEYFRAME_REFERENCE_MODEL: str = "nano-banana-pro"
+KEYFRAME_REFERENCE_MODEL: str = "nano-banana-3"
+KEYFRAME_LEGACY_MODEL_DEPRECATED: str = "nano-banana-pro"  # Leaving Google Flow Dec 22, 2026
 TEXT_REASONING_MODEL: str = "gemini-2.5-pro"
+MAX_DIALECT_WORDS_PER_SECOND_SPEAKING_WINDOW: float = 2.0
+MAX_PROP_ACTIONS_PER_SINGLE_SHOT: int = 2
 
 OMNI_1_2_FLASH_DIRECTOR_SPEC: Dict[str, Any] = {
-    "edition": "Pure Gemini Omni 1.2 Flash Native Edition (google-flow-director v3.0.0)",
+    "edition": "Pure Gemini Omni 1.2 Flash + Nano Banana 3 Live Dec-2026 Edition (google-flow-director v3.4.0)",
     "release_date": "2026-11-05",
+    "last_live_ui_audit": "2026-12-13",
     "source_url": "https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/",
     "target_platform": "https://flow.google.com/",
     "flow_ui_name": "Omni 1.2 Flash",
     "flow_internal_codename": "macaron_cookie",
     "gemini_api_model_id": "gemini-omni-1.2-flash",
     "vertex_ai_model_id": "omni-1-2-flash",
-    "image_and_reference_engine": "Nano Banana Pro",
+    "image_and_reference_engine": "Nano Banana 3 (1K/2K/4K/8K, native RGBA transparent alpha; Nano Banana Pro leaving Dec 22)",
+    "flow_web_resolutions": ("360p", "720p"),
+    "aistudio_api_resolutions": ("360p", "720p", "1080p", "4K"),
+    "flow_builtin_voices_count": 28,
+    "flow_style_presets_count": 15,
     "pricing_720p_usd_per_sec": 0.07,
     "price_reduction_vs_1_1": "30% lower than Gemini Omni 1.1 ($0.07/s for 720p video)",
     "native_duration_range_s": (3, 15),
-    "first_last_and_extend_range_s": (3, 10),
+    "first_last_and_extend_range_s": (3, 15),
     "flow_credits": {
         "360p_per_sec_3_to_10s": 1,
         "360p_per_sec_11_to_15s": 2,
+        "360p_12s_exact_credits": 14,
         "720p_per_sec_3_to_10s": 3,
         "720p_per_sec_11_to_15s": 6,
+        "720p_12s_direct_credits": 42,
+        "720p_15s_direct_credits": 60,
+        "veo_3_1_lite_flat_credits_4_6_8s": 5,
         "conversational_edit_credits": 0,
-        "upscale_720p_from_360p_credits": 0,
+        "upscale_720p_from_360p_credits": 2,
         "upscale_1080p_credits": 0,
         "upscale_4k_credits": 50,
     },
@@ -158,8 +170,8 @@ ECOSYSTEM_22_TOOLS_REGISTRY: Dict[str, Dict[str, Any]] = {
     "google_veo": {"category": "generative_video", "name": "Google Veo 3.1", "automation": "Lite/Fast (4/6/8s), Quality (8s), Extend (+8s Lite)"},
     "google_flow": {
         "category": "generative_video",
-        "name": "Google Flow (Gemini Omni 1.2 Flash + Nano Banana Pro)",
-        "automation": "Omni 1.2 Flash (3-15s 1s steps, 360p/720p draft -> conversational edit -> 1080p/4K upscale, multi-speaker 1s voice cues, 3s motion + front/back refs)",
+        "name": "Google Flow (Gemini Omni 1.2 Flash + Nano Banana 3)",
+        "automation": "Nano Banana 3 (0-credit 2K Start/End Frames) + Omni 1.2 Flash (3-15s 1s steps, 360p draft + 2-credit 720p upscale, 28 Voices, 15 Styles, Scenebuilder & Flow Agent)",
     },
     "runway": {"category": "generative_video", "name": "Runway Gen-4", "automation": "Affirmative motion prompt + Act-One facial performance transfer"},
     "kling_ai": {"category": "generative_video", "name": "Kling AI 2.1/3.0", "automation": "Elements (up to 4 cutouts) + 6-axis Camera Control + Motion Brush"},
@@ -794,7 +806,7 @@ ECOSYSTEM_EXTENDED_TOOLS_REGISTRY["flowmusic_app"] = {
 ECOSYSTEM_EXTENDED_TOOLS_REGISTRY["google_ai_studio"] = {
     "category": "voice_and_multimodal",
     "name": "Google AI Studio (aistudio.google.com)",
-    "automation": "Gemini Flash TTS single/multi-speaker Arabic voiceover, multimodal video/audio analysis, Imagen/Veo/Lyria & JSON studio",
+    "automation": "Gemini 3.8 Flash TTS (40 vocal tags, 2000+ voices), Nano Banana 3 (RGBA transparent), Omni 1.2 Flash (up to 4K), Lyria 3.5, Genie 4, Decision 1 / Transcribe 1 / Robotics-ER 2 forensic video QA",
 }
 
 ARABIC_STUDIO_FONT_VAULT_DIR: str = (Path.home() / ".gemini" / "config" / "fonts" / "arabic-studio").as_posix()
@@ -810,7 +822,7 @@ EXTERNAL_MCP_SERVERS_ECOSYSTEM: Dict[str, Dict[str, str]] = {
         "repo": "https://github.com/husainalmualif/cineflow-ai-studio",
         "transport": "stdio",
         "entrypoint": "mcp/craft_stdio_server.py",
-        "role": "Zero-dependency Python stdlib MCP server exposing 12 CineFlow Editing Craft, Beat-EDL, 20-Font Vault, Depth Reels, Google Flow, Flow Music, AI Studio & CapCut Draft tools",
+        "role": "Zero-dependency Python stdlib MCP server exposing 13 CineFlow Pre-Flight Shot Feasibility, Editing Craft, Beat-EDL, 20-Font Vault, Depth Reels, Google Flow, Flow Music, AI Studio & CapCut Draft tools",
     },
     "capcut-drafts": {
         "repo": "https://github.com/JmsLdrn/capcut-mcp",
@@ -934,6 +946,24 @@ INSTALLED_PLUGIN_ECOSYSTEM_MAP: Dict[str, Dict[str, Any]] = {
             "openmontage-hyperframes-animation",
             "openmontage-lyria-api",
             "openmontage-gemini-omni",
+        ),
+    },
+    "cineflow-filmmaker-pack": {
+        "display_name": "CineFlow Filmmaker, Short-Film Pre-Flight, AI Studio Forensic QA & Explainer Director Pack",
+        "skill_count": 38,
+        "core_skills": (
+            "make-the-film",
+            "cinematic-film",
+            "orkas-video-studio",
+            "orkas-video-craft",
+            "brief2mp4",
+            "showtime-studio",
+            "aistudio-media-director",
+            "video-director",
+            "vox-collage-director",
+            "arabic-video-studio",
+            "arabic-html-presentation",
+            "krillinai-cli",
         ),
     },
 }

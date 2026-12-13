@@ -55,6 +55,7 @@ from post_production_engine import (  # noqa: E402
     validate_cover_thumbnail_and_delivery_size,
 )
 from standalone_craft_engines import (  # noqa: E402
+    audit_generative_shot_feasibility,
     audit_mobile_caption_styling,
     build_speech_ducking_envelope,
     generate_viral_hooks_and_outliers_plan,
@@ -548,6 +549,43 @@ def _cmd_depth_reel_plan(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_shot_feasibility(args: argparse.Namespace) -> int:
+    if args.spec:
+        spec = _load_json(args.spec)
+        duration_s = float(spec.get("duration_s", args.duration))
+        turns = list(spec.get("dialogue_turns") or [])
+        actions = list(spec.get("physical_actions") or [])
+        mode = str(spec.get("mode", args.mode))
+    else:
+        duration_s = float(args.duration)
+        win_start, win_end = 0.0, duration_s
+        if args.window:
+            parts = [float(x.strip()) for x in str(args.window).split("-") if x.strip()]
+            if len(parts) == 2:
+                win_start, win_end = parts[0], parts[1]
+        turns = (
+            [{"speaker": "Speaker", "text": args.dialogue, "start_s": win_start, "end_s": win_end}]
+            if args.dialogue
+            else []
+        )
+        actions = list(args.actions or [])
+        mode = str(args.mode)
+    try:
+        res = audit_generative_shot_feasibility(
+            duration_s,
+            turns,
+            actions,
+            mode=mode,
+            max_wps=args.max_wps,
+            max_actions_per_shot=args.max_actions,
+        )
+    except ValueError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res["valid"] else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -623,8 +661,21 @@ def build_parser() -> argparse.ArgumentParser:
     flowmusic_p.add_argument("--no-voiceover", action="store_true")
     flowmusic_p.set_defaults(func=_cmd_flowmusic_prompt)
 
-    aistudio_p = sub.add_parser("aistudio-plan", help="compile a Google AI Studio (aistudio.google.com) TTS or multimodal workflow")
-    aistudio_p.add_argument("mode", choices=["tts_single", "tts_multispeaker", "multimodal_video_analysis", "imagen_keyframe", "veo_prototype", "lyria_sketch", "script_json_studio"])
+    aistudio_p = sub.add_parser("aistudio-plan", help="compile a Google AI Studio (aistudio.google.com) TTS, Forensic QA, or multimodal workflow")
+    aistudio_p.add_argument(
+        "mode",
+        choices=[
+            "tts_single",
+            "tts_multispeaker",
+            "multimodal_video_analysis",
+            "forensic_video_qa",
+            "imagen_keyframe",
+            "veo_prototype",
+            "lyria_sketch",
+            "genie_4_world",
+            "script_json_studio",
+        ],
+    )
     aistudio_p.add_argument("text", help="spoken script or media prompt")
     aistudio_p.add_argument("--lang", default="ar")
     aistudio_p.add_argument("--dialect", default="Gulf / Bahraini")
@@ -656,7 +707,17 @@ def build_parser() -> argparse.ArgumentParser:
     gflow_p.add_argument(
         "--model",
         default="omni-flash",
-        choices=["nano-banana-pro", "nano-banana-2", "nano-banana-2-lite", "omni-flash", "veo-3.1-lite", "veo-3.1-fast", "veo-3.1-quality"],
+        choices=[
+            "nano-banana-3",
+            "nano-banana-2.1",
+            "nano-banana-pro",
+            "nano-banana-2",
+            "nano-banana-2-lite",
+            "omni-flash",
+            "veo-3.1-lite",
+            "veo-3.1-fast",
+            "veo-3.1-quality",
+        ],
     )
     gflow_p.add_argument("--aspect-ratio", default="9:16", choices=["9:16", "16:9", "1:1", "4:5", "3:4", "4:3"])
     gflow_p.add_argument("--duration", type=int, default=5)
@@ -743,6 +804,20 @@ def build_parser() -> argparse.ArgumentParser:
     depth_p.add_argument("--bpm", type=float, default=120.0)
     depth_p.add_argument("--cards", type=int, default=5)
     depth_p.set_defaults(func=_cmd_depth_reel_plan)
+
+    feas_p = sub.add_parser(
+        "shot-feasibility",
+        help="GATE 1B hard pre-flight check for dialogue WPS overload & prop-physics Start->End Frames requirement BEFORE spending Flow credits",
+    )
+    feas_p.add_argument("--spec", default=None, help="optional JSON file with {duration_s, mode, dialogue_turns, physical_actions}")
+    feas_p.add_argument("--duration", type=float, default=12.0, help="shot duration in seconds (default: 12)")
+    feas_p.add_argument("--dialogue", default="", help="spoken dialogue line for quick CLI check")
+    feas_p.add_argument("--window", default=None, help="speaking window 'start-end' in seconds, e.g. '2.0-9.5'")
+    feas_p.add_argument("--actions", nargs="*", default=None, help="list of physical prop actions in this shot")
+    feas_p.add_argument("--mode", default="ingredients", choices=["ingredients", "text", "frames", "extend"])
+    feas_p.add_argument("--max-wps", type=float, default=2.0)
+    feas_p.add_argument("--max-actions", type=int, default=2)
+    feas_p.set_defaults(func=_cmd_shot_feasibility)
     return parser
 
 

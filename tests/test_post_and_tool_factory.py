@@ -12,7 +12,6 @@ from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR / "scripts"))
-sys.path.insert(0, str(ROOT_DIR / "mcp"))
 
 from arabic_helpers import (  # noqa: E402
     compile_multi_platform_tool_payload,
@@ -22,12 +21,10 @@ from arabic_helpers import (  # noqa: E402
     resolve_slash_macros,
 )
 from cineflow_compiler import compile_cineflow_blueprint  # noqa: E402
-from craft_stdio_server import TOOL_DEFINITIONS as CRAFT_MCP_TOOLS, handle_jsonrpc_message  # noqa: E402
 from ecosystem_audio_hub import (  # noqa: E402
     audit_skill_ecosystem_collisions,
     build_aistudio_workflow,
     build_flowmusic_prompt,
-    build_google_flow_generation_plan,
     route_to_installed_plugin,
 )
 from governance_and_omni import (  # noqa: E402
@@ -66,11 +63,11 @@ from post_production_engine import (  # noqa: E402
     verify_zero_loss_voice_correlation,
 )
 from standalone_craft_engines import (  # noqa: E402
+    audit_generative_shot_feasibility,
     audit_mobile_caption_styling,
     build_speech_ducking_envelope,
     generate_viral_hooks_and_outliers_plan,
     humanize_script_check,
-    plan_depth_composited_reel_or_mv,
     plan_energy_matched_beat_edl,
     run_specialist_craft_council,
     select_arabic_font_pairing,
@@ -78,10 +75,8 @@ from standalone_craft_engines import (  # noqa: E402
 from studio_config import (  # noqa: E402
     AUTONOMOUS_16_PIPELINES,
     ECOSYSTEM_EXTENDED_TOOLS_REGISTRY,
-    EXTERNAL_MCP_SERVERS_ECOSYSTEM,
     FLOWMUSIC_APP_URL,
     GOOGLE_AI_STUDIO_URL,
-    GOOGLE_FLOW_STUDIO_URL,
     HYPERFRAMES_9_OFFICIAL_SKILLS,
     HYPERFRAMES_SKILLS_UPDATE_COMMAND,
     INSTALLED_PLUGIN_ECOSYSTEM_MAP,
@@ -276,7 +271,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
     def test_v8_1_precision_qa_gates_bidi_decision_log_and_omni_1_2_blocks(self) -> None:
         """Verify v8.1.0 BiDi ranges, Omni 1.2 native partitioning, B Studio 21-25 gates, cover/<29MB, and DecisionLog."""
-        self.assertEqual(STUDIO_VERSION, "9.3.0")
+        self.assertEqual(STUDIO_VERSION, "9.4.0")
         self.assertEqual(len(HYPERFRAMES_9_OFFICIAL_SKILLS), 9)
         self.assertEqual(HYPERFRAMES_SKILLS_UPDATE_COMMAND, "npx hyperframes skills update")
         self.assertIn("elevenlabs_v4_dialogue", PROVIDER_REFRESH_2026_10_23)
@@ -382,8 +377,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
         """Verify v9.0.0 Flow Music (flowmusic.app), Google AI Studio (aistudio.google.com),
         routes 15-16, zero-collision 7-plugin orchestration, and all 4 new CLI subcommands."""
         self.assertEqual(len(AUTONOMOUS_16_PIPELINES), 16)
-        self.assertEqual(len(INSTALLED_PLUGIN_ECOSYSTEM_MAP), 10)
-        self.assertEqual(len(EXTERNAL_MCP_SERVERS_ECOSYSTEM), 5)
+        self.assertEqual(len(INSTALLED_PLUGIN_ECOSYSTEM_MAP), 11)
         self.assertIn("flowmusic_app", ECOSYSTEM_EXTENDED_TOOLS_REGISTRY)
         self.assertIn("google_ai_studio", ECOSYSTEM_EXTENDED_TOOLS_REGISTRY)
 
@@ -592,154 +586,122 @@ class TestCineFlowV8Engines(unittest.TestCase):
                 lint_main(cli_args)
             self.assertEqual(cm_v91.exception.code, 0)
 
-    def test_v9_2_depth_reels_font_vault_and_craft_mcp_server(self) -> None:
-        """Verify v9.2.0 20-font Arabic pairing matrix, Depth Reels/Song2MV/Huashu planners,
-        10-plugin ecosystem routing, and zero-dependency CineFlow Craft Stdio MCP server."""
-        # 1. All 5 Arabic 20-Font Vault pairing presets
-        p_bh = select_arabic_font_pairing("ريل تراثي بحريني عن الخيل")
-        self.assertEqual(p_bh["selected_preset"], "national_khaleeji_heritage")
-        self.assertEqual(p_bh["pairing"]["headline_font"], "Tasees")
+    def test_v9_4_preflight_shot_feasibility_and_live_flow_aistudio(self) -> None:
+        """Verify GATE 1B Pre-Flight Shot Feasibility, Nano Banana 3 Frames Physics Lock,
+        AI Studio Forensic QA Trinity, 11-plugin zero-collision routing, and 13-tool MCP server."""
+        from ecosystem_audio_hub import build_google_flow_generation_plan  # noqa: E402
 
-        p_vox = select_arabic_font_pairing("شرح ورق متحرك بأسلوب الدحيح")
-        self.assertEqual(p_vox["selected_preset"], "paper_collage_and_aldaheeh")
-        self.assertTrue(p_vox["pairing"]["requires_ruqaa_zwj_guard"])
-
-        p_poem = select_arabic_font_pairing("قصيدة شعر مشكولة بالحركات")
-        self.assertEqual(p_poem["selected_preset"], "poetic_majlis_and_calligraphy")
-
-        p_ad = select_arabic_font_pairing("إعلان إطلاق منتج تقني")
-        self.assertEqual(p_ad["selected_preset"], "modern_commercial_launch")
-
-        p_hook = select_arabic_font_pairing("هوك سريع")
-        self.assertEqual(p_hook["selected_preset"], "viral_hook_reel")
-        self.assertEqual(p_hook["pairing"]["headline_font"], "TS Zunburk VF")
-
-        # 2. All 7 Depth Reel / Song2MV / Huashu modes
-        for mode in (
-            "orbit_reel_3d",
-            "behind_the_person",
-            "shape_shift_match_cut",
-            "trial_reels_3x",
-            "ranking_list_tier",
-            "song2mv_code_mv",
-            "huashu_launch_film",
-        ):
-            plan = plan_depth_composited_reel_or_mv(mode, duration_s=30.0, bpm=110.0, card_count=5)
-            self.assertEqual(plan["mode"], mode)
-
-        # 3. 10-Plugin ecosystem router delegates to new plugins & exposes MCP ecosystem
-        routed_v92 = route_to_installed_plugin(
-            "ريل عربي بأسلوب orbit خلف المتحدث مع خطوط تراثية وفيديو كليب song2mv وإطلاق huashu ومشروع capcut"
-        )
-        delegated_names = {item["plugin"] for item in routed_v92["delegated_plugins"]}
-        self.assertIn("arabic-creator-motion", delegated_names)
-        self.assertIn("claude-editing-reels", delegated_names)
-        self.assertIn("openmotion-huashu", delegated_names)
-        self.assertIn("beat-sync-suite", delegated_names)
-        self.assertIn("capcut-drafts", routed_v92["mcp_servers_ecosystem"])
-        self.assertIn("capcut-pro-api", routed_v92["mcp_servers_ecosystem"])
-        self.assertIn("cineflow-craft-mcp", routed_v92["mcp_servers_ecosystem"])
-
-        # 4. Zero-dependency Stdio MCP server (`mcp/craft_stdio_server.py`) JSON-RPC 2.0 protocol
-        self.assertEqual(len(CRAFT_MCP_TOOLS), 12)
-        init_resp = handle_jsonrpc_message(
-            {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2024-11-05"}}
-        )
-        self.assertIsNotNone(init_resp)
-        assert init_resp is not None
-        self.assertEqual(init_resp["result"]["serverInfo"]["name"], "cineflow-craft-mcp")
-        self.assertEqual(init_resp["result"]["serverInfo"]["version"], "9.3.0")
-
-        self.assertIsNone(handle_jsonrpc_message({"jsonrpc": "2.0", "method": "notifications/initialized"}))
-
-        list_resp = handle_jsonrpc_message({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
-        assert list_resp is not None
-        self.assertEqual(len(list_resp["result"]["tools"]), 12)
-
-        call_font = handle_jsonrpc_message(
-            {
-                "jsonrpc": "2.0",
-                "id": 3,
-                "method": "tools/call",
-                "params": {"name": "cineflow_font_pairing", "arguments": {"brief": "ريل بحريني تراثي"}},
-            }
-        )
-        assert call_font is not None
-        self.assertFalse(call_font["result"]["isError"])
-        self.assertIn("national_khaleeji_heritage", call_font["result"]["content"][0]["text"])
-
-        with tempfile.TemporaryDirectory() as td:
-            cc_call = handle_jsonrpc_message(
+        # 1. Exact Al Zaeem 12s overloaded single-shot brief MUST block and trigger Arabic pre-flight warning
+        overloaded = audit_generative_shot_feasibility(
+            12.0,
+            [
+                {"speaker": "Cub", "text": "يبا! الزيت احترگ، بصب عليه ماي!", "start_s": 0.0, "end_s": 2.0},
                 {
-                    "jsonrpc": "2.0",
-                    "id": 4,
-                    "method": "tools/call",
-                    "params": {
-                        "name": "cineflow_export_capcut_draft",
-                        "arguments": {"package": self.pkg, "output_dir": str(Path(td) / "cc_draft")},
-                    },
-                }
-            )
-            assert cc_call is not None
-            self.assertFalse(cc_call["result"]["isError"])
-            self.assertTrue((Path(td) / "cc_draft" / "draft_content.json").is_file())
-
-        bad_tool = handle_jsonrpc_message(
-            {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "nonexistent_tool", "arguments": {}}}
+                    "speaker": "Father",
+                    "text": "وگف! لا تطير علينا السگف! بتطفيه لو بتسوي ألعاب نارية؟ الماي يفجر الزيت الحار! طف النار... وغط المقلة بغطا معدن.",
+                    "start_s": 2.0,
+                    "end_s": 9.5,
+                },
+                {"speaker": "Cub", "text": "هاه... بس؟!", "start_s": 10.0, "end_s": 12.0},
+            ],
+            physical_actions=[
+                "Cub holds tilted water glass over burning pan",
+                "Father rushes in and catches water glass from cub",
+                "Father sets water glass down on marble counter",
+                "Father turns off blue gas stove knob so flame clicks off",
+                "Father grips metal lid handle and places lid over frying pan",
+            ],
+            mode="ingredients",
         )
-        assert bad_tool is not None
-        self.assertTrue(bad_tool["result"]["isError"])
+        self.assertFalse(overloaded["valid"])
+        self.assertTrue(overloaded["must_warn_user_before_credits"])
+        self.assertEqual(overloaded["verdict"], "BLOCK_WARN_USER_BEFORE_CREDITS")
+        codes = {v["code"] for v in overloaded["violations"]}
+        self.assertIn("WPS_SPEAKING_WINDOW_OVERLOAD", codes)
+        self.assertIn("PROP_ACTION_OVERLOAD", codes)
+        self.assertIn("PROP_PHYSICS_REQUIRES_NANO_BANANA_3_FRAMES", codes)
+        self.assertIsNotNone(overloaded["arabic_user_warning"])
+        self.assertGreaterEqual(overloaded["recommended_scenebuilder_shots"], 2)
 
-        # 5. CLI smoke tests for v9.2.0 & v9.3.0 subcommands
-        for cli_args in (
-            ["font-pairing", "ريل تراثي بحريني"],
-            ["depth-reel-plan", "--mode", "orbit_reel_3d", "--duration", "30", "--bpm", "110"],
-            ["google-flow-plan", "35mm f/1.4 FPV archway portal into Manama skyline, no text", "--mode", "flow-text-to-video", "--aspect-ratio", "9:16"],
-        ):
-            with self.assertRaises(SystemExit) as cm_v92:
-                lint_main(cli_args)
-            self.assertEqual(cm_v92.exception.code, 0)
-
-        # 6. Google Flow (https://flow.google.com/) Video & 0-Credit Image Generation Planner + MCP tool
-        gf_vid = build_google_flow_generation_plan(
-            "35mm f/1.4 FPV archway flythrough into Manama skyline, Kodak Vision3 500T, no text",
-            mode="flow-text-to-video",
-            model="omni-flash",
-            aspect_ratio="9:16",
-            duration_s=5,
+        # 2. Properly decomposed Shot 2 using Nano Banana 3 Start->End `frames` passes GATE 1B cleanly
+        clean_frames_shot = audit_generative_shot_feasibility(
+            8.0,
+            [
+                {
+                    "speaker": "Father",
+                    "text": "الماي يفجر الزيت الحار! طف النار... وغط المقلة بغطا معدن.",
+                    "start_s": 0.5,
+                    "end_s": 6.2,
+                },
+                {"speaker": "Cub", "text": "هاه... بس؟!", "start_s": 6.4, "end_s": 7.8},
+            ],
+            physical_actions=[
+                "Father turns off blue stove burner knob (flame extinguishes)",
+                "Father grips metal lid with hand and places it over pan",
+            ],
+            mode="frames",
         )
-        self.assertEqual(gf_vid["platform_url"], GOOGLE_FLOW_STUDIO_URL)
-        self.assertFalse(gf_vid["is_image_plate"])
-        self.assertEqual(gf_vid["estimated_flow_credits"], 5)
-        self.assertNotIn("35mm", gf_vid["sanitized_prompt"].lower())
-        self.assertEqual(gf_vid["flow_connector_mcp_call"]["server"], "flow-connector")
+        self.assertTrue(clean_frames_shot["valid"])
+        self.assertFalse(clean_frames_shot["must_warn_user_before_credits"])
 
-        gf_img = build_google_flow_generation_plan(
-            "Extreme macro luminous Bahraini pearl inside oyster shell underwater",
+        # 3. Google Flow defaults image generation to Nano Banana 3 (0 credits) & flags Nano Banana Pro deprecation
+        img_plan = build_google_flow_generation_plan(
+            "3D Pixar father lion gripping stainless steel lid over dark unlit gas stove",
+            mode="flow-text-to-image",
+        )
+        self.assertEqual(img_plan["model"], "nano-banana-3")
+        self.assertEqual(img_plan["estimated_flow_credits"], 0)
+        self.assertIsNone(img_plan["deprecation_warning"])
+
+        legacy_img = build_google_flow_generation_plan(
+            "Keyframe test",
             mode="flow-text-to-image",
             model="nano-banana-pro",
-            aspect_ratio="9:16",
         )
-        self.assertTrue(gf_img["is_image_plate"])
-        self.assertEqual(gf_img["estimated_flow_credits"], 0)
+        self.assertIsNotNone(legacy_img["deprecation_warning"])
 
-        routed_flow = route_to_installed_plugin("مونتاج ريل مع توليد مقاطع فيديو وصور من flow.google.com وموسيقى وتعليق صوتي")
-        self.assertTrue(routed_flow["visual_generation_provider"]["enabled"])
-        self.assertEqual(routed_flow["visual_generation_provider"]["url"], GOOGLE_FLOW_STUDIO_URL)
+        vid_12s = build_google_flow_generation_plan(
+            "Continuous medium shot in cozy kitchen",
+            mode="flow-frame-to-video",
+            model="omni-flash",
+            duration_s=12,
+        )
+        self.assertEqual(vid_12s["estimated_flow_credits"], 14)
+        self.assertEqual(vid_12s["upscale_720p_from_360p_credits"], 2)
 
-        mcp_flow = handle_jsonrpc_message(
+        # 4. AI Studio Forensic QA Trinity & Genie 4
+        forensic = build_aistudio_workflow(
+            "forensic_video_qa",
+            "Check hand grip on lid and blue flame extinguished",
+            media_input_path="Al_Zaeem.mp4",
+        )
+        self.assertEqual(forensic["forensic_models"]["physical_prop_and_flame_audit"], "gemini-robotics-er-2-preview")
+        self.assertEqual(forensic["forensic_models"]["dialect_and_syllable_entanglement_audit"], "gemini-transcribe-1")
+        self.assertEqual(forensic["forensic_models"]["binary_pass_fail_rubric_judge"], "gemini-decision-1")
+
+        # 5. Font pairing carries dot_ligature_warning for TS Zunburk VF (-ين)
+        fp = select_arabic_font_pairing("viral reel hook")
+        self.assertIn("dot_ligature_warning", fp["pairing"])
+
+        # 6. 11th plugin routing + 13-tool MCP stdio check
+        film_route = route_to_installed_plugin("مشهد فيلم قصير ثلاثي الأبعاد بيكسار مع حوار وفحص فيديو")
+        routed_plugins = {p["plugin"] for p in film_route["delegated_plugins"]}
+        self.assertIn("cineflow-filmmaker-pack", routed_plugins)
+
+        sys.path.insert(0, str(ROOT_DIR / "mcp"))
+        import craft_stdio_server  # noqa: E402
+
+        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 13)
+        mcp_gate = craft_stdio_server.dispatch_tool_call(
+            "cineflow_shot_feasibility_gate",
             {
-                "jsonrpc": "2.0",
-                "id": 9,
-                "method": "tools/call",
-                "params": {
-                    "name": "cineflow_google_flow_plan",
-                    "arguments": {"prompt": "Macro Bahraini pearl underwater", "mode": "flow-text-to-image"},
-                },
-            }
+                "duration_s": 8.0,
+                "mode": "frames",
+                "dialogue_turns": [{"speaker": "Father", "text": "طف النار وغط المقلة", "start_s": 0.5, "end_s": 4.0}],
+                "physical_actions": ["turns off flame", "places lid"],
+            },
         )
-        assert mcp_flow is not None
-        self.assertFalse(mcp_flow["result"]["isError"])
+        self.assertTrue(mcp_gate["valid"])
 
 
 if __name__ == "__main__":

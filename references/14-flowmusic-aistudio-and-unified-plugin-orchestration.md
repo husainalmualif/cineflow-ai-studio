@@ -1,9 +1,9 @@
-# الدليل الموحد: توليد الموسيقى والأغاني (`Flow Music`)، أدوات `Google AI Studio`، وتنسيق حزم المهارات بلا تضارب (`v9.0.0`)
+# الدليل الموحد: توليد الموسيقى والأغاني (`Flow Music`)، الترسانة الكاملة لـ `Google AI Studio` وفحص الجودة الجنائي (`Forensic QA`)، وتنسيق حزم المهارات الـ 11 بلا تضارب (`v9.4.0`)
 
-يمثّل هذا المرجع الدستور التنفيذي للإصدار **`v9.0.0`** من **CineFlow AI Studio** بصفته **المنسّق الأعلى (Master Showrunner & Zero-Collision Orchestrator)** الذي يدمج:
+يمثّل هذا المرجع الدستور التنفيذي للإصدار **`v9.4.0`** من **CineFlow AI Studio** بصفته **المنسّق الأعلى (Master Showrunner & Zero-Collision Orchestrator)** الذي يدمج:
 1. توليد الموسيقى والأغاني المخصصة عبر **[Flow Music](https://www.flowmusic.app/)** عند الحاجة إلى خلفية موسيقية أو أغنية أصلية.
-2. توليد التعليق الصوتي (`TTS`) المتقدم وتحليل الفيديو/الصوت والنماذج الأولية عبر **[Google AI Studio](https://aistudio.google.com/)**.
-3. التفويض الذكي إلى **الإضافات الـ 7 المثبتة (`186` مهارة فريدة)** بدون نسخ أو تكرار أي مهارة (قانون منع التضارب الصارم).
+2. الترسانة الحية الكاملة لـ **[Google AI Studio](https://aistudio.google.com/)** (`Gemini 3.8 Flash TTS` مع 40 وسم أداء صوتي، `Nano Banana 3` بخلفية شفافة `RGBA`، `Gemini Omni 1.2 Flash` حتى `4K`، `Lyria 3.5`، `Genie 4`، وثلاثي الفحص الجنائي للفيديو والصوت: **`Gemini Decision 1` + `Gemini Transcribe 1` + `Gemini Robotics-ER 2`**).
+3. التفويض الذكي إلى **الإضافات الـ 11 المثبتة (`385` مهارة نشطة بلا أي تضارب)** مع بوابة التنبيه المسبق الإلزامية (`GATE 1B`).
 
 ---
 
@@ -75,12 +75,30 @@ python scripts/beat_grid.py --bpm 110 --time-signature 4/4 --fps 60 --duration 3
 - **`imagen_keyframe` / `veo_prototype` / `lyria_sketch` / `script_json_studio`:** اختبار المشاهد واللقطات المرجعية والسكربتات المهيكلة بصيغة JSON قبل صرف أرصدة الإنتاج في `flow.google.com`.
 
 ```bash
-# توليد خطة تعليق صوتي عربي مشكّل وجاهز لـ https://aistudio.google.com/
+# توليد خطة تعليق صوتي عربي مشكّل عبر Gemini 3.8 Flash TTS (/generate-speech)
 python scripts/lint_package.py aistudio-plan tts_single "عَبيرٌ يَروي حِكايةَ الفَخامَة الأصيلَهْ." --dialect "Bahraini / Gulf"
 
-# فحص التوجيه الذكي لأي مشروع عبر الإضافات الـ 7 + Flow Music + AI Studio
-python scripts/lint_package.py route-ecosystem "ريل 9:16 على الإيقاع مع موسيقى أصلية وتعليق صوتي خليجي"
+# تشغيل الفحص الجنائي الثلاثي للفيديو المولّد (Robotics-ER 2 للفيزياء وإمساك اليد + Transcribe 1 للهجة + Decision 1 للحكم النهائي)
+python scripts/lint_package.py aistudio-plan forensic_video_qa "تحقق من إمساك اليد للغطاء وإطفاء شعلة الغاز ونطق اللهجة البحرينية بلا تشابك" --media master.mp4
 
-# تدقيق منع التضارب في جميع المهارات والإضافات المثبتة
+# فحص التوجيه الذكي لأي مشروع عبر الإضافات الـ 11 (بما فيها cineflow-filmmaker-pack) + Flow Music + AI Studio
+python scripts/lint_package.py route-ecosystem "فيلم قصير ثلاثي الأبعاد بحوار بحريني وفحص فيزياء اللقطات"
+
+# تدقيق منع التضارب في جميع المهارات والإضافات المثبتة (385 مهارة بصفر تضارب)
 python scripts/lint_package.py audit-collisions
 ```
+
+---
+
+## 4. التحديث الحي لأدوات `https://aistudio.google.com/` لخدمة إنتاج الفيديو (`Dec 2026 Verified`)
+
+| الأداة / النموذج في `aistudio.google.com` | المسار / الوظيفة المباشرة في إنتاج المحتوى المرئي |
+| :--- | :--- |
+| **`Nano Banana 3` (`gemini-nano-banana-3`) + `Acetate`** | توليد إطارات مرجعية `1K/2K/4K/8K` مع خيار **`Background: Transparent`** لعزل الشخصيات والعناصر بشفافية `RGBA` أصلية وتفكيك الطبقات لمشاهد الموشن والـ `Frames`. |
+| **`Gemini Omni 1.2 Flash` (`gemini-omni-1.2-flash`)** | يتيح في AI Studio دقات **`360p / 720p / 1080p / 4K`** مباشرة حتى `15s` (`24fps`) عبر `Text/Image/Reference/Edit/Extend Video`. |
+| **`Gemini 3.8 Flash TTS` (`/generate-speech`)** | أكثر من `2,000` صوت، وضع سيناريو متعدد المتحدثين (`+ Add speech block`)، **`40` وسماً صوتياً مدمجاً** (`<gasp>`, `<sigh>`, `<phew>`, `<short pause>`)، و`Voice Design / Replication` (يُوجَّه النطق العربي/البحريني عبر حقل `Style` لعدم وجود شريحة تصفية `Arabic` في القائمة). |
+| **`Lyria 3.5` (`/new_music`) + `Score your video with Lyria`** | توزيع موسيقي بالمقاطع (`Intro/Verse/Drop/Outro`) وتأليف موسيقى تصويرية متزامنة مباشرة مع الفيديو المرفوع. |
+| **`Genie 4` (`genie-4`)** | استكشاف عوالم ثلاثية الأبعاد تفاعلية بالزمن الحقيقي لاختيار زوايا الكاميرا وتخطيط حركة المشهد (`Camera Blocking`) قبل الرندر. |
+| **`Gemini Robotics-ER 2 Preview`** | فحص التلامس الفيزيائي في الفيديو (هل أمسكت أصابع الشخصية بمقبض الغطاء فعلاً؟ هل انطفأت شعلة الموقد تماماً؟). |
+| **`Gemini Transcribe 1` + `EchoScript`** | تفريغ صوتي بطوابع زمنية على مستوى الكلمة لكشف أي كلمة محذوفة أو انحراف للفصحى أو تشابك مقاطع صوتية. |
+| **`Gemini Decision 1`** | حكم ثنائي صارم (`PASS / FAIL`) مبني على معايير الجودة قبل تسليم الفيديو النهائي للمستخدم. |
