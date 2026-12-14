@@ -92,9 +92,9 @@ jobs:
           python scripts/lint_package.py validate-seams /tmp/test_hf_bundle/ledger.json
           python scripts/lint_package.py preflight-audit --duration 45 --max-mb 29 > /tmp/test_preflight.json
           test -s /tmp/test_preflight.json
-          python scripts/lint_package.py flowmusic-prompt "Cinematic Bahraini commercial soundtrack" --mode instrumental_bed --bpm 120 --duration 30 > /tmp/test_flowmusic.json
+          python scripts/lint_package.py flowmusic-prompt "Cinematic luxury commercial soundtrack" --mode instrumental_bed --bpm 120 --duration 30 > /tmp/test_flowmusic.json
           test -s /tmp/test_flowmusic.json
-          python scripts/lint_package.py aistudio-plan tts_single "عَبيرٌ يَروي حِكايةَ الفَخامَة." --dialect "Bahraini / Gulf" > /tmp/test_aistudio.json
+          python scripts/lint_package.py aistudio-plan tts_single "عَبيرٌ يَروي حِكايةَ الفَخامَة." --dialect "Gulf Arabic" > /tmp/test_aistudio.json
           test -s /tmp/test_aistudio.json
           python scripts/lint_package.py route-ecosystem "Beat-synced 9:16 reel with original music and voiceover" > /tmp/test_route.json
           test -s /tmp/test_route.json
@@ -110,9 +110,9 @@ jobs:
           test -s /tmp/test_hooks.json
           python scripts/lint_package.py craft-council --specialist all --duration 48 --bpm 120 > /tmp/test_council.json
           test -s /tmp/test_council.json
-          python scripts/lint_package.py font-pairing "ريل تراثي بحريني عن الخيل والمحرق" > /tmp/test_font_pairing.json
+          python scripts/lint_package.py font-pairing "ريل تراثي عربي عن الخيل والعمارة الأصيلة" > /tmp/test_font_pairing.json
           test -s /tmp/test_font_pairing.json
-          python scripts/lint_package.py google-flow-plan "35mm f/1.4 FPV flythrough ancient Dilmun arches into Manama skyline, no text" --mode flow-text-to-video --model omni-flash --aspect-ratio 9:16 --duration 5 > /tmp/test_gflow_plan.json
+          python scripts/lint_package.py google-flow-plan "35mm f/1.4 FPV flythrough ancient sandstone arches into an illuminated modern skyline, no text" --mode flow-text-to-video --model omni-flash --aspect-ratio 9:16 --duration 5 > /tmp/test_gflow_plan.json
           test -s /tmp/test_gflow_plan.json
           python scripts/lint_package.py depth-reel-plan --mode orbit_reel_3d --duration 30 --bpm 110 --cards 5 > /tmp/test_depth_reel.json
           test -s /tmp/test_depth_reel.json
