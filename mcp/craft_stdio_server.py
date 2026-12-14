@@ -113,7 +113,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
         "inputSchema": {
             "type": "object",
             "properties": {
-                "brief": {"type": "string", "description": "Genre, mood, or creative brief (e.g. Bahrain heritage, viral hook, Vox paper)."},
+                "brief": {"type": "string", "description": "Genre, mood, or creative brief (e.g. Arabian heritage, viral hook, Vox paper)."},
             },
             "required": ["brief"],
         },
@@ -225,7 +225,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                     "default": "tts_single",
                 },
                 "text": {"type": "string"},
-                "dialect": {"type": "string", "default": "Gulf / Bahraini"},
+                "dialect": {"type": "string", "default": "Gulf Arabic"},
                 "media_input_path": {"type": "string"},
             },
             "required": ["text"],
@@ -361,7 +361,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                 "prop_handles": {"type": "array", "items": {"type": "string"}},
                 "total_duration_s": {"type": "integer", "default": 16},
                 "maqam": {"type": "string", "default": "Nahawand"},
-                "dialect": {"type": "string", "default": "Bahraini Gulf Arabic"},
+                "dialect": {"type": "string", "default": "Gulf Arabic"},
             },
             "required": ["project_title"],
         },
@@ -388,7 +388,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                     ],
                     "default": "drama_anamorphic_warm",
                 },
-                "dialect": {"type": "string", "default": "Bahraini Gulf Arabic"},
+                "dialect": {"type": "string", "default": "Gulf Arabic"},
             },
             "required": ["project_title"],
         },
@@ -479,7 +479,7 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         "cineflow_aistudio_plan": lambda a: build_aistudio_workflow(
             str(a.get("mode", "tts_single")),
             str(a.get("text", "")),
-            dialect=str(a.get("dialect", "Gulf / Bahraini")),
+            dialect=str(a.get("dialect", "Gulf Arabic")),
             media_input_path=a.get("media_input_path"),
         ),
         "cineflow_craft_council": lambda a: run_specialist_craft_council(
@@ -519,7 +519,7 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             prop_handles=list(a.get("prop_handles") or ["@HeroProp"]),
             total_duration_s=int(a.get("total_duration_s", 16)),
             maqam=str(a.get("maqam", "Nahawand")),
-            dialect=str(a.get("dialect", "Bahraini Gulf Arabic")),
+            dialect=str(a.get("dialect", "Gulf Arabic")),
         ),
         "cineflow_director_blueprint": lambda a: compile_flow_director_blueprint(
             str(a.get("project_title", "CineFlow Director Scene")),
@@ -528,18 +528,18 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             location_lock=str(
                 a.get(
                     "location_lock",
-                    "Warm wood-and-marble family kitchen: copper range hood & gas stove anchored on screen-left, marble island counter anchored on screen-right",
+                    "Sunlit artisan horology workshop: precision brass mechanism & calibration bench anchored on screen-left, warm oak drafting counter anchored on screen-right",
                 )
             ),
             lighting_lock=str(
                 a.get(
                     "lighting_lock",
-                    "Motivated warm flickering orange firelight from screen-left pan + soft warm overhead interior key light with cool subtle rim separation",
+                    "Motivated warm directional key light from screen-left skylight + soft overhead workshop fill light with cool subtle rim separation",
                 )
             ),
             aspect_ratio=str(a.get("aspect_ratio", "9:16")),
             camera_profile=str(a.get("camera_profile", "drama_anamorphic_warm")),
-            dialect=str(a.get("dialect", "Bahraini Gulf Arabic")),
+            dialect=str(a.get("dialect", "Gulf Arabic")),
         ),
         "cineflow_prompt_check": lambda a: lint_flow_credit_waste_7_causes(
             str(a.get("prompt", "")),
