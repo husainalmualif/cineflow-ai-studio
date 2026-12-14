@@ -6,15 +6,15 @@
       "title": "{{PROJECT_TITLE}}",
       "slug": "{{PROJECT_SLUG}}",
       "aspect_ratio": "9:16",
-      "image_engine": "nano-banana-pro",
+      "image_engine": "nano-banana-3",
       "video_engine": "gemini-omni-1.2-flash",
       "extension_engine": "gemini-omni-1.2-flash",
       "native_duration_range_s": "3-15s (1s increments)",
       "confirm_before_generating": true
     },
     "dialect_and_voice_engine": {
-      "primary_dialect": "{{DIALECT_NAME}} (e.g., Natural conversational Bahraini Gulf Arabic - لهجة بحرينية محرقية عفوية)",
-      "omni_flash_dialect_law": "Write Arabic dialogue in natural conversational dialect spelling WITHOUT heavy MSA harakat/tanween and prepend 'يتحدث باللهجة البحرينية:' directly before the quote so Gemini Omni 1.2 Flash uses its native LLM dialect prosody, word elision, and native Multi-Speaker Conditioning (routing 1s voice references to 4+ characters in a single 15s clip).",
+      "primary_dialect": "{{DIALECT_NAME}} (e.g., Natural conversational Gulf Arabic, Levantine, Egyptian, or MSA)",
+      "omni_flash_dialect_law": "Write colloquial Arabic dialogue in natural conversational dialect spelling WITHOUT heavy MSA harakat/tanween (while preserving Shadda and softening non-construct Taa-Marbuta) and prepend 'يتحدث باللهجة الخليجية:' (or target regional dialect) directly before the quote so Gemini Omni 1.2 Flash uses its native LLM dialect prosody, word elision, and native Multi-Speaker Conditioning.",
       "phonetic_lexicon": {
         "باجر": "Baa-gir (الباء والألف با + الجيم بصوت G مثل Good + الراء مخففة في النهاية)",
         "تقول / أقول / عقب / قبل / دقايق": "Pronounced with hard Gulf G (گ as in Good)",
