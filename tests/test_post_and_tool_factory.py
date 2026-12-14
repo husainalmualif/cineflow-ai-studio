@@ -11,11 +11,14 @@ import unittest
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT_DIR / "mcp"))
 sys.path.insert(0, str(ROOT_DIR / "scripts"))
 
+import craft_stdio_server  # noqa: E402
 from arabic_helpers import (  # noqa: E402
     compile_multi_platform_tool_payload,
     compute_behind_head_kashida_gap,
+    format_omni_flash_dialect_dialogue,
     isolate_bidi_number_ranges,
     patch_ruqaa_taa_marbuta_zwj,
     resolve_slash_macros,
@@ -25,6 +28,7 @@ from ecosystem_audio_hub import (  # noqa: E402
     audit_skill_ecosystem_collisions,
     build_aistudio_workflow,
     build_flowmusic_prompt,
+    build_google_flow_generation_plan,
     route_to_installed_plugin,
 )
 from governance_and_omni import (  # noqa: E402
@@ -63,12 +67,19 @@ from post_production_engine import (  # noqa: E402
     verify_zero_loss_voice_correlation,
 )
 from standalone_craft_engines import (  # noqa: E402
+    audit_forensic_dialect_and_visual_verdict,
     audit_generative_shot_feasibility,
     audit_mobile_caption_styling,
+    audit_video_cut_seams_and_tail_snaps,
+    build_multi_angle_and_storyboard_plan,
     build_speech_ducking_envelope,
+    compile_flow_director_blueprint,
+    compile_tvc_and_motionlock_hybrid_pack,
     generate_viral_hooks_and_outliers_plan,
     humanize_script_check,
+    lint_flow_credit_waste_7_causes,
     plan_energy_matched_beat_edl,
+    plan_natural_pause_motion_takes,
     run_specialist_craft_council,
     select_arabic_font_pairing,
 )
@@ -588,9 +599,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
     def test_v9_4_preflight_shot_feasibility_and_live_flow_aistudio(self) -> None:
         """Verify GATE 1B Pre-Flight Shot Feasibility, Nano Banana 3 Frames Physics Lock,
-        AI Studio Forensic QA Trinity, 11-plugin zero-collision routing, and 13-tool MCP server."""
-        from ecosystem_audio_hub import build_google_flow_generation_plan  # noqa: E402
-
+        AI Studio Forensic QA Trinity, 11-plugin zero-collision routing, and 18-tool MCP server."""
         # 1. Exact Al Zaeem 12s overloaded single-shot brief MUST block and trigger Arabic pre-flight warning
         overloaded = audit_generative_shot_feasibility(
             12.0,
@@ -688,9 +697,6 @@ class TestCineFlowV8Engines(unittest.TestCase):
         routed_plugins = {p["plugin"] for p in film_route["delegated_plugins"]}
         self.assertIn("cineflow-filmmaker-pack", routed_plugins)
 
-        sys.path.insert(0, str(ROOT_DIR / "mcp"))
-        import craft_stdio_server  # noqa: E402
-
         self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 18)
         mcp_gate = craft_stdio_server.dispatch_tool_call(
             "cineflow_shot_feasibility_gate",
@@ -705,12 +711,6 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
     def test_v9_5_bahraini_phonology_anti_flattery_and_multi_angle_storyboard(self) -> None:
         """Verify v9.5.0 Shadda/Taa-Marbuta G2P fixes, Zero-Flattery Forensic Verdict Gate, and Multi-Angle Storyboard Studio planner."""
-        from arabic_helpers import format_omni_flash_dialect_dialogue  # noqa: E402
-        from standalone_craft_engines import (  # noqa: E402
-            audit_forensic_dialect_and_visual_verdict,
-            build_multi_angle_and_storyboard_plan,
-        )
-
         # 1. Shadda preserved + non-construct Taa-Marbuta softened to ه + tatweel stripped + dental prefix cue
         d1 = format_omni_flash_dialect_dialogue(
             "وگّف! لا تْطَيّر عَـلينا السّگف! بِتْطَفّيه لو بِتْسَوّي ألعاب ناريّة؟ طَفّ النّار... وغطّ المَقْلة بْغَطا مَعْدَن.",
@@ -791,9 +791,6 @@ class TestCineFlowV8Engines(unittest.TestCase):
         self.assertIn("@KingLionFather", ma_plan["multi_angle_shots"][1]["prompt"])
         self.assertIn("Maqam Nahawand", ma_plan["audio_and_maqam_direction"]["music_prompt"])
 
-        sys.path.insert(0, str(ROOT_DIR / "mcp"))
-        import craft_stdio_server  # noqa: E402
-
         mcp_verdict = craft_stdio_server.dispatch_tool_call(
             "cineflow_forensic_verdict",
             {
@@ -805,12 +802,6 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
     def test_v9_6_director_blueprint_voice_lock_and_full_video_forensic_gate(self) -> None:
         """Verify v9.6.0 Voice-Consistency Iron Law, Compound Cinematography Blueprint, and Full-Video Acting/Anatomy Gate."""
-        from standalone_craft_engines import (  # noqa: E402
-            audit_forensic_dialect_and_visual_verdict,
-            audit_generative_shot_feasibility,
-            compile_flow_director_blueprint,
-        )
-
         # 1. Master Director Blueprint routes 100% of speaking shots via Ingredients + @Character and isolates Frames to silent Foley
         bp = compile_flow_director_blueprint("Al Zaeem: Kitchen Safety v9.6", characters=[])
         self.assertEqual(bp["engine_version"], "9.6.0")
@@ -869,9 +860,6 @@ class TestCineFlowV8Engines(unittest.TestCase):
         self.assertIn("DIRECTORIAL_BROKEN_EYELINE_OR_180_AXIS", codes)
         self.assertIn("DIRECTORIAL_CAUSE_EFFECT_CHRONOLOGY_BROKEN", codes)
 
-        sys.path.insert(0, str(ROOT_DIR / "mcp"))
-        import craft_stdio_server  # noqa: E402
-
         mcp_bp = craft_stdio_server.dispatch_tool_call(
             "cineflow_director_blueprint",
             {"project_title": "Al Zaeem MCP Test", "camera_profile": "drama_anamorphic_warm"},
@@ -880,13 +868,6 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
     def test_v9_7_prompt_linter_seam_audit_motion_takes_and_hybrid_packs(self) -> None:
         """Verify v9.7.0 7-cause Flow prompt linter, cut-seam/tail-snap auditor, natural-pause take cutter, and TVC/MotionLock packs."""
-        from standalone_craft_engines import (  # noqa: E402
-            audit_video_cut_seams_and_tail_snaps,
-            compile_tvc_and_motionlock_hybrid_pack,
-            lint_flow_credit_waste_7_causes,
-            plan_natural_pause_motion_takes,
-        )
-
         # 1. 7-Cause Flow Prompt Linter catches superlatives, tripod literal draw, static+dolly conflict, kitchen doors, tail repeat, hero bleed
         lint_res = lint_flow_credit_waste_7_causes(
             'Static camera dolly in inside a kitchen, locked tripod camera, huge lion says "وگّف!" near "DANGER" sign, call +973 33112233',
@@ -944,9 +925,6 @@ class TestCineFlowV8Engines(unittest.TestCase):
         for pmode in ("fluid_asmr_tvc", "solid_pastry_flatlay_tvc", "motionlock_3d_whitemodel", "editorial_hybrid_svg_explainer"):
             hp = compile_tvc_and_motionlock_hybrid_pack(pmode, subject="Saffron milk splash")
             self.assertEqual(hp["pack_mode"], pmode)
-
-        sys.path.insert(0, str(ROOT_DIR / "mcp"))
-        import craft_stdio_server  # noqa: E402
 
         mcp_pc = craft_stdio_server.dispatch_tool_call(
             "cineflow_prompt_check",
