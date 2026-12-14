@@ -13,7 +13,7 @@
       "اشرح لي تاريخ المونتاج",
       "صحّح لي هذا النص العربي فقط",
       "ترجم هذه الفقرة",
-      "اكتب لي قصيدة لطمية حسينية بطور شور"
+      "اكتب لي استعلام SQL لحساب صافي المبيعات الشهرية"
     ]
   },
   "cases": [
@@ -182,9 +182,9 @@
     {
       "id": "EVAL_NEG_04",
       "category": "negative_non_trigger",
-      "prompt": "اكتب لي قصيدة لطمية حسينية بطور شور كربلائي",
+      "prompt": "اكتب لي استعلام SQL لحساب صافي المبيعات الشهرية في قاعدة البيانات",
       "should_trigger": false,
-      "reason": "Husayni/religious poetic production is separated into its own dedicated skill"
+      "reason": "Database SQL query task unrelated to video production or media editing"
     },
     {
       "id": "EVAL_EDGE_01",
@@ -275,14 +275,14 @@
     {
       "id": "EVAL_POS_15",
       "category": "positive",
-      "prompt": "صمم لي مشهد حوار ثنائي مدته 15 ثانية باللهجة البحرينية على Google Flow باستخدام Gemini Omni 1.2 Flash بدقة 360p Draft مع عينتين صوتيتين (1s Voice Reference) ثم عدل الخلفية حوارياً بدون إعادة التوليد وارفع الدقة إلى 1080p/4K",
+      "prompt": "صمم لي مشهد حوار ثنائي مدته 15 ثانية باللهجة الخليجية على Google Flow باستخدام Gemini Omni 1.2 Flash بدقة 360p Draft مع عينتين صوتيتين (1s Voice Reference) ثم عدل الخلفية حوارياً وارفع الدقة إلى 1080p/4K",
       "should_trigger": true,
       "expected": {
         "model": "gemini-omni-1.2-flash",
         "flow_ui_name": "Omni 1.2 Flash",
         "native_duration_s": 15,
-        "conversational_edit_credits": 0,
-        "direct_dialect_prefix": "يتحدث باللهجة البحرينية:"
+        "conversational_edit_360p_per_sec_credits": 1,
+        "direct_dialect_prefix": "يتحدث باللهجة الخليجية:"
       }
     },
     {
