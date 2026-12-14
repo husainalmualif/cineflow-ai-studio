@@ -400,7 +400,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
         # 2. Flow Music (flowmusic.app) soundtrack & custom song compiler
         fm_bed = build_flowmusic_prompt(
-            "إعلان عطر بحريني فاخر",
+            "إعلان عطر شرقي فاخر",
             mode="instrumental_bed",
             bpm=112,
             duration_s=30,
@@ -426,7 +426,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
         ais_tts = build_aistudio_workflow(
             "tts_single",
             "عَبيرٌ يَروي حِكايةَ الفَخامَة الأصيلَة.",
-            dialect="Bahraini / Gulf",
+            dialect="Gulf Arabic",
         )
         self.assertEqual(ais_tts["platform_url"], GOOGLE_AI_STUDIO_URL)
         self.assertIn("هْ", ais_tts["tts_text"])
@@ -600,25 +600,25 @@ class TestCineFlowV8Engines(unittest.TestCase):
     def test_v9_4_preflight_shot_feasibility_and_live_flow_aistudio(self) -> None:
         """Verify GATE 1B Pre-Flight Shot Feasibility, Nano Banana 3 Frames Physics Lock,
         AI Studio Forensic QA Trinity, 11-plugin zero-collision routing, and 18-tool MCP server."""
-        # 1. Exact Al Zaeem 12s overloaded single-shot brief MUST block and trigger Arabic pre-flight warning
+        # 1. Overloaded 12s single-shot brief with rapid multi-turn speech & 5 physical prop actions MUST block
         overloaded = audit_generative_shot_feasibility(
             12.0,
             [
-                {"speaker": "Cub", "text": "يبا! الزيت احترگ، بصب عليه ماي!", "start_s": 0.0, "end_s": 2.0},
+                {"speaker": "Apprentice", "text": "أستاذ! الضغط ارتفع فجأة، بفتح الصمام الحين!", "start_s": 0.0, "end_s": 2.0},
                 {
-                    "speaker": "Father",
-                    "text": "وگف! لا تطير علينا السگف! بتطفيه لو بتسوي ألعاب نارية؟ الماي يفجر الزيت الحار! طف النار... وغط المقلة بغطا معدن.",
+                    "speaker": "Mentor",
+                    "text": "انتبه! لا تفتحه فجأة أمام البخار المضغوط! هل تريد تبريد الجهاز أم إتلاف الصمام بالكامل؟ افصل المفتاح الرئيسي أولاً ثم أغلق الغطاء المعدني بإحكام.",
                     "start_s": 2.0,
                     "end_s": 9.5,
                 },
-                {"speaker": "Cub", "text": "هاه... بس؟!", "start_s": 10.0, "end_s": 12.0},
+                {"speaker": "Apprentice", "text": "واضح... فهمت!", "start_s": 10.0, "end_s": 12.0},
             ],
             physical_actions=[
-                "Cub holds tilted water glass over burning pan",
-                "Father rushes in and catches water glass from cub",
-                "Father sets water glass down on marble counter",
-                "Father turns off blue gas stove knob so flame clicks off",
-                "Father grips metal lid handle and places lid over frying pan",
+                "Apprentice reaches for pressurized glass flask above active burner",
+                "Mentor steps in and catches glass flask from apprentice",
+                "Mentor sets glass flask down on oak workbench",
+                "Mentor turns off burner valve knob so flame clicks off",
+                "Mentor grips metal lid handle and places lid over chamber",
             ],
             mode="ingredients",
         )
@@ -637,16 +637,16 @@ class TestCineFlowV8Engines(unittest.TestCase):
             8.0,
             [
                 {
-                    "speaker": "Father",
-                    "text": "الماي يفجر الزيت الحار! طف النار... وغط المقلة بغطا معدن.",
+                    "speaker": "Mentor",
+                    "text": "افصل المفتاح الرئيسي أولاً... ثم ثبت الغطاء المعدني بهدوء.",
                     "start_s": 0.5,
                     "end_s": 6.2,
                 },
-                {"speaker": "Cub", "text": "هاه... بس؟!", "start_s": 6.4, "end_s": 7.8},
+                {"speaker": "Apprentice", "text": "واضح... تمام!", "start_s": 6.4, "end_s": 7.8},
             ],
             physical_actions=[
-                "Father turns off blue stove burner knob (flame extinguishes)",
-                "Father grips metal lid with hand and places it over pan",
+                "Mentor turns off burner knob (flame extinguishes)",
+                "Mentor grips metal lid with hand and places it over chamber",
             ],
             mode="frames",
         )
@@ -655,7 +655,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
         # 3. Google Flow defaults image generation to Nano Banana 3 (0 credits) & flags Nano Banana Pro deprecation
         img_plan = build_google_flow_generation_plan(
-            "3D Pixar father lion gripping stainless steel lid over dark unlit gas stove",
+            "3D animated craftsman gripping brushed steel cover over unlit workshop mechanism",
             mode="flow-text-to-image",
         )
         self.assertEqual(img_plan["model"], "nano-banana-3")
@@ -670,7 +670,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
         self.assertIsNotNone(legacy_img["deprecation_warning"])
 
         vid_12s = build_google_flow_generation_plan(
-            "Continuous medium shot in cozy kitchen",
+            "Continuous medium shot in sunlit workshop",
             mode="flow-frame-to-video",
             model="omni-flash",
             duration_s=12,
@@ -681,8 +681,8 @@ class TestCineFlowV8Engines(unittest.TestCase):
         # 4. AI Studio Forensic QA Trinity & Genie 4
         forensic = build_aistudio_workflow(
             "forensic_video_qa",
-            "Check hand grip on lid and blue flame extinguished",
-            media_input_path="Al_Zaeem.mp4",
+            "Check hand grip on metal cover and indicator flame extinguished",
+            media_input_path="scene_master.mp4",
         )
         self.assertEqual(forensic["forensic_models"]["physical_prop_and_flame_audit"], "gemini-robotics-er-2-preview")
         self.assertEqual(forensic["forensic_models"]["dialect_and_syllable_entanglement_audit"], "gemini-transcribe-1")
@@ -692,7 +692,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
         fp = select_arabic_font_pairing("viral reel hook")
         self.assertIn("dot_ligature_warning", fp["pairing"])
 
-        # 6. 11th plugin routing + 13-tool MCP stdio check
+        # 6. 11th plugin routing + 18-tool MCP stdio check
         film_route = route_to_installed_plugin("مشهد فيلم قصير ثلاثي الأبعاد بيكسار مع حوار وفحص فيديو")
         routed_plugins = {p["plugin"] for p in film_route["delegated_plugins"]}
         self.assertIn("cineflow-filmmaker-pack", routed_plugins)
@@ -703,41 +703,41 @@ class TestCineFlowV8Engines(unittest.TestCase):
             {
                 "duration_s": 8.0,
                 "mode": "frames",
-                "dialogue_turns": [{"speaker": "Father", "text": "طف النار وغط المقلة", "start_s": 0.5, "end_s": 4.0}],
+                "dialogue_turns": [{"speaker": "Mentor", "text": "افصل المفتاح وثبت الغطاء", "start_s": 0.5, "end_s": 4.0}],
                 "physical_actions": ["turns off flame", "places lid"],
             },
         )
         self.assertTrue(mcp_gate["valid"])
 
-    def test_v9_5_bahraini_phonology_anti_flattery_and_multi_angle_storyboard(self) -> None:
+    def test_v9_5_arabic_phonology_anti_flattery_and_multi_angle_storyboard(self) -> None:
         """Verify v9.5.0 Shadda/Taa-Marbuta G2P fixes, Zero-Flattery Forensic Verdict Gate, and Multi-Angle Storyboard Studio planner."""
         # 1. Shadda preserved + non-construct Taa-Marbuta softened to ه + tatweel stripped + dental prefix cue
         d1 = format_omni_flash_dialect_dialogue(
-            "وگّف! لا تْطَيّر عَـلينا السّگف! بِتْطَفّيه لو بِتْسَوّي ألعاب ناريّة؟ طَفّ النّار... وغطّ المَقْلة بْغَطا مَعْدَن.",
-            dialect="Bahraini Gulf Arabic",
+            "رتّب! لا تْأخّر عَـلينا الخطة! بِتْجَهّزه لو نبدأ بطريقة جديدة؟ كمّل الشغل... وخذ الغُرفة بْإضاءة هَادئة.",
+            dialect="Gulf Arabic",
         )
         spoken = d1["clean_dialect_ar"]
-        self.assertIn("وگّف", spoken)  # Shadda preserved!
-        self.assertIn("بتطفّيه", spoken)  # Shadda preserved!
+        self.assertIn("رتّب", spoken)  # Shadda preserved!
+        self.assertIn("بتجهّزه", spoken)  # Shadda preserved!
         self.assertIn("علينا", spoken)  # Stray tatweel stripped!
-        self.assertIn("المقله", spoken)  # Non-construct ة -> ه prevents Fusha 'al-miqlati'!
-        self.assertIn("ناريّه", spoken)  # Pause/question ة -> ه!
+        self.assertIn("الغرفه", spoken)  # Non-construct ة -> ه prevents Fusha 'al-ghurfati'!
+        self.assertIn("جديده", spoken)  # Pause/question ة -> ه!
         notes_joined = " | ".join(d1["phonetic_notes"])
-        self.assertIn("wag-gif", notes_joined)
-        self.assertIn("bit-taf-feeh", notes_joined)
-        self.assertIn("iz-zeːt", format_omni_flash_dialect_dialogue("الزّيت احترگ بصبّ عليه ماي")["omni_flash_prompt_segment"])
+        self.assertIn("rat-tib", notes_joined)
+        self.assertIn("bit-jah-hi-zah", notes_joined)
+        self.assertIn("il-beːt", format_omni_flash_dialect_dialogue("البيت جاهز ونشتغل عليه اليوم")["omni_flash_prompt_segment"])
 
-        # Construct-state (Idafa) ة before الـ noun is preserved (e.g. سلامة المطبخ)
-        idafa = format_omni_flash_dialect_dialogue("سلامة المطبخ مهمة في البيت", dialect="Bahraini Gulf Arabic")
-        self.assertIn("سلامة المطبخ", idafa["clean_dialect_ar"])
+        # Construct-state (Idafa) ة before الـ noun is preserved (e.g. إدارة المشروع)
+        idafa = format_omni_flash_dialect_dialogue("إدارة المشروع مهمة في الشركة", dialect="Gulf Arabic")
+        self.assertIn("إدارة المشروع", idafa["clean_dialect_ar"])
         self.assertIn("مهمه", idafa["clean_dialect_ar"])
 
         # 2. Anti-Flattery Forensic Verdict Gate catches all phonetic & visual defects without sugarcoating
         failed_audit = audit_forensic_dialect_and_visual_verdict(
             word_ledger=[
-                {"target_word": "وگّف", "expected_phonetics": "wag-gif", "heard_phonetics": "wu-gaf (وُگَف)"},
-                {"target_word": "بتطفّيه", "expected_phonetics": "bit-taf-feeh", "heard_phonetics": "bil-tatfeeh (بالتطفيه)"},
-                {"target_word": "المقله", "expected_phonetics": "il-maqlah", "heard_phonetics": "al-miqlati (المقلةِ)"},
+                {"target_word": "رتّب", "expected_phonetics": "rat-tib", "heard_phonetics": "ru-tab (رُتَب)"},
+                {"target_word": "بتجهّزه", "expected_phonetics": "bit-jah-hi-zah", "heard_phonetics": "bil-tajheez (بالتجهيز)"},
+                {"target_word": "الغرفه", "expected_phonetics": "il-ghurfah", "heard_phonetics": "al-ghurfati (الغرفةِ)"},
             ],
             visual_checks={
                 "emitter_extinguished_at_contact": False,
@@ -759,9 +759,9 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
         clean_audit = audit_forensic_dialect_and_visual_verdict(
             word_ledger=[
-                {"target_word": "وگّف", "expected_phonetics": "wag-gif", "heard_phonetics": "wag-gif"},
-                {"target_word": "بتطفّيه", "expected_phonetics": "bit-taf-feeh", "heard_phonetics": "bit-taf-feeh"},
-                {"target_word": "المقله", "expected_phonetics": "il-maqlah", "heard_phonetics": "il-maqlah"},
+                {"target_word": "رتّب", "expected_phonetics": "rat-tib", "heard_phonetics": "rat-tib"},
+                {"target_word": "بتجهّزه", "expected_phonetics": "bit-jah-hi-zah", "heard_phonetics": "bit-jah-hi-zah"},
+                {"target_word": "الغرفه", "expected_phonetics": "il-ghurfah", "heard_phonetics": "il-ghurfah"},
             ],
             visual_checks={
                 "emitter_extinguished_at_contact": True,
@@ -776,25 +776,25 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
         # 3. Multi-Angle Camera + Storyboard Studio + @Character Voice Profile + Maqam planner
         ma_plan = build_multi_angle_and_storyboard_plan(
-            project_title="Al Zaeem: Kitchen Safety",
+            project_title="Artisan Workshop Demo",
             characters=[
-                {"handle": "@KingLionFather", "voice_profile": "Alnilam (Warm Authoritative Bahraini Father)", "visual_lock": "Tall 3D Pixar lion in gold crown and crimson cape"},
-                {"handle": "@YoungLionCub", "voice_profile": "Puck (Energetic Bahraini Child Boy)", "visual_lock": "Small child-sized 3D Pixar cub in red t-shirt and jeans"},
+                {"handle": "@LeadMentor", "voice_profile": "Alnilam (Warm Authoritative Mentor)", "visual_lock": "Craftsman in navy workshop coat"},
+                {"handle": "@JuniorApprentice", "voice_profile": "Puck (Energetic Apprentice)", "visual_lock": "Young apprentice in olive jacket"},
             ],
-            location_handle="@WarmKitchen",
-            prop_handles=["@BurningPan", "@SilverMetalLid", "@WaterGlass"],
+            location_handle="@ArtisanStudio",
+            prop_handles=["@BrassValve", "@SteelCover", "@GlassFlask"],
             total_duration_s=16,
             maqam="Nahawand",
         )
         self.assertEqual(len(ma_plan["multi_angle_shots"]), 4)
         self.assertEqual(ma_plan["live_verified_billing"]["conversational_edit_360p_credits_per_sec"], 1)
-        self.assertIn("@KingLionFather", ma_plan["multi_angle_shots"][1]["prompt"])
+        self.assertIn("@LeadMentor", ma_plan["multi_angle_shots"][1]["prompt"])
         self.assertIn("Maqam Nahawand", ma_plan["audio_and_maqam_direction"]["music_prompt"])
 
         mcp_verdict = craft_stdio_server.dispatch_tool_call(
             "cineflow_forensic_verdict",
             {
-                "word_ledger": [{"target_word": "المقله", "expected_phonetics": "il-maqlah", "heard_phonetics": "al-miqlati"}],
+                "word_ledger": [{"target_word": "الغرفه", "expected_phonetics": "il-ghurfah", "heard_phonetics": "al-ghurfati"}],
                 "visual_checks": {"residual_flame_frames_after_cover": 0},
             },
         )
@@ -803,7 +803,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
     def test_v9_6_director_blueprint_voice_lock_and_full_video_forensic_gate(self) -> None:
         """Verify v9.6.0 Voice-Consistency Iron Law, Compound Cinematography Blueprint, and Full-Video Acting/Anatomy Gate."""
         # 1. Master Director Blueprint routes 100% of speaking shots via Ingredients + @Character and isolates Frames to silent Foley
-        bp = compile_flow_director_blueprint("Al Zaeem: Kitchen Safety v9.6", characters=[])
+        bp = compile_flow_director_blueprint("Artisan Studio Sequence v9.6", characters=[])
         self.assertEqual(bp["engine_version"], "9.6.0")
         self.assertEqual(len(bp["sequence_execution"]), 5)
         frames_shots = [s for s in bp["sequence_execution"] if "frames" in s["flow_execution_mode"].lower()]
@@ -821,7 +821,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
                         "shot_id": "Bad_01",
                         "duration_s": 5,
                         "flow_execution_mode": "Video -> Frames (Start -> End)",
-                        "dialogue_ar": "طفّ النّار",
+                        "dialogue_ar": "افصل المفتاح",
                     }
                 ],
             )
@@ -829,7 +829,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
         # 2. GATE 1B flags frames_drops_character_voice_profiles advisory whenever Frames has dialogue
         feas_adv = audit_generative_shot_feasibility(
             5.0,
-            [{"speaker": "Father", "text": "طف النار", "start_s": 0.6, "end_s": 4.0}],
+            [{"speaker": "Mentor", "text": "افصل المفتاح", "start_s": 0.6, "end_s": 4.0}],
             ["turns off flame", "places lid"],
             mode="frames",
         )
@@ -838,7 +838,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
         # 3. Full-video forensic gate catches vocal drift, frozen mouth, phantom 3rd arm, 4th-wall stare, and broken chronology
         autopsy = audit_forensic_dialect_and_visual_verdict(
-            word_ledger=[{"target_word": "وگّف", "expected_phonetics": "wag-gif", "heard_phonetics": "w-gif"}],
+            word_ledger=[{"target_word": "رتّب", "expected_phonetics": "rat-tib", "heard_phonetics": "r-tib"}],
             visual_checks={
                 "voice_identity_consistent_across_shots": False,
                 "dialogue_spoken_in_frames_mode": True,
@@ -862,7 +862,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
         mcp_bp = craft_stdio_server.dispatch_tool_call(
             "cineflow_director_blueprint",
-            {"project_title": "Al Zaeem MCP Test", "camera_profile": "drama_anamorphic_warm"},
+            {"project_title": "Director Blueprint MCP Test", "camera_profile": "drama_anamorphic_warm"},
         )
         self.assertEqual(mcp_bp["engine_version"], "9.6.0")
 
@@ -870,7 +870,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
         """Verify v9.7.0 7-cause Flow prompt linter, cut-seam/tail-snap auditor, natural-pause take cutter, and TVC/MotionLock packs."""
         # 1. 7-Cause Flow Prompt Linter catches superlatives, tripod literal draw, static+dolly conflict, kitchen doors, tail repeat, hero bleed
         lint_res = lint_flow_credit_waste_7_causes(
-            'Static camera dolly in inside a kitchen, locked tripod camera, huge lion says "وگّف!" near "DANGER" sign, call +973 33112233',
+            'Static camera dolly in inside a kitchen, locked tripod camera, huge statue says "انتبه!" near "NOTICE" sign, call +1 555 019 2834',
             duration_s=10.0,
             spoken_words_count=2,
             has_reference_still=False,

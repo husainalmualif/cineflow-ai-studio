@@ -351,15 +351,15 @@ def test_b_studio_window_schedule_and_face_guard() -> None:
 
 
 def test_google_flow_omni_dialect_and_prompt_sanitizer() -> None:
-    """Verify Omni 1.1 Flash Native Dialect Law formatter and Google Flow prompt sanitizer."""
+    """Verify Omni 1.2 Flash Native Dialect Law formatter and Google Flow prompt sanitizer."""
     dialect_res = format_omni_flash_dialect_dialogue(
-        "يَا خُوْيِي لَا تِقُوْلُ بَاجِرٌ.. بُوْسْ رَاسْ أُمِّكْ وَأَبُوْكْ الْيَوْمْ وَاِقْعِدْ وِيَّاهُمْ لَوْ خَمْسْ دَقَايِقٍ"
+        "يَا خُوْيِي لَا تِقُوْلُ بَاجِرٌ.. خَلِّصْ شُغْلِكْ الْيَوْمْ وَاِقْعِدْ وِيَّانَا لَوْ خَمْسْ دَقَايِقٍ"
     )
     assert dialect_res["had_msa_tanween_stripped"] is True
     assert "ٌ" not in dialect_res["clean_dialect_ar"]
     assert "Baa-gir" in dialect_res["omni_flash_prompt_segment"]
     assert "voiced Gulf G [g]" in dialect_res["omni_flash_prompt_segment"]
-    assert "يتحدث باللهجة البحرينية:" in dialect_res["omni_flash_prompt_segment"]
+    assert "يتحدث باللهجة الخليجية:" in dialect_res["omni_flash_prompt_segment"]
 
     raw_prompt = (
         "ARRI Alexa Kodak Vision3 500T 85mm f/1.8 Anamorphic hero table shot with a handwritten paper note.\n"
@@ -446,7 +446,7 @@ def test_omni_1_2_flash_director_v3_and_native_15s_templates() -> None:
     assert len(OMNI_1_2_FLASH_DIRECTOR_SPEC["core_pillars_v3"]) == 6
 
     lint_15s = lint_flow_continuity_and_platform_profile(
-        prompt_text="@Yousef and @Noura coordinate inside the futuristic Manama command center.",
+        prompt_text="@Yousef and @Noura coordinate inside the futuristic coastal command center.",
         surface="flow",
         model="omni-1.2-flash",
         mode="references-to-video",
@@ -459,8 +459,8 @@ def test_omni_1_2_flash_director_v3_and_native_15s_templates() -> None:
     tpl1 = compile_omni_1_2_native_prompt("1_multi_speaker_15s_scene_360p_draft", duration_s=15)
     assert tpl1["speaker_count"] == 2
     assert "[MODEL: Gemini Omni 1.2 Flash | RESOLUTION: 360p Draft | DURATION: 15s" in tpl1["compiled_prompt"]
-    assert "يتحدث باللهجة البحرينية" in tpl1["compiled_prompt"]
-    assert '"شوفي الإشاره وين تطلع.. عند باب البحرين بالضبط!"' in tpl1["compiled_prompt"]
+    assert "يتحدث باللهجة الخليجية" in tpl1["compiled_prompt"]
+    assert '"شوفي الإشاره وين تطلع.. عند البوابه الرئيسيه بالضبط!"' in tpl1["compiled_prompt"]
 
     tpl2 = compile_omni_1_2_native_prompt("2_multi_turn_conversational_edit", duration_s=10, turn_number=2)
     assert tpl2["flow_credits"] == 10

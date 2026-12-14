@@ -307,7 +307,7 @@ def test_dialect_kashida_macros_and_keyword_variants() -> None:
     """Tests dialect detection (9 dialects + UNKNOWN), sacred Kashida protection, and 190+ macros."""
     assert detect_arabic_dialect("Build the future with AI today") == "UNKNOWN (غير معروف)"
     assert detect_arabic_dialect("") == "UNKNOWN (غير معروف)"
-    assert "BAHRAINI" in detect_arabic_dialect("هلا بوي شخبارك يبه في المنامة")
+    assert "GULF" in detect_arabic_dialect("شحالك يا خوي شخبارك الحين")
     assert "IRAQI" in detect_arabic_dialect("شلونك عيني شكو ماكو في بغداد")
     assert "EGYPTIAN" in detect_arabic_dialect("ازيك يا باشا عامل ايه النهارده")
     assert "LEVANTINE" in detect_arabic_dialect("شو أخبارك هلق يا زلمة")
