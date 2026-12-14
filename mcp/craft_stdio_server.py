@@ -29,10 +29,15 @@ from ecosystem_audio_hub import (  # noqa: E402  # pylint: disable=wrong-import-
 )
 from nle_project_exporters import export_capcut_project  # noqa: E402  # pylint: disable=wrong-import-position
 from standalone_craft_engines import (  # noqa: E402  # pylint: disable=wrong-import-position
+    audit_forensic_dialect_and_visual_verdict,
     audit_generative_shot_feasibility,
     audit_mobile_caption_styling,
+    audit_video_cut_seams_and_tail_snaps,
+    build_multi_angle_and_storyboard_plan,
     build_speech_ducking_envelope,
+    compile_flow_director_blueprint,
     generate_viral_hooks_and_outliers_plan,
+    lint_flow_credit_waste_7_causes,
     plan_depth_composited_reel_or_mv,
     plan_energy_matched_beat_edl,
     run_specialist_craft_council,
@@ -320,6 +325,102 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
             "required": ["duration_s", "dialogue_turns"],
         },
     },
+    {
+        "name": "cineflow_forensic_verdict",
+        "description": "Zero-Flattery post-generation phonetic & visual physics verdict gate: compares expected vs heard Arabic dialect words (catching Fusha -ti case endings, hallucinated articles, lost shadda) and frame physics (residual flame, scale drift, gibberish text).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "word_ledger": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "target_word": {"type": "string"},
+                            "expected_phonetics": {"type": "string"},
+                            "heard_phonetics": {"type": "string"},
+                        },
+                        "required": ["target_word", "expected_phonetics", "heard_phonetics"],
+                    },
+                },
+                "visual_checks": {"type": "object"},
+                "max_scale_drift_pct": {"type": "number", "default": 8.0},
+            },
+            "required": ["word_ledger"],
+        },
+    },
+    {
+        "name": "cineflow_multi_angle_storyboard_plan",
+        "description": "Compile a Google Flow Storyboard Studio + @Character Voice-Profile + 4-angle Camera (Wide/Medium/OTS/CU from @MasterVideo Ingredient) + Scenebuilder Cut-on-Action & Maqam audio plan.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "project_title": {"type": "string"},
+                "characters": {"type": "array", "items": {"type": "object"}},
+                "location_handle": {"type": "string", "default": "@MainLocation"},
+                "prop_handles": {"type": "array", "items": {"type": "string"}},
+                "total_duration_s": {"type": "integer", "default": 16},
+                "maqam": {"type": "string", "default": "Nahawand"},
+                "dialect": {"type": "string", "default": "Bahraini Gulf Arabic"},
+            },
+            "required": ["project_title"],
+        },
+    },
+    {
+        "name": "cineflow_director_blueprint",
+        "description": "Compile a Master Google Flow Directorial JSON Blueprint (v9.6.0): Storyboard Studio 5-step pipeline, Voice-Locked Ingredients + Hands-Only Silent Frames Mechanism Insert, 180-Degree Spatial Axis, Compound Camera Moves, 3-Layer Parallax, 2-Hand Anatomy Lock, Simulation Physics, 3-Layer Audio + J-Cut & Inpaint Emergency Fixes.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "project_title": {"type": "string"},
+                "characters": {"type": "array", "items": {"type": "object"}},
+                "shots_spec": {"type": "array", "items": {"type": "object"}},
+                "location_lock": {"type": "string"},
+                "lighting_lock": {"type": "string"},
+                "aspect_ratio": {"type": "string", "default": "9:16"},
+                "camera_profile": {
+                    "type": "string",
+                    "enum": [
+                        "drama_anamorphic_warm",
+                        "crisp_action_macro",
+                        "shallow_portrait_isolation",
+                        "deep_spatial_establishing",
+                    ],
+                    "default": "drama_anamorphic_warm",
+                },
+                "dialect": {"type": "string", "default": "Bahraini Gulf Arabic"},
+            },
+            "required": ["project_title"],
+        },
+    },
+    {
+        "name": "cineflow_prompt_check",
+        "description": "Audit and surgically rewrite a Google Flow / Omni 1.2 Flash prompt against 7 empirical credit-wasting traps (vague scale superlatives, literal tripod draw, unstopped/conflicting camera moves, doors popping open, multi-quote wall text & tail speech repeat, hero ref bleed, scam phone filter).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "prompt": {"type": "string"},
+                "duration_s": {"type": "number", "default": 8.0},
+                "spoken_words_count": {"type": "integer"},
+                "has_reference_still": {"type": "boolean", "default": True},
+                "hero_appears_in_shot": {"type": "boolean", "default": True},
+                "hero_sheet_attached": {"type": "boolean", "default": False},
+            },
+            "required": ["prompt"],
+        },
+    },
+    {
+        "name": "cineflow_cut_seam_audit",
+        "description": "Deterministic FFmpeg cut-seam, dark-first-frame, 2-6 frame AI tail-snap, duplicate-frame-0 MAE, warm/cool R-B grade match (<=0.012), and ghost-dissolve auditor across rendered video clips.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "clip_paths": {"type": "array", "items": {"type": "string"}},
+                "fps": {"type": "number", "default": 24.0},
+                "uses_cross_dissolve_on_faces": {"type": "boolean", "default": False},
+            },
+        },
+    },
 ]
 
 
@@ -405,6 +506,53 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             mode=str(a.get("mode", "ingredients")),
             max_wps=float(a.get("max_wps", 2.0)),
             max_actions_per_shot=int(a.get("max_actions_per_shot", 2)),
+        ),
+        "cineflow_forensic_verdict": lambda a: audit_forensic_dialect_and_visual_verdict(
+            list(a.get("word_ledger") or []),
+            a.get("visual_checks") if isinstance(a.get("visual_checks"), dict) else {},
+            max_scale_drift_pct=float(a.get("max_scale_drift_pct", 8.0)),
+        ),
+        "cineflow_multi_angle_storyboard_plan": lambda a: build_multi_angle_and_storyboard_plan(
+            str(a.get("project_title", "CineFlow Multi-Angle Scene")),
+            list(a.get("characters") or []),
+            location_handle=str(a.get("location_handle", "@MainLocation")),
+            prop_handles=list(a.get("prop_handles") or ["@HeroProp"]),
+            total_duration_s=int(a.get("total_duration_s", 16)),
+            maqam=str(a.get("maqam", "Nahawand")),
+            dialect=str(a.get("dialect", "Bahraini Gulf Arabic")),
+        ),
+        "cineflow_director_blueprint": lambda a: compile_flow_director_blueprint(
+            str(a.get("project_title", "CineFlow Director Scene")),
+            list(a.get("characters") or []),
+            a.get("shots_spec"),
+            location_lock=str(
+                a.get(
+                    "location_lock",
+                    "Warm wood-and-marble family kitchen: copper range hood & gas stove anchored on screen-left, marble island counter anchored on screen-right",
+                )
+            ),
+            lighting_lock=str(
+                a.get(
+                    "lighting_lock",
+                    "Motivated warm flickering orange firelight from screen-left pan + soft warm overhead interior key light with cool subtle rim separation",
+                )
+            ),
+            aspect_ratio=str(a.get("aspect_ratio", "9:16")),
+            camera_profile=str(a.get("camera_profile", "drama_anamorphic_warm")),
+            dialect=str(a.get("dialect", "Bahraini Gulf Arabic")),
+        ),
+        "cineflow_prompt_check": lambda a: lint_flow_credit_waste_7_causes(
+            str(a.get("prompt", "")),
+            duration_s=float(a.get("duration_s", 8.0)),
+            spoken_words_count=a.get("spoken_words_count"),
+            has_reference_still=bool(a.get("has_reference_still", True)),
+            hero_appears_in_shot=bool(a.get("hero_appears_in_shot", True)),
+            hero_sheet_attached=bool(a.get("hero_sheet_attached", False)),
+        ),
+        "cineflow_cut_seam_audit": lambda a: audit_video_cut_seams_and_tail_snaps(
+            list(a.get("clip_paths") or []),
+            fps=float(a.get("fps", 24.0)),
+            uses_cross_dissolve_on_faces=bool(a.get("uses_cross_dissolve_on_faces", False)),
         ),
     }
     if name not in handlers:
