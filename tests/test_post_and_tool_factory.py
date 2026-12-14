@@ -271,7 +271,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
     def test_v8_1_precision_qa_gates_bidi_decision_log_and_omni_1_2_blocks(self) -> None:
         """Verify v8.1.0 BiDi ranges, Omni 1.2 native partitioning, B Studio 21-25 gates, cover/<29MB, and DecisionLog."""
-        self.assertEqual(STUDIO_VERSION, "9.4.0")
+        self.assertEqual(STUDIO_VERSION, "9.7.0")
         self.assertEqual(len(HYPERFRAMES_9_OFFICIAL_SKILLS), 9)
         self.assertEqual(HYPERFRAMES_SKILLS_UPDATE_COMMAND, "npx hyperframes skills update")
         self.assertIn("elevenlabs_v4_dialogue", PROVIDER_REFRESH_2026_10_23)
@@ -691,7 +691,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
         sys.path.insert(0, str(ROOT_DIR / "mcp"))
         import craft_stdio_server  # noqa: E402
 
-        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 13)
+        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 18)
         mcp_gate = craft_stdio_server.dispatch_tool_call(
             "cineflow_shot_feasibility_gate",
             {
@@ -702,6 +702,258 @@ class TestCineFlowV8Engines(unittest.TestCase):
             },
         )
         self.assertTrue(mcp_gate["valid"])
+
+    def test_v9_5_bahraini_phonology_anti_flattery_and_multi_angle_storyboard(self) -> None:
+        """Verify v9.5.0 Shadda/Taa-Marbuta G2P fixes, Zero-Flattery Forensic Verdict Gate, and Multi-Angle Storyboard Studio planner."""
+        from arabic_helpers import format_omni_flash_dialect_dialogue  # noqa: E402
+        from standalone_craft_engines import (  # noqa: E402
+            audit_forensic_dialect_and_visual_verdict,
+            build_multi_angle_and_storyboard_plan,
+        )
+
+        # 1. Shadda preserved + non-construct Taa-Marbuta softened to ه + tatweel stripped + dental prefix cue
+        d1 = format_omni_flash_dialect_dialogue(
+            "وگّف! لا تْطَيّر عَـلينا السّگف! بِتْطَفّيه لو بِتْسَوّي ألعاب ناريّة؟ طَفّ النّار... وغطّ المَقْلة بْغَطا مَعْدَن.",
+            dialect="Bahraini Gulf Arabic",
+        )
+        spoken = d1["clean_dialect_ar"]
+        self.assertIn("وگّف", spoken)  # Shadda preserved!
+        self.assertIn("بتطفّيه", spoken)  # Shadda preserved!
+        self.assertIn("علينا", spoken)  # Stray tatweel stripped!
+        self.assertIn("المقله", spoken)  # Non-construct ة -> ه prevents Fusha 'al-miqlati'!
+        self.assertIn("ناريّه", spoken)  # Pause/question ة -> ه!
+        notes_joined = " | ".join(d1["phonetic_notes"])
+        self.assertIn("wag-gif", notes_joined)
+        self.assertIn("bit-taf-feeh", notes_joined)
+        self.assertIn("iz-zeːt", format_omni_flash_dialect_dialogue("الزّيت احترگ بصبّ عليه ماي")["omni_flash_prompt_segment"])
+
+        # Construct-state (Idafa) ة before الـ noun is preserved (e.g. سلامة المطبخ)
+        idafa = format_omni_flash_dialect_dialogue("سلامة المطبخ مهمة في البيت", dialect="Bahraini Gulf Arabic")
+        self.assertIn("سلامة المطبخ", idafa["clean_dialect_ar"])
+        self.assertIn("مهمه", idafa["clean_dialect_ar"])
+
+        # 2. Anti-Flattery Forensic Verdict Gate catches all phonetic & visual defects without sugarcoating
+        failed_audit = audit_forensic_dialect_and_visual_verdict(
+            word_ledger=[
+                {"target_word": "وگّف", "expected_phonetics": "wag-gif", "heard_phonetics": "wu-gaf (وُگَف)"},
+                {"target_word": "بتطفّيه", "expected_phonetics": "bit-taf-feeh", "heard_phonetics": "bil-tatfeeh (بالتطفيه)"},
+                {"target_word": "المقله", "expected_phonetics": "il-maqlah", "heard_phonetics": "al-miqlati (المقلةِ)"},
+            ],
+            visual_checks={
+                "emitter_extinguished_at_contact": False,
+                "residual_flame_frames_after_cover": 18,
+                "hand_prop_grip_locked": True,
+                "character_scale_drift_pct": 0.0,
+                "in_frame_gibberish_text": True,
+            },
+        )
+        self.assertFalse(failed_audit["valid"])
+        self.assertEqual(failed_audit["verdict"], "FAIL_BLOCK_DELIVERY_AND_UPSCALE")
+        self.assertLessEqual(failed_audit["score_out_of_10"], 5.5)
+        defect_codes = {d["code"] for d in failed_audit["defects"]}
+        self.assertIn("PHONETIC_LOST_SHADDA_OR_VOWEL_STEM", defect_codes)
+        self.assertIn("PHONETIC_HALLUCINATED_ARTICLE_OR_SYLLABLE", defect_codes)
+        self.assertIn("PHONETIC_FUSHA_TAA_MARBUTA_CASE_ENDING", defect_codes)
+        self.assertIn("VISUAL_RESIDUAL_EMITTER_AFTER_COVER", defect_codes)
+        self.assertIn("VISUAL_IN_FRAME_GIBBERISH_TEXT", defect_codes)
+
+        clean_audit = audit_forensic_dialect_and_visual_verdict(
+            word_ledger=[
+                {"target_word": "وگّف", "expected_phonetics": "wag-gif", "heard_phonetics": "wag-gif"},
+                {"target_word": "بتطفّيه", "expected_phonetics": "bit-taf-feeh", "heard_phonetics": "bit-taf-feeh"},
+                {"target_word": "المقله", "expected_phonetics": "il-maqlah", "heard_phonetics": "il-maqlah"},
+            ],
+            visual_checks={
+                "emitter_extinguished_at_contact": True,
+                "residual_flame_frames_after_cover": 0,
+                "hand_prop_grip_locked": True,
+                "character_scale_drift_pct": 1.2,
+                "in_frame_gibberish_text": False,
+            },
+        )
+        self.assertTrue(clean_audit["valid"])
+        self.assertEqual(clean_audit["verdict"], "PASS_VERIFIED_FOR_DELIVERY")
+
+        # 3. Multi-Angle Camera + Storyboard Studio + @Character Voice Profile + Maqam planner
+        ma_plan = build_multi_angle_and_storyboard_plan(
+            project_title="Al Zaeem: Kitchen Safety",
+            characters=[
+                {"handle": "@KingLionFather", "voice_profile": "Alnilam (Warm Authoritative Bahraini Father)", "visual_lock": "Tall 3D Pixar lion in gold crown and crimson cape"},
+                {"handle": "@YoungLionCub", "voice_profile": "Puck (Energetic Bahraini Child Boy)", "visual_lock": "Small child-sized 3D Pixar cub in red t-shirt and jeans"},
+            ],
+            location_handle="@WarmKitchen",
+            prop_handles=["@BurningPan", "@SilverMetalLid", "@WaterGlass"],
+            total_duration_s=16,
+            maqam="Nahawand",
+        )
+        self.assertEqual(len(ma_plan["multi_angle_shots"]), 4)
+        self.assertEqual(ma_plan["live_verified_billing"]["conversational_edit_360p_credits_per_sec"], 1)
+        self.assertIn("@KingLionFather", ma_plan["multi_angle_shots"][1]["prompt"])
+        self.assertIn("Maqam Nahawand", ma_plan["audio_and_maqam_direction"]["music_prompt"])
+
+        sys.path.insert(0, str(ROOT_DIR / "mcp"))
+        import craft_stdio_server  # noqa: E402
+
+        mcp_verdict = craft_stdio_server.dispatch_tool_call(
+            "cineflow_forensic_verdict",
+            {
+                "word_ledger": [{"target_word": "المقله", "expected_phonetics": "il-maqlah", "heard_phonetics": "al-miqlati"}],
+                "visual_checks": {"residual_flame_frames_after_cover": 0},
+            },
+        )
+        self.assertFalse(mcp_verdict["valid"])
+
+    def test_v9_6_director_blueprint_voice_lock_and_full_video_forensic_gate(self) -> None:
+        """Verify v9.6.0 Voice-Consistency Iron Law, Compound Cinematography Blueprint, and Full-Video Acting/Anatomy Gate."""
+        from standalone_craft_engines import (  # noqa: E402
+            audit_forensic_dialect_and_visual_verdict,
+            audit_generative_shot_feasibility,
+            compile_flow_director_blueprint,
+        )
+
+        # 1. Master Director Blueprint routes 100% of speaking shots via Ingredients + @Character and isolates Frames to silent Foley
+        bp = compile_flow_director_blueprint("Al Zaeem: Kitchen Safety v9.6", characters=[])
+        self.assertEqual(bp["engine_version"], "9.6.0")
+        self.assertEqual(len(bp["sequence_execution"]), 5)
+        frames_shots = [s for s in bp["sequence_execution"] if "frames" in s["flow_execution_mode"].lower()]
+        self.assertEqual(len(frames_shots), 1)
+        self.assertEqual(frames_shots[0]["dialogue_ar"], "")
+        self.assertFalse(frames_shots[0]["spoken_dialogue_allowed"])
+
+        # Attempting to put spoken dialogue inside a Frames shot raises ValueError immediately
+        with self.assertRaises(ValueError):
+            compile_flow_director_blueprint(
+                "Bad Frames Speech",
+                characters=[],
+                shots_spec=[
+                    {
+                        "shot_id": "Bad_01",
+                        "duration_s": 5,
+                        "flow_execution_mode": "Video -> Frames (Start -> End)",
+                        "dialogue_ar": "طفّ النّار",
+                    }
+                ],
+            )
+
+        # 2. GATE 1B flags frames_drops_character_voice_profiles advisory whenever Frames has dialogue
+        feas_adv = audit_generative_shot_feasibility(
+            5.0,
+            [{"speaker": "Father", "text": "طف النار", "start_s": 0.6, "end_s": 4.0}],
+            ["turns off flame", "places lid"],
+            mode="frames",
+        )
+        self.assertTrue(feas_adv["frames_drops_character_voice_profiles"])
+        self.assertIn("hides `@Characters`", feas_adv["frames_voice_lock_advisory"])
+
+        # 3. Full-video forensic gate catches vocal drift, frozen mouth, phantom 3rd arm, 4th-wall stare, and broken chronology
+        autopsy = audit_forensic_dialect_and_visual_verdict(
+            word_ledger=[{"target_word": "وگّف", "expected_phonetics": "wag-gif", "heard_phonetics": "w-gif"}],
+            visual_checks={
+                "voice_identity_consistent_across_shots": False,
+                "dialogue_spoken_in_frames_mode": True,
+                "lip_sync_active_on_visible_speaker": False,
+                "anatomical_limb_integrity_all_frames": False,
+                "phantom_limbs_count": 1,
+                "eyeline_and_180_axis_preserved": False,
+                "unintended_fourth_wall_stare": True,
+                "action_dialogue_chronology_matched": False,
+                "full_mp4_watched_end_to_end": True,
+            },
+        )
+        self.assertFalse(autopsy["valid"])
+        self.assertLessEqual(autopsy["score_out_of_10"], 3.5)
+        codes = {d["code"] for d in autopsy["defects"]}
+        self.assertIn("AUDIO_VOICE_IDENTITY_DRIFT_ACROSS_SHOTS", codes)
+        self.assertIn("VISUAL_FROZEN_MOUTH_OR_LIP_DESYNC", codes)
+        self.assertIn("VISUAL_PHANTOM_LIMB_OR_ANATOMY_HALLUCINATION", codes)
+        self.assertIn("DIRECTORIAL_BROKEN_EYELINE_OR_180_AXIS", codes)
+        self.assertIn("DIRECTORIAL_CAUSE_EFFECT_CHRONOLOGY_BROKEN", codes)
+
+        sys.path.insert(0, str(ROOT_DIR / "mcp"))
+        import craft_stdio_server  # noqa: E402
+
+        mcp_bp = craft_stdio_server.dispatch_tool_call(
+            "cineflow_director_blueprint",
+            {"project_title": "Al Zaeem MCP Test", "camera_profile": "drama_anamorphic_warm"},
+        )
+        self.assertEqual(mcp_bp["engine_version"], "9.6.0")
+
+    def test_v9_7_prompt_linter_seam_audit_motion_takes_and_hybrid_packs(self) -> None:
+        """Verify v9.7.0 7-cause Flow prompt linter, cut-seam/tail-snap auditor, natural-pause take cutter, and TVC/MotionLock packs."""
+        from standalone_craft_engines import (  # noqa: E402
+            audit_video_cut_seams_and_tail_snaps,
+            compile_tvc_and_motionlock_hybrid_pack,
+            lint_flow_credit_waste_7_causes,
+            plan_natural_pause_motion_takes,
+        )
+
+        # 1. 7-Cause Flow Prompt Linter catches superlatives, tripod literal draw, static+dolly conflict, kitchen doors, tail repeat, hero bleed
+        lint_res = lint_flow_credit_waste_7_causes(
+            'Static camera dolly in inside a kitchen, locked tripod camera, huge lion says "وگّف!" near "DANGER" sign, call +973 33112233',
+            duration_s=10.0,
+            spoken_words_count=2,
+            has_reference_still=False,
+            hero_appears_in_shot=False,
+            hero_sheet_attached=True,
+        )
+        self.assertFalse(lint_res["valid"])
+        self.assertGreaterEqual(lint_res["defect_count"], 6)
+        rewritten = lint_res["surgically_rewritten_prompt"]
+        self.assertIn("about the height of two adults", rewritten)
+        self.assertIn("locked steady framing", rewritten)
+        self.assertIn("closed and stationary", rewritten)
+        self.assertIn("once only", rewritten)
+
+        # 2. Cut-Seam, Dark-First-Frame, AI Tail-Snap, Warm/Cool R-B Match & Ghost-Dissolve Auditor
+        seam_fail = audit_video_cut_seams_and_tail_snaps(
+            frame_luma_series=[[4.0] + [60.0] * 18 + [95.0, 40.0]],
+            frame_delta_series=[[1.2] * 16 + [15.5, 18.0]],
+            boundary_rgb_pairs=[((120.0, 100.0, 90.0), (118.0, 101.0, 105.0))],
+            uses_cross_dissolve_on_faces=True,
+            fps=24.0,
+        )
+        self.assertFalse(seam_fail["valid"])
+        self.assertTrue(seam_fail["clips"][0]["dark_first_frame"])
+        self.assertGreater(seam_fail["clips"][0]["tail_snap_frames"], 0)
+        self.assertTrue(seam_fail["seams"][0]["drop_incoming_frame_0"] is False or seam_fail["seams"][0]["boundary_mae_rgb"] >= 0)
+        self.assertTrue(any("GHOST_TWO_HEAD_XFADE_DISSOLVE" in v for v in seam_fail["violations"]))
+
+        seam_clean = audit_video_cut_seams_and_tail_snaps(
+            frame_luma_series=[[65.0] * 24, [65.0] * 24],
+            frame_delta_series=[[1.5] * 23, [1.5] * 23],
+            boundary_rgb_pairs=[((120.0, 100.0, 90.0), (121.0, 100.0, 90.5))],
+            uses_cross_dissolve_on_faces=False,
+        )
+        self.assertTrue(seam_clean["valid"])
+        self.assertTrue(seam_clean["seams"][0]["drop_incoming_frame_0"])
+
+        # 3. Natural speech-pause motion take cutter
+        words = [
+            {"word": "اليوم", "start": 0.10, "end": 0.55},
+            {"word": "بنشرح", "start": 0.60, "end": 1.10},
+            {"word": "السر.", "start": 1.15, "end": 2.40},
+            {"word": "أولاً", "start": 3.10, "end": 3.60},
+            {"word": "ثبّت", "start": 3.65, "end": 4.20},
+            {"word": "الإضاءة.", "start": 4.25, "end": 5.50},
+        ]
+        takes = plan_natural_pause_motion_takes(words, max_take_s=3.5, min_take_s=1.8)
+        self.assertEqual(takes["take_count"], 2)
+        self.assertAlmostEqual(takes["takes"][0]["end_s"], 2.75, places=2)  # exact silence midpoint between 2.40 and 3.10!
+
+        # 4. All 4 Hybrid TVC / MotionLock / Editorial SVG packs + MCP dispatch
+        for pmode in ("fluid_asmr_tvc", "solid_pastry_flatlay_tvc", "motionlock_3d_whitemodel", "editorial_hybrid_svg_explainer"):
+            hp = compile_tvc_and_motionlock_hybrid_pack(pmode, subject="Saffron milk splash")
+            self.assertEqual(hp["pack_mode"], pmode)
+
+        sys.path.insert(0, str(ROOT_DIR / "mcp"))
+        import craft_stdio_server  # noqa: E402
+
+        mcp_pc = craft_stdio_server.dispatch_tool_call(
+            "cineflow_prompt_check",
+            {"prompt": "Locked tripod camera on huge castle", "duration_s": 6.0},
+        )
+        self.assertFalse(mcp_pc["valid"])
+        self.assertIn("locked steady framing", mcp_pc["surgically_rewritten_prompt"])
 
 
 if __name__ == "__main__":
