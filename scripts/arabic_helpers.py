@@ -788,7 +788,7 @@ def compile_omni_1_2_native_prompt(
     - Supports `1_multi_speaker_15s_scene_360p_draft` (or `multi_speaker`), `2_multi_turn_conversational_edit`
       (or `conversational_edit`), and `3_product_or_virtual_try_on_15s_with_references` (or `product_try_on`).
     - Enforces native 3s-to-15s duration (1s steps), Multi-Speaker Conditioning with 1s voice references,
-      0-credit Multi-Turn Conversational Editing, and Front/Back + 3s Motion Reference adherence.
+      official 360p Multi-Turn Conversational Editing billing (1 cr/s for 3-10s, +2 cr/s for 11-15s), and Front/Back + 3s Motion Reference adherence.
     """
     dur = int(duration_s)
     if dur < 3 or dur > 15:
@@ -803,10 +803,13 @@ def compile_omni_1_2_native_prompt(
             "the aspect ratio to 9:16 vertical."
         )
         compiled = f"[MULTI-TURN CONVERSATIONAL EDIT — TURN {int(turn_number)}]\n{body}"
+        edit_credits = dur if dur <= 10 else 10 + 2 * (dur - 10)
         return {
             "template_type": "2_multi_turn_conversational_edit",
             "model": "Gemini Omni 1.2 Flash",
-            "flow_credits": 0,
+            "duration_s": dur,
+            "flow_credits": edit_credits,
+            "flow_credits_per_sec_360p": 1,
             "turn_number": int(turn_number),
             "compiled_prompt": compiled,
         }
