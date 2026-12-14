@@ -17,8 +17,8 @@ This reference manual codifies the complete architecture and operational workflo
   - **API Price**: **`$0.07/second`** for `720p` video (**30% reduction** compared to Gemini Omni 1.1).
   - **Flow `360p` Draft (`macaron_cookie_*_360p`)**: **`1 credit/s`** for `3s..10s` (`3s=3c`, `8s=8c`, `10s=10c`) and **`+2 credits/s`** for `11s..15s` (`15s=20c`).
   - **Flow `720p` (`macaron_cookie_*`)**: **`3 credits/s`** for `3s..10s` (`10s=30c`) and **`+6 credits/s`** for `11s..15s` (`15s=60c`).
-  - **Multi-Turn Conversational Edit (`macaron_cookie_edit` & `macaron_cookie_edit_360p`)**: **`0 credits`** (free turn-by-turn edits!).
-  - **Upscaling**: `360p -> 720p` (`omni_upsampler_360p`) = **`0 credits`**; `1080p` (`veo_3_1_upsampler_1080p`) = **`0 credits`**; `4K` (`veo_3_1_upsampler_4k`) = **`50 credits`**.
+  - **Multi-Turn Conversational Edit (`macaron_cookie_edit` & `macaron_cookie_edit_360p`)**: **Same per-second credit rate as standard generation (`1 cr/s` at `360p`, `+2 cr/s` for `11–15s`)**, preserving edit context for **up to `3` conversational turns** (`support.google.com/flow/answer/16935718`).
+  - **Official Upscaling (`support.google.com/flow/answer/16526234`)**: Upscale `Omni 360p` up to **`720p` or `1080p`** = **`0 credits` for `1–10s` clips** + **`1 credit` per extra second over `10s`** (Plus/Pro/Ultra); **`4K` Upscale** = **`50 credits` flat for `1–10s`** + **`5 credits` per extra second over `10s`** (Ultra only).
 - **Native Duration Slider (`role="slider" aria-label="Length"`)**:
   - Selecting `Omni 1.2 Flash` in Flow replaces the legacy `4s/6s/8s/10s` buttons with a continuous **`3 Sec` to `15 Sec` slider in `1-second` increments** (`aria-valuemin="0" aria-valuemax="12"`) for `t2v`, `i2v`, and `r2v` (`Ingredients`), and **`3 Sec` to `10 Sec` in `1-second` increments** for `i2v_fl` (`Frames` First-to-Last Keyframe Interpolation) and `extend` (`Video Extension`).
 
@@ -232,9 +232,10 @@ Instead of treating Google Flow as an isolated clip generator, use its built-in 
    - Click the three-dot menu (`⋮`) on your generated opening clip (Screenshot 1) and choose **`Add to scene` ➔ `+ New scene`** to initialize the project timeline inside Flow.
 2. **`Add clip` / `Add to scene`**:
    - For each subsequent approved clip, click **`Add to scene`** (or **`+ Add clip`** inside the Scene track) to assemble the full narrative sequence in order.
-3. **`Extend (Veo 3.1 - Lite)` (`mode: "flow-extend-video"`)**:
-   - When a scene needs continuous, unbroken action beyond 8–10 seconds (up to 40s), select the clip inside the Scene editor and click **`Extend (Veo 3.1 - Lite)`** (or call `flow_generate` with `mode: "flow-extend-video"` and `prompt: "what happens next"`).
-   - Flow automatically feeds the final frames and audio of the clip into `Veo 3.1 - Lite` (or `Omni 1.1 Flash`) to generate a seamless continuation without a jump cut.
+3. **`Omni Extend` (`Omni Flash 1.2` Exclusive — `mode: "flow-extend-video"`, `support.google.com/flow/answer/16935718`)**:
+   - **Official Model Rule**: `Extend` is supported **ONLY on `Omni Flash 1.2`** for Plus/Pro/Ultra subscribers (`Veo 3.1 - Lite` officially does **NOT** support `Extend` or `Video-to-Video editing`, and its `Ingredients` mode is `8s` only!).
+   - Select the clip, click **`Extend`**, choose **`3 to 10s`** (`1 credit/sec added` at `360p`, `3 credits/sec added` at `720p`), describe how the action continues, and optionally attach **up to `3` image references** to lock character and environmental end-state consistency.
+   - **Critical Official Guardrail**: You **cannot** apply `insert`, `remove`, or `camera` edit modes inside Google Flow to an extended video clip! Always clean background badges/objects *before* extending (or pass clean `Nano Banana 3` reference plates into `Extend`).
 4. **Native Scene Export & Direct Publishing**:
    - Once all clips and extensions are linked in `Scenes`, export/download the assembled multi-scene master file directly from Google Flow (at `1080p` or `2K/4K` upscale) or use **`Publish to YouTube`**.
 
