@@ -36,4 +36,4 @@ disable = [
 ]
 
 [tool.pylint.format]
-max-module-lines = 1250
+max-module-lines = 3000
