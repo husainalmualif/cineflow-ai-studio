@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 import re
 import statistics
+import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -1308,6 +1309,15 @@ def audit_generative_shot_feasibility(
         "overall_wps": overall_wps,
         "action_count": len(actions),
         "state_change_actions": state_change_hits,
+        "frames_drops_character_voice_profiles": bool(norm_mode == "frames" and total_words > 0),
+        "frames_voice_lock_advisory": (
+            "CRITICAL FLOW UI LAW (v9.6.0): Google Flow `Video -> Frames` (Start -> End) hides `@Characters` and `Voices`! "
+            "Never put spoken dialogue inside a `Frames` shot in a multi-shot film (it causes sudden alien voice shifts and frozen-mouth desync). "
+            "Keep `Frames` strictly as a tight 2.5-3.5s HANDS-ONLY silent Foley insert (knob click + lid clank), and keep ALL spoken lines in "
+            "`Video -> Ingredients` (`All Media -> Add to prompt` + `@CharacterName` bound to its Voice Profile)."
+            if (norm_mode == "frames" and total_words > 0)
+            else None
+        ),
         "turns": turn_reports,
         "violations": violations,
         "recommended_strategy": strategy,
@@ -1323,4 +1333,1184 @@ def audit_generative_shot_feasibility(
             "2. Listen to the entire audio track start-to-finish + run Gemini Transcribe 1 word-level dialect & entangled-syllable check.",
             "3. Run Gemini Decision 1 binary PASS/FAIL rubric check against every user prompt requirement before delivery.",
         ],
+    }
+
+
+def _normalize_phonetic_token(val: str) -> str:
+    """Normalize a Latin/Arabic phonetic token for strict anti-flattery comparison."""
+    cleaned = re.sub(r"\([^)]*\)", "", str(val or "")).strip().lower()
+    cleaned = cleaned.replace("ː", ":").replace("'", "").replace("ˈ", "")
+    return re.sub(r"[\s\-]+", "-", cleaned).strip("-")
+
+
+def audit_forensic_dialect_and_visual_verdict(
+    word_ledger: List[Dict[str, Any]],
+    visual_checks: Optional[Dict[str, Any]] = None,
+    *,
+    max_scale_drift_pct: float = 8.0,
+) -> Dict[str, Any]:
+    """Zero-Flattery Post-Generation Phonetic, Vocal-Timbre, Anatomy & Acting Logic Verdict Gate (`v9.6.0`).
+
+    Eliminates sunk-cost rationalization ('9.8/10 minor nuance') AND isolated-frame blindness by enforcing:
+    1. Binary word-by-word spoken-vs-expected dialect phonetic diff.
+    2. Cross-shot `@Character` vocal-timbre consistency (blocking un-anchored `Frames` alien voice shifts!).
+    3. Active lip-sync verification (blocking frozen closed-smile mouths under disembodied dialogue!).
+    4. Full-frame anatomical limb integrity (blocking phantom 3rd arms entering from frame edges!).
+    5. 180-degree eye-line, dramatic urgency & cause-effect chronology (blocking 4th-wall vlogger stares
+       in front of active hazards, or speaking 'turn off the fire' after the fire already vanished!).
+    6. Mandatory end-to-end playback of the assembled `.mp4` (never passing QA from 4 static stills alone!).
+    """
+    vis = dict(visual_checks or {})
+    defects: List[Dict[str, Any]] = []
+    word_results: List[Dict[str, Any]] = []
+    catastrophic_performance_failure = False
+
+    for idx, entry in enumerate(word_ledger or [], start=1):
+        target = str(entry.get("target_word") or f"word_{idx}").strip()
+        exp_raw = str(entry.get("expected_phonetics") or "").strip()
+        heard_raw = str(entry.get("heard_phonetics") or "").strip()
+        exp_norm = _normalize_phonetic_token(exp_raw)
+        heard_norm = _normalize_phonetic_token(heard_raw)
+
+        word_ok = bool(exp_norm and heard_norm and exp_norm == heard_norm)
+        defect_code: Optional[str] = None
+
+        if not heard_norm or "dropped" in heard_norm or "missing" in heard_norm:
+            word_ok = False
+            defect_code = "PHONETIC_DROPPED_OR_CUTOFF_WORD"
+        elif not word_ok:
+            if re.search(r"(?:-ti|-tu|-ta|ti$|tu$|ةِ|ةُ|تِ$)", heard_raw.lower()) and not re.search(
+                r"(?:-ti|-tu|-ta|ti$|tu$)", exp_raw.lower()
+            ):
+                defect_code = "PHONETIC_FUSHA_TAA_MARBUTA_CASE_ENDING"
+            elif (
+                ("bil-" in heard_norm or "bal-" in heard_norm or "بالت" in heard_raw or "ال" in heard_raw)
+                and "bil-" not in exp_norm
+                and "bal-" not in exp_norm
+                and not target.startswith("ال")
+            ) or abs(len(heard_norm.split("-")) - len(exp_norm.split("-"))) >= 1 and len(heard_norm) >= len(exp_norm) + 2:
+                defect_code = "PHONETIC_HALLUCINATED_ARTICLE_OR_SYLLABLE"
+            elif ("-" in exp_norm and len(exp_norm) > len(heard_norm)) or "ّ" in target or any(
+                dbl in exp_norm for dbl in ("gg", "ff", "tt", "bb", "yy", "ww", "ss", "mm", "nn")
+            ):
+                defect_code = "PHONETIC_LOST_SHADDA_OR_VOWEL_STEM"
+            else:
+                defect_code = "PHONETIC_ARTICULATION_MISMATCH"
+
+        word_results.append(
+            {
+                "index": idx,
+                "target_word": target,
+                "expected_phonetics": exp_raw,
+                "heard_phonetics": heard_raw,
+                "passed": word_ok,
+                "defect_code": defect_code,
+            }
+        )
+        if not word_ok and defect_code:
+            defects.append(
+                {
+                    "code": defect_code,
+                    "target_word": target,
+                    "message": (
+                        f"Word '{target}' expected '{exp_raw}' but audio articulated '{heard_raw}'. "
+                        "Do NOT rationalize as a minor nuance; fix spelling/shadda/taa-marbuta and re-synthesize."
+                    ),
+                }
+            )
+
+    if vis.get("emitter_extinguished_at_contact") is False or int(vis.get("residual_flame_frames_after_cover", 0) or 0) > 0:
+        rem_f = int(vis.get("residual_flame_frames_after_cover", 1) or 1)
+        defects.append(
+            {
+                "code": "VISUAL_RESIDUAL_EMITTER_AFTER_COVER",
+                "message": (
+                    f"Flame/emitter stayed lit for {rem_f} frame(s) after knob/lid action. "
+                    "Split knob-off into an OTS/CU Cut-on-Action shot or enforce dark burner before lid contact."
+                ),
+            }
+        )
+    if vis.get("hand_prop_grip_locked") is False:
+        defects.append(
+            {
+                "code": "VISUAL_FLOATING_OR_DETACHED_PROP",
+                "message": "Prop floated or detached from character fingers; lock via Nano Banana 3 Start->End Frames or CU hand shot.",
+            }
+        )
+    scale_drift = float(vis.get("character_scale_drift_pct", 0.0) or 0.0)
+    if scale_drift > max_scale_drift_pct:
+        defects.append(
+            {
+                "code": "VISUAL_CHARACTER_SCALE_DRIFT",
+                "message": f"Character height/scale drifted by {scale_drift:.1f}% (> {max_scale_drift_pct:.1f}% max) across keyframes/cuts.",
+            }
+        )
+    if bool(vis.get("in_frame_gibberish_text", False)):
+        defects.append(
+            {
+                "code": "VISUAL_IN_FRAME_GIBBERISH_TEXT",
+                "message": "Hallucinated pseudo-text/badge lettering detected in background; clean plate in Nano Banana 3 or Inpaint before animating.",
+            }
+        )
+
+    # v9.6.0 Full-Video Vocal Continuity, Anatomy & Dramatic Acting Logic Locks
+    if vis.get("voice_identity_consistent_across_shots") is False or bool(vis.get("dialogue_spoken_in_frames_mode", False)):
+        catastrophic_performance_failure = True
+        defects.append(
+            {
+                "code": "AUDIO_VOICE_IDENTITY_DRIFT_ACROSS_SHOTS",
+                "message": (
+                    "Character voice timbre changed across cuts (e.g. mixing `Video -> Frames` un-anchored voices with "
+                    "`@Character` Voice Profiles). Route ALL spoken dialogue via `All Media -> Add to prompt` (`Ingredients`) "
+                    "with `@CharacterName` attached, and keep `Frames (Start->End)` strictly for silent Foley mechanism inserts."
+                ),
+            }
+        )
+    if vis.get("lip_sync_active_on_visible_speaker") is False:
+        catastrophic_performance_failure = True
+        defects.append(
+            {
+                "code": "VISUAL_FROZEN_MOUTH_OR_LIP_DESYNC",
+                "message": (
+                    "Visible speaking character has a frozen mouth / static smile while disembodied dialogue plays. "
+                    "Re-generate in `Ingredients` with `@CharacterName` + close/medium framing or cut to a hands-only Foley insert."
+                ),
+            }
+        )
+    if vis.get("anatomical_limb_integrity_all_frames") is False or int(vis.get("phantom_limbs_count", 0) or 0) > 0:
+        catastrophic_performance_failure = True
+        defects.append(
+            {
+                "code": "VISUAL_PHANTOM_LIMB_OR_ANATOMY_HALLUCINATION",
+                "message": (
+                    "Phantom extra arm/hand or anatomical morphing detected across clip frames (check first/last 1.0s of every cut!). "
+                    "Assign explicit tasks to both left and right hands in the prompt or trim/Inpaint the defective frames."
+                ),
+            }
+        )
+    if vis.get("eyeline_and_180_axis_preserved") is False or bool(vis.get("unintended_fourth_wall_stare", False)):
+        catastrophic_performance_failure = True
+        defects.append(
+            {
+                "code": "DIRECTORIAL_BROKEN_EYELINE_OR_180_AXIS",
+                "message": (
+                    "Broken dramatic staging / 180-degree eye-line violation (e.g. character turning back on an active hazard "
+                    "to stare casually into the camera lens like a presenter instead of maintaining eye contact with scene partner)."
+                ),
+            }
+        )
+    if vis.get("action_dialogue_chronology_matched") is False:
+        catastrophic_performance_failure = True
+        defects.append(
+            {
+                "code": "DIRECTORIAL_CAUSE_EFFECT_CHRONOLOGY_BROKEN",
+                "message": (
+                    "Physical state change happened out of logical order with dialogue (e.g. fire already out before character says "
+                    "'turn off the fire'). Synchronize physical hand action directly with or immediately upon the spoken command."
+                ),
+            }
+        )
+    if vis.get("full_mp4_watched_end_to_end") is False:
+        catastrophic_performance_failure = True
+        defects.append(
+            {
+                "code": "QA_FULL_VIDEO_PLAYBACK_SKIPPED",
+                "message": "QA inspected static stills/WAVs without watching the assembled `.mp4` end-to-end; watch full `.mp4` before scoring.",
+            }
+        )
+
+    is_valid = len(defects) == 0
+    raw_score = 10.0 - (len(defects) * 1.6)
+    max_fail_cap = 3.5 if catastrophic_performance_failure else 5.5
+    score_10 = round(max(1.0, min(max_fail_cap, raw_score) if not is_valid else 10.0), 2)
+
+    return {
+        "valid": is_valid,
+        "gate": "FORENSIC_ZERO_FLATTERY_VERDICT",
+        "verdict": "PASS_VERIFIED_FOR_DELIVERY" if is_valid else "FAIL_BLOCK_DELIVERY_AND_UPSCALE",
+        "score_out_of_10": score_10,
+        "defect_count": len(defects),
+        "defects": defects,
+        "word_audit": word_results,
+        "anti_flattery_mandate": (
+            "ZERO SUGARCOATING (v9.6.0): Any Fusha case ending (-ti/-tu), hallucinated article (بالتطفيه), "
+            "lost shadda, cross-shot voice timbre drift, phantom 3rd limb, frozen mouth, broken 180° eyeline/4th-wall stare, "
+            "or reversed cause-effect chronology caps score <= 3.5-5.5 and hard-blocks delivery."
+        ),
+    }
+
+
+_MAQAM_PROFILES: Dict[str, Dict[str, str]] = {
+    "saba": {
+        "name": "Maqam Saba",
+        "mood": "Deeply poignant, yearning microtonal phrasing",
+        "instruments": "Solo Ney flute, warm cello drone, subtle oud tremolo, restrained frame drum",
+    },
+    "lami": {
+        "name": "Maqam Lami",
+        "mood": "Solemn Mesopotamian/Gulf dignity, heartfelt nostalgia",
+        "instruments": "Expressive oud solo, low orchestral strings, soft qanun harmonics",
+    },
+    "nahawand": {
+        "name": "Maqam Nahawand",
+        "mood": "Cinematic minor-key warmth, narrative storytelling arc from tension to relief",
+        "instruments": "Warm pizzicato & arco strings, gentle Gulf oud arpeggios, soft brush percussion",
+    },
+    "hijaz": {
+        "name": "Maqam Hijaz",
+        "mood": "Dramatic iconic Arabian tension and awe",
+        "instruments": "Oud lead, cinematic sub-bass pulse, crisp riq/frame drum accents",
+    },
+    "bayati": {
+        "name": "Maqam Bayati",
+        "mood": "Authentic warm folk & family hospitality",
+        "instruments": "Acoustic oud, ney breath accents, gentle Gulf mirwas rhythm",
+    },
+    "rast": {
+        "name": "Maqam Rast",
+        "mood": "Regal, proud, uplifting resolution",
+        "instruments": "Full Arabic takht strings, qanun, oud, dignified percussion",
+    },
+}
+
+
+def build_multi_angle_and_storyboard_plan(
+    project_title: str,
+    characters: List[Dict[str, str]],
+    *,
+    location_handle: str = "@MainLocation",
+    prop_handles: Optional[List[str]] = None,
+    total_duration_s: int = 16,
+    maqam: str = "Nahawand",
+    dialect: str = "Bahraini Gulf Arabic",
+) -> Dict[str, Any]:
+    """Compile a Google Flow Storyboard Studio + @Character Voice-Profile + Multi-Angle Camera Blueprint (`v9.5.0`).
+
+    Integrates:
+    1. `Characters` (`/character` -> `Add from project` + `Select a voice` + `Customize performance` -> `@CharacterName`).
+    2. `Storyboard Studio` (`/tools` -> `Script` -> `Assets` -> `Storyboard` JSON structure).
+    3. `Multi-Angle Camera System` (`Video -> Ingredients`: attach `@MasterVideo` + `@CharacterName` + `@LocationName`
+       across `Wide Establishing -> Medium Tension -> Over-the-Shoulder (OTS) Solution -> Close-Up (CU) Relief`).
+    4. `Scenebuilder` `Cut on Action` (`1.5s–4s` tight trims), `Master Audio Bed` (muting cutaway ambience),
+       `Save frame` continuity, and live-verified Dec-2026 credit truths (`1 cr/s` 360p conversational edit).
+    5. `Audio & Maqam Engineering` (`[Voice Tone & Delivery] + [Accent/Language] + [Exact Spoken Dialogue] + [Acoustic Environment]`).
+    """
+    if not project_title or not str(project_title).strip():
+        raise ValueError("project_title must be non-empty.")
+    loc = location_handle if str(location_handle).startswith("@") else f"@{location_handle}"
+    props = [p if str(p).startswith("@") else f"@{p}" for p in (prop_handles or ["@HeroProp"])]
+    chars = list(
+        characters
+        or [{"handle": "@LeadCharacter", "voice_profile": "Alnilam (Warm Gulf Arabic)", "visual_lock": "Locked lead character"}]
+    )
+    primary_char = chars[0]["handle"]
+    secondary_char = chars[1]["handle"] if len(chars) > 1 else primary_char
+
+    dur = max(8, int(total_duration_s))
+    d1 = max(2, round(dur * 0.22))
+    d2 = max(2, round(dur * 0.22))
+    d3 = max(3, round(dur * 0.28))
+    d4 = max(3, dur - d1 - d2 - d3)
+
+    maq_meta = _MAQAM_PROFILES.get(str(maqam).strip().lower(), _MAQAM_PROFILES["nahawand"])
+
+    multi_angle_shots = [
+        {
+            "shot_number": 1,
+            "duration_s": d1,
+            "angle": "Wide Shot (Establishing)",
+            "flow_mode": "Video -> Ingredients (@Character + @Location + Nano Banana 3 Establishing Plate)",
+            "prompt": (
+                f"Wide-angle full body shot inside {loc} showing {secondary_char} with {props[0]}, preserving exact "
+                "outfit, furniture, and natural warm indoor lighting. Establish Master Ambient Bed. Full-bleed borderless frame."
+            ),
+            "scenebuilder_rule": "Keep Master Ambient Bed active; cut mid-action as hand initiates movement.",
+        },
+        {
+            "shot_number": 2,
+            "duration_s": d2,
+            "angle": "Medium Two-Shot (Tension & Interception)",
+            "flow_mode": "Video -> Ingredients (Attach @MasterVideo + @Characters with bound Voice Profiles)",
+            "prompt": (
+                f"Medium shot matching exact lighting, color grading, and optical depth from @MasterVideo inside {loc}: "
+                f"{primary_char} intercepts {props[-1]} from {secondary_char} with natural conversational {dialect} lip-sync "
+                "and warm indoor room acoustics. Full-bleed borderless frame."
+            ),
+            "scenebuilder_rule": "Cut on Action as character turns toward mechanism/stove; mute secondary room noise if clashing.",
+        },
+        {
+            "shot_number": 3,
+            "duration_s": d3,
+            "angle": "Over-the-Shoulder / Tight Mechanism Shot (OTS Solution Reveal)",
+            "flow_mode": "Video -> Frames (Nano Banana 3 Start->End Physics Lock) or Ingredients (@MasterVideo + @Prop)",
+            "prompt": (
+                f"Over-the-shoulder camera angle from behind {primary_char} inside {loc} focusing cleanly on {props[0]} "
+                f"and {props[1] if len(props) > 1 else props[0]}: hand turns mechanism 100% off first, then places cover "
+                "flush with crisp metallic Foley, maintaining identical environment and colors. Full-bleed borderless frame."
+            ),
+            "scenebuilder_rule": "Isolating the mechanism in OTS/CU eliminates awkward full-body shuffling and guarantees 100% dark emitter state.",
+        },
+        {
+            "shot_number": 4,
+            "duration_s": d4,
+            "angle": "Close-Up (CU Emotional Relief & Resolution)",
+            "flow_mode": "Video -> Ingredients (Attach @MasterVideo + @Characters with bound Voice Profiles)",
+            "prompt": (
+                f"Close-up shot of {secondary_char} and {primary_char}'s faces from @MasterVideo inside {loc}, focusing on "
+                "amazed emotional relief and warm smile, shallow depth of field, keeping exact same lighting and background. "
+                "Full-bleed borderless frame."
+            ),
+            "scenebuilder_rule": "Hold steady 1.0s after final dialogue syllable for clean musical resolution.",
+        },
+    ]
+
+    return {
+        "project_title": str(project_title).strip(),
+        "total_duration_s": dur,
+        "live_verified_billing": {
+            "nano_banana_3_keyframes_credits": 0,
+            "character_sheet_from_project_upload_credits": 0,
+            "omni_1_2_flash_360p_credits_per_sec": 1,
+            "conversational_edit_360p_credits_per_sec": 1,
+            "upscale_720p_standard_credits": 2,
+            "upscale_720p_ultra_observed_credits": 0,
+            "billing_warning": "Live Flow `/edit/<clip-id>` conversational edits bill 1 credit/sec at 360p (NOT 0 credits)!",
+        },
+        "character_voice_anchors": [
+            {
+                "handle": c["handle"],
+                "voice_profile": c.get("voice_profile", "Alnilam"),
+                "visual_lock": c.get("visual_lock", ""),
+                "flow_setup": (
+                    "Left Sidebar -> Characters -> Add from project (0 cr) -> Select a voice -> "
+                    "Sample dialogue Preview + Customize performance -> Add to character. Invoke via @Handle in Video -> Ingredients."
+                ),
+            }
+            for c in chars
+        ],
+        "storyboard_studio_json": {
+            "tool_path": "Left Sidebar -> Tools -> Prompting -> Storyboard Studio",
+            "style_preset": "3D Animation",
+            "location": loc,
+            "props": props,
+            "characters": chars,
+            "rule": "Keep permanent visual traits inside Character/Location cards; keep animation prompts strictly focused on action, expression, dialogue, and camera angle.",
+        },
+        "multi_angle_shots": multi_angle_shots,
+        "audio_and_maqam_direction": {
+            "dialogue_prompt_formula": "[Voice Tone & Delivery] + [Accent/Language + G2P Brackets] + [Exact Spoken Dialogue in Quotes] + [Acoustic Environment]",
+            "maqam": maq_meta["name"],
+            "music_prompt": (
+                f"Instrumental score in Arabic {maq_meta['name']} ({maq_meta['mood']}), 68-76 BPM, featuring "
+                f"{maq_meta['instruments']}. Spacious 800Hz-3.5kHz vocal pocket for clear {dialect} dialogue, "
+                f"gradual resolution over the final 3 seconds ({dur}s total)."
+            ),
+            "master_audio_bed_rule": "Keep primary ambient room tone from Shot 1 Master Bed; mute conflicting ambient hiss on cutaway clips in Scenebuilder.",
+        },
+    }
+
+
+FLOW_COMPOUND_CAMERA_MOVES: Dict[str, str] = {
+    "dolly_zoom_zolly": (
+        "Dramatic dolly zoom counter-zoom effect on the character's face, background subtly stretching in perspective "
+        "while the subject remains anchored in frame to convey sudden psychological shock"
+    ),
+    "rack_focus": (
+        "Shallow depth of field starting razor-sharp on the foreground hazard, executing a smooth rack focus pull "
+        "onto the character's urgent eyes in the midground"
+    ),
+    "whip_pan": (
+        "Dynamic fast whip pan with natural directional motion blur snapping cleanly onto the reacting listener"
+    ),
+    "dutch_angle": (
+        "Subtle canted Dutch tilt framing conveying immediate danger and urgency while pushing gently forward"
+    ),
+    "snorricam": (
+        "Body-locked chest-mount perspective keeping the panicked face centered while the surrounding room shifts dynamically"
+    ),
+    "claustrophobic_push": (
+        "Relentless, smooth slow dolly-in toward the character's eyes as surrounding walls visually close in with rising tension"
+    ),
+    "disorienting_roll": (
+        "Gentle clockwise optical roll while drifting slightly backward to convey stunned disbelief"
+    ),
+    "voyeuristic_framing": (
+        "Framed past a softly blurred foreground doorway edge with a slow, steady lateral slider glide right"
+    ),
+    "foreground_wipe": (
+        "Smooth lateral tracking glide passing behind a dark foreground pillar that wipes seamlessly into the next angle"
+    ),
+    "speed_ramp": (
+        "Fast push-in toward the critical prop interaction ramping smoothly into crisp slow-motion at the exact moment of contact"
+    ),
+    "ots_180_axis": (
+        "Over-the-shoulder medium close-up from behind Character A on screen-right looking down-left toward Character B on screen-left, "
+        "strictly preserving the 180-degree conversation axis and background geography"
+    ),
+    "reverse_ots_180_axis": (
+        "Reverse over-the-shoulder angle from behind Character B on screen-left looking up-right toward Character A on screen-right, "
+        "strictly preserving the 180-degree eye-line axis and identical motivated lighting direction"
+    ),
+    "three_layer_parallax_slider": (
+        "Smooth Steadicam lateral slider glide with three distinct depth planes: softly blurred foreground counter edge passing swiftly, "
+        "razor-sharp midground subject, and warm distant cabinetry shifting slowly in the background"
+    ),
+    "silhouette_to_reveal": (
+        "Slow 90-degree smooth orbital arc starting from a warm backlit silhouette and revealing the character's expressive face in key light"
+    ),
+}
+
+FLOW_OPTICAL_PROFILES_BORDERLESS: Dict[str, str] = {
+    "drama_anamorphic_warm": (
+        "Cinema prime optics with creamy oval background bokeh, subtle horizontal warm amber bloom, rich skin/fur micro-contrast, "
+        "natural motion cadence, full-bleed borderless frame filling 100% of the canvas edge-to-edge"
+    ),
+    "crisp_action_macro": (
+        "Ultra-crisp high-speed cinema optics with sharp particle and fluid clarity, zero unwanted blur on hands and props, "
+        "high dynamic range, full-bleed borderless frame filling 100% of the canvas edge-to-edge"
+    ),
+    "shallow_portrait_isolation": (
+        "Intimate portrait optics with ultra-shallow depth of field isolating the eyes in crystal focus against a softly melted background, "
+        "full-bleed borderless frame filling 100% of the canvas edge-to-edge"
+    ),
+    "deep_spatial_establishing": (
+        "Wide spatial cinema optics with deep environmental clarity keeping foreground props and background architecture crisp, "
+        "full-bleed borderless frame filling 100% of the canvas edge-to-edge"
+    ),
+}
+
+FLOW_POWER_USER_AGENT_FIXES: Dict[str, str] = {
+    "inpaint_motion_mask": "Keep completely static and locked in place, zero morphing, maintain exact surface texture and lighting.",
+    "inpaint_badge_cleanup": "Clean unbranded brushed surface texture matching surrounding material and warm lighting, zero lettering.",
+    "emergency_glassy_eyes_fix": "Add natural micro-saccades to the eyes, realistic wet cornea reflections of the key light, and subtle blinking every 4 seconds.",
+    "emergency_sliding_feet_fix": "Ground the character's feet firmly onto the floor with clear weight transfer and realistic contact shadows.",
+    "emergency_head_turn_lock": "Lock facial bone structure and identity strictly to the starting frame during the head turn; preserve exact nose, muzzle, and proportions.",
+    "agent_reframe_dolly_in": "Keep the exact same character performance, voice, lighting, and environment, but replace the static camera with a slow, smooth Steadicam dolly-in.",
+    "agent_color_match": "Match the color grading, shadow density, and highlight warmth of this shot strictly to the reference Master Shot.",
+}
+
+
+def compile_flow_director_blueprint(
+    project_title: str,
+    characters: List[Dict[str, str]],
+    shots_spec: Optional[List[Dict[str, Any]]] = None,
+    *,
+    location_lock: str = "Warm wood-and-marble family kitchen: copper range hood & gas stove anchored on screen-left, marble island counter anchored on screen-right",
+    lighting_lock: str = "Motivated warm flickering orange firelight from screen-left pan + soft warm overhead interior key light with cool subtle rim separation",
+    aspect_ratio: str = "9:16",
+    camera_profile: str = "drama_anamorphic_warm",
+    dialect: str = "Bahraini Gulf Arabic",
+) -> Dict[str, Any]:
+    """Compile a Master Google Flow Directorial JSON Blueprint (`v9.6.0`).
+
+    Synthesizes:
+    1. Storyboard Studio (`Tools -> Storyboard Studio -> Script -> Assets Autofill -> Storyboard Autofill -> Save Story`)
+       + `All Media -> Add to prompt` + `@CharacterName` Voice-Lock Rule (100% prohibiting dialogue inside `Frames` mode!).
+    2. Production Bible (`Character DNA Seeds` + `Location Spatial Geography Lock` + `180-Degree Axis Rule`).
+    3. Compound Camera Moves, Time-Coded Choreography (`[0s-3s] / [3s-6s]`), 3-Layer Parallax, and Optical Physics
+       automatically translated into HUD-safe borderless Flow prompts (zero burned lens numbers or film borders!).
+    4. Performance & Anatomy Locks (explicit eye-contact target preventing 4th-wall vlogger stares, micro-expressions,
+       explicit 2-hand task assignment preventing phantom 3rd limbs, and strict cause-and-effect action chronology).
+    5. Simulation Physics (fire flicker, liquid viscosity, heavy cape gravity), 3-Layer Audio (`Room Tone + Foley + Score`
+       with `1.5s J-Cut` audio leads), and Power-User Inpaint / Emergency Agent Fix commands.
+    """
+    if not project_title or not str(project_title).strip():
+        raise ValueError("project_title must be non-empty.")
+
+    optics_desc = FLOW_OPTICAL_PROFILES_BORDERLESS.get(
+        camera_profile, FLOW_OPTICAL_PROFILES_BORDERLESS["drama_anamorphic_warm"]
+    )
+    cast = list(
+        characters
+        or [
+            {
+                "handle": "@KingLionFather",
+                "voice_profile": "Alnilam",
+                "dna_seed": "Tall regal 3D Pixar-style adult male lion, golden crown, warm amber mane, white tunic with gold belt and cuffs, heavy crimson royal cape",
+            },
+            {
+                "handle": "@YoungLionCub",
+                "voice_profile": "Puck",
+                "dna_seed": "Small toddler-scale 3D Pixar-style young male lion cub (head below stove top), fluffy golden-orange mane tuft, red t-shirt, blue jeans, navy sneakers",
+            },
+        ]
+    )
+    c_father = cast[0]["handle"]
+    c_cub = cast[1]["handle"] if len(cast) > 1 else cast[0]["handle"]
+
+    default_shots: List[Dict[str, Any]] = [
+        {
+            "shot_id": "01_Hook_Panic_Master",
+            "duration_s": 4,
+            "flow_execution_mode": "All Media -> Add to prompt (Video -> Ingredients) + @YoungLionCub ONLY",
+            "spoken_dialogue_allowed": True,
+            "active_speaker": c_cub,
+            "camera_move_key": "claustrophobic_push",
+            "time_coded_choreography": [
+                {"window": "0s-2s", "camera": "Medium-wide 3/4 kitchen shot (stove screen-left, cub center-left below stove top); slow urgent dolly-in"},
+                {"window": "2s-4s", "camera": "Subtle rack focus from crackling orange pan flames on screen-left to cub's panicked eyes and trembling hands holding water glass"},
+            ],
+            "eyeline_and_180_axis": f"{c_cub} stares in panic at the burning pan on screen-left, then glances urgently up-right calling for {c_father} (ZERO camera-lens stare).",
+            "two_hand_anatomy_lock": f"Both of {c_cub}'s small paws grip the single clear water glass in front of his chest; strict two-arm anatomy.",
+            "simulation_physics": "Crackling grease fire in cast-iron pan casting dynamic flickering orange light across cub's face; water sloshing with realistic liquid viscosity inside glass.",
+            "dialogue_ar": "يبا! الزّيت احترگ، بصبّ عليه ماي!",
+            "audio_3_layers": {
+                "room_tone": "Warm indoor kitchen room tone",
+                "foley_sfx": "Brisk oil sizzle and fire crackle, subtle glass tremor",
+                "score_and_j_cut": "Tense low pizzicato pulse; Cut-on-Action at 3.4s BEFORE water pours",
+            },
+        },
+        {
+            "shot_id": "02_OTS_Intercept_180Axis",
+            "duration_s": 9,
+            "flow_execution_mode": "All Media -> Add to prompt (Video -> Ingredients) + @MasterVideo + @KingLionFather ONLY",
+            "spoken_dialogue_allowed": True,
+            "active_speaker": c_father,
+            "camera_move_key": "ots_180_axis",
+            "time_coded_choreography": [
+                {"window": "0s-3s", "camera": "Medium two-shot keeping stove blazing on far screen-left; smooth Steadicam lateral glide right with 3-layer parallax"},
+                {"window": "3s-9s", "camera": "Gentle push-in onto Over-the-Shoulder 180-degree angle looking past Cub's shoulder (lower-left foreground) up at Father's urgent expressive face (screen-right)"},
+            ],
+            "eyeline_and_180_axis": (
+                f"{c_father} (screen-right) looks DIRECTLY DOWN-LEFT into {c_cub}'s eyes (lower-left) with urgent protective focus, "
+                "glancing briefly toward the blazing pan on screen-left — NEVER turning his back lazily to address the camera lens!"
+            ),
+            "two_hand_anatomy_lock": (
+                f"{c_father}'s right paw gently takes the single water glass from {c_cub} and sets it on the right marble counter at 0.8s, "
+                "while his left paw gestures firmly palm-out toward the stove. Strict 2-arm anatomy per character; ZERO disembodied 3rd arms from screen edge."
+            ),
+            "simulation_physics": "Heavy woven crimson wool cape drapes with realistic gravity; flickering orange firelight from screen-left dances across Father's golden crown and mane.",
+            "dialogue_ar": "وگّف! لا تطيّر علينا السّگف! بتطفّيه لو بتسوّي ألعاب ناريّه؟ الماي يفجّر الزّيت الحار!",
+            "audio_3_layers": {
+                "room_tone": "Continuous Master Kitchen Room Tone",
+                "foley_sfx": "Crisp glass set-down clink on marble at 0.6s BEFORE first word, subtle heavy cape rustle",
+                "score_and_j_cut": "1.0s J-Cut metallic lid-reach Foley leading into Shot 03",
+            },
+        },
+        {
+            "shot_id": "03_Father_Command_LeadIn",
+            "duration_s": 4,
+            "flow_execution_mode": "All Media -> Add to prompt (Video -> Ingredients) + @MasterVideo + @KingLionFather ONLY",
+            "spoken_dialogue_allowed": True,
+            "active_speaker": c_father,
+            "camera_move_key": "three_layer_parallax_slider",
+            "time_coded_choreography": [
+                {"window": "0s-4s", "camera": "Medium profile/3-4 action shot as Father steps decisively to the screen-left stove, camera gliding smoothly left in Steadicam lock"},
+            ],
+            "eyeline_and_180_axis": f"{c_father}'s eyes lock onto the stove knob and burning pan on screen-left as {c_cub} watches attentively from lower-right.",
+            "two_hand_anatomy_lock": f"{c_father}'s left paw reaches directly onto the front gas knob while his right paw lifts the silver metal lid by its top loop handle.",
+            "simulation_physics": "Active orange grease flame still visible inside pan until the exact cut-on-action into the macro mechanism insert.",
+            "dialogue_ar": "طفّ النّار... وغطّ المقله، بغطا معدن.",
+            "audio_3_layers": {
+                "room_tone": "Continuous Master Kitchen Room Tone, dry close-mic vocal clarity",
+                "foley_sfx": "Firm boot step on wood floor, fingers gripping brushed steel lid handle",
+                "score_and_j_cut": "L-Cut Father's final words ('بغطا معدن') or crisp Foley cut-on-action directly into Shot 04 macro insert",
+            },
+        },
+        {
+            "shot_id": "04_Macro_Mechanism_Silent_Frames_Lock",
+            "duration_s": 3,
+            "flow_execution_mode": "Video -> Frames (Nano Banana 3 2K Start -> End Physics Lock — HANDS-ONLY SILENT FOLEY INSERT, ZERO SPOKEN DIALOGUE!)",
+            "spoken_dialogue_allowed": False,
+            "active_speaker": None,
+            "camera_move_key": "rack_focus",
+            "time_coded_choreography": [
+                {"window": "0s-1.2s", "camera": "Tight macro close-up on stove front knob & burner: Father's golden-cuffed left paw twists gas knob to OFF; blue gas ring extinguishes 100%"},
+                {"window": "1.2s-3.0s", "camera": "Smooth tilt-up rack focus to cast-iron pan as Father's right paw slides the silver metal lid horizontally flush onto the rim, smothering orange flames to 0%"},
+            ],
+            "eyeline_and_180_axis": "Tight hands-and-pan mechanism framing (no faces visible -> 100% immune to `Frames` mode voice-drift and frozen-mouth desync!).",
+            "two_hand_anatomy_lock": "Left paw fingers firmly turn front stove knob; right paw fingers wrap cleanly through metal lid loop handle. Zero floating lid.",
+            "simulation_physics": "Blue gas burner dies first at 1.0s; orange oil flame smothers cleanly under metal lid with a thin wisp of white steam escaping rim; 0 residual flame frames.",
+            "dialogue_ar": "",
+            "audio_3_layers": {
+                "room_tone": "Continuous Master Kitchen Room Tone (mute raw `Frames` vocal hiss)",
+                "foley_sfx": "Sharp mechanical gas-knob click OFF -> fire crackle cuts dead -> solid metallic lid clank sealing pan rim",
+                "score_and_j_cut": "Sudden dramatic silence drop as lid seals, leading into warm Nahawand oud resolution in Shot 05",
+            },
+        },
+        {
+            "shot_id": "05_CU_Relief_Payoff",
+            "duration_s": 4,
+            "flow_execution_mode": "All Media -> Add to prompt (Video -> Ingredients) + @MasterVideo + @YoungLionCub ONLY",
+            "spoken_dialogue_allowed": True,
+            "active_speaker": c_cub,
+            "camera_move_key": "reverse_ots_180_axis",
+            "time_coded_choreography": [
+                {"window": "0s-4s", "camera": "Intimate reverse medium close-up past covered safe pan on lower-left toward @YoungLionCub looking up-right in amazed relief at @KingLionFather nodding warmly"},
+            ],
+            "eyeline_and_180_axis": f"{c_cub} glances at the covered pan (screen-left) then looks UP-RIGHT at {c_father} with wide relieved eyes and natural blinking.",
+            "two_hand_anatomy_lock": f"{c_cub}'s paws relax naturally at his sides as his shoulders drop in relief; water glass sits untouched on right marble counter.",
+            "simulation_physics": "Calm warm kitchen light (zero orange fire flicker remaining!), faint wisp of steam rising gently from sealed metal lid on left.",
+            "dialogue_ar": "هاه... بس؟!",
+            "audio_3_layers": {
+                "room_tone": "Quiet safe kitchen room tone",
+                "foley_sfx": "Soft relieved exhale breath before 'هاه... بس؟!'",
+                "score_and_j_cut": "Gentle warm Bahraini Maqam Nahawand oud chord resolving softly over final 1.2s hold",
+            },
+        },
+    ]
+
+    raw_shots = list(shots_spec or default_shots)
+    compiled_shots: List[Dict[str, Any]] = []
+    for idx, sh in enumerate(raw_shots, start=1):
+        move_key = str(sh.get("camera_move_key", "three_layer_parallax_slider"))
+        move_phrase = FLOW_COMPOUND_CAMERA_MOVES.get(move_key, move_key)
+        tc_blocks = sh.get("time_coded_choreography") or []
+        tc_str = " ".join(f"[{b['window']}]: {b['camera']}." for b in tc_blocks if isinstance(b, dict) and "window" in b and "camera" in b)
+        dlg = str(sh.get("dialogue_ar") or "").strip()
+        exec_mode = str(sh.get("flow_execution_mode") or "")
+        if "frames" in exec_mode.lower() and dlg:
+            raise ValueError(
+                f"Shot '{sh.get('shot_id', idx)}' violates v9.6.0 Voice-Consistency Iron Law: "
+                "NEVER put spoken dialogue inside a `Video -> Frames` shot (it drops `@Character` Voice Profiles)!"
+            )
+
+        speaker = sh.get("active_speaker") or ""
+        dialogue_clause = (
+            f" After 0.6s of natural reaction/Foley lead-in, {speaker} speaks in authentic conversational {dialect} with "
+            f"expressive natural lip-sync, subtle micro-expressions, and dry close-mic vocal clarity — يتحدث باللهجة البحرينية: \"{dlg}\""
+            if dlg
+            else " Pure physical action and crisp Foley soundscape ONLY — zero spoken words or vocalization."
+        )
+        safe_prompt = (
+            f"{tc_str} {move_phrase}. Spatial & Eyeline Lock: {sh.get('eyeline_and_180_axis', '')} "
+            f"Anatomy & Hand-Task Lock: {sh.get('two_hand_anatomy_lock', '')} "
+            f"Physics & Lighting: {sh.get('simulation_physics', '')} {lighting_lock}. "
+            f"Integrity Locks: Maintain strict facial geometry, wet cornea eye reflections, natural blinking, "
+            f"zero background warping, solid architecture. {optics_desc}.{dialogue_clause}"
+        ).strip()
+
+        compiled_shots.append(
+            {
+                "shot_number": idx,
+                "shot_id": sh.get("shot_id", f"Shot_{idx:02d}"),
+                "duration_s": int(sh.get("duration_s", 4)),
+                "flow_execution_mode": exec_mode,
+                "spoken_dialogue_allowed": bool(sh.get("spoken_dialogue_allowed", bool(dlg))),
+                "active_speaker_chip_only": speaker,
+                "camera_move_key": move_key,
+                "time_coded_choreography": tc_blocks,
+                "eyeline_and_180_axis": sh.get("eyeline_and_180_axis", ""),
+                "two_hand_anatomy_lock": sh.get("two_hand_anatomy_lock", ""),
+                "simulation_physics": sh.get("simulation_physics", ""),
+                "dialogue_ar": dlg,
+                "audio_3_layers": sh.get("audio_3_layers", {}),
+                "flow_safe_borderless_prompt": safe_prompt,
+            }
+        )
+
+    total_s = sum(s["duration_s"] for s in compiled_shots)
+    return {
+        "engine_version": "9.6.0",
+        "workflow_mode": "Storyboard_Studio_Master_Director_Pipeline",
+        "project_title": str(project_title).strip(),
+        "aspect_ratio": aspect_ratio,
+        "total_duration_s": total_s,
+        "voice_consistency_iron_law": (
+            "100% MANDATORY: Never generate spoken dialogue in `Video -> Frames` (which strips `@Character` Voice Profiles). "
+            "Animate every speaking shot via `All Media -> Add to prompt` (`Video -> Ingredients`) attaching ONLY the active "
+            "speaking `@CharacterName` chip, and isolate `Start -> End Frames` strictly to 2.5-3.5s hands-only silent Foley mechanism inserts!"
+        ),
+        "storyboard_studio_5_tutorial_pipeline": [
+            "1. Pre-Plan Externally / Script Tab: Open `Tools -> Prompting -> Storyboard Studio`, pick `3D Animation` (or custom style), and paste the complete structured script (0 credits).",
+            "2. Assets Tab (`Consistency Anchors`): Run `Autofill Characters`, `Autofill Locations`, and `Autofill Props` (or upload locked portraits), refining until 100% consistent, then click `Save story` (`...` menu -> JSON backup ready).",
+            "3. Characters Voice Lock: Open `Characters` (`/character` -> `Add from project` 0 cr -> `Select a voice` -> preview & `Add to character`) so each character owns one immutable Voice Profile across the entire film.",
+            "4. Storyboard Tab -> Animate from `All Media`: Click `Autofill scene` to verify every panel visually at 0 video credits; then open `All Media`, select the approved frame, click `Add to prompt` (`Ingredients` mode), tag `@CharacterName` on the speaker's dialogue, and generate `x1` at `360p` (`Confirm before generating: Always`).",
+            "5. Scenebuilder Rhythmic Assembly & Smart Upscale: Trim Hook Shot 1 to 2.5-3.5s (`Cut on Action`), apply 1.0-1.5s J-Cut/L-Cut audio bridges over continuous Master Room Tone, watch the full assembled `.mp4` end-to-end via `forensic-verdict`, and upscale ONLY the final verified cuts.",
+        ],
+        "production_bible": {
+            "characters": cast,
+            "location_blueprint_lock": location_lock,
+            "lighting_and_color_lock": lighting_lock,
+            "spatial_180_degree_map": {
+                "screen_left": "Copper hood, gas stove & cast-iron pan (hazard source)",
+                "center_left": f"{c_cub} (toddler scale below stove top, looking up-right at {c_father})",
+                "screen_right": f"{c_father} (tall regal scale, looking down-left at {c_cub} / across-left at stove; marble counter with safe water glass on far right)",
+            },
+            "optical_profile": camera_profile,
+            "optical_borderless_translation": optics_desc,
+        },
+        "sequence_execution": compiled_shots,
+        "power_user_fixes_and_inpaint_commands": FLOW_POWER_USER_AGENT_FIXES,
+    }
+
+
+_SCALE_SUPERLATIVES_RE = re.compile(
+    r"\b(huge|massive|towering|giant|enormous|colossal|gigantic)\b",
+    flags=re.IGNORECASE,
+)
+_TRIPOD_EQUIP_RE = re.compile(
+    r"\b(locked\s+tripod(?:\s+camera)?|tripod\s+camera|on\s+a\s+tripod|film\s+crew|camera\s+crew|studio\s+rig|ring\s+light)\b",
+    flags=re.IGNORECASE,
+)
+_DOOR_CABINET_ENV_RE = re.compile(
+    r"\b(kitchen|cabinet|cabinets|oven|fridge|refrigerator|wardrobe|closet|car|truck|van|sedan|suv|hallway)\b",
+    flags=re.IGNORECASE,
+)
+_PHONE_SCAM_RE = re.compile(
+    r"(?:\bcall\s+this\s+number\b|\bdial\s+\d|\+\d{2,3}[\s\-]?\d{6,}|\b\d{3}[\s\-]\d{3,4}[\s\-]\d{3,4}\b)",
+    flags=re.IGNORECASE,
+)
+
+
+def lint_flow_credit_waste_7_causes(
+    prompt: str,
+    *,
+    duration_s: float = 8.0,
+    spoken_words_count: Optional[int] = None,
+    has_reference_still: bool = True,
+    hero_appears_in_shot: bool = True,
+    hero_sheet_attached: bool = False,
+) -> Dict[str, Any]:
+    """Audit and surgically rewrite a Google Flow / Omni 1.2 Flash prompt against 7 empirical credit-wasting traps (`v9.7.0`).
+
+    Distilled clean-room from 163 production repositories (filtering out obsolete Omni 1.1 / Nano Banana Pro rules):
+    1. STILLS_NOT_VERIFIED_FIRST: Video requested before side-by-side 0-credit Nano Banana 3 stills are verified.
+    2. UNANCHORED_SCALE_SUPERLATIVE: 'huge/massive/towering/giant' -> rewritten to human-body height proportions.
+    3. LITERAL_TRIPOD_OR_CREW_DRAW_TRAP: 'locked tripod camera / film crew / ring light' -> draws literal gear in frame!
+    4. CONFLICTING_OR_UNSTOPPED_CAMERA_MOVES: 'static' + 'tracking/pan/dolly' or multi-chained moves with no deceleration stop.
+    5. UNANCHORED_DOORS_AND_CABINETS_POP_OPEN: Indoor/vehicle scenes without explicit closed-door lock pop open mid-take.
+    6. EXCESS_TAIL_SPEECH_REPEAT_OR_MULTI_QUOTE_TRAP: >1 quoted string draws wall text; >2.5s spare tail repeats speech twice.
+    7. HERO_REF_BLEED_OR_SCAM_PHONE_FILTER_TRAP: Attaching hero sheet to non-hero shot leaks outfit/hair; phone digits trigger refusal.
+    """
+    raw = str(prompt or "").strip()
+    if not raw:
+        raise ValueError("prompt must be non-empty.")
+
+    rewritten = raw
+    issues: List[Dict[str, str]] = []
+
+    # Cause 1: Stills before video
+    if not has_reference_still:
+        issues.append(
+            {
+                "cause_id": "1_STILLS_NOT_VERIFIED_FIRST",
+                "trigger": "has_reference_still=False",
+                "fix": "Generate 0-credit Nano Banana 3 2K keyframes for all cuts first and inspect side-by-side before spending video credits.",
+            }
+        )
+
+    # Cause 2: Unanchored scale superlatives ('huge', 'massive', 'towering')
+    m_scale = _SCALE_SUPERLATIVES_RE.search(rewritten)
+    if m_scale:
+        bad_word = m_scale.group(0)
+        rewritten = _SCALE_SUPERLATIVES_RE.sub("tall (about the height of two adults)", rewritten)
+        issues.append(
+            {
+                "cause_id": "2_UNANCHORED_SCALE_SUPERLATIVE",
+                "trigger": bad_word,
+                "fix": "Replaced vague superlative with human-body proportional scale ('about the height of two adults') to prevent giant morphs.",
+            }
+        )
+
+    # Cause 3: Literal tripod / crew equipment trap
+    m_tripod = _TRIPOD_EQUIP_RE.search(rewritten)
+    if m_tripod:
+        bad_eq = m_tripod.group(0)
+        rewritten = _TRIPOD_EQUIP_RE.sub("locked steady framing", rewritten)
+        issues.append(
+            {
+                "cause_id": "3_LITERAL_TRIPOD_OR_CREW_DRAW_TRAP",
+                "trigger": bad_eq,
+                "fix": "Rewrote equipment noun to 'locked steady framing' so Google Flow never renders a literal tripod or rig inside the scene.",
+            }
+        )
+
+    # Cause 4: Conflicting or unstopped camera moves
+    low = rewritten.lower()
+    has_static = bool(re.search(r"\b(static\s+camera|locked\s+steady\s+framing|fixed\s+angle)\b", low))
+    move_hits = re.findall(r"\b(dolly|orbit|pan|tilt|tracking|crane|whip\s+pan|push[\s\-]in|pull[\s\-]out)\b", low)
+    if has_static and move_hits:
+        rewritten = re.sub(r"\bstatic\s+camera\b", "smooth Steadicam camera", rewritten, flags=re.IGNORECASE)
+        issues.append(
+            {
+                "cause_id": "4_CONFLICTING_STATIC_AND_MOVING_CAMERA",
+                "trigger": f"static + {move_hits[0]}",
+                "fix": "Removed contradictory 'static camera' token alongside active camera movement to prevent in-place jitter.",
+            }
+        )
+    elif len(set(move_hits)) >= 3 and "decelerat" not in low and "[0s-" not in low:
+        rewritten = rewritten.rstrip(".") + ", decelerating smoothly in the final second to hold steady on the subject."
+        issues.append(
+            {
+                "cause_id": "4_UNSTOPPED_MULTI_MOVE_CAMERA_DRIFT",
+                "trigger": ", ".join(sorted(set(move_hits))),
+                "fix": "Added explicit final-second smooth deceleration hold (or use time-coded [0s-4s]/[4s-8s] windows).",
+            }
+        )
+
+    # Cause 5: Unanchored doors/cabinets popping open
+    if _DOOR_CABINET_ENV_RE.search(rewritten) and "closed and stationary" not in rewritten.lower() and "open" not in rewritten.lower():
+        rewritten = rewritten.rstrip(".") + ". All background cabinet, oven, and room doors stay 100% closed and stationary."
+        issues.append(
+            {
+                "cause_id": "5_UNANCHORED_DOORS_AND_CABINETS_POP_OPEN",
+                "trigger": "indoor/vehicle doors unlocked",
+                "fix": "Appended explicit closed-and-stationary door lock to prevent background cabinets/doors popping open.",
+            }
+        )
+
+    # Cause 6: Multiple quoted strings (burned on-screen text) & spare tail speech repetition
+    quotes = re.findall(r"[\"“«]([^\"”»]{2,})[\"”»]", rewritten)
+    if len(quotes) > 1 and "shot 1" not in rewritten.lower() and "at 0" not in rewritten.lower():
+        issues.append(
+            {
+                "cause_id": "6_MULTIPLE_QUOTED_STRINGS_TEXT_BURN_TRAP",
+                "trigger": f"{len(quotes)} quoted strings",
+                "fix": "Keep ONLY spoken dialogue inside quotation marks; extra quoted labels may be painted as literal text on walls.",
+            }
+        )
+
+    inferred_words = spoken_words_count
+    if inferred_words is None and quotes:
+        inferred_words = sum(len(q.split()) for q in quotes)
+    rec_dur = float(duration_s)
+    if inferred_words and inferred_words > 0:
+        est_speech_s = round(inferred_words / 2.0, 2)
+        rec_dur = max(3.0, min(15.0, round(est_speech_s + 1.2, 1)))
+        if (duration_s - est_speech_s) > 2.8 and "once only" not in rewritten.lower():
+            rewritten = rewritten.rstrip(".") + " Speaks the quoted line once only, then closes lips naturally in calm silence."
+            issues.append(
+                {
+                    "cause_id": "6_EXCESS_TAIL_SPEECH_REPEAT_TRAP",
+                    "trigger": f"duration={duration_s}s vs ~{est_speech_s}s speech",
+                    "fix": f"Added 'speaks once only, then closes lips' guard and recommend trimming duration to ~{rec_dur}s so Flow never repeats the last words.",
+                }
+            )
+
+    # Cause 7: Hero reference sheet bleed onto non-hero shots & phone-number safety refusal
+    if hero_sheet_attached and not hero_appears_in_shot:
+        issues.append(
+            {
+                "cause_id": "7_NON_HERO_REFERENCE_BLEED_TRAP",
+                "trigger": "hero_sheet_attached=True on non-hero shot",
+                "fix": "Detach the hero character sheet when the hero is off-screen (it leaks the hero's hair/outfit onto secondary cast); attach a style/location frame + secondary character's own ref instead.",
+            }
+        )
+    if _PHONE_SCAM_RE.search(rewritten):
+        issues.append(
+            {
+                "cause_id": "7_POLICY_PHONE_NUMBER_REFUSAL_TRAP",
+                "trigger": "phone digits / 'call this number'",
+                "fix": "Remove spoken phone digits from generative speech prompts (triggers scam safety refusal); display contact info on a post-production end card.",
+            }
+        )
+
+    return {
+        "valid": len(issues) == 0,
+        "engine_version": "9.7.0",
+        "defect_count": len(issues),
+        "issues": issues,
+        "original_prompt": raw,
+        "surgically_rewritten_prompt": rewritten,
+        "recommended_duration_s": rec_dur,
+    }
+
+
+def _probe_mp4_rgb_stats_ffmpeg(clip_path: str, max_frames: int = 240) -> Dict[str, Any]:
+    """Sample scaled 32x32 RGB24 frames from a video clip via stdlib + ffmpeg (zero numpy/cv2 required)."""
+    cmd = [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-i",
+        clip_path,
+        "-vf",
+        "scale=32:32",
+        "-frames:v",
+        str(max_frames),
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "rgb24",
+        "-",
+    ]
+    buf = subprocess.check_output(cmd)
+    frame_sz = 32 * 32 * 3
+    n_frames = len(buf) // frame_sz
+    lumas: List[float] = []
+    mean_rgbs: List[Tuple[float, float, float]] = []
+    deltas: List[float] = []
+    prev_slice: Optional[bytes] = None
+    px_count = 32 * 32
+    for idx in range(n_frames):
+        sl = buf[idx * frame_sz : (idx + 1) * frame_sz]
+        r_sum = sum(sl[0::3])
+        g_sum = sum(sl[1::3])
+        b_sum = sum(sl[2::3])
+        mr, mg, mb = r_sum / px_count, g_sum / px_count, b_sum / px_count
+        mean_rgbs.append((mr, mg, mb))
+        lumas.append(0.2126 * mr + 0.7152 * mg + 0.0722 * mb)
+        if prev_slice is not None:
+            deltas.append(sum(abs(a - b) for a, b in zip(prev_slice, sl)) / frame_sz)
+        prev_slice = sl
+    return {"frame_count": n_frames, "lumas": lumas, "mean_rgbs": mean_rgbs, "deltas": deltas}
+
+
+def audit_video_cut_seams_and_tail_snaps(
+    clip_paths: Optional[List[str]] = None,
+    *,
+    frame_luma_series: Optional[List[List[float]]] = None,
+    frame_delta_series: Optional[List[List[float]]] = None,
+    boundary_rgb_pairs: Optional[List[Tuple[Tuple[float, float, float], Tuple[float, float, float]]]] = None,
+    uses_cross_dissolve_on_faces: bool = False,
+    fps: float = 24.0,
+    max_rb_warm_cool_delta_norm: float = 0.012,
+) -> Dict[str, Any]:
+    """Deterministic Cut-Seam, AI Tail-Snap, Dark-Frame, Color-Match & Ghost-Dissolve Auditor (`v9.7.0`).
+
+    Synthesizes clean-room QA math from `flow-film-director v1.5`, `motionlock v0.4`, `scroll-earth`, and `davinci-resolve-mcp`:
+    - Detects `dark_first_frame` (< 14.0 luma) & 2-6 frame AI tail-snaps (`recommended_trim_out_frames`).
+    - Classifies boundary seams (`FRAME_LOCKED_DROP_DUP_FRAME_0` MAE < 6, `SOFT_MATCH` < 12, `HARD_CUT` >= 12).
+    - Audits warm/cool shot matching via normalized `|Δ(R - B) / 255| <= 0.012` on matched continuity cuts.
+    - Hard-blocks `xfade` cross-dissolves across head/face shifts (`GHOST_TWO_HEAD_XFADE_DISSOLVE`).
+    """
+    safe_fps = max(1.0, float(fps))
+    clip_reports: List[Dict[str, Any]] = []
+    seam_reports: List[Dict[str, Any]] = []
+    violations: List[str] = []
+
+    extracted_stats: List[Dict[str, Any]] = []
+    if clip_paths:
+        for cp in clip_paths:
+            extracted_stats.append(_probe_mp4_rgb_stats_ffmpeg(cp))
+    else:
+        l_list = list(frame_luma_series or [])
+        d_list = list(frame_delta_series or [])
+        n_clips = max(len(l_list), len(d_list))
+        for i in range(n_clips):
+            lum = l_list[i] if i < len(l_list) else [60.0] * 24
+            dlt = d_list[i] if i < len(d_list) else [abs(lum[j] - lum[j - 1]) for j in range(1, len(lum))]
+            extracted_stats.append({"frame_count": len(lum), "lumas": lum, "mean_rgbs": [], "deltas": dlt})
+
+    for idx, st in enumerate(extracted_stats, start=1):
+        lumas = st["lumas"]
+        deltas = st["deltas"]
+        dark_first = bool(lumas and lumas[0] < 14.0)
+        if dark_first:
+            violations.append(f"Clip {idx}: DARK_FIRST_FRAME (luma={lumas[0]:.1f} < 14.0); trim leading black frame.")
+
+        tail_snap_frames = 0
+        if len(deltas) >= 10:
+            body_deltas = deltas[:-6] or deltas
+            med_delta = max(0.8, float(statistics.median(body_deltas)))
+            tail_window = deltas[-6:]
+            for rev_offset, val in enumerate(tail_window):
+                if val > max(9.0, med_delta * 2.8):
+                    tail_snap_frames = len(tail_window) - rev_offset
+                    break
+        if tail_snap_frames > 0:
+            violations.append(
+                f"Clip {idx}: AI_TAIL_SNAP detected in final {tail_snap_frames} frame(s); "
+                f"trim {round(tail_snap_frames / safe_fps, 3)}s off tail before stitching."
+            )
+        clip_reports.append(
+            {
+                "clip_index": idx,
+                "frame_count": st["frame_count"],
+                "dark_first_frame": dark_first,
+                "tail_snap_frames": tail_snap_frames,
+                "recommended_trim_out_s": round(tail_snap_frames / safe_fps, 3),
+            }
+        )
+
+    pairs: List[Tuple[Tuple[float, float, float], Tuple[float, float, float]]] = list(boundary_rgb_pairs or [])
+    if not pairs and len(extracted_stats) >= 2:
+        for i in range(len(extracted_stats) - 1):
+            a_rgbs = extracted_stats[i]["mean_rgbs"]
+            b_rgbs = extracted_stats[i + 1]["mean_rgbs"]
+            if a_rgbs and b_rgbs:
+                pairs.append((a_rgbs[-1], b_rgbs[0]))
+
+    for s_idx, (out_rgb, in_rgb) in enumerate(pairs, start=1):
+        mae = round((abs(out_rgb[0] - in_rgb[0]) + abs(out_rgb[1] - in_rgb[1]) + abs(out_rgb[2] - in_rgb[2])) / 3.0, 2)
+        rb_out = (out_rgb[0] - out_rgb[2]) / 255.0
+        rb_in = (in_rgb[0] - in_rgb[2]) / 255.0
+        rb_delta = round(abs(rb_out - rb_in), 4)
+        if mae < 6.0:
+            seam_kind = "FRAME_LOCKED_DROP_DUP_FRAME_0"
+        elif mae < 12.0:
+            seam_kind = "SOFT_CONTINUOUS_MATCH"
+        else:
+            seam_kind = "HARD_ANGLE_CUT"
+
+        color_matched = rb_delta <= max_rb_warm_cool_delta_norm
+        if seam_kind != "HARD_ANGLE_CUT" and not color_matched:
+            violations.append(
+                f"Seam {s_idx}->{s_idx + 1}: WARM_COOL_GRADE_DRIFT (|Δ(R-B)|={rb_delta} > {max_rb_warm_cool_delta_norm})."
+            )
+        seam_reports.append(
+            {
+                "seam_index": s_idx,
+                "boundary_mae_rgb": mae,
+                "classification": seam_kind,
+                "drop_incoming_frame_0": mae < 6.0,
+                "warm_cool_rb_delta_norm": rb_delta,
+                "grade_match_within_tolerance": color_matched,
+            }
+        )
+
+    if uses_cross_dissolve_on_faces:
+        violations.append(
+            "GHOST_TWO_HEAD_XFADE_DISSOLVE: Never use `xfade` cross-dissolves across head-scale/position shifts; use hard cut-on-action or rendered last-frame lock."
+        )
+
+    return {
+        "valid": len(violations) == 0,
+        "engine_version": "9.7.0",
+        "fps": safe_fps,
+        "clips": clip_reports,
+        "seams": seam_reports,
+        "violations": violations,
+        "rendered_endpoint_connector_rule": (
+            "Always extract connector/Start frames from the ACTUAL rendered clip (`ffmpeg -sseof -0.08`), never from pre-render source stills."
+        ),
+    }
+
+
+def plan_natural_pause_motion_takes(
+    words: List[Dict[str, Any]],
+    *,
+    max_take_s: float = 10.0,
+    min_take_s: float = 2.0,
+    pad_s: float = 0.06,
+) -> Dict[str, Any]:
+    """Slice word-timestamped speech into natural-pause Google Flow Omni 1.2 Flash takes without mid-phoneme cuts (`v9.7.0`)."""
+    if not words:
+        raise ValueError("words list must not be empty.")
+    max_d = max(3.0, min(15.0, float(max_take_s)))
+    min_d = max(1.0, min(max_d - 0.5, float(min_take_s)))
+
+    takes: List[Dict[str, Any]] = []
+    n = len(words)
+    cursor = 0
+    while cursor < n:
+        t_start = float(words[cursor]["start"])
+        if cursor == 0:
+            t_start = max(0.0, t_start - pad_s)
+
+        best_idx = cursor
+        best_score = -1e9
+        j = cursor
+        while j < n and (float(words[j]["end"]) - t_start) <= max_d:
+            w_end = float(words[j]["end"])
+            dur = w_end - t_start
+            if j == n - 1:
+                best_idx = j
+                best_score = 1e6
+                break
+            next_start = float(words[j + 1]["start"])
+            gap = max(0.0, next_start - w_end)
+            w_txt = str(words[j].get("word", "")).strip()
+            punct_bonus = 0.6 if w_txt.endswith((".", "!", "?", "؟", "،", ";")) else 0.0
+            score = (gap * 1.0) + punct_bonus + ((dur / max_d) * 0.3)
+            if dur >= min_d and score >= best_score:
+                best_score = score
+                best_idx = j
+            elif best_score < -1e8:
+                best_idx = j
+            j += 1
+
+        w_last_end = float(words[best_idx]["end"])
+        if best_idx < n - 1:
+            next_s = float(words[best_idx + 1]["start"])
+            cut_end = round((w_last_end + next_s) / 2.0, 3)
+        else:
+            cut_end = round(w_last_end + pad_s, 3)
+
+        chunk_text = " ".join(str(words[k].get("word", "")).strip() for k in range(cursor, best_idx + 1)).strip()
+        takes.append(
+            {
+                "take_index": len(takes) + 1,
+                "start_s": round(t_start, 3),
+                "end_s": cut_end,
+                "duration_s": round(max(0.1, cut_end - t_start), 3),
+                "word_count": (best_idx - cursor + 1),
+                "text": chunk_text,
+            }
+        )
+        if best_idx < n - 1:
+            # Anchor next take start at exact silence midpoint for 0.000s drift
+            words[best_idx + 1] = dict(words[best_idx + 1], start=cut_end)
+        cursor = best_idx + 1
+
+    return {
+        "engine_version": "9.7.0",
+        "max_take_s": max_d,
+        "take_count": len(takes),
+        "takes": takes,
+    }
+
+
+def compile_tvc_and_motionlock_hybrid_pack(
+    pack_mode: str = "fluid_asmr_tvc",
+    *,
+    subject: str = "Artisanal iced coffee splash",
+    duration_s: int = 5,
+    aspect_ratio: str = "9:16",
+) -> Dict[str, Any]:
+    """Compile specialized Commercial TVC (Fluid/Solid ASMR), MotionLock 3D White-Model, or Hybrid AI+SVG Explainer packs (`v9.7.0`)."""
+    valid_modes = {
+        "fluid_asmr_tvc",
+        "solid_pastry_flatlay_tvc",
+        "motionlock_3d_whitemodel",
+        "editorial_hybrid_svg_explainer",
+    }
+    if pack_mode not in valid_modes:
+        raise ValueError(f"Unknown pack_mode '{pack_mode}'. Choose from {sorted(valid_modes)}.")
+
+    dur = max(3, min(15, int(duration_s)))
+    subj = str(subject or "Hero subject").strip()
+
+    if pack_mode == "fluid_asmr_tvc":
+        prompt = (
+            f"High-speed underwater and macro slow-motion capture ({aspect_ratio} full-bleed borderless frame, top 26% clean negative space "
+            f"over high-contrast warm matte mocha #5A3E2B backdrop — never white-on-white): {subj} surging smoothly under real gravity "
+            "with sculptural crystal-clear droplets, natural sunlight caustics, and side rim lighting highlighting silky surface sheen. "
+            "Single continuous physical fluid motion, zero hands, zero plastic sheen. "
+            "Pure close-up dry ASMR foley ONLY: crisp liquid plunge and silky micro-bubbles, strictly zero background music, zero voices."
+        )
+        rules = [
+            "Never pair white milk/cream/coconut fluids against a pure white backdrop; lock warm mocha #5A3E2B or sandstone #B88B56.",
+            "Shoot 5s in Omni 1.2 Flash (`count: 1`) and extract the cleanest 2.0s golden motion window via 12-frame contact sheet.",
+        ]
+    elif pack_mode == "solid_pastry_flatlay_tvc":
+        prompt = (
+            f"Strict 90-degree overhead flat-lay commercial stage ({aspect_ratio} full-bleed borderless frame): authentic hero raw ingredients "
+            f"for {subj} scaled to 18%-22% of frame width across textured natural surface, crisp natural side key light, subtle warm steam "
+            "rising gently from the hero pastry locked to the Nano Banana 3 2K start frame. "
+            "Pure close-up dry ASMR foley ONLY: delicate flaky crust crackle and soft warm steam, strictly zero background music, zero voices."
+        )
+        rules = [
+            "Shoot studio product plates against pure cobalt #1E40AF chroma for outer-edge flood-fill + blue-despill cutout verified on #0A0C0F dark plate.",
+            "Lock complex pastry/bakery geometry with a Nano Banana 3 2K Start Frame (`i2v`) so folds/layers never morph.",
+        ]
+    elif pack_mode == "motionlock_3d_whitemodel":
+        prompt = (
+            "Use the attached muted 3D cobalt faceless egg-head white-model MP4 strictly for exact full-body choreography, foot-contact "
+            "grounding, timing, and smooth centered camera follow. Completely remove and replace the faceless cobalt mannequin, gray studio "
+            f"sweep, and floor markers with {subj} matching the attached Nano Banana 3 2K hero character plate, preserving exact wardrobe "
+            "physics, natural lighting, full-bleed borderless frame, and authentic environmental Foley audio."
+        )
+        rules = [
+            "Exclusive Role Separation: Muted 3D faceless egg-head MP4 owns 100% of motion & camera trajectory; 2K hero still owns 100% of face, fabric, and world.",
+            "Normalize source reference action to clean 24fps H.264 MP4 (`blackdetect` trimmed) before SMPL/GVHMR white-model extraction.",
+        ]
+    else:
+        prompt = (
+            f"Editorial magazine semantic illustration vignette ({aspect_ratio} clean text-free background plate via Nano Banana 3 2K): "
+            f"{subj} depicting the human situation and causal metaphor clearly with generous margin clearance for native SVG/code callouts."
+        )
+        rules = [
+            "Generative video/images handle human emotion, metaphor, and organic motion ONLY; NEVER ask video diffusion to count quotas, formulas, or tables.",
+            "Composite exact numbers, formulas, and non-crossing orthogonal elbow leader lines via 4-edge flood-fill cutout + deterministic native SVG/Remotion code.",
+        ]
+
+    return {
+        "engine_version": "9.7.0",
+        "pack_mode": pack_mode,
+        "duration_s": dur,
+        "aspect_ratio": aspect_ratio,
+        "flow_prompt": prompt,
+        "craft_rules": rules,
     }

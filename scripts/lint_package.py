@@ -55,12 +55,19 @@ from post_production_engine import (  # noqa: E402
     validate_cover_thumbnail_and_delivery_size,
 )
 from standalone_craft_engines import (  # noqa: E402
+    audit_forensic_dialect_and_visual_verdict,
     audit_generative_shot_feasibility,
     audit_mobile_caption_styling,
+    audit_video_cut_seams_and_tail_snaps,
+    build_multi_angle_and_storyboard_plan,
     build_speech_ducking_envelope,
+    compile_flow_director_blueprint,
+    compile_tvc_and_motionlock_hybrid_pack,
     generate_viral_hooks_and_outliers_plan,
+    lint_flow_credit_waste_7_causes,
     plan_depth_composited_reel_or_mv,
     plan_energy_matched_beat_edl,
+    plan_natural_pause_motion_takes,
     run_specialist_craft_council,
     select_arabic_font_pairing,
 )
@@ -308,8 +315,6 @@ def _cmd_cultural_audit(args: argparse.Namespace) -> int:
     )
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0 if res["valid"] else 1
-
-
 
 
 def _cmd_export_nle(args: argparse.Namespace) -> int:
@@ -586,6 +591,114 @@ def _cmd_shot_feasibility(args: argparse.Namespace) -> int:
     return 0 if res["valid"] else 1
 
 
+def _cmd_forensic_verdict(args: argparse.Namespace) -> int:
+    spec = _load_json(args.spec)
+    if not isinstance(spec, dict):
+        print("FAIL: forensic spec must be a JSON object", file=sys.stderr)
+        return 2
+    res = audit_forensic_dialect_and_visual_verdict(
+        list(spec.get("word_ledger") or []),
+        spec.get("visual_checks") if isinstance(spec.get("visual_checks"), dict) else {},
+        max_scale_drift_pct=args.max_scale_drift,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res["valid"] else 1
+
+
+def _cmd_multi_angle_plan(args: argparse.Namespace) -> int:
+    spec = _load_json(args.spec) if args.spec else {}
+    chars = list(spec.get("characters") or [])
+    res = build_multi_angle_and_storyboard_plan(
+        str(spec.get("project_title") or args.title),
+        chars,
+        location_handle=str(spec.get("location_handle") or args.location),
+        prop_handles=list(spec.get("prop_handles") or args.props or ["@HeroProp"]),
+        total_duration_s=int(spec.get("total_duration_s", args.duration)),
+        maqam=str(spec.get("maqam") or args.maqam),
+        dialect=str(spec.get("dialect") or args.dialect),
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_director_blueprint(args: argparse.Namespace) -> int:
+    spec = _load_json(args.spec) if args.spec else {}
+    try:
+        res = compile_flow_director_blueprint(
+            str(spec.get("project_title") or args.title),
+            list(spec.get("characters") or []),
+            spec.get("shots_spec"),
+            location_lock=str(spec.get("location_lock") or args.location_lock),
+            lighting_lock=str(spec.get("lighting_lock") or args.lighting_lock),
+            aspect_ratio=str(spec.get("aspect_ratio") or args.aspect_ratio),
+            camera_profile=str(spec.get("camera_profile") or args.camera_profile),
+            dialect=str(spec.get("dialect") or args.dialect),
+        )
+    except ValueError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_prompt_check(args: argparse.Namespace) -> int:
+    try:
+        res = lint_flow_credit_waste_7_causes(
+            args.prompt,
+            duration_s=args.duration,
+            spoken_words_count=args.spoken_words,
+            has_reference_still=not args.no_still,
+            hero_appears_in_shot=not args.non_hero_shot,
+            hero_sheet_attached=args.hero_sheet_attached,
+        )
+    except ValueError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res["valid"] else 1
+
+
+def _cmd_seam_audit(args: argparse.Namespace) -> int:
+    spec = _load_json(args.spec) if args.spec else {}
+    res = audit_video_cut_seams_and_tail_snaps(
+        list(args.clips or spec.get("clip_paths") or []),
+        frame_luma_series=spec.get("frame_luma_series"),
+        frame_delta_series=spec.get("frame_delta_series"),
+        boundary_rgb_pairs=spec.get("boundary_rgb_pairs"),
+        uses_cross_dissolve_on_faces=bool(args.cross_dissolve_faces or spec.get("uses_cross_dissolve_on_faces", False)),
+        fps=float(spec.get("fps", args.fps)),
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res["valid"] else 1
+
+
+def _cmd_cut_motion_takes(args: argparse.Namespace) -> int:
+    data = _load_json(args.words_json)
+    words = data["words"] if isinstance(data, dict) and "words" in data else list(data)
+    try:
+        res = plan_natural_pause_motion_takes(words, max_take_s=args.max_take, min_take_s=args.min_take)
+    except ValueError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_hybrid_pack(args: argparse.Namespace) -> int:
+    try:
+        res = compile_tvc_and_motionlock_hybrid_pack(
+            args.mode,
+            subject=args.subject,
+            duration_s=args.duration,
+            aspect_ratio=args.aspect_ratio,
+        )
+    except ValueError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -818,6 +931,95 @@ def build_parser() -> argparse.ArgumentParser:
     feas_p.add_argument("--max-wps", type=float, default=2.0)
     feas_p.add_argument("--max-actions", type=int, default=2)
     feas_p.set_defaults(func=_cmd_shot_feasibility)
+
+    for_p = sub.add_parser(
+        "forensic-verdict",
+        help="Zero-Flattery post-gen word-by-word phonetic & visual physics verdict gate BEFORE upscaling or delivery",
+    )
+    for_p.add_argument("spec", help="JSON file with {word_ledger: [...], visual_checks: {...}}")
+    for_p.add_argument("--max-scale-drift", type=float, default=8.0)
+    for_p.set_defaults(func=_cmd_forensic_verdict)
+
+    ma_p = sub.add_parser(
+        "multi-angle-plan",
+        help="compile Google Flow Storyboard Studio + @Character Voice-Profile + Multi-Angle Camera & Maqam blueprint",
+    )
+    ma_p.add_argument("--title", default="CineFlow Multi-Angle Scene", help="project title")
+    ma_p.add_argument("--spec", default=None, help="optional JSON spec with characters/props")
+    ma_p.add_argument("--location", default="@MainLocation")
+    ma_p.add_argument("--props", nargs="*", default=None)
+    ma_p.add_argument("--duration", type=int, default=16)
+    ma_p.add_argument("--maqam", default="Nahawand")
+    ma_p.add_argument("--dialect", default="Bahraini Gulf Arabic")
+    ma_p.set_defaults(func=_cmd_multi_angle_plan)
+
+    db_p = sub.add_parser(
+        "director-blueprint",
+        help="compile Master Google Flow Directorial JSON Blueprint (Storyboard Studio, Voice-Locked Ingredients + Silent Frames Insert, 180° Axis, Compound Moves & Simulation Physics)",
+    )
+    db_p.add_argument("--title", default="Al Zaeem: Kitchen Safety v9.6", help="project title")
+    db_p.add_argument("--spec", default=None, help="optional JSON spec with characters and shots_spec")
+    db_p.add_argument(
+        "--location-lock",
+        default="Warm wood-and-marble family kitchen: copper range hood & gas stove anchored on screen-left, marble island counter anchored on screen-right",
+    )
+    db_p.add_argument(
+        "--lighting-lock",
+        default="Motivated warm flickering orange firelight from screen-left pan + soft warm overhead interior key light with cool subtle rim separation",
+    )
+    db_p.add_argument("--aspect-ratio", default="9:16", choices=["9:16", "16:9", "1:1"])
+    db_p.add_argument(
+        "--camera-profile",
+        default="drama_anamorphic_warm",
+        choices=["drama_anamorphic_warm", "crisp_action_macro", "shallow_portrait_isolation", "deep_spatial_establishing"],
+    )
+    db_p.add_argument("--dialect", default="Bahraini Gulf Arabic")
+    db_p.set_defaults(func=_cmd_director_blueprint)
+
+    pc_p = sub.add_parser(
+        "prompt-check",
+        help="audit & surgically rewrite a Google Flow prompt against 7 empirical credit-wasting traps (scale superlatives, tripod literal draw, door pop-open, speech repeat tail, hero ref bleed)",
+    )
+    pc_p.add_argument("prompt", help="Google Flow / Omni 1.2 Flash prompt text")
+    pc_p.add_argument("--duration", type=float, default=8.0)
+    pc_p.add_argument("--spoken-words", type=int, default=None)
+    pc_p.add_argument("--no-still", action="store_true", help="flag when 0-credit keyframe stills are not yet checked")
+    pc_p.add_argument("--non-hero-shot", action="store_true", help="mark shot where primary hero character does NOT appear")
+    pc_p.add_argument("--hero-sheet-attached", action="store_true", help="flag if hero sheet is attached")
+    pc_p.set_defaults(func=_cmd_prompt_check)
+
+    sa_p = sub.add_parser(
+        "seam-audit",
+        help="audit rendered clips for dark first frames, 2-6 frame AI tail snaps, cut-boundary RGB MAE, warm/cool R-B grade match & ghost xfade dissolves",
+    )
+    sa_p.add_argument("--clips", nargs="*", default=None, help="paths to rendered .mp4 clips")
+    sa_p.add_argument("--spec", default=None, help="optional JSON spec for offline/unit-test frame series")
+    sa_p.add_argument("--fps", type=float, default=24.0)
+    sa_p.add_argument("--cross-dissolve-faces", action="store_true")
+    sa_p.set_defaults(func=_cmd_seam_audit)
+
+    mt_p = sub.add_parser(
+        "cut-motion-takes",
+        help="slice word-timestamped transcripts into 3-15s natural-pause Omni 1.2 Flash takes at exact silence midpoints",
+    )
+    mt_p.add_argument("words_json", help="JSON file with {words: [{word, start, end}, ...]}")
+    mt_p.add_argument("--max-take", type=float, default=10.0)
+    mt_p.add_argument("--min-take", type=float, default=2.0)
+    mt_p.set_defaults(func=_cmd_cut_motion_takes)
+
+    hp_p = sub.add_parser(
+        "hybrid-pack",
+        help="compile Commercial TVC (Fluid/Solid ASMR), MotionLock 3D Faceless White-Model, or Editorial Hybrid AI+SVG Explainer packs",
+    )
+    hp_p.add_argument(
+        "--mode",
+        default="fluid_asmr_tvc",
+        choices=["fluid_asmr_tvc", "solid_pastry_flatlay_tvc", "motionlock_3d_whitemodel", "editorial_hybrid_svg_explainer"],
+    )
+    hp_p.add_argument("--subject", default="Artisanal iced latte splash")
+    hp_p.add_argument("--duration", type=int, default=5)
+    hp_p.add_argument("--aspect-ratio", default="9:16", choices=["9:16", "16:9", "1:1"])
+    hp_p.set_defaults(func=_cmd_hybrid_pack)
     return parser
 
 

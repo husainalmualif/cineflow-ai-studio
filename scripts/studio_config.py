@@ -63,8 +63,8 @@ VIDEO_LAYOUT_MAX_FOCAL_POINTS_PER_SCENE: int = 1
 
 # Gemini Omni Flash Stateful Interactions API & FastMCP Agent (`omni-skill-agy`)
 # Single Source of Truth for Model IDs and Verification Metadata
-STUDIO_VERSION: str = "9.4.0"
-MODEL_REGISTRY_LAST_VERIFIED: str = "2026-12-13"
+STUDIO_VERSION: str = "9.7.0"
+MODEL_REGISTRY_LAST_VERIFIED: str = "2026-12-14"
 OMNI_FLASH_MODEL_DEFAULT: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_STABLE_MODEL: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_LEGACY_MODEL: str = "gemini-omni-1.1-flash"
@@ -104,18 +104,28 @@ OMNI_1_2_FLASH_DIRECTOR_SPEC: Dict[str, Any] = {
         "720p_12s_direct_credits": 42,
         "720p_15s_direct_credits": 60,
         "veo_3_1_lite_flat_credits_4_6_8s": 5,
-        "conversational_edit_credits": 0,
-        "upscale_720p_from_360p_credits": 2,
-        "upscale_1080p_credits": 0,
-        "upscale_4k_credits": 50,
+        "conversational_edit_360p_per_sec_credits": 1,
+        "conversational_edit_max_context_turns": 3,
+        "omni_extend_360p_per_sec_added_credits": 1,
+        "omni_extend_720p_per_sec_added_credits": 3,
+        "omni_extend_range_s": (3, 10),
+        "omni_extend_max_image_references": 3,
+        "omni_extend_supports_insert_remove_camera_after": False,
+        "upscale_up_to_1080p_1_to_10s_credits": 0,
+        "upscale_up_to_1080p_per_extra_sec_over_10s_credits": 1,
+        "upscale_4k_1_to_10s_credits": 50,
+        "upscale_4k_per_extra_sec_over_10s_credits": 5,
+        "veo_3_1_lite_flat_credits_ultra": 5,
+        "veo_3_1_lite_flat_credits_standard": 10,
+        "veo_3_1_lite_lower_priority_ultra_20x_credits": 0,
     },
     "purged_legacy_rules": [
         "Single-Speaker Shot Lock (purged: Omni 1.2 Flash supports native Multi-Speaker Conditioning with 1s voice references routed to 4+ characters in one 15s clip with zero gender/identity morphing)",
         "Avoid Multi-Angle Front-and-Back References (purged: Omni 1.2 Flash natively locks faces, garment drape, back details, and packaging typography across front-and-back photos, 3s motion clips, and 360-degree turns)",
-        "Full Clip Re-Generation on Background/Lighting/Aspect Changes (purged: replaced by 0-credit Multi-Turn Conversational Editing & Motion Transfer across full 15s clips)",
+        "Full Clip Re-Generation on Background/Lighting/Aspect Changes (purged: replaced by up-to-3-turn stateful Multi-Turn Conversational Editing at standard 1 cr/s 360p rate without re-building from scratch)",
     ],
     "core_pillars_v3": [
-        "Pillar 1: 360p/720p Draft -> Conversational Edit (0 credits) -> 1080p/4K Upscale",
+        "Pillar 1: 360p Draft (1 cr/s up to 10s, +2 cr/s 11-15s) -> Stateful Edit (up to 3 turns) -> Upscale up to 1080p (0 cr for 1-10s, +1 cr/s over 10s)",
         "Pillar 2: Native 3s-to-15s (1s increments) Generation, First-to-Last Frame Interpolation & Video Extension",
         "Pillar 3: Multi-Modal Reference Adherence (Front/Back Images + 3s Motion Clips + 1s Voice Cues)",
         "Pillar 4: Native Multi-Speaker Conditioning & Bahraini/Arabic Dialect Routing",

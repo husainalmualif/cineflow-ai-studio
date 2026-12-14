@@ -507,25 +507,58 @@ _ARABIC_DIALECT_LABELS: Dict[str, str] = {
 }
 
 
+def _soften_non_construct_gulf_taa_marbuta(text: str) -> str:
+    """Convert non-construct Taa-Marbuta (`ة`) to spoken `ه` for colloquial Gulf/Arabic video G2P.
+
+    Prevents multimodal LLMs (`Omni 1.2 Flash` / `Veo 3.1`) from applying Fusha Wasl case-endings
+    (e.g. misreading `وغطّ المقلة بغطا` as `al-miqlati`), while preserving genuine Construct-State
+    (`Idafa`) `ة` when an indefinite noun directly precedes an `الـ`-definite noun (e.g. `سلامة المطبخ`).
+    """
+    tokens = text.split(" ")
+    out_tokens: List[str] = []
+    _tok_re = re.compile(r"^([^\w\u0621-\u065F\u0670-\u06D3\u06D5-\u06FF]*)(.*?)([^\w\u0621-\u065F\u0670-\u06D3\u06D5-\u06FF]*)$")
+    for idx, tok in enumerate(tokens):
+        m = _tok_re.match(tok)
+        if not m:
+            out_tokens.append(tok)
+            continue
+        lead_p, core, trail_p = m.group(1), m.group(2), m.group(3)
+        if core.endswith("ة"):
+            is_definite = core.startswith(("ال", "وال", "بال", "كال", "فال", "لل"))
+            has_pause_punct = bool(trail_p)
+            next_core = ""
+            if idx + 1 < len(tokens):
+                nm = _tok_re.match(tokens[idx + 1])
+                next_core = nm.group(2) if nm else tokens[idx + 1]
+            # Keep ة ONLY if indefinite noun with no trailing punctuation is directly followed by an الـ noun (Idafa)
+            is_idafa_before_al = (not is_definite) and (not has_pause_punct) and next_core.startswith("ال")
+            if not is_idafa_before_al:
+                core = core[:-1] + "ه"
+        out_tokens.append(f"{lead_p}{core}{trail_p}")
+    return " ".join(out_tokens)
+
+
 def format_omni_flash_dialect_dialogue(
     dialogue_ar: str,
     dialect: str = "Bahraini Gulf Arabic",
     voice_gender: str = "male",
 ) -> Dict[str, Any]:
     """
-    Implements the Google Flow `Gemini Omni 1.2 Flash` Native Dialect & Multi-Speaker Conditioning Law
-    (`09-google-flow-agent-scenes-and-tools-mastery.md` & `google-flow-director v3.0.0`):
-    - Strips textbook MSA tanween (`\\u064b`, `\\u064c`, `\\u064d`) and excessive schoolbook harakat so
-      `Gemini Omni 1.2 Flash` (a native multimodal LLM) uses authentic regional prosody and connected speech.
-    - Places the explicit Arabic dialect label (`يتحدث باللهجة البحرينية: "<النص>"`) directly before the spoken
-      dialogue quote so `flow.google.com` locks onto the target dialect in the Arabic token context, paired with
-      English phonetic guidance (`Baa-gir` with hard `G`, zero South-Asian/foreign accent).
+    Implements the Google Flow `Gemini Omni 1.2 Flash` Native Dialect & Multi-Speaker Phonology Law (`v9.5.0`):
+    1. Strips MSA tanween (`\\u064b-\\u064d`), short case vowels (`\\u064e-\\u0650`), sukun (`\\u0652`), dagger alif (`\\u0670`),
+       and stray inline tatweel (`\\u0640`), while **PRESERVING `Shadda` (`\\u0651`)** so Form-II imperatives/causatives
+       (`وگّف`, `بتطفّيه`, `طفّ`, `غطّ`, `يفجّر`) never collapse into Form-I past stems (`وُگَف`).
+    2. Converts non-construct `ة` (`Taa-Marbuta`) into spoken `ه` (`المقلة -> المقله`, `ناريّة؟ -> ناريّه؟`) while
+       preserving construct-state `Idafa` (`سلامة المطبخ`), eliminating Fusha `-ti/-tu` case-linking errors.
+    3. Emits targeted phonetic & monophthongization anchors (`[wag-gif]`, `[bit-taf-feeh]` without `al-`,
+       `[iz-zeːt]`, `[aleːh]`, `[aleːna]`, `[loː]`) alongside `يتحدث باللهجة البحرينية: "<النص>"`.
     """
     raw = str(dialogue_ar or "").strip()
     has_tanween = bool(re.search(r"[\u064B-\u064D]", raw))
-    # Strip MSA tanween and heavy harakat for Omni 1.2 Flash native dialect orthography
-    clean_dialect_ar = re.sub(r"[\u064B-\u0652\u0670]", "", raw)
+    # Preserve Shadda (\u0651)! Strip only tanween, fatha/damma/kasra, sukun, dagger alif, and inline tatweel (\u0640)
+    clean_dialect_ar = re.sub(r"[\u0640\u064B-\u0650\u0652\u0670]", "", raw)
     clean_dialect_ar = re.sub(r"\s+", " ", clean_dialect_ar).strip()
+    clean_dialect_ar = _soften_non_construct_gulf_taa_marbuta(clean_dialect_ar)
 
     d_low = str(dialect or "").lower()
     dialect_label_ar = "باللهجة البحرينية"
@@ -538,15 +571,36 @@ def format_omni_flash_dialect_dialogue(
         if not dialect_label_ar.startswith("ب"):
             dialect_label_ar = f"ب{dialect_label_ar}"
 
+    bare_lookup = clean_dialect_ar.replace("\u0651", "")
     phonetic_notes: List[str] = [
         "zero South-Asian or foreign accent",
-        "zero Fusha tanween",
+        "zero Fusha tanween or -ti/-tu case endings",
     ]
-    if "باجر" in clean_dialect_ar or "باگر" in clean_dialect_ar:
+    if "باجر" in bare_lookup or "باگر" in bare_lookup:
         phonetic_notes.append('pronouncing "باجر" as "Baa-gir" with a hard G as in Good and soft r at the end')
-    g_words = [w for w in ("تقول", "أقول", "يقول", "دقايق", "عقب", "قبل", "اقعد") if w in clean_dialect_ar]
+    if "وگف" in bare_lookup:
+        phonetic_notes.append('pronouncing imperative "وگّف" as "wag-gif" with doubled hard G [g], never "wu-gaf"')
+    if "بتطفيه" in bare_lookup:
+        phonetic_notes.append('pronouncing "بتطفّيه" cleanly as "bit-taf-feeh" WITHOUT adding "al-" (never "bil-tatfeeh")')
+    g_words = [
+        w
+        for w in ("تقول", "أقول", "يقول", "دقايق", "عقب", "قبل", "اقعد", "احترگ", "السگف")
+        if w in bare_lookup
+    ]
     if g_words:
-        phonetic_notes.append(f'pronouncing "{" / ".join(g_words)}" with hard Gulf G')
+        phonetic_notes.append(f'pronouncing "{" / ".join(g_words)}" with voiced Gulf G [g]')
+    mono_pairs = [
+        pair
+        for token, pair in (
+            ("الزيت", "الزيت [iz-zeːt]"),
+            ("عليه", "عليه [aleːh]"),
+            ("علينا", "علينا [aleːna]"),
+            ("لو", "لو [loː]"),
+        )
+        if re.search(rf"(?<!\w){re.escape(token)}(?!\w)", bare_lookup)
+    ]
+    if mono_pairs:
+        phonetic_notes.append(f'smoothing Gulf monophthongs: {", ".join(mono_pairs)}')
 
     bracket_str = ", ".join(phonetic_notes)
     direct_ar_clause = f'يتحدث {dialect_label_ar}: "{clean_dialect_ar}"'

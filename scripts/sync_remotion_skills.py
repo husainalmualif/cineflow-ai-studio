@@ -9,6 +9,7 @@ into `references/remotion_skills_official/` and writes `UPSTREAM_ATTRIBUTION.md`
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -50,6 +51,16 @@ def sync_from_local_checkout(source_dir: Path, dest_dir: Path, version: str) -> 
             target = dest_dir / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(item, target)
+            if target.name == "SKILL.md":
+                txt = target.read_text(encoding="utf-8")
+                sub = target.parent.name
+                txt = re.sub(
+                    r"(?m)^name:\s*.+$",
+                    f"name: cineflow-ref-{sub}",
+                    txt,
+                    count=1,
+                )
+                target.write_text(txt, encoding="utf-8")
             count += 1
 
     write_attribution_file(dest_dir, version)
