@@ -1379,20 +1379,20 @@ def audit_forensic_dialect_and_visual_verdict(
             word_ok = False
             defect_code = "PHONETIC_DROPPED_OR_CUTOFF_WORD"
         elif not word_ok:
-            if re.search(r"(?:-ti|-tu|-ta|ti$|tu$|ةِ|ةُ|تِ$)", heard_raw.lower()) and not re.search(
-                r"(?:-ti|-tu|-ta|ti$|tu$)", exp_raw.lower()
-            ):
+            has_fusha_case = bool(re.search(r"(?:-ti|-tu|-ta|ti$|tu$|ةِ|ةُ|تِ$)", heard_raw.lower()))
+            exp_fusha_case = bool(re.search(r"(?:-ti|-tu|-ta|ti$|tu$)", exp_raw.lower()))
+            has_extra_al = any(tok in heard_norm for tok in ("bil-", "bal-")) or ("بالت" in heard_raw) or ("ال" in heard_raw)
+            exp_has_al = any(tok in exp_norm for tok in ("bil-", "bal-")) or target.startswith("ال")
+            unexpected_al = has_extra_al and not exp_has_al
+            syllable_jump = abs(len(heard_norm.split("-")) - len(exp_norm.split("-"))) >= 1 and len(heard_norm) >= len(exp_norm) + 2
+            has_gemination = any(dbl in exp_norm for dbl in ("gg", "ff", "tt", "bb", "yy", "ww", "ss", "mm", "nn"))
+            shadda_shortened = ("-" in exp_norm and len(exp_norm) > len(heard_norm)) or ("ّ" in target) or has_gemination
+
+            if has_fusha_case and not exp_fusha_case:
                 defect_code = "PHONETIC_FUSHA_TAA_MARBUTA_CASE_ENDING"
-            elif (
-                ("bil-" in heard_norm or "bal-" in heard_norm or "بالت" in heard_raw or "ال" in heard_raw)
-                and "bil-" not in exp_norm
-                and "bal-" not in exp_norm
-                and not target.startswith("ال")
-            ) or abs(len(heard_norm.split("-")) - len(exp_norm.split("-"))) >= 1 and len(heard_norm) >= len(exp_norm) + 2:
+            elif unexpected_al or syllable_jump:
                 defect_code = "PHONETIC_HALLUCINATED_ARTICLE_OR_SYLLABLE"
-            elif ("-" in exp_norm and len(exp_norm) > len(heard_norm)) or "ّ" in target or any(
-                dbl in exp_norm for dbl in ("gg", "ff", "tt", "bb", "yy", "ww", "ss", "mm", "nn")
-            ):
+            elif shadda_shortened:
                 defect_code = "PHONETIC_LOST_SHADDA_OR_VOWEL_STEM"
             else:
                 defect_code = "PHONETIC_ARTICULATION_MISMATCH"
