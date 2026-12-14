@@ -358,7 +358,7 @@ def test_google_flow_omni_dialect_and_prompt_sanitizer() -> None:
     assert dialect_res["had_msa_tanween_stripped"] is True
     assert "ٌ" not in dialect_res["clean_dialect_ar"]
     assert "Baa-gir" in dialect_res["omni_flash_prompt_segment"]
-    assert "hard Gulf G" in dialect_res["omni_flash_prompt_segment"]
+    assert "voiced Gulf G [g]" in dialect_res["omni_flash_prompt_segment"]
     assert "يتحدث باللهجة البحرينية:" in dialect_res["omni_flash_prompt_segment"]
 
     raw_prompt = (
@@ -439,7 +439,9 @@ def test_omni_1_2_flash_director_v3_and_native_15s_templates() -> None:
     assert OMNI_1_2_FLASH_DIRECTOR_SPEC["flow_internal_codename"] == "macaron_cookie"
     assert OMNI_1_2_FLASH_DIRECTOR_SPEC["pricing_720p_usd_per_sec"] == 0.07
     assert OMNI_1_2_FLASH_DIRECTOR_SPEC["native_duration_range_s"] == (3, 15)
-    assert OMNI_1_2_FLASH_DIRECTOR_SPEC["flow_credits"]["conversational_edit_credits"] == 0
+    assert OMNI_1_2_FLASH_DIRECTOR_SPEC["flow_credits"]["conversational_edit_360p_per_sec_credits"] == 1
+    assert OMNI_1_2_FLASH_DIRECTOR_SPEC["flow_credits"]["omni_extend_360p_per_sec_added_credits"] == 1
+    assert OMNI_1_2_FLASH_DIRECTOR_SPEC["flow_credits"]["upscale_up_to_1080p_1_to_10s_credits"] == 0
     assert len(OMNI_1_2_FLASH_DIRECTOR_SPEC["purged_legacy_rules"]) == 3
     assert len(OMNI_1_2_FLASH_DIRECTOR_SPEC["core_pillars_v3"]) == 6
 
@@ -457,10 +459,12 @@ def test_omni_1_2_flash_director_v3_and_native_15s_templates() -> None:
     tpl1 = compile_omni_1_2_native_prompt("1_multi_speaker_15s_scene_360p_draft", duration_s=15)
     assert tpl1["speaker_count"] == 2
     assert "[MODEL: Gemini Omni 1.2 Flash | RESOLUTION: 360p Draft | DURATION: 15s" in tpl1["compiled_prompt"]
-    assert 'يتحدث باللهجة البحرينية: "شوفي الإشارة وين تطلع.. عند باب البحرين بالضبط!"' in tpl1["compiled_prompt"]
+    assert "يتحدث باللهجة البحرينية" in tpl1["compiled_prompt"]
+    assert '"شوفي الإشاره وين تطلع.. عند باب البحرين بالضبط!"' in tpl1["compiled_prompt"]
 
-    tpl2 = compile_omni_1_2_native_prompt("2_multi_turn_conversational_edit", turn_number=2)
-    assert tpl2["flow_credits"] == 0
+    tpl2 = compile_omni_1_2_native_prompt("2_multi_turn_conversational_edit", duration_s=10, turn_number=2)
+    assert tpl2["flow_credits"] == 10
+    assert tpl2["flow_credits_per_sec_360p"] == 1
     assert "[MULTI-TURN CONVERSATIONAL EDIT — TURN 2]" in tpl2["compiled_prompt"]
 
     tpl3 = compile_omni_1_2_native_prompt("3_product_or_virtual_try_on_15s_with_references", duration_s=15)
