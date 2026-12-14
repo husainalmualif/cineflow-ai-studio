@@ -810,7 +810,7 @@ def main() -> None:
         "--title",
         dest="idea",
         type=str,
-        default="إعلان قهوة مختصة فاخرة في المنامة /dollyin /macro /goldenhour /4k /ar 9:16",
+        default="إعلان قهوة مختصة فاخرة في مقهى عصري /dollyin /macro /goldenhour /4k /ar 9:16",
         help="Raw video idea/title and optional /macros",
     )
     parser.add_argument("--purpose", type=str, default="Commercials & TVCs")
@@ -821,7 +821,7 @@ def main() -> None:
         "--script",
         dest="dialogue",
         type=str,
-        default="ويش سر القهوة اللي تعدل المزاج من أول رشفة؟ جربها الحين وعيش الفخامة",
+        default="اكتشف سر القهوة المختصة التي تعدل المزاج من أول رشفة، جربها اليوم وعش الفخامة",
     )
     parser.add_argument("--runtime", type=int, default=16)
     parser.add_argument("--aspect", type=str, default="")

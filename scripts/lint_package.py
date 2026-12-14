@@ -791,7 +791,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     aistudio_p.add_argument("text", help="spoken script or media prompt")
     aistudio_p.add_argument("--lang", default="ar")
-    aistudio_p.add_argument("--dialect", default="Gulf / Bahraini")
+    aistudio_p.add_argument("--dialect", default="Gulf Arabic")
     aistudio_p.add_argument("--voice-style", default="warm, confident, broadcast-clear narrator")
     aistudio_p.add_argument("--media", default=None)
     aistudio_p.set_defaults(func=_cmd_aistudio_plan)
@@ -950,22 +950,22 @@ def build_parser() -> argparse.ArgumentParser:
     ma_p.add_argument("--props", nargs="*", default=None)
     ma_p.add_argument("--duration", type=int, default=16)
     ma_p.add_argument("--maqam", default="Nahawand")
-    ma_p.add_argument("--dialect", default="Bahraini Gulf Arabic")
+    ma_p.add_argument("--dialect", default="Gulf Arabic")
     ma_p.set_defaults(func=_cmd_multi_angle_plan)
 
     db_p = sub.add_parser(
         "director-blueprint",
         help="compile Master Google Flow Directorial JSON Blueprint (Storyboard Studio, Voice-Locked Ingredients + Silent Frames Insert, 180° Axis, Compound Moves & Simulation Physics)",
     )
-    db_p.add_argument("--title", default="Al Zaeem: Kitchen Safety v9.6", help="project title")
+    db_p.add_argument("--title", default="Artisan Studio Precision Sequence", help="project title")
     db_p.add_argument("--spec", default=None, help="optional JSON spec with characters and shots_spec")
     db_p.add_argument(
         "--location-lock",
-        default="Warm wood-and-marble family kitchen: copper range hood & gas stove anchored on screen-left, marble island counter anchored on screen-right",
+        default="Sunlit artisan horology workshop: precision brass mechanism & calibration bench anchored on screen-left, warm oak drafting counter anchored on screen-right",
     )
     db_p.add_argument(
         "--lighting-lock",
-        default="Motivated warm flickering orange firelight from screen-left pan + soft warm overhead interior key light with cool subtle rim separation",
+        default="Motivated warm directional key light from screen-left skylight + soft overhead workshop fill light with cool subtle rim separation",
     )
     db_p.add_argument("--aspect-ratio", default="9:16", choices=["9:16", "16:9", "1:1"])
     db_p.add_argument(
@@ -973,7 +973,7 @@ def build_parser() -> argparse.ArgumentParser:
         default="drama_anamorphic_warm",
         choices=["drama_anamorphic_warm", "crisp_action_macro", "shallow_portrait_isolation", "deep_spatial_establishing"],
     )
-    db_p.add_argument("--dialect", default="Bahraini Gulf Arabic")
+    db_p.add_argument("--dialect", default="Gulf Arabic")
     db_p.set_defaults(func=_cmd_director_blueprint)
 
     pc_p = sub.add_parser(

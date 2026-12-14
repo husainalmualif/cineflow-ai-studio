@@ -128,7 +128,7 @@ OMNI_1_2_FLASH_DIRECTOR_SPEC: Dict[str, Any] = {
         "Pillar 1: 360p Draft (1 cr/s up to 10s, +2 cr/s 11-15s) -> Stateful Edit (up to 3 turns) -> Upscale up to 1080p (0 cr for 1-10s, +1 cr/s over 10s)",
         "Pillar 2: Native 3s-to-15s (1s increments) Generation, First-to-Last Frame Interpolation & Video Extension",
         "Pillar 3: Multi-Modal Reference Adherence (Front/Back Images + 3s Motion Clips + 1s Voice Cues)",
-        "Pillar 4: Native Multi-Speaker Conditioning & Bahraini/Arabic Dialect Routing",
+        "Pillar 4: Native Multi-Speaker Conditioning & Multi-Dialect Arabic Routing",
         "Pillar 5: Unbroken Cinematic Camera Control (FPV Flythroughs, Continuous Crash Zoom-Outs, 360 Orbits)",
         "Pillar 6: Clean Scenebuilder Timeline Assembly (Approved 1080p/4K Masters Only)",
     ],
@@ -136,21 +136,21 @@ OMNI_1_2_FLASH_DIRECTOR_SPEC: Dict[str, Any] = {
         "1_multi_speaker_15s_scene_360p_draft": (
             "[MODEL: Gemini Omni 1.2 Flash | RESOLUTION: 360p Draft | DURATION: 15s | ASPECT RATIO: 16:9]\n"
             "[REFERENCES: Scene Image + Character A & B Portraits + 1s Voice Reference A + 1s Voice Reference B]\n"
-            "Continuous 15-second cinematic two-shot inside a futuristic Manama command center. Yousef stands on the "
+            "Continuous 15-second cinematic two-shot inside a futuristic coastal command center. Yousef stands on the "
             "left in a dark tactical jacket; Noura stands on the right beside a glowing holographic map. Camera "
             "executes a slow, unbroken orbital push-in.\n"
-            "MULTI-SPEAKER BAHRAINI DIALECT LOCK (حوار ثنائي باللهجة البحرينية العامية الأصيلة بتزامن شفاه دقيق): "
+            "MULTI-SPEAKER ARABIC DIALECT LOCK (حوار ثنائي باللهجة الخليجية العامية بتزامن شفاه دقيق): "
             "Route Voice Reference A to Yousef and Voice Reference B to Noura with expressive lip-sync and natural "
             "timing.\n"
-            '- At 01s, Yousef speaks in authentic Bahraini dialect: "شوفي الإشارة وين تطلع.. عند باب البحرين بالضبط!"\n'
-            "- At 07s, Noura turns to him and replies in authentic Bahraini dialect: "
-            '"عيل لازم نتحرك الحين قبل لا تقفل البوابة، ما عندنا وقت!"'
+            '- At 01s, Yousef speaks in authentic Gulf Arabic dialect: "شوفي الإشاره وين تطلع.. عند البوابه الرئيسيه بالضبط!"\n'
+            "- At 07s, Noura turns to him and replies in authentic Gulf Arabic dialect: "
+            '"عيل لازم نتحرك الحين قبل لا تقفل البوابه، ما عندنا وقت!"'
         ),
         "2_multi_turn_conversational_edit": (
             "[MULTI-TURN CONVERSATIONAL EDIT — TURN 2]\n"
-            "Keep both Yousef and Noura's exact performances, multi-speaker Bahraini dialogue, lip-sync, garment "
+            "Keep both Yousef and Noura's exact performances, multi-speaker Gulf Arabic dialogue, lip-sync, garment "
             "reflections, and camera framing completely intact across all 15 seconds. Swap the interior command "
-            "center background to a rainy rooftop overlooking the illuminated Manama skyline at night, and switch "
+            "center background to a rainy rooftop overlooking an illuminated modern city skyline at night, and switch "
             "the aspect ratio to 9:16 vertical."
         ),
         "3_product_or_virtual_try_on_15s_with_references": (
@@ -356,19 +356,17 @@ NON_CONNECTING_ARABIC_LETTERS: Set[str] = set("اأإآدذرزوؤةءى")
 # 3. Comprehensive Arabic Dialect Lexicon Matrix
 # ---------------------------------------------------------------------------
 DIALECT_LEXICON: Dict[str, List[str]] = {
-    "BAHRAIN_URBAN": [
-        "ويش",
+    "GULF_KHALEEJI": [
         "شحالك",
         "شخبارك",
         "الحين",
         "جذي",
-        "عفر",
+        "شلونك",
         "يا خويي",
         "يا خوي",
-        "يا بويي",
         "ما عليه",
-        "هالگفرة",
-        "امساعد",
+        "عيل",
+        "وايد",
         "يبيله",
     ],
     "SAUDI_NAJDI": [

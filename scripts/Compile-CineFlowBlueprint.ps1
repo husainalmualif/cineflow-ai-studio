@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Thin PowerShell wrapper around cineflow_compiler.py (Single Source of Truth).
 .DESCRIPTION
@@ -29,7 +29,7 @@ $CompilerPy = Join-Path $ScriptDir "cineflow_compiler.py"
 
 $PythonCmd = $null
 foreach ($candidate in @(
-    "C:\Users\husai\.cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe",
+    (Join-Path $env:USERPROFILE ".cache\codex-runtimes\codex-primary-runtime\dependencies\python\python.exe"),
     "python",
     "python3"
 )) {

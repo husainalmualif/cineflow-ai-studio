@@ -245,7 +245,7 @@ def build_aistudio_workflow(
     prompt_or_script: str,
     *,
     language: str = "ar",
-    dialect: str = "Gulf / Bahraini",
+    dialect: str = "Gulf Arabic",
     voice_style: str = "warm, confident, broadcast-clear narrator",
     speakers: Optional[List[Dict[str, str]]] = None,
     media_input_path: Optional[str] = None,
@@ -538,7 +538,7 @@ def route_to_installed_plugin(
         )
 
     # 1b. Arabic Motion Graphics, Hojas Studio, Arabic Hooks & 20-Font Typography Vault
-    if any(k in text for k in ("عربي", "خط", "خطوط", "موشن", "هوجاس", "hojas", "الدحيح", "ورق متحرك", "رقعة", "نسخ", "ليون", "تأسيس", "زنبرك", "تراث", "بحرين", "خليجي", "arabic")):
+    if any(k in text for k in ("عربي", "خط", "خطوط", "موشن", "هوجاس", "hojas", "الدحيح", "ورق متحرك", "رقعة", "نسخ", "ليون", "تأسيس", "زنبرك", "تراث", "خليجي", "arabic")):
         _add(
             "arabic-creator-motion",
             ["arabic-motion-graphics", "hojas-studio", "arabic-typography-fonts", "arabic-hooks-library", "arabic-content-producer", "arabic-culture-guide"],
@@ -766,16 +766,10 @@ def route_to_installed_plugin(
             "openmontage-studio:motion-graphics": "openmontage-motion-graphics (preserves vidmoat-editing-craft:motion-graphics)",
             "openmontage-studio:hyperframes-*": "openmontage-hyperframes-{core,creative,animation,media} (preserves official hyperframes plugin)",
             "openmontage-studio:audio_and_api": "elevenlabs-{agents,music,sound-effects,speech-to-text}, heygen-text-to-speech, openmontage-{lyria-api,gemini-omni}",
-            "standalone:hussaini-production-studio": "exclusive owner of Hussaini/Islamic sacred vocal audio (Latmiya, Nai, Tawashih, Nasheed) on flowmusic.app",
             "cineflow-ai-studio:remotion_refs": "cineflow-ref-remotion-* (prevents colliding with openmontage-studio:remotion-best-practices)",
             "cineflow-filmmaker-pack:disambiguations": "orkas-video-studio vs arabic-video-studio, vox-collage-director (preserves video-agent-skills:vox), skipped duplicate explainer-video & huashu-art-motion",
         },
         "mcp_servers_ecosystem": EXTERNAL_MCP_SERVERS_ECOSYSTEM,
-        "sacred_vocal_handoff": (
-            "hussaini-production-studio"
-            if any(k in text for k in ("لطمية", "لطميات", "نعي", "رادود", "حسيني", "تواشيح", "ابتهال", "مواليد", "زفة إسلامية", "latmiya", "husayni", "hussaini", "tawashih"))
-            else None
-        ),
     }
 
 

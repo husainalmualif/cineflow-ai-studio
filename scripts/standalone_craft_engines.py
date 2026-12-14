@@ -919,7 +919,7 @@ ARABIC_20_FONT_PAIRING_MATRIX: Dict[str, Dict[str, Any]] = {
         "latin_accent_font": "Guesswhat",
         "latin_accent_file": "Guesswhat-Exceptional.otf",
         "separator_glyph": "·",
-        "use_cases": ("Bahrain & Gulf heritage", "national celebrations", "Arabian horses & architecture"),
+        "use_cases": ("Arabian & Gulf heritage", "cultural documentaries", "equestrian & classic architecture"),
     },
     "paper_collage_and_aldaheeh": {
         "preset_id": "paper_collage_and_aldaheeh",
@@ -975,7 +975,7 @@ def select_arabic_font_pairing(
     """Select an optimal 2-family Arabic + 1 Latin accent pairing from the 20-font vault."""
     resolved_vault = vault_dir or (Path.home() / ".gemini" / "config" / "fonts" / "arabic-studio").as_posix()
     text = str(brief_or_style or "").strip().lower()
-    if any(k in text for k in ("تراث", "بحرين", "خليجي", "وطني", "خيل", "تأسيس", "heritage", "national", "bahrain", "khaleeji")):
+    if any(k in text for k in ("تراث", "عربي", "خليجي", "وطني", "خيل", "تأسيس", "عمارة", "heritage", "national", "arabian", "khaleeji")):
         key = "national_khaleeji_heritage"
     elif any(k in text for k in ("ورق", "كولاج", "الدحيح", "رقعة", "شرح", "vox", "paper", "collage", "explainer", "ruqaa")):
         key = "paper_collage_and_aldaheeh"
@@ -1141,7 +1141,7 @@ _PROP_STATE_CHANGE_PATTERNS: Tuple[str, ...] = (
     "طفي النار",
     "تطفئ",
     "يغطي",
-    "غط المقلة",
+    "يغلق الغطاء",
     "غطاء",
     "يمسك",
     "يلتقط",
@@ -1379,8 +1379,8 @@ def audit_forensic_dialect_and_visual_verdict(
             word_ok = False
             defect_code = "PHONETIC_DROPPED_OR_CUTOFF_WORD"
         elif not word_ok:
-            has_fusha_case = bool(re.search(r"(?:-ti|-tu|-ta|ti$|tu$|ةِ|ةُ|تِ$)", heard_raw.lower()))
-            exp_fusha_case = bool(re.search(r"(?:-ti|-tu|-ta|ti$|tu$)", exp_raw.lower()))
+            has_fusha_case = bool(re.search(r"(?:(?:-ti|-tu|-ta|ti|tu)(?:\s*\(|$)|[ةت][ُِ])", heard_raw.lower()))
+            exp_fusha_case = bool(re.search(r"(?:(?:-ti|-tu|-ta|ti|tu)(?:\s*\(|$))", exp_raw.lower()))
             has_extra_al = any(tok in heard_norm for tok in ("bil-", "bal-")) or ("بالت" in heard_raw) or ("ال" in heard_raw)
             exp_has_al = any(tok in exp_norm for tok in ("bil-", "bal-")) or target.startswith("ال")
             unexpected_al = has_extra_al and not exp_has_al
@@ -1582,7 +1582,7 @@ def build_multi_angle_and_storyboard_plan(
     prop_handles: Optional[List[str]] = None,
     total_duration_s: int = 16,
     maqam: str = "Nahawand",
-    dialect: str = "Bahraini Gulf Arabic",
+    dialect: str = "Gulf Arabic",
 ) -> Dict[str, Any]:
     """Compile a Google Flow Storyboard Studio + @Character Voice-Profile + Multi-Angle Camera Blueprint (`v9.5.0`).
 
@@ -1795,11 +1795,11 @@ def compile_flow_director_blueprint(
     characters: List[Dict[str, str]],
     shots_spec: Optional[List[Dict[str, Any]]] = None,
     *,
-    location_lock: str = "Warm wood-and-marble family kitchen: copper range hood & gas stove anchored on screen-left, marble island counter anchored on screen-right",
-    lighting_lock: str = "Motivated warm flickering orange firelight from screen-left pan + soft warm overhead interior key light with cool subtle rim separation",
+    location_lock: str = "Sunlit artisan horology workshop: precision brass mechanism & calibration bench anchored on screen-left, warm oak drafting counter anchored on screen-right",
+    lighting_lock: str = "Motivated warm directional key light from screen-left skylight + soft overhead workshop fill light with cool subtle rim separation",
     aspect_ratio: str = "9:16",
     camera_profile: str = "drama_anamorphic_warm",
-    dialect: str = "Bahraini Gulf Arabic",
+    dialect: str = "Gulf Arabic",
 ) -> Dict[str, Any]:
     """Compile a Master Google Flow Directorial JSON Blueprint (`v9.6.0`).
 
@@ -1811,7 +1811,7 @@ def compile_flow_director_blueprint(
        automatically translated into HUD-safe borderless Flow prompts (zero burned lens numbers or film borders!).
     4. Performance & Anatomy Locks (explicit eye-contact target preventing 4th-wall vlogger stares, micro-expressions,
        explicit 2-hand task assignment preventing phantom 3rd limbs, and strict cause-and-effect action chronology).
-    5. Simulation Physics (fire flicker, liquid viscosity, heavy cape gravity), 3-Layer Audio (`Room Tone + Foley + Score`
+    5. Simulation Physics (emitter lighting, liquid viscosity, heavy fabric gravity), 3-Layer Audio (`Room Tone + Foley + Score`
        with `1.5s J-Cut` audio leads), and Power-User Inpaint / Emergency Agent Fix commands.
     """
     if not project_title or not str(project_title).strip():
@@ -1824,87 +1824,87 @@ def compile_flow_director_blueprint(
         characters
         or [
             {
-                "handle": "@KingLionFather",
+                "handle": "@LeadMentor",
                 "voice_profile": "Alnilam",
-                "dna_seed": "Tall regal 3D Pixar-style adult male lion, golden crown, warm amber mane, white tunic with gold belt and cuffs, heavy crimson royal cape",
+                "dna_seed": "Seasoned master craftsman in tailored dark navy workshop coat over crisp linen shirt, silver precision loupe on collar",
             },
             {
-                "handle": "@YoungLionCub",
+                "handle": "@JuniorApprentice",
                 "voice_profile": "Puck",
-                "dna_seed": "Small toddler-scale 3D Pixar-style young male lion cub (head below stove top), fluffy golden-orange mane tuft, red t-shirt, blue jeans, navy sneakers",
+                "dna_seed": "Focused young apprentice in olive canvas work jacket and rolled sleeves inside the artisan studio",
             },
         ]
     )
-    c_father = cast[0]["handle"]
-    c_cub = cast[1]["handle"] if len(cast) > 1 else cast[0]["handle"]
+    c_mentor = cast[0]["handle"]
+    c_apprentice = cast[1]["handle"] if len(cast) > 1 else cast[0]["handle"]
 
     default_shots: List[Dict[str, Any]] = [
         {
-            "shot_id": "01_Hook_Panic_Master",
+            "shot_id": "01_Hook_Tension_Master",
             "duration_s": 4,
-            "flow_execution_mode": "All Media -> Add to prompt (Video -> Ingredients) + @YoungLionCub ONLY",
+            "flow_execution_mode": f"All Media -> Add to prompt (Video -> Ingredients) + {c_apprentice} ONLY",
             "spoken_dialogue_allowed": True,
-            "active_speaker": c_cub,
+            "active_speaker": c_apprentice,
             "camera_move_key": "claustrophobic_push",
             "time_coded_choreography": [
-                {"window": "0s-2s", "camera": "Medium-wide 3/4 kitchen shot (stove screen-left, cub center-left below stove top); slow urgent dolly-in"},
-                {"window": "2s-4s", "camera": "Subtle rack focus from crackling orange pan flames on screen-left to cub's panicked eyes and trembling hands holding water glass"},
+                {"window": "0s-2s", "camera": "Medium-wide 3/4 workshop shot (calibration bench screen-left, apprentice center-left); slow urgent dolly-in"},
+                {"window": "2s-4s", "camera": "Subtle rack focus from spinning brass pressure gauge on screen-left to apprentice's alert eyes and hands holding cooling flask"},
             ],
-            "eyeline_and_180_axis": f"{c_cub} stares in panic at the burning pan on screen-left, then glances urgently up-right calling for {c_father} (ZERO camera-lens stare).",
-            "two_hand_anatomy_lock": f"Both of {c_cub}'s small paws grip the single clear water glass in front of his chest; strict two-arm anatomy.",
-            "simulation_physics": "Crackling grease fire in cast-iron pan casting dynamic flickering orange light across cub's face; water sloshing with realistic liquid viscosity inside glass.",
-            "dialogue_ar": "يبا! الزّيت احترگ، بصبّ عليه ماي!",
+            "eyeline_and_180_axis": f"{c_apprentice} watches the over-spinning brass mechanism on screen-left, then glances urgently up-right calling for {c_mentor} (ZERO camera-lens stare).",
+            "two_hand_anatomy_lock": f"Both of {c_apprentice}'s hands hold the single glass flask steadily at chest level; strict two-arm anatomy.",
+            "simulation_physics": "Warm amber indicator glow from left workbench reflecting subtly on glass flask; liquid inside swirling with realistic fluid viscosity.",
+            "dialogue_ar": "أستاذ! الضغط ارتفع فجأة، أصبّ سائل التبريد الحين؟",
             "audio_3_layers": {
-                "room_tone": "Warm indoor kitchen room tone",
-                "foley_sfx": "Brisk oil sizzle and fire crackle, subtle glass tremor",
-                "score_and_j_cut": "Tense low pizzicato pulse; Cut-on-Action at 3.4s BEFORE water pours",
+                "room_tone": "Warm indoor workshop room tone",
+                "foley_sfx": "Rapid mechanical gear whirr and subtle glass resonance",
+                "score_and_j_cut": "Tense low pizzicato pulse; Cut-on-Action at 3.4s BEFORE hand tilts flask",
             },
         },
         {
             "shot_id": "02_OTS_Intercept_180Axis",
             "duration_s": 9,
-            "flow_execution_mode": "All Media -> Add to prompt (Video -> Ingredients) + @MasterVideo + @KingLionFather ONLY",
+            "flow_execution_mode": f"All Media -> Add to prompt (Video -> Ingredients) + @MasterVideo + {c_mentor} ONLY",
             "spoken_dialogue_allowed": True,
-            "active_speaker": c_father,
+            "active_speaker": c_mentor,
             "camera_move_key": "ots_180_axis",
             "time_coded_choreography": [
-                {"window": "0s-3s", "camera": "Medium two-shot keeping stove blazing on far screen-left; smooth Steadicam lateral glide right with 3-layer parallax"},
-                {"window": "3s-9s", "camera": "Gentle push-in onto Over-the-Shoulder 180-degree angle looking past Cub's shoulder (lower-left foreground) up at Father's urgent expressive face (screen-right)"},
+                {"window": "0s-3s", "camera": "Medium two-shot keeping workbench on far screen-left; smooth Steadicam lateral glide right with 3-layer parallax"},
+                {"window": "3s-9s", "camera": "Gentle push-in onto Over-the-Shoulder 180-degree angle looking past Apprentice's shoulder (lower-left foreground) up at Mentor's calm authoritative face (screen-right)"},
             ],
             "eyeline_and_180_axis": (
-                f"{c_father} (screen-right) looks DIRECTLY DOWN-LEFT into {c_cub}'s eyes (lower-left) with urgent protective focus, "
-                "glancing briefly toward the blazing pan on screen-left — NEVER turning his back lazily to address the camera lens!"
+                f"{c_mentor} (screen-right) looks DIRECTLY DOWN-LEFT into {c_apprentice}'s eyes (lower-left) with calm focus, "
+                "glancing briefly toward the left bench — NEVER turning to address the camera lens."
             ),
             "two_hand_anatomy_lock": (
-                f"{c_father}'s right paw gently takes the single water glass from {c_cub} and sets it on the right marble counter at 0.8s, "
-                "while his left paw gestures firmly palm-out toward the stove. Strict 2-arm anatomy per character; ZERO disembodied 3rd arms from screen edge."
+                f"{c_mentor}'s right hand gently takes the glass flask from {c_apprentice} and sets it on the right oak counter at 0.8s, "
+                "while his left hand gestures calmly palm-out toward the bench. Strict 2-arm anatomy per character; ZERO disembodied 3rd arms."
             ),
-            "simulation_physics": "Heavy woven crimson wool cape drapes with realistic gravity; flickering orange firelight from screen-left dances across Father's golden crown and mane.",
-            "dialogue_ar": "وگّف! لا تطيّر علينا السّگف! بتطفّيه لو بتسوّي ألعاب ناريّه؟ الماي يفجّر الزّيت الحار!",
+            "simulation_physics": "Tailored navy wool coat drapes with realistic fabric weight; warm directional light models facial contours cleanly.",
+            "dialogue_ar": "انتبه! السائل البارد يكسر المعدن الساخن فوراً. افصل الصمّام أول، وثبّت الغطا المعدني بهدوء.",
             "audio_3_layers": {
-                "room_tone": "Continuous Master Kitchen Room Tone",
-                "foley_sfx": "Crisp glass set-down clink on marble at 0.6s BEFORE first word, subtle heavy cape rustle",
-                "score_and_j_cut": "1.0s J-Cut metallic lid-reach Foley leading into Shot 03",
+                "room_tone": "Continuous Master Workshop Room Tone",
+                "foley_sfx": "Crisp glass flask set-down click on oak counter at 0.6s BEFORE first word, subtle coat fabric rustle",
+                "score_and_j_cut": "1.0s J-Cut metallic latch-reach Foley leading into Shot 03",
             },
         },
         {
-            "shot_id": "03_Father_Command_LeadIn",
+            "shot_id": "03_Mentor_Command_LeadIn",
             "duration_s": 4,
-            "flow_execution_mode": "All Media -> Add to prompt (Video -> Ingredients) + @MasterVideo + @KingLionFather ONLY",
+            "flow_execution_mode": f"All Media -> Add to prompt (Video -> Ingredients) + @MasterVideo + {c_mentor} ONLY",
             "spoken_dialogue_allowed": True,
-            "active_speaker": c_father,
+            "active_speaker": c_mentor,
             "camera_move_key": "three_layer_parallax_slider",
             "time_coded_choreography": [
-                {"window": "0s-4s", "camera": "Medium profile/3-4 action shot as Father steps decisively to the screen-left stove, camera gliding smoothly left in Steadicam lock"},
+                {"window": "0s-4s", "camera": "Medium profile/3-4 action shot as Mentor steps to the screen-left bench, camera gliding smoothly left in Steadicam lock"},
             ],
-            "eyeline_and_180_axis": f"{c_father}'s eyes lock onto the stove knob and burning pan on screen-left as {c_cub} watches attentively from lower-right.",
-            "two_hand_anatomy_lock": f"{c_father}'s left paw reaches directly onto the front gas knob while his right paw lifts the silver metal lid by its top loop handle.",
-            "simulation_physics": "Active orange grease flame still visible inside pan until the exact cut-on-action into the macro mechanism insert.",
-            "dialogue_ar": "طفّ النّار... وغطّ المقله، بغطا معدن.",
+            "eyeline_and_180_axis": f"{c_mentor}'s eyes lock onto the front release valve and protective dome on screen-left as {c_apprentice} watches attentively from lower-right.",
+            "two_hand_anatomy_lock": f"{c_mentor}'s left hand reaches onto the front brass valve knob while his right hand lifts the brushed steel cover by its top handle.",
+            "simulation_physics": "Spinning mechanism still active until the exact cut-on-action into the macro mechanism insert.",
+            "dialogue_ar": "رتّب الخطوه بهدوء... افصل المفتاح وثبّت الغطا.",
             "audio_3_layers": {
-                "room_tone": "Continuous Master Kitchen Room Tone, dry close-mic vocal clarity",
-                "foley_sfx": "Firm boot step on wood floor, fingers gripping brushed steel lid handle",
-                "score_and_j_cut": "L-Cut Father's final words ('بغطا معدن') or crisp Foley cut-on-action directly into Shot 04 macro insert",
+                "room_tone": "Continuous Master Workshop Room Tone, dry close-mic vocal clarity",
+                "foley_sfx": "Firm step on wooden floor, fingers gripping brushed steel handle",
+                "score_and_j_cut": "L-Cut Mentor's final word or crisp Foley cut-on-action directly into Shot 04 macro insert",
             },
         },
         {
@@ -1915,43 +1915,54 @@ def compile_flow_director_blueprint(
             "active_speaker": None,
             "camera_move_key": "rack_focus",
             "time_coded_choreography": [
-                {"window": "0s-1.2s", "camera": "Tight macro close-up on stove front knob & burner: Father's golden-cuffed left paw twists gas knob to OFF; blue gas ring extinguishes 100%"},
-                {"window": "1.2s-3.0s", "camera": "Smooth tilt-up rack focus to cast-iron pan as Father's right paw slides the silver metal lid horizontally flush onto the rim, smothering orange flames to 0%"},
+                {"window": "0s-1.2s", "camera": "Tight macro close-up on front brass valve: Mentor's left hand twists valve knob to OFF; amber indicator extinguishes 100%"},
+                {"window": "1.2s-3.0s", "camera": "Smooth tilt-up rack focus to cylinder housing as Mentor's right hand lowers the brushed steel cover flush onto the rim"},
             ],
-            "eyeline_and_180_axis": "Tight hands-and-pan mechanism framing (no faces visible -> 100% immune to `Frames` mode voice-drift and frozen-mouth desync!).",
-            "two_hand_anatomy_lock": "Left paw fingers firmly turn front stove knob; right paw fingers wrap cleanly through metal lid loop handle. Zero floating lid.",
-            "simulation_physics": "Blue gas burner dies first at 1.0s; orange oil flame smothers cleanly under metal lid with a thin wisp of white steam escaping rim; 0 residual flame frames.",
+            "eyeline_and_180_axis": "Tight hands-and-mechanism framing (no faces visible -> 100% immune to `Frames` mode voice-drift and frozen-mouth desync!).",
+            "two_hand_anatomy_lock": "Left hand fingers firmly turn front brass knob; right hand fingers wrap cleanly around top steel handle. Zero floating prop.",
+            "simulation_physics": "Amber indicator extinguishes at 1.0s; steel cover seats flush onto rim with a faint wisp of steam; 0 residual emitter frames.",
             "dialogue_ar": "",
             "audio_3_layers": {
-                "room_tone": "Continuous Master Kitchen Room Tone (mute raw `Frames` vocal hiss)",
-                "foley_sfx": "Sharp mechanical gas-knob click OFF -> fire crackle cuts dead -> solid metallic lid clank sealing pan rim",
-                "score_and_j_cut": "Sudden dramatic silence drop as lid seals, leading into warm Nahawand oud resolution in Shot 05",
+                "room_tone": "Continuous Master Workshop Room Tone (mute raw `Frames` vocal hiss)",
+                "foley_sfx": "Sharp mechanical valve click OFF -> gear whirr stops -> solid metallic cover clank sealing rim",
+                "score_and_j_cut": "Sudden dramatic silence drop as cover seals, leading into warm Nahawand oud resolution in Shot 05",
             },
         },
         {
             "shot_id": "05_CU_Relief_Payoff",
             "duration_s": 4,
-            "flow_execution_mode": "All Media -> Add to prompt (Video -> Ingredients) + @MasterVideo + @YoungLionCub ONLY",
+            "flow_execution_mode": f"All Media -> Add to prompt (Video -> Ingredients) + @MasterVideo + {c_apprentice} ONLY",
             "spoken_dialogue_allowed": True,
-            "active_speaker": c_cub,
+            "active_speaker": c_apprentice,
             "camera_move_key": "reverse_ots_180_axis",
             "time_coded_choreography": [
-                {"window": "0s-4s", "camera": "Intimate reverse medium close-up past covered safe pan on lower-left toward @YoungLionCub looking up-right in amazed relief at @KingLionFather nodding warmly"},
+                {"window": "0s-4s", "camera": f"Intimate reverse medium close-up past sealed steel cover on lower-left toward {c_apprentice} looking up-right in relief at {c_mentor} nodding warmly"},
             ],
-            "eyeline_and_180_axis": f"{c_cub} glances at the covered pan (screen-left) then looks UP-RIGHT at {c_father} with wide relieved eyes and natural blinking.",
-            "two_hand_anatomy_lock": f"{c_cub}'s paws relax naturally at his sides as his shoulders drop in relief; water glass sits untouched on right marble counter.",
-            "simulation_physics": "Calm warm kitchen light (zero orange fire flicker remaining!), faint wisp of steam rising gently from sealed metal lid on left.",
-            "dialogue_ar": "هاه... بس؟!",
+            "eyeline_and_180_axis": f"{c_apprentice} glances at the sealed housing (screen-left) then looks UP-RIGHT at {c_mentor} with relieved eyes and natural blinking.",
+            "two_hand_anatomy_lock": f"{c_apprentice}'s hands relax naturally at his sides as his shoulders drop in relief; flask rests untouched on right oak counter.",
+            "simulation_physics": "Calm warm daylight across studio (zero warning glow remaining), faint wisp of vapor dissipating softly on left.",
+            "dialogue_ar": "واضح... بهالبساطه!",
             "audio_3_layers": {
-                "room_tone": "Quiet safe kitchen room tone",
-                "foley_sfx": "Soft relieved exhale breath before 'هاه... بس؟!'",
-                "score_and_j_cut": "Gentle warm Bahraini Maqam Nahawand oud chord resolving softly over final 1.2s hold",
+                "room_tone": "Quiet calm studio room tone",
+                "foley_sfx": "Soft relieved exhale breath before spoken payoff",
+                "score_and_j_cut": "Gentle warm Maqam Nahawand oud chord resolving softly over final 1.2s hold",
             },
         },
     ]
 
     raw_shots = list(shots_spec or default_shots)
     compiled_shots: List[Dict[str, Any]] = []
+    d_low = str(dialect or "").lower()
+    ar_dialect_tag = "باللهجة الخليجية"
+    if "msa" in d_low or "fusha" in d_low or "فصحى" in d_low:
+        ar_dialect_tag = "بالعربية الفصحى"
+    elif "egypt" in d_low or "مصر" in d_low:
+        ar_dialect_tag = "باللهجة المصرية"
+    elif "levant" in d_low or "sham" in d_low or "شام" in d_low:
+        ar_dialect_tag = "باللهجة الشامية"
+    elif "iraq" in d_low or "عراق" in d_low:
+        ar_dialect_tag = "باللهجة العراقية"
+
     for idx, sh in enumerate(raw_shots, start=1):
         move_key = str(sh.get("camera_move_key", "three_layer_parallax_slider"))
         move_phrase = FLOW_COMPOUND_CAMERA_MOVES.get(move_key, move_key)
@@ -1968,7 +1979,7 @@ def compile_flow_director_blueprint(
         speaker = sh.get("active_speaker") or ""
         dialogue_clause = (
             f" After 0.6s of natural reaction/Foley lead-in, {speaker} speaks in authentic conversational {dialect} with "
-            f"expressive natural lip-sync, subtle micro-expressions, and dry close-mic vocal clarity — يتحدث باللهجة البحرينية: \"{dlg}\""
+            f"expressive natural lip-sync, subtle micro-expressions, and dry close-mic vocal clarity — يتحدث {ar_dialect_tag}: \"{dlg}\""
             if dlg
             else " Pure physical action and crisp Foley soundscape ONLY — zero spoken words or vocalization."
         )
@@ -2023,9 +2034,9 @@ def compile_flow_director_blueprint(
             "location_blueprint_lock": location_lock,
             "lighting_and_color_lock": lighting_lock,
             "spatial_180_degree_map": {
-                "screen_left": "Copper hood, gas stove & cast-iron pan (hazard source)",
-                "center_left": f"{c_cub} (toddler scale below stove top, looking up-right at {c_father})",
-                "screen_right": f"{c_father} (tall regal scale, looking down-left at {c_cub} / across-left at stove; marble counter with safe water glass on far right)",
+                "screen_left": "Precision calibration bench & brass mechanism housing",
+                "center_left": f"{c_apprentice} (standing at workbench, looking up-right at {c_mentor})",
+                "screen_right": f"{c_mentor} (standing right-of-center, looking down-left at {c_apprentice} / across-left at workbench; oak counter on far right)",
             },
             "optical_profile": camera_profile,
             "optical_borderless_translation": optics_desc,

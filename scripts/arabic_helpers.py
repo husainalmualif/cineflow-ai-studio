@@ -48,9 +48,9 @@ def detect_arabic_dialect_with_confidence(text: str) -> Dict[str, Any]:
         return {"dialect": "UNKNOWN (غير معروف)", "confidence": 0.0, "matched_markers": []}
 
     label_map = {
-        "BAHRAIN_URBAN": "BAHRAINI_KHALEEJI (اللهجة البحرينية الأصيلة)",
-        "SAUDI_HIJAZI": "SAUDI_HIJAZI (اللهجة الحجازية السعودية)",
-        "SAUDI_NAJDI": "SAUDI_KHALEEJI (اللهجة السعودية الخليجية)",
+        "GULF_KHALEEJI": "GULF_KHALEEJI (اللهجة الخليجية العامية)",
+        "SAUDI_HIJAZI": "SAUDI_HIJAZI (اللهجة الحجازية)",
+        "SAUDI_NAJDI": "SAUDI_KHALEEJI (اللهجة النجدية / الخليجية)",
         "IRAQI": "IRAQI (اللهجة العراقية)",
         "KUWAITI": "KUWAITI_GULF (اللهجة الكويتية / الخليجية)",
         "EMIRATI": "EMIRATI_GULF (اللهجة الإماراتية)",
@@ -62,7 +62,7 @@ def detect_arabic_dialect_with_confidence(text: str) -> Dict[str, Any]:
     best_code = ""
     best_matches: List[str] = []
     for code in (
-        "BAHRAIN_URBAN",
+        "GULF_KHALEEJI",
         "SAUDI_HIJAZI",
         "SAUDI_NAJDI",
         "IRAQI",
@@ -484,11 +484,12 @@ def split_caption_cards_balanced(
 
 
 _ARABIC_DIALECT_LABELS: Dict[str, str] = {
-    "bahrain": "باللهجة البحرينية",
-    "muharraq": "باللهجة البحرينية المحرقية",
-    "najd": "باللهجة السعودية النجدية",
-    "hijaz": "باللهجة السعودية الحجازية",
-    "sharq": "باللهجة السعودية الشرقاوية",
+    "msa": "بالعربية الفصحى",
+    "fusha": "بالعربية الفصحى",
+    "modern standard": "بالعربية الفصحى",
+    "najd": "باللهجة النجدية",
+    "hijaz": "باللهجة الحجازية",
+    "sharq": "باللهجة الشرقية",
     "saudi": "باللهجة السعودية",
     "kuwait": "باللهجة الكويتية",
     "qatar": "باللهجة القطرية",
@@ -497,22 +498,24 @@ _ARABIC_DIALECT_LABELS: Dict[str, str] = {
     "oman": "باللهجة العمانية",
     "iraq": "باللهجة العراقية",
     "levant": "باللهجة الشامية",
+    "shami": "باللهجة الشامية",
     "syria": "باللهجة السورية",
     "leban": "باللهجة اللبنانية",
     "jordan": "باللهجة الأردنية",
     "egypt": "باللهجة المصرية",
     "maghreb": "باللهجة المغاربية",
     "morocc": "باللهجة المغربية",
+    "khaleej": "باللهجة الخليجية",
     "gulf": "باللهجة الخليجية",
 }
 
 
 def _soften_non_construct_gulf_taa_marbuta(text: str) -> str:
-    """Convert non-construct Taa-Marbuta (`ة`) to spoken `ه` for colloquial Gulf/Arabic video G2P.
+    """Convert non-construct Taa-Marbuta (`ة`) to spoken `ه` for colloquial Arabic video G2P.
 
     Prevents multimodal LLMs (`Omni 1.2 Flash` / `Veo 3.1`) from applying Fusha Wasl case-endings
-    (e.g. misreading `وغطّ المقلة بغطا` as `al-miqlati`), while preserving genuine Construct-State
-    (`Idafa`) `ة` when an indefinite noun directly precedes an `الـ`-definite noun (e.g. `سلامة المطبخ`).
+    (e.g. misreading `رتّب الغرفة بسرعة` as `al-ghurfati`), while preserving genuine Construct-State
+    (`Idafa`) `ة` when an indefinite noun directly precedes an `الـ`-definite noun (e.g. `إدارة المشروع`).
     """
     tokens = text.split(" ")
     out_tokens: List[str] = []
@@ -540,18 +543,18 @@ def _soften_non_construct_gulf_taa_marbuta(text: str) -> str:
 
 def format_omni_flash_dialect_dialogue(
     dialogue_ar: str,
-    dialect: str = "Bahraini Gulf Arabic",
+    dialect: str = "Gulf Arabic",
     voice_gender: str = "male",
 ) -> Dict[str, Any]:
     """
     Implements the Google Flow `Gemini Omni 1.2 Flash` Native Dialect & Multi-Speaker Phonology Law (`v9.5.0`):
     1. Strips MSA tanween (`\\u064b-\\u064d`), short case vowels (`\\u064e-\\u0650`), sukun (`\\u0652`), dagger alif (`\\u0670`),
        and stray inline tatweel (`\\u0640`), while **PRESERVING `Shadda` (`\\u0651`)** so Form-II imperatives/causatives
-       (`وگّف`, `بتطفّيه`, `طفّ`, `غطّ`, `يفجّر`) never collapse into Form-I past stems (`وُگَف`).
-    2. Converts non-construct `ة` (`Taa-Marbuta`) into spoken `ه` (`المقلة -> المقله`, `ناريّة؟ -> ناريّه؟`) while
-       preserving construct-state `Idafa` (`سلامة المطبخ`), eliminating Fusha `-ti/-tu` case-linking errors.
-    3. Emits targeted phonetic & monophthongization anchors (`[wag-gif]`, `[bit-taf-feeh]` without `al-`,
-       `[iz-zeːt]`, `[aleːh]`, `[aleːna]`, `[loː]`) alongside `يتحدث باللهجة البحرينية: "<النص>"`.
+       (`رتّب`, `كمّل`, `بتجهّزه`, `سكّر`, `وگّف`) never collapse into Form-I past stems.
+    2. Converts non-construct `ة` (`Taa-Marbuta`) into spoken `ه` (`الغرفة -> الغرفه`, `جديدة؟ -> جديده؟`) while
+       preserving construct-state `Idafa` (`إدارة المشروع`), eliminating Fusha `-ti/-tu` case-linking errors.
+    3. Emits targeted phonetic & monophthongization anchors (`[rat-tib]`, `[bit-jah-hi-zah]` without `al-`,
+       `[il-beːt]`, `[aleːh]`, `[aleːna]`, `[loː]`) alongside `يتحدث باللهجة الخليجية: "<النص>"`.
     """
     raw = str(dialogue_ar or "").strip()
     has_tanween = bool(re.search(r"[\u064B-\u064D]", raw))
@@ -561,7 +564,7 @@ def format_omni_flash_dialect_dialogue(
     clean_dialect_ar = _soften_non_construct_gulf_taa_marbuta(clean_dialect_ar)
 
     d_low = str(dialect or "").lower()
-    dialect_label_ar = "باللهجة البحرينية"
+    dialect_label_ar = "باللهجة الخليجية"
     for key_sub, ar_label in _ARABIC_DIALECT_LABELS.items():
         if key_sub in d_low:
             dialect_label_ar = ar_label
@@ -578,13 +581,17 @@ def format_omni_flash_dialect_dialogue(
     ]
     if "باجر" in bare_lookup or "باگر" in bare_lookup:
         phonetic_notes.append('pronouncing "باجر" as "Baa-gir" with a hard G as in Good and soft r at the end')
+    if "رتب" in bare_lookup:
+        phonetic_notes.append('pronouncing imperative "رتّب" as "rat-tib" with doubled T, never "ru-tab"')
     if "وگف" in bare_lookup:
         phonetic_notes.append('pronouncing imperative "وگّف" as "wag-gif" with doubled hard G [g], never "wu-gaf"')
+    if "بتجهزه" in bare_lookup:
+        phonetic_notes.append('pronouncing "بتجهّزه" cleanly as "bit-jah-hi-zah" WITHOUT adding "al-" (never "bil-tajheez")')
     if "بتطفيه" in bare_lookup:
         phonetic_notes.append('pronouncing "بتطفّيه" cleanly as "bit-taf-feeh" WITHOUT adding "al-" (never "bil-tatfeeh")')
     g_words = [
         w
-        for w in ("تقول", "أقول", "يقول", "دقايق", "عقب", "قبل", "اقعد", "احترگ", "السگف")
+        for w in ("تقول", "أقول", "يقول", "دقايق", "عقب", "قبل", "اقعد", "گال", "گبل")
         if w in bare_lookup
     ]
     if g_words:
@@ -592,9 +599,12 @@ def format_omni_flash_dialect_dialogue(
     mono_pairs = [
         pair
         for token, pair in (
+            ("البيت", "البيت [il-beːt]"),
+            ("الليل", "الليل [il-leːl]"),
             ("الزيت", "الزيت [iz-zeːt]"),
             ("عليه", "عليه [aleːh]"),
             ("علينا", "علينا [aleːna]"),
+            ("اليوم", "اليوم [il-yoːm]"),
             ("لو", "لو [loː]"),
         )
         if re.search(rf"(?<!\w){re.escape(token)}(?!\w)", bare_lookup)
@@ -660,7 +670,7 @@ def audit_cultural_and_dialect_authenticity(
     1. Flags Arabic coffee / Majlis hand-etiquette errors (offering Finjan with left hand, holding Dallah
        in right hand while pouring, or filling Finjan to the brim).
     2. Flags cross-dialect lexical contamination (e.g., Egyptian `دلوقتي/كده` or Levantine `هلأ/كتير`
-       inside a declared Gulf/Saudi/Bahraini/Kuwaiti/Emirati script).
+       inside a declared Gulf/Saudi/Kuwaiti/Emirati script).
     3. Flags inappropriate toast/clinking-glasses gestures in GCC/family visual prompts.
     """
     violations: List[str] = []
@@ -697,7 +707,7 @@ def audit_cultural_and_dialect_authenticity(
         if target_dialect == "AUTO"
         else target_dialect.upper()
     )
-    gulf_dialects = {"SAUDI_NAJDI", "SAUDI_HIJAZI", "SAUDI_SHARQAWI", "BAHRAIN_URBAN", "KUWAITI", "QATARI", "EMIRATI", "OMANI"}
+    gulf_dialects = {"SAUDI_NAJDI", "SAUDI_HIJAZI", "SAUDI_SHARQAWI", "GULF_KHALEEJI", "KUWAITI", "QATARI", "EMIRATI", "OMANI"}
     if any(g in effective_dialect for g in gulf_dialects):
         non_gulf_markers = [w for w in ("دلوقتي", "ازيك", "إزيك", "كده", "هلأ", "هلق", "كتير", "كرمال", "دابا", "بزاف") if w in clean_script]
         if non_gulf_markers:
@@ -797,9 +807,9 @@ def compile_omni_1_2_native_prompt(
     t_norm = str(template_type or "").strip().lower()
     if t_norm in ("2_multi_turn_conversational_edit", "conversational_edit", "edit"):
         body = str(edit_instruction or scene_description or "").strip() or (
-            "Keep both Yousef and Noura's exact performances, multi-speaker Bahraini dialogue, lip-sync, garment "
+            "Keep both Yousef and Noura's exact performances, multi-speaker Gulf Arabic dialogue, lip-sync, garment "
             "reflections, and camera framing completely intact across all 15 seconds. Swap the interior command "
-            "center background to a rainy rooftop overlooking the illuminated Manama skyline at night, and switch "
+            "center background to a rainy rooftop overlooking an illuminated modern city skyline at night, and switch "
             "the aspect ratio to 9:16 vertical."
         )
         compiled = f"[MULTI-TURN CONVERSATIONAL EDIT — TURN {int(turn_number)}]\n{body}"
@@ -844,14 +854,14 @@ def compile_omni_1_2_native_prompt(
                 "name": "Yousef",
                 "voice_ref": "Voice Reference A",
                 "timestamp_s": 1,
-                "dialect": "Bahraini",
-                "line_ar": "شوفي الإشارة وين تطلع.. عند باب البحرين بالضبط!",
+                "dialect": "Gulf Arabic",
+                "line_ar": "شوفي الإشارة وين تطلع.. عند البوابة الرئيسية بالضبط!",
             },
             {
                 "name": "Noura",
                 "voice_ref": "Voice Reference B",
                 "timestamp_s": 7,
-                "dialect": "Bahraini",
+                "dialect": "Gulf Arabic",
                 "line_ar": "عيل لازم نتحرك الحين قبل لا تقفل البوابة، ما عندنا وقت!",
             },
         ]
@@ -860,7 +870,7 @@ def compile_omni_1_2_native_prompt(
         "Scene Image + Character A & B Portraits + 1s Voice Reference A + 1s Voice Reference B"
     )
     scene_desc = str(scene_description or "").strip() or (
-        f"Continuous {dur}-second cinematic two-shot inside a futuristic Manama command center. Yousef stands on the "
+        f"Continuous {dur}-second cinematic two-shot inside a futuristic coastal command center. Yousef stands on the "
         "left in a dark tactical jacket; Noura stands on the right beside a glowing holographic map. Camera executes "
         "a slow, unbroken orbital push-in."
     )
@@ -872,12 +882,13 @@ def compile_omni_1_2_native_prompt(
     for sp in speaker_list:
         ts = int(sp.get("timestamp_s", 1))
         name = str(sp.get("name", "Speaker"))
+        sp_dialect = str(sp.get("dialect", "Gulf Arabic"))
         dialect_info = format_omni_flash_dialect_dialogue(
             str(sp.get("line_ar", "")),
-            dialect=str(sp.get("dialect", "Bahraini Gulf Arabic")),
+            dialect=sp_dialect,
         )
         bullet_lines.append(
-            f'- At {ts:02d}s, {name} speaks in authentic Bahraini dialect ({dialect_info["flow_direct_dialect_clause"]}): '
+            f'- At {ts:02d}s, {name} speaks in authentic {sp_dialect} dialect ({dialect_info["flow_direct_dialect_clause"]}): '
             f'"{dialect_info["clean_dialect_ar"]}"'
         )
 
@@ -885,7 +896,7 @@ def compile_omni_1_2_native_prompt(
         f"[MODEL: Gemini Omni 1.2 Flash | RESOLUTION: {resolution} | DURATION: {dur}s | ASPECT RATIO: {aspect_ratio}]\n"
         f"[REFERENCES: {refs}]\n"
         f"{scene_desc}\n"
-        "MULTI-SPEAKER BAHRAINI DIALECT LOCK (حوار ثنائي باللهجة البحرينية العامية الأصيلة بتزامن شفاه دقيق): "
+        "MULTI-SPEAKER ARABIC DIALECT LOCK (حوار ثنائي باللهجة الخليجية العامية بتزامن شفاه دقيق): "
         f"Route {routing_pairs} with expressive lip-sync and natural timing.\n"
         + "\n".join(bullet_lines)
     )
