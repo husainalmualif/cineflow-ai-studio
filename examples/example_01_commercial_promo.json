@@ -430,7 +430,7 @@
   "global_parameters": {
     "tone": "Warm, Confident, Inviting (دافئ، واثق، وجذاب)",
     "body_language_baseline": "Relaxed shoulders, confident steady hands, warm eye contact (مرتاح وواثق)",
-    "dialect_lock": "BAHRAINI_KHALEEJI (اللهجة البحرينية الأصيلة)",
+    "dialect_lock": "GULF_KHALEEJI (اللهجة الخليجية الأصيلة)",
     "color_grading": "Cinematic Warm Golden-Amber LUT with Skin-Tone Protection",
     "camera_gear_emulation": "ARRI Alexa 65 + 35mm Anamorphic Prime & 85mm Macro Lens",
     "identity_lock_target": "Lock [Character ID: @Character_Lead_01] + Lock [Product ID: @Product_Hero_01] + Lock [Setting DNA]",
