@@ -18,7 +18,7 @@ This reference manual documents the internal continuity, camera optics, slash-ma
 8. `LIGHTING_STATE`: Key Light, Fill Light, Rim Light, Practical Lights, Color Temperature (`Kelvin`), Contrast Ratio, Exposure, Volumetric Atmosphere.
 9. `COLOR_STATE`: LUT / Color Grading Theme, White Balance, Saturation, Skin-Tone Protection Baseline, Shadow/Highlight Tint.
 10. `LANGUAGE_STATE`: `ARABIC | ENGLISH | MIXED | AUTO`.
-11. `DIALECT_STATE`: `BAHRAINI_KHALEEJI | SAUDI_KHALEEJI | KUWAITI_GULF | EMIRATI | OMANI | IRAQI | LEVANTINE | EGYPTIAN | MSA`.
+11. `DIALECT_STATE`: `GULF_KHALEEJI | SAUDI_KHALEEJI | KUWAITI_GULF | EMIRATI | OMANI | IRAQI | LEVANTINE | EGYPTIAN | MAGHREBI | MSA`.
 12. `SPEAKER_STATE`: `Speaker_ID`, `Voice_ID`, Gender, Age Profile, Pitch, Speech Rhythm.
 13. `VOICE_STATE`: Vocal Tone, Timbre, Pace, Accent, Breathing Profile.
 14. `SCRIPT_STATE`: `Exact_User_Text` (`Verbatim_Script_Lock = TRUE`).

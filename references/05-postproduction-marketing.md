@@ -28,7 +28,7 @@
 - **Posters / Ad Layouts (`poster_prompt`)**:
   - Headline, subhead, hero visual prompt (locking `[CHAR_01]` & `[PROD_01]`), CTA badge, `35%` clean negative space, safe margins, RTL typography hierarchy (`Cairo` / `Amiri`).
 - **Instagram & LinkedIn Carousels (`carousel_ar`)**:
-  - Written in flawless Arabic MSA (`الفصحى`) or native Gulf/regional dialect (`العامية الخليجية/البحرينية/السعودية/العراقية/الشامية/المصرية`) as requested.
+  - Written in flawless Arabic MSA (`الفصحى`) or native regional dialect (`العامية الخليجية/السعودية/العراقية/الشامية/المصرية/المغاربية`) as requested.
   - `Slide 1`: Hook (`<= 15 words`) ➔ `Slides 2–6`: One clear idea per slide ➔ `Final Slide`: Save/Share CTA.
 - **Social Publishing Pack**:
   - Platform-distinct captions, mixed Arabic/English hashtags, Arabic comment-keyword spelling variants (`أ/إ/ا، ي/ى، ة/ه`), optimal posting windows (verified via `A1`), and **A/B Test Plan (`2 hooks × 2 thumbnails`)**.

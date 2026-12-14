@@ -15,7 +15,7 @@ Never burn video credits on un-anchored text prompts. Execute pre-production bef
    - Run **Autofill Characters**, **Autofill Locations**, and **Autofill Props** (or upload Neutral Reference Sheets / Character DNA Portraits).
    - **Save Story (`... -> Save story` + JSON Backup/Export)** immediately — closing the tab before saving loses the breakdown.
 3. **Immutable Character Voice-Profile Lock (`Left Sidebar -> Characters`)**:
-   - Open **`Characters`** -> **`Add from project` (`0 credits`)** -> name the character (`@KingLionFather`, `@YoungLionCub`) -> **`Select a voice`** -> test sample dialogue -> **`Add to character`**.
+   - Open **`Characters`** -> **`Add from project` (`0 credits`)** -> name the character (`@LeadMentor`, `@JuniorApprentice`) -> **`Select a voice`** -> test sample dialogue -> **`Add to character`**.
    - **THE VOICE-CONSISTENCY IRON LAW (`v9.6.0`)**:
      - Google Flow's **`Video -> Frames` (`Start -> End`) HIDES `@Characters` and `Voices`!** Putting spoken dialogue inside a `Frames` shot strips your `@Character` Voice Profile and causes jarring alien voice shifts (e.g., switching to a Fusha documentary announcer or squeaky cartoon voice) plus frozen-mouth desync.
      - **Rule**: Animate **100% of speaking shots** from **`All Media -> Select Storyboard Frame -> Add to prompt` (`Video -> Ingredients`)** attaching **ONLY the active speaking `@CharacterName` chip** right at their dialogue line.
@@ -57,16 +57,16 @@ In structured JSON blueprints (`compile_flow_director_blueprint`), specify cinem
 ## 3. Spatial Geography, 180-Degree Rule, Performance Logic & 2-Hand Anatomy Locks
 
 1. **180-Degree Axis & Spatial Anchoring**:
-   - Lock room landmarks in every shot (`stove & copper hood anchored on screen-left; Cub center-left looking UP-RIGHT; Father screen-right looking DOWN-LEFT; marble counter far right`).
-   - Pair `OTS from behind Person A (screen-right) looking at Person B (screen-left)` with `Reverse OTS from behind Person B (screen-left) looking up at Person A (screen-right)` while preserving identical **Light Direction Lock** (orange firelight always hitting faces from screen-left!).
+   - Lock room landmarks in every shot (`calibration bench anchored on screen-left; Apprentice center-left looking UP-RIGHT; Mentor screen-right looking DOWN-LEFT; oak counter far right`).
+   - Pair `OTS from behind Person A (screen-right) looking at Person B (screen-left)` with `Reverse OTS from behind Person B (screen-left) looking up at Person A (screen-right)` while preserving identical **Light Direction Lock** (key light always hitting faces from screen-left!).
 2. **Ban Accidental Fourth-Wall Vlogger Stares**:
-   - During in-world drama or emergencies, explicitly specify the character's off-camera/in-scene eye target (`looking directly down-left into @YoungLionCub's eyes — zero camera-lens stare`). Never let a character turn their back on an active hazard to lecture the viewer!
+   - During in-world drama or emergencies, explicitly specify the character's off-camera/in-scene eye target (`looking directly down-left into @JuniorApprentice's eyes — zero camera-lens stare`). Never let a character turn their back on an active scene event to lecture the viewer!
 3. **Micro-Expressions, Wet Cornea Reflections & 2-Hand Task Assignment**:
    - Prevent frozen mannequin jaws and phantom 3rd limbs by specifying:
      - `natural micro-saccades, wet cornea key-light reflections, subtle blinking every 4 seconds, restrained natural acting`
-     - Explicit tasks for **both hands** (`right paw sets the single water glass onto the right marble counter while left paw gestures palm-out toward the stove; strict two-arm anatomy, zero disembodied limbs entering from frame edges`).
+     - Explicit tasks for **both hands** (`right hand sets the single glass flask onto the right oak counter while left hand gestures palm-out toward the bench; strict two-arm anatomy, zero disembodied limbs entering from frame edges`).
 4. **Cause-and-Effect Chronology**:
-   - Physical state changes MUST coincide with spoken commands (`"طفّ النّار"` spoken as Father reaches/twists the knob while fire is STILL visible -> cut-on-action to the `3s` silent `Frames` macro insert where the blue gas flame dies and the metal lid smothers the orange flame!).
+   - Physical state changes MUST coincide with spoken commands (`"افصل المفتاح"` spoken as Mentor reaches/twists the valve while the indicator is STILL active -> cut-on-action to the `3s` silent `Frames` macro insert where the valve indicator dies and the steel cover seats flush!).
 
 ---
 
@@ -93,7 +93,7 @@ In structured JSON blueprints (`compile_flow_director_blueprint`), specify cinem
 1. **Custom Voices & Single-Speaker `@Voice` Guardrail (`answer/16353334`)**:
    - **Voice References Work ONLY in `Video -> Ingredients`**: Adding a voice reference to `Frames` or any non-`Ingredients` mode is officially unsupported and triggers an error or strips the voice.
    - **Single-Speaker Voice Reference Rule**: Official docs specify *"To maintain a specific character’s voice across multiple video clips, add a single-speaker voice reference to your prompt"* and invoke it explicitly in text via **`@Voice: CustomName`**.
-   - **`Create New Voice` (`Add -> Voices -> Create New Voice`)**: Choose a `Base Voice` -> set `Name` -> write `Voice Performance` instructions (e.g., *"Warm authoritative Bahraini Gulf Arab father accent, crisp Gulf G [g], calm paternal cadence"*) -> test an `8-second` preview in `Sample Dialogue` -> click **`Sync`** -> **`Save New Voice`**.
+   - **`Create New Voice` (`Add -> Voices -> Create New Voice`)**: Choose a `Base Voice` -> set `Name` -> write `Voice Performance` instructions (e.g., *"Warm authoritative Gulf Arab mentor accent, crisp Gulf G [g], calm conversational cadence"*) -> test an `8-second` preview in `Sample Dialogue` -> click **`Sync`** -> **`Save New Voice`**.
    - **Plain / Segmented Ingredient Backgrounds**: Always provide character/prop ingredients on a **plain or segmented background** (`Nano Banana 3` -> hover object -> `Extract -> Remove background`), and ensure location plates contain **no extra subjects**.
 2. **`Omni Extend` Official Capabilities & Post-Edit Restriction (`answer/16935718` & `16352836`)**:
    - **Exclusive to `Omni Flash 1.2`** (Plus/Pro/Ultra): `3 to 10s` per extension (`1 cr/s added` at `360p`, `3 cr/s added` at `720p`). **`Veo 3.1 - Lite` does NOT support `Extend` or `Video-to-Video editing`** (and `Veo 3.1 - Lite` `Ingredients` is `8s` only).

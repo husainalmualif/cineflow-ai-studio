@@ -118,7 +118,7 @@ Standard Playwright/Puppeteer launches inject `--enable-automation` and `navigat
 1. **Physical Action First**: Put the subject's concrete physical action in the first sentence (`"@Aria lifts the @AmberFlacon to eye level and turns it toward the key light..."`). Video models drop or weaken clauses buried at the end of long paragraphs.
 2. **Multi-Speaker Conditioning & Multi-Modal Reference Adherence**:
    - Combine front-and-back garment/product photos, `3-second` motion reference clips, and `1-second` voice cues.
-   - Route distinct `1-second` voice references to `4+` characters inside a single `15s` clip with `يتحدث باللهجة البحرينية: "<النص>"` directly before quoted dialogue.
+   - Route distinct `1-second` voice references to `4+` characters inside a single `15s` clip with `يتحدث باللهجة الخليجية: "<النص>"` (or target regional dialect) directly before quoted dialogue.
 
 ### 3.3 The 6-Step Checkpointed UGC Product Video Pipeline (`ugc_state.json`)
 To produce multi-product UGC reels with **zero jump cuts** and **60 credits total for 40 seconds (`4 × 10s` at `1080p`)**:

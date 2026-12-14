@@ -51,7 +51,7 @@ For YouTube educational episodes, documentaries, and video podcasts (`Vodcasts`)
 ### 2.1 Verbatim Script Law (`قانون النص الحرفي الصارم`)
 - **Zero Unauthorized Rewriting**: When the user provides specific dialogue or script lines, lock them (`Verbatim_Script_Lock = TRUE`). Never translate colloquial Gulf dialogue into rigid Modern Standard Arabic (`MSA`) unless explicitly asked, and never translate Arabic dialogue into English inside the `dialogue_lip_sync` field.
 - **Dialect Detection Matrix**:
-  - **`BAHRAINI_KHALEEJI` (اللهجة البحرينية الأصيلة)**: Markers like `ويش، شحالك، جذي، عفر، يا خويي، الحين، هالحزة`. Warm coastal melodic cadence.
+  - **`GULF_KHALEEJI` (اللهجة الخليجية الساحلية والعامية)**: Markers like `شحالك، شخبارك، الحين، جذي، يا خويي، ما عليه، يبيله`. Warm coastal melodic cadence.
   - **`SAUDI_KHALEEJI` (اللهجة السعودية — نجدية / حجازية / شرقاوية)**: Markers like `وش رايك، وش دعوة، مرّة، زي كذا، يا طويل العمر، أبشر، الحين`. Confident, clear articulation.
   - **`KUWAITI_EMIRATI_GULF` (اللهجة الكويتية / الإماراتية / الخليجية البيضاء)**: Markers like `شنو هذا، شدعوة، صج، وايد، تبي، عشان، اللي`. Smooth, modern media-friendly Gulf cadence.
   - **`IRAQI` (اللهجة العراقية)**: Markers like `شلونك، شكو ماكو، هسه، كلش، يا خويه، گلب`. Expressive, resonant delivery.

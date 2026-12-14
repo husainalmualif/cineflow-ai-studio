@@ -62,7 +62,7 @@ python scripts/beat_grid.py --bpm 110 --time-signature 4/4 --fps 60 --duration 3
 استخدم **[Google AI Studio (`https://aistudio.google.com/`)](https://aistudio.google.com/)** (عبر الواجهة التفاعلية في المتصفح أو عبر جسر إضافة `gemini-api` عند توفر `GEMINI_API_KEY`) في المهام التالية:
 
 ### أ. التعليق الصوتي الأحادي ومتعدد المتحدثين (`Speech / TTS Playground — Gemini Flash TTS`)
-- **`tts_single`:** تعليق صوتي احترافي لنبرة واحدة (إعلاني، وثائقي، حماسي، خليجي/بحريني، فصحى) مع تحكم كامل في الإحساس والسرعة عبر `Style Instructions`.
+- **`tts_single`:** تعليق صوتي احترافي لنبرة واحدة (إعلاني، وثائقي، حماسي، خليجي، شامي، مصري، فصحى) مع تحكم كامل في الإحساس والسرعة عبر `Style Instructions`.
 - **`tts_multispeaker`:** حوار متعدد الشخصيات (`Speaker 1`, `Speaker 2`, ...) بتبادل أدوار طبيعي في ملف صوتي واحد للبودكاست والسكيتشات والإعلانات الحوارية.
 - **قانون التشكيل المزدوج للعربية:** عند توليد صوت عبر `aistudio.google.com`، يُطبَّق التشكيل الكامل (`diacritic_ratio >= 0.75` والهدف `1.0`) وتحويل التاء المربوطة الموقوف عليها إلى `هْ` في `tts_text`، بينما يبقى `display_text` نظيفاً للكابشن على الشاشة.
 - **ماسترينغ الصوت المصدَّر (`WAV/PCM`):**
@@ -76,13 +76,13 @@ python scripts/beat_grid.py --bpm 110 --time-signature 4/4 --fps 60 --duration 3
 
 ```bash
 # توليد خطة تعليق صوتي عربي مشكّل عبر Gemini 3.8 Flash TTS (/generate-speech)
-python scripts/lint_package.py aistudio-plan tts_single "عَبيرٌ يَروي حِكايةَ الفَخامَة الأصيلَهْ." --dialect "Bahraini / Gulf"
+python scripts/lint_package.py aistudio-plan tts_single "عَبيرٌ يَروي حِكايةَ الفَخامَة الأصيلَهْ." --dialect "Gulf Arabic"
 
 # تشغيل الفحص الجنائي الثلاثي للفيديو المولّد (Robotics-ER 2 للفيزياء وإمساك اليد + Transcribe 1 للهجة + Decision 1 للحكم النهائي)
-python scripts/lint_package.py aistudio-plan forensic_video_qa "تحقق من إمساك اليد للغطاء وإطفاء شعلة الغاز ونطق اللهجة البحرينية بلا تشابك" --media master.mp4
+python scripts/lint_package.py aistudio-plan forensic_video_qa "تحقق من إمساك اليد للغطاء المعدني وإطفاء المؤشر ونطق الحوار العربي بلا تشابك" --media master.mp4
 
 # فحص التوجيه الذكي لأي مشروع عبر الإضافات الـ 11 (بما فيها cineflow-filmmaker-pack) + Flow Music + AI Studio
-python scripts/lint_package.py route-ecosystem "فيلم قصير ثلاثي الأبعاد بحوار بحريني وفحص فيزياء اللقطات"
+python scripts/lint_package.py route-ecosystem "فيلم قصير ثلاثي الأبعاد بحوار عربي وفحص فيزياء اللقطات"
 
 # تدقيق منع التضارب في جميع المهارات والإضافات المثبتة (385 مهارة بصفر تضارب)
 python scripts/lint_package.py audit-collisions
@@ -96,7 +96,7 @@ python scripts/lint_package.py audit-collisions
 | :--- | :--- |
 | **`Nano Banana 3` (`gemini-nano-banana-3`) + `Acetate`** | توليد إطارات مرجعية `1K/2K/4K/8K` مع خيار **`Background: Transparent`** لعزل الشخصيات والعناصر بشفافية `RGBA` أصلية وتفكيك الطبقات لمشاهد الموشن والـ `Frames`. |
 | **`Gemini Omni 1.2 Flash` (`gemini-omni-1.2-flash`)** | يتيح في AI Studio دقات **`360p / 720p / 1080p / 4K`** مباشرة حتى `15s` (`24fps`) عبر `Text/Image/Reference/Edit/Extend Video`. |
-| **`Gemini 3.8 Flash TTS` (`/generate-speech`)** | أكثر من `2,000` صوت، وضع سيناريو متعدد المتحدثين (`+ Add speech block`)، **`40` وسماً صوتياً مدمجاً** (`<gasp>`, `<sigh>`, `<phew>`, `<short pause>`)، و`Voice Design / Replication` (يُوجَّه النطق العربي/البحريني عبر حقل `Style` لعدم وجود شريحة تصفية `Arabic` في القائمة). |
+| **`Gemini 3.8 Flash TTS` (`/generate-speech`)** | أكثر من `2,000` صوت، وضع سيناريو متعدد المتحدثين (`+ Add speech block`)، **`40` وسماً صوتياً مدمجاً** (`<gasp>`, `<sigh>`, `<phew>`, `<short pause>`)، و`Voice Design / Replication` (يُوجَّه النطق العربي واللهجات عبر حقل `Style` لعدم وجود شريحة تصفية `Arabic` في القائمة). |
 | **`Lyria 3.5` (`/new_music`) + `Score your video with Lyria`** | توزيع موسيقي بالمقاطع (`Intro/Verse/Drop/Outro`) وتأليف موسيقى تصويرية متزامنة مباشرة مع الفيديو المرفوع. |
 | **`Genie 4` (`genie-4`)** | استكشاف عوالم ثلاثية الأبعاد تفاعلية بالزمن الحقيقي لاختيار زوايا الكاميرا وتخطيط حركة المشهد (`Camera Blocking`) قبل الرندر. |
 | **`Gemini Robotics-ER 2 Preview`** | فحص التلامس الفيزيائي في الفيديو (هل أمسكت أصابع الشخصية بمقبض الغطاء فعلاً؟ هل انطفأت شعلة الموقد تماماً؟). |

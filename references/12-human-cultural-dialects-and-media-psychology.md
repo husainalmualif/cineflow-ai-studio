@@ -6,14 +6,14 @@ This reference equips the agent with human-level linguistic intuition, Arab/Gulf
 
 ## Part 1 — Deep Arabic Dialectology & Sociolinguistic Matrix (`12` Dialects)
 
-Never mix lexical markers from different regions inside a single character's speech (e.g., never put Egyptian `دلوقتي` or Levantine `هلق` inside a Saudi Najdi or Bahraini speaker's mouth), and never translate English idioms literally (`"حرفياً هذا يغير اللعبة"` -> replace with natural native phrasing like `"هالشي يفرق معك من أول تجربة"`).
+Never mix lexical markers from different regions inside a single character's speech (e.g., never put Egyptian `دلوقتي` or Levantine `هلق` inside a Saudi Najdi or Gulf Khaleeji speaker's mouth), and never translate English idioms literally (`"حرفياً هذا يغير اللعبة"` -> replace with natural native phrasing like `"هالشي يفرق معك من أول تجربة"`).
 
 | Dialect Code | Region | Key Phonological Shifts & Prosody | Authentic Everyday Connectors & Idioms | Anti-Cringe / Forbidden Mixes |
 | :--- | :--- | :--- | :--- | :--- |
 | **`SAUDI_NAJDI`** | Riyadh, Qassim, Central KSA | `ق -> گ` (`قال -> گال`), `ك -> تس/چ` in select feminine suffixes; measured, confident cadence | `وش رايك، وش دعوة، أبشر، لا تشيل هم، توّنا، الصدق، يبي لها، على هالخشم` | Do not mix Hijazi `دحين / مرّة` or Kuwaiti `وايد / معود`. |
 | **`SAUDI_HIJAZI`** | Jeddah, Makkah, Madinah | `ق -> گ` (or `أ` in select urban words), `ث -> ت / س`, melodic urban rhythm | `دحين، إيش تبغى، مرّة، عشان، سيبك، يا سيدي، على طول، من جد` | Do not mix Najdi `وش دعوة` or Eastern `چيف`. |
 | **`SAUDI_SHARQAWI`** | Dammam, Khobar, Al-Ahsa, Qatif | Warm coastal cadence; shares Gulf `ج -> ي` (`ريال` for `رجال`) in traditional speech | `الحين، شخبارك، ما قصرت، يبيله، خوش، عساك على القوة` | Keep distinct from inland Najdi or western Hijazi. |
-| **`BAHRAIN_URBAN`** | Manama, Muharraq, Riffa | Warm, hospitable island prosody; `ق -> گ` (`گعد`), `ج -> ي` in select words | `شحالك، شخبارك، الحين، جذي، يا خويي، ما عليه، يبيله، كلش، عفر` | Never overwrite `ويش / جذي / الحين` into stiff MSA. |
+| **`GULF_COASTAL`** | Eastern & Coastal GCC | Warm, hospitable coastal prosody; `ق -> گ` (`گعد`), `ج -> ي` in select words | `شحالك، شخبارك، الحين، جذي، يا خويي، ما عليه، يبيله، كلش، عيل` | Never overwrite `جذي / الحين` into stiff MSA. |
 | **`KUWAITI`** | Kuwait City | Expressive, fast-paced theatrical & conversational cadence; `ك -> چ` (`چذي`), `ج -> ي` (`ياي`) | `شنو هذا، شدعوة، صج، وايد، يا معود، يبه، اشلونك، خوش، تو الناس` | Do not replace `وايد` with `مرّة` or `كثير`. |
 | **`QATARI`** | Doha | Dignified, calm Gulf cadence; `ق -> گ`, `ج -> ي` | `شخبارك، الحين، ما عليك زود، يبيله، صج، كفو، لبيه` | Avoid non-Gulf fillers. |
 | **`EMIRATI`** | Abu Dhabi, Dubai, Sharjah (`الرمسة`) | Distinct `ج -> ي` (`مسيد، يديد، ريال`), `ك -> چ` (`چيف حالك`) | `اشحالك، هيه، ما يقصر، غاوي، طارش، يا ريال، فالك طيب، مرحبا الساع` | Never use `أيوة` instead of Emirati `هيه`. |
@@ -38,7 +38,7 @@ Generative video models frequently commit cultural blunders unless explicitly co
    - **Saudi**: Crisp white `Thobe` (`ثوب سعودي بياقة قلاب أو سادة`), red-and-white `Shemagh` (`شماغ`) or white `Ghutra` (`غترة`) held by a black double-cord `Iqal` (`عقال أسود`).
    - **Emirati**: Collarless `Kandura` (`كندورة إماراتية بدون ياقة`) with dangling tassel (`فرخة / طربوشة`) and `Ghutra` tied in `Hamdaniya / Asama` (`عصامة`) or with `Iqal`.
    - **Omani**: Collarless `Dishdasha` with asymmetrical tassel (`فراخة`) and embroidered `Kuma` (`كمّة عمانية`) or folded `Mussar` (`مصر عماني`).
-   - **Bahraini / Kuwaiti / Qatari**: Tailored `Thobe / Dishdasha` with classic `Ghutra` and `Iqal` (with subtle regional collar and drape differences).
+   - **Coastal Gulf / Kuwaiti / Qatari**: Tailored `Thobe / Dishdasha` with classic `Ghutra` and `Iqal` (with subtle regional collar and drape differences).
 4. **Intergenerational Respect (`توقير الكبير وبر الوالدين`)**:
    - Younger characters stand when an elder enters, pour coffee for the elder first, kiss the forehead/head of parents (`يقبل رأس والده/والدته`), and never sit with the soles of their shoes pointing toward another person in the Majlis (`never show shoe soles facing guests`).
 5. **Modesty & Family Context (`الحشمة والذوق العام`)**:

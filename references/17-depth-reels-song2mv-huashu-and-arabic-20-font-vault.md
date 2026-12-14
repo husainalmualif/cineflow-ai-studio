@@ -34,7 +34,7 @@ python scripts/lint_package.py depth-reel-plan --mode huashu_launch_film --durat
 
 Query optimal pairings via CLI or via `cineflow_font_pairing` in `cineflow-craft-mcp`:
 ```bash
-python scripts/lint_package.py font-pairing "ريل تراثي بحريني عن الخيل والمحرق"
+python scripts/lint_package.py font-pairing "ريل تراثي عربي عن الخيل والعمارة الأصيلة"
 ```
 
 - **5 Curated Pairings:** `viral_hook_reel` (`TS Zunburk VF` + `Lyon Arabic Display`), `national_khaleeji_heritage` (`Tasees` + `Lyon Arabic Display` + `Arslan Wessam`), `paper_collage_and_aldaheeh` (`Aref Ruqaa` + `Khalid Art` + `Amiri`), `poetic_majlis_and_calligraphy` (`Arslan Wessam` + `Amiri` + `DecoType Naskh Swashes` / `Urdu Typesetting`), and `modern_commercial_launch` (`Khalid Art` + `Lyon Arabic Display` + `Guesswhat`).

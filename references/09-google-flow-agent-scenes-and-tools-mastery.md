@@ -36,8 +36,8 @@ This reference manual codifies the complete architecture and operational workflo
    - Specify exact duration in `1-second` increments from `3s` to `15s` for complete multi-beat scenes, `4-shot` `15s` macro science/product explainers with accurately spelled motion-tracked callouts from a single style frame, or full vertical `15s` social ad spots. Use **First-to-Last Keyframe Interpolation** for continuous exterior-to-interior pushes or `5-layer` sequential poster builds, and **Video Extension** to elongate clips into long continuous sequences with locked consistency.
 3. **Pillar 3 — الالتزام الفائق بالمراجع المتعددة (`صور أمامية/خلفية + مقاطع حركة 3 ثوانٍ + عينات صوتية`)**:
    - Combine character sheets, front-and-back product/garment photos, `3-second` motion reference clips, and `1-second` voice cues. Rely on `Omni 1.2 Flash` to lock faces, fabric drape, back details, coiled/3D packaging typography, and brand colors across `360-degree` spins and match cuts.
-4. **Pillar 4 — الحوار الجماعي الأصلي (`Multi-Speaker Conditioning`) وقفل اللهجة البحرينية**:
-   - Direct multi-character conversations natively inside a single `15-second` clip using character, mouth, and `1-second` voice references. Always pass verbatim Bahraini Arabic dialogue inside quotes with an explicit Bahraini dialect instruction (`يتحدث باللهجة البحرينية: "..."`) so each speaker delivers authentic local inflection and crisp lip-sync.
+4. **Pillar 4 — الحوار الجماعي الأصلي (`Multi-Speaker Conditioning`) وقفل اللهجة العربية**:
+   - Direct multi-character conversations natively inside a single `15-second` clip using character, mouth, and `1-second` voice references. Always pass verbatim Arabic dialogue inside quotes with an explicit regional dialect instruction (`يتحدث باللهجة الخليجية: "..."`) so each speaker delivers authentic local inflection and crisp lip-sync.
 5. **Pillar 5 — حركات الكاميرا السينمائية المتصلة بدون تقطيع (`Unbroken Camera Control`)**:
    - Direct unbroken **FPV drone flythroughs** (e.g., sweeping across a piazza, through bronze doors, and up through a coffered dome to the oculus with zero jump cuts, guided by two architectural reference photos), **continuous crash zoom-outs** (from a tight shoreline close-up to an aerial island vista in one continuous shot), and smooth **`360-degree` orbits** and match cuts.
 6. **Pillar 6 — تنظيم الخط الزمني في `Scenebuilder`**:
@@ -49,16 +49,16 @@ This reference manual codifies the complete architecture and operational workflo
 ```text
 [MODEL: Gemini Omni 1.2 Flash | RESOLUTION: 360p Draft | DURATION: 15s | ASPECT RATIO: 16:9]
 [REFERENCES: Scene Image + Character A & B Portraits + 1s Voice Reference A + 1s Voice Reference B]
-Continuous 15-second cinematic two-shot inside a futuristic Manama command center. Yousef stands on the left in a dark tactical jacket; Noura stands on the right beside a glowing holographic map. Camera executes a slow, unbroken orbital push-in.
-MULTI-SPEAKER BAHRAINI DIALECT LOCK (حوار ثنائي باللهجة البحرينية العامية الأصيلة بتزامن شفاه دقيق): Route Voice Reference A to Yousef and Voice Reference B to Noura with expressive lip-sync and natural timing.
-- At 01s, Yousef speaks in authentic Bahraini dialect (يتحدث باللهجة البحرينية: "شوفي الإشارة وين تطلع.. عند باب البحرين بالضبط!"): "شوفي الإشارة وين تطلع.. عند باب البحرين بالضبط!"
-- At 07s, Noura turns to him and replies in authentic Bahraini dialect (يتحدث باللهجة البحرينية: "عيل لازم نتحرك الحين قبل لا تقفل البوابة، ما عندنا وقت!"): "عيل لازم نتحرك الحين قبل لا تقفل البوابة، ما عندنا وقت!"
+Continuous 15-second cinematic two-shot inside a futuristic coastal command center. Yousef stands on the left in a dark tactical jacket; Noura stands on the right beside a glowing holographic map. Camera executes a slow, unbroken orbital push-in.
+MULTI-SPEAKER ARABIC DIALECT LOCK (حوار ثنائي باللهجة الخليجية العامية بتزامن شفاه دقيق): Route Voice Reference A to Yousef and Voice Reference B to Noura with expressive lip-sync and natural timing.
+- At 01s, Yousef speaks in authentic Gulf Arabic dialect (يتحدث باللهجة الخليجية: "شوفي الإشاره وين تطلع.. عند البوابه الرئيسيه بالضبط!"): "شوفي الإشاره وين تطلع.. عند البوابه الرئيسيه بالضبط!"
+- At 07s, Noura turns to him and replies in authentic Gulf Arabic dialect (يتحدث باللهجة الخليجية: "عيل لازم نتحرك الحين قبل لا تقفل البوابه، ما عندنا وقت!"): "عيل لازم نتحرك الحين قبل لا تقفل البوابه، ما عندنا وقت!"
 ```
 
 #### Template 2: `2_multi_turn_conversational_edit`
 ```text
 [MULTI-TURN CONVERSATIONAL EDIT — TURN 2]
-Keep both Yousef and Noura's exact performances, multi-speaker Bahraini dialogue, lip-sync, garment reflections, and camera framing completely intact across all 15 seconds. Swap the interior command center background to a rainy rooftop overlooking the illuminated Manama skyline at night, and switch the aspect ratio to 9:16 vertical.
+Keep both Yousef and Noura's exact performances, multi-speaker Gulf Arabic dialogue, lip-sync, garment reflections, and camera framing completely intact across all 15 seconds. Swap the interior command center background to a rainy rooftop overlooking an illuminated modern city skyline at night, and switch the aspect ratio to 9:16 vertical.
 ```
 
 #### Template 3: `3_product_or_virtual_try_on_15s_with_references`
@@ -105,8 +105,8 @@ Before generating any image or video in a new project, initialize the **Flow Age
       "confirm_before_generating": true
     },
     "dialect_and_voice_engine": {
-      "primary_dialect": "Bahraini Gulf Arabic (Muharraq/Manama conversational)",
-      "omni_flash_dialect_law": "Write Arabic dialogue in natural conversational dialect spelling WITHOUT heavy MSA harakat/tanween and prepend 'يتحدث باللهجة البحرينية:' directly before the quote so Gemini Omni 1.2 Flash uses its native dialect prosody and Multi-Speaker Conditioning.",
+      "primary_dialect": "Gulf Arabic (natural conversational Khaleeji)",
+      "omni_flash_dialect_law": "Write Arabic dialogue in natural conversational dialect spelling WITHOUT heavy MSA harakat/tanween (while preserving Shadda and softening non-construct Taa-Marbuta) and prepend 'يتحدث باللهجة الخليجية:' directly before the quote so Gemini Omni 1.2 Flash uses its native dialect prosody and Multi-Speaker Conditioning.",
       "phonetic_lexicon": {
         "باجر": "Pronounced 'Baa-gir' (الباء والألف با + الجيم بصوت G مثل Good + الراء مخففة في النهاية)",
         "تقول / أقول / عقب / قبل / دقايق": "Pronounced with hard Gulf G (گ as in Good)",
@@ -127,16 +127,16 @@ Before generating any image or video in a new project, initialize the **Flow Age
     },
     "cast_registry": [
       {
-        "tag": "@Jassim",
-        "role": "Protagonist (30-year-old Bahraini man)",
+        "tag": "@Tariq",
+        "role": "Protagonist (30-year-old Gulf Arab architect)",
         "visual_lock": "Bareheaded with short dark hair, neatly trimmed beard, wearing a dark charcoal tailored suit jacket over a crisp white collared shirt without tie",
-        "voice_tag": "@Voice_Jassim_Bahraini"
+        "voice_tag": "@Voice_Tariq_Gulf"
       },
       {
-        "tag": "@BuJassim",
-        "role": "Father (68-year-old Bahraini elder)",
-        "visual_lock": "Weathered kind Gulf Arab face, white beard, silver-rimmed reading glasses, traditional cream Bahraini thobe and white ghutra",
-        "voice_tag": "@Voice_BuJassim_Elder"
+        "tag": "@AbuTariq",
+        "role": "Elder Mentor (68-year-old Gulf Arab elder)",
+        "visual_lock": "Weathered kind Gulf Arab face, white beard, silver-rimmed reading glasses, traditional cream tailored thobe and white ghutra",
+        "voice_tag": "@Voice_AbuTariq_Elder"
       }
     ],
     "scene_plan": {
@@ -158,13 +158,13 @@ Once initialized, you can command the Flow Agent using compact JSON shot directi
   "model": "omni-flash",
   "duration_s": 10,
   "aspect_ratio": "9:16",
-  "cast": ["@Jassim"],
-  "voice": "@Voice_Jassim_Bahraini",
+  "cast": ["@Tariq"],
+  "voice": "@Voice_Tariq_Gulf",
   "camera": "Medium close-up at eye level, slow dolly-in, soft shallow depth of field",
-  "action": "@Jassim stands in the rain-washed Muharraq courtyard holding his glowing smartphone with trembling hands, a tear rolling down his cheek",
-  "dialogue_dialect_ar": "أربعطعش مكالمة من أبوي.. رديت عليها عقب ما فات الفوت، ويش يفيد الندم الحين والكرسي العود صار خالي؟",
-  "pronunciation_notes": "Natural Bahraini Muharraq dialect; عقب with hard G (ugub); zero Fusha tanween",
-  "soundscape": "Soft rain on courtyard stone, melancholic solo Bahraini oud",
+  "action": "@Tariq stands in the rain-washed stone courtyard holding his glowing smartphone with trembling hands, a tear rolling down his cheek",
+  "dialogue_dialect_ar": "أربعطعش مكالمه.. رديت عليها عقب ما فات الوقت، شلون أعوض هاللحظه الحين؟",
+  "pronunciation_notes": "Natural Gulf Arabic dialect; عقب with hard G (ugub); zero Fusha tanween",
+  "soundscape": "Soft rain on courtyard stone, melancholic solo Arabic oud",
   "scene_action": "add_to_scene"
 }
 ```
@@ -176,28 +176,28 @@ Once initialized, you can command the Flow Agent using compact JSON shot directi
 ### 2.1 The Root Cause of Dialect Stiffness (`لماذا يربك التشكيل المدرسي الثقيل محرك Omni 1.2 Flash؟`)
 - **Crucial Distinction**:
   1. **Traditional External TTS (`edge-tts`, `ElevenLabs`)**: Are text-to-phoneme readers trained primarily on Modern Standard Arabic (`الفصحى`). They require heavy diacritics (`التشكيل الكامل`) to avoid misreading vowels.
-  2. **`Gemini Omni 1.2 Flash` inside Google Flow**: Is a **native multimodal LLM** that understands spoken Arabic dialects (`لهجة بحرينية، كويتية، إماراتية، سعودية، عمانية، عراقية، مصرية، شامية`) directly from context and natural dialect orthography, and natively routes distinct `1-second` voice references across `4+` characters in a single `15-second` clip!
+  2. **`Gemini Omni 1.2 Flash` inside Google Flow**: Is a **native multimodal LLM** that understands spoken Arabic dialects (`لهجة خليجية، سعودية، كويتية، إماراتية، عمانية، عراقية، مصرية، شامية، مغاربية`) directly from context and natural dialect orthography, and natively routes distinct `1-second` voice references across `4+` characters in a single `15-second` clip!
 - **What Happens When You Over-Diacritize (`التشكيل الكامل لكل حرف`) in `Omni 1.2 Flash`**:
   - In Arabic training corpora, 100% diacritized text (`فَتْحَة، ضَمَّة، كَسْرَة، سُكُون على كل حرف`) appears almost exclusively in classical Fusha, poetry, and school textbooks.
-  - Therefore, feeding `"الدُّنْيَا گَصِيْرَهْ وَالْعُمُرْ يِرْكُضْ فِيْنَا"` with heavy Harakat on every letter causes `Omni 1.2 Flash` to slow down and pronounce the words with a stiff, syllable-by-syllable Fusha/schoolbook cadence instead of natural Bahraini connected speech (`وصل الكلام والنبر العفوي`)!
+  - Therefore, feeding `"الدُّنْيَا گَصِيْرَهْ وَالْعُمُرْ يِرْكُضْ فِيْنَا"` with heavy Harakat on every letter causes `Omni 1.2 Flash` to slow down and pronounce the words with a stiff, syllable-by-syllable Fusha/schoolbook cadence instead of natural colloquial connected speech (`وصل الكلام والنبر العفوي`)!
 
 ### 2.2 The Locked 5-Point Rule for 100% Authentic Dialect & Borderless Frame in `Gemini Omni 1.2 Flash`
-1. **Write the Explicit Arabic Dialect Prefix Immediately Before the Spoken Text (`يتحدث باللهجة البحرينية: "..."`)**:
-   - For `flow.google.com` to lock onto the Bahraini dialect with maximum clarity, always write **`يتحدث باللهجة البحرينية:`** (in Arabic) directly before the quoted speech:
-     - ✅ `يتحدث باللهجة البحرينية: "يا ولدي جاسم.. شحالك يبه؟ سويت لك القهوة اللي تحبها، متى بتجي تقعد وياي شوي؟"`
+1. **Write the Explicit Arabic Dialect Prefix Immediately Before the Spoken Text (`يتحدث باللهجة الخليجية: "..."`)**:
+   - For `flow.google.com` to lock onto the target regional dialect with maximum clarity, always write **`يتحدث باللهجة الخليجية:`** (or target dialect in Arabic) directly before the quoted speech:
+     - ✅ `يتحدث باللهجة الخليجية: "يا طارق.. شحالك اليوم؟ جهزت لك القهوه اللي تحبها، متى بتمر تقعد ويانا شوي؟"`
 2. **Never Write Film-Stock Codes (`Kodak Vision3 500T`, `35mm film grain`, `Arri Alexa`, `9:16 framing`)**:
    - Writing `"Kodak Vision3 500T"` or `"35mm film"` causes Google Flow to render black analog film-strip borders with `"KODAK VISION3 500T"` edge text around the video instead of a full-screen frame. Always use **`full-bleed borderless frame filling 100% of the canvas edge-to-edge`**.
 3. **Write Dialogue in Clean, Natural Dialect Orthography (`بدون تشكيل مدرسي ثقيل`)**:
-   - Write the sentence exactly as a native Bahraini writes it in dialect:
-     - ✅ `"يا خويي لا تقول باجر.. ترى باجر يمكن ما يجي، بوس راس أمك وأبوك اليوم واقعد وياهم لو خمس دقايق"`
-     - ❌ Avoid putting `ـْ / ـَ / ـُ / ـِ` on every single letter when prompting `Omni 1.1 Flash`.
+   - Write the sentence exactly as a native speaker writes it in dialect (preserving Shadda `ّ` and softening non-construct `ة -> ه`):
+     - ✅ `"يا خويي لا تقول باجر.. خلص شغلك اليوم واقعد ويانا لو خمس دقايق"`
+     - ❌ Avoid putting `ـْ / ـَ / ـُ / ـِ` on every single letter when prompting `Omni 1.2 Flash`.
 2. **Use English Phonetic Brackets ONLY for Key Dialect Words (`توجيه صوتي ذكي بين قوسين`)**:
    - Instead of cluttering the Arabic script with heavy Harakat, guide specific regional phonemes in brief English brackets right before the quote:
-     - `speaking in natural conversational Bahraini Gulf Arabic dialect (pronouncing "باجر" as "Baa-gir" with hard G as in Good and soft r, and "تقول / دقايق / عقب / قبل" with hard Gulf G): "..."`
+     - `speaking in natural conversational Gulf Arabic dialect (pronouncing "باجر" as "Baa-gir" with hard G as in Good and soft r, and "تقول / دقايق / عقب / قبل" with voiced Gulf G [g]): "..."`
 3. **Bind a Persistent `@Voice` Profile (`Voices` / `flow-set-voice`)**:
-   - Create and lock a dedicated Bahraini/Gulf voice profile in Google Flow's **`Voices`** tab so the vocal identity, age, and regional cadence remain 100% identical across all clips.
+   - Create and lock a dedicated regional Arabic voice profile in Google Flow's **`Voices`** tab so the vocal identity, age, and regional cadence remain 100% identical across all clips.
 4. **Use Conversational Turn-by-Turn Audio Refinement**:
-   - Because `Omni 1.1 Flash` is stateful, if a clip's visual performance is great but a single word's dialect inflection needs adjustment, use Flow's conversational edit (`Keep the exact same video and character, but re-speak the line in a warmer, more natural Bahraini Muharraq accent, pronouncing باجر as Baa-gir`).
+   - Because `Omni 1.2 Flash` is stateful, if a clip's visual performance is great but a single word's dialect inflection needs adjustment, use Flow's conversational edit (`Keep the exact same video and character, but re-speak the line in a warmer, more natural conversational Gulf accent, pronouncing باجر as Baa-gir`).
 
 ---
 
@@ -221,7 +221,7 @@ Once initialized, you can command the Flow Agent using compact JSON shot directi
 | Flow Tab / Feature | Purpose in Production | MCP Mode (`flow_generate`) / UI Action |
 | :--- | :--- | :--- |
 | **`Characters`** | Builds a persistent digital actor from reference images + wardrobe/personality traits. Referenced anywhere via `@CharacterName` or **`Add to prompt`**. Eliminates face and clothing drift across scenes. | `mode: "flow-create-character"` or Left Sidebar ➔ `Characters` ➔ `New Character` |
-| **`Voices`** | Creates or selects a persistent voice profile (gender, age, Gulf/Bahraini accent, warm/melancholic tone). Prevents voice changes between clips. | `mode: "flow-set-voice"` or Asset Picker ➔ `Voices` ➔ `Add to prompt` |
+| **`Voices`** | Creates or selects a persistent voice profile (gender, age, regional Arabic/Gulf accent, warm/melancholic tone). Prevents voice changes between clips. | `mode: "flow-set-voice"` or Asset Picker ➔ `Voices` ➔ `Add to prompt` |
 | **`Avatars`** | Captures/locks a speaking avatar with synchronized facial micro-expressions and lip-sync bound to a Voice profile. | Asset Picker ➔ `Avatars` ➔ `Add to prompt` |
 | **`Uploads`** | Houses uploaded clean reference plates (`PROD_01`, `ENV_01`, `CHAR_01`), clickable via **`Add to prompt`**. | `mode: "flow-upload-assets"` or Asset Picker ➔ `Uploads` |
 | **`Rename`** | Renames generated clips/assets inside Flow (`PROJECT_EP01_B01_S01`) so the workspace stays organized. | `mode: "flow-rename-asset"` or Clip Menu (`⋮`) ➔ `Rename` |
