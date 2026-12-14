@@ -51,12 +51,12 @@ All obsolete `Omni 1.1` workarounds (single-speaker locks, front/back restrictio
    - Exact `1s` increments (`3..15s` in `Omni 1.2 Flash`; `Extend` chain cap `<= 40s`). Split complex multi-prop acting (`> 2` actions) into `3–4` dynamic multi-angle `Scenebuilder` shots (`Wide -> Medium -> OTS -> CU`) rather than one static wide camera where characters shuffle awkwardly.
 3. **Pillar 3 — Multi-Modal Reference Adherence (`Images + Master Video + Audio Ingredients`):**
    - Attach existing project video clips (`Videos` tab in `+` / `@`) as a **Master Shot Ingredient** alongside `@CharacterName` to re-shoot new camera angles (`CU`, `OTS`, `Low-Angle`) with identical lighting, outfit, and voice timbre.
-4. **Pillar 4 — Native Multi-Speaker Conditioning & 5-Rule Gulf/Bahraini G2P Phonology Law (`format_omni_flash_dialect_dialogue`):**
+4. **Pillar 4 — Native Multi-Speaker Conditioning & 5-Rule Gulf/Arabic G2P Phonology Law (`format_omni_flash_dialect_dialogue`):**
    - **In Google Flow (`Gemini Omni 1.2 Flash`)**:
-     1. **Preserve `Shadda` (`\u0651`)** while stripping Fusha tanween/case vowels/tatweel (`وگّف` stays `وگّف` `[wag-gif]`, NEVER bare `وگف` which collapses to past-tense `وُگَف` `[wu-gaf]`).
-     2. **Soften Non-Construct `Taa-Marbuta` (`ة -> ه`)** in spoken prompts (`المقلة بغطا -> المقله بغطا`, `ناريّة؟ -> ناريّه؟`) while preserving Construct-State `Idafa` (`سلامة المطبخ`) so G2P NEVER leaks Fusha `-ti/-tu` case endings (`المَقْلَةِ`).
-     3. **Guard `بـ + تـ` Dental Prefixes**: Add explicit `[bit-taf-feeh without "al-"]` phonetic anchor so `بتطفّيه` never hallucinates `الـ` (`بالتطفيه`).
-     4. **Smooth Gulf Monophthongs & Voiced `گ` `[g]`**: Anchor `الزيت [iz-zeːt]`, `عليه [aleːh]`, `علينا [aleːna]`, `لو [loː]`, and `احترگ / وگّف / السگف` `[g]`, preceded by `يتحدث باللهجة البحرينية:`.
+     1. **Preserve `Shadda` (`\u0651`)** while stripping Fusha tanween/case vowels/tatweel (`رتّب` stays `رتّب` `[rat-tib]`, NEVER bare `رتب` which collapses to past-tense `رُتَب` `[ru-tab]`).
+     2. **Soften Non-Construct `Taa-Marbuta` (`ة -> ه`)** in spoken prompts (`الغرفة بسرعة -> الغرفه بسرعه`, `جديدة؟ -> جديده؟`) while preserving Construct-State `Idafa` (`إدارة المشروع`) so G2P NEVER leaks Fusha `-ti/-tu` case endings (`الغُرْفَةِ`).
+     3. **Guard `بـ + تـ` Dental Prefixes**: Add explicit `[bit-jah-hi-zah without "al-"]` phonetic anchor so `بتجهّزه` never hallucinates `الـ` (`بالتجهيز`).
+     4. **Smooth Gulf Monophthongs & Voiced `گ` `[g]`**: Anchor `البيت [il-beːt]`, `عليه [aleːh]`, `علينا [aleːna]`, `لو [loː]`, and voiced `[g]` words (`تقول / دقايق / گبل`), preceded by `يتحدث باللهجة الخليجية:` (or the target regional dialect).
      5. **Acoustic Space Formula**: `[Voice Tone & Delivery] + [Accent/G2P Brackets] + [Exact Spoken Dialogue] + [Acoustic Environment]`.
    - **In External Neural TTS (`Google AI Studio` / `edge-tts` / `ElevenLabs`)**: Vocalized `tts_text` (`>= 0.75` floor, `1.0` target base-letter ratio) with pause-final `ة -> هْ`, keeping `display_text` clean for captions.
 5. **Pillar 5 — Unbroken Camera Paths & Borderless Optical Sanitizer:**
@@ -82,8 +82,8 @@ All obsolete `Omni 1.1` workarounds (single-speaker locks, front/back restrictio
    - **Forbidden Rationalizations (`AUTOMATIC FAIL — Score <= 5.5/10 — Block Upscale & Delivery`)**:
      | Rationalization / Excuse (FORBIDDEN) | Mandatory Reality & Action |
      |---|---|
-     | *"9.8/10 — just a minor kasra on `المقلةِ` or `بالتطفيه`"* | **FAIL (`PHONETIC_FUSHA_TAA_MARBUTA_CASE_ENDING` / `HALLUCINATED_ARTICLE`)**: Native speakers spot Fusha `-ti` or extra `الـ` instantly. Fix `ة -> ه` / keep `Shadda` + phonetic cue and re-generate at `360p`. |
-     | *"He said `وُگَف` instead of `وَگِّف`, close enough"* | **FAIL (`PHONETIC_LOST_SHADDA_OR_VOWEL_STEM`)**: Changes imperative `"Stop!"` into past `"stood"`. Keep `\u0651` Shadda + `[wag-gif]`. |
+     | *"9.8/10 — just a minor kasra on `الغرفةِ` or `بالتجهيز`"* | **FAIL (`PHONETIC_FUSHA_TAA_MARBUTA_CASE_ENDING` / `HALLUCINATED_ARTICLE`)**: Native speakers spot Fusha `-ti` or extra `الـ` instantly. Fix `ة -> ه` / keep `Shadda` + phonetic cue and re-generate at `360p`. |
+     | *"He said `رُتَب` instead of `رَتِّب`, close enough"* | **FAIL (`PHONETIC_LOST_SHADDA_OR_VOWEL_STEM`)**: Collapses Form-II imperative into Form-I stem. Keep `\u0651` Shadda + `[rat-tib]`. |
      | *"Flame stayed under pan for 1s after lid closed, then faded"* | **FAIL (`VISUAL_RESIDUAL_EMITTER_AFTER_COVER`)**: Cut to an `OTS / CU` mechanism shot where knob clicks 100% dark *before* lid contact. |
      | *"Character looks a bit taller in KF1, animation will blend it"* | **FAIL (`VISUAL_CHARACTER_SCALE_DRIFT > 8%`)**: Regenerate `0-credit` `Nano Banana 3` keyframe anchored directly to `KF2` before spending 1 video credit. |
 2. **Post-Production Beat Cutting & Scale-to-COVER:** Cut clips on measured musical beats (`beat_grid.py` + `post_production_engine.py`), placing SFX peaks **on or +1 frame after** the visual cut. Always scale with **Scale-to-COVER (`force_original_aspect_ratio=increase,crop=...`)**, handle **10-bit HDR10/HLG (`smpte2084`/`arib-std-b67`) tone-mapping** via `zscale + tonemap=hable` before grading, and never raw `-c copy` variable-framerate phone clips.
@@ -106,14 +106,14 @@ python scripts/lint_package.py audit-collisions
 python scripts/beat_grid.py --bpm 120 --time-signature 4/4 --fps 60 --duration 60 --pattern build_up
 
 # 2. Pre-Flight Shot Feasibility Gate (GATE 1B — Run BEFORE Spending Any Flow Credits!), Google Flow, Flow Music & AI Studio Planning
-python scripts/lint_package.py shot-feasibility --duration 12 --window "2.0-9.5" --dialogue "وگف لا تطير علينا السگف الماي يفجر الزيت الحار طف النار وغط المقلة بغطا معدن" --actions "rushes in" "catches glass" "sets glass down" "turns off stove flame" "places metal lid"
-python scripts/lint_package.py google-flow-plan "FPV camera soaring through ancient Dilmun stone arches into illuminated Manama skyline" --mode flow-text-to-video --model omni-flash --aspect-ratio 9:16 --duration 5
+python scripts/lint_package.py shot-feasibility --duration 12 --window "2.0-9.5" --dialogue "انتبه لا تفتح الصمام أمام البخار المضغوط افصل المفتاح الرئيسي أولا ثم ثبت الغطاء المعدني بهدوء" --actions "steps in" "catches flask" "sets flask down" "turns off valve flame" "places metal cover"
+python scripts/lint_package.py google-flow-plan "FPV camera soaring through ancient sandstone arches into an illuminated modern skyline" --mode flow-text-to-video --model omni-flash --aspect-ratio 9:16 --duration 5
 python scripts/lint_package.py flowmusic-prompt "خلفية سينمائية حماسية لريل طبيعة وخيول" --mode beat_montage_track --bpm 120 --duration 60
-python scripts/lint_package.py aistudio-plan tts_single "عَبيرٌ يَروي حِكايةَ الفَخامَة الأصيلَهْ." --dialect "Bahraini / Gulf"
-python scripts/lint_package.py aistudio-plan forensic_video_qa "Verify Father Lion turns off blue gas flame and grips metal lid handle cleanly with natural Bahraini dialogue" --media master.mp4
-python scripts/lint_package.py multi-angle-plan --title "Al Zaeem Kitchen Safety" --location "@WarmKitchen" --props "@BurningPan" "@SilverLid" --duration 16 --maqam Nahawand
-python scripts/lint_package.py director-blueprint --title "Al Zaeem: Kitchen Safety v9.7" --camera-profile drama_anamorphic_warm
-python scripts/lint_package.py prompt-check "Medium kitchen shot, locked tripod camera, huge lion speaks: \"وگّف!\"" --duration 8
+python scripts/lint_package.py aistudio-plan tts_single "عَبيرٌ يَروي حِكايةَ الفَخامَة الأصيلَهْ." --dialect "Gulf Arabic"
+python scripts/lint_package.py aistudio-plan forensic_video_qa "Verify craftsman turns off valve indicator and grips brushed steel cover cleanly with natural Arabic dialogue" --media master.mp4
+python scripts/lint_package.py multi-angle-plan --title "Artisan Workshop Demo" --location "@ArtisanStudio" --props "@BrassValve" "@SteelCover" --duration 16 --maqam Nahawand
+python scripts/lint_package.py director-blueprint --title "Artisan Studio Precision Sequence" --camera-profile drama_anamorphic_warm
+python scripts/lint_package.py prompt-check "Medium studio shot, locked tripod camera, huge statue speaks: \"انتبه!\"" --duration 8
 python scripts/lint_package.py seam-audit --clips out/shot1.mp4 out/shot2.mp4 --fps 24
 python scripts/lint_package.py hybrid-pack --mode fluid_asmr_tvc --subject "Iced saffron latte splash" --duration 5
 python scripts/lint_package.py forensic-verdict out/forensic_ledger.json
@@ -131,7 +131,7 @@ python scripts/lint_package.py ducking-envelope --music-db -6 --duck-db -12 --pa
 python scripts/lint_package.py caption-audit --aspect-ratio 9:16 --font-px 68 --bottom-margin 430
 python scripts/lint_package.py hooks-outliers "مونتاج الريلز بالذكاء الاصطناعي" --proof "3.4x watch-time" --lang ar
 python scripts/lint_package.py craft-council --specialist all --duration 48 --bpm 120
-python scripts/lint_package.py font-pairing "ريل تراثي بحريني عن الخيل والمحرق"
+python scripts/lint_package.py font-pairing "ريل تراثي عربي عن الخيل والعمارة الأصيلة"
 python scripts/lint_package.py depth-reel-plan --mode orbit_reel_3d --duration 30 --bpm 110 --cards 5
 
 # 5. Post-Production QA Gates, Multi-NLE Export & On-Demand Tool Synthesis

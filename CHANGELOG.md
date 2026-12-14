@@ -23,11 +23,11 @@ All notable changes to `cineflow-ai-studio` are documented in this file.
   - Added 6 hard-blocking (`<= 3.5/10`) full-video performance & continuity detectors: `AUDIO_VOICE_IDENTITY_DRIFT_ACROSS_SHOTS` (catching cross-cut vocal timbre changes / `Frames` mode speech), `VISUAL_FROZEN_MOUTH_OR_LIP_DESYNC`, `VISUAL_PHANTOM_LIMB_OR_ANATOMY_HALLUCINATION` (catching severed 3rd arms at clip edges), `DIRECTORIAL_BROKEN_EYELINE_OR_180_AXIS` (catching accidental 4th-wall vlogger stares in front of active hazards), `DIRECTORIAL_CAUSE_EFFECT_CHRONOLOGY_BROKEN`, and `QA_FULL_VIDEO_PLAYBACK_SKIPPED` (mandating full assembled `.mp4` playback end-to-end).
 
 ## [9.5.0] — 2026-12-14
-### Added & Upgraded (Zero-Flattery Forensic Verdict Gate, Gulf/Bahraini Shadda & Taa-Marbuta G2P Phonology Fix, Storyboard Studio + `@Character` Voice Profiles, 4-Angle Camera System & Live Billing Correction)
-- **Gulf/Bahraini Computational Phonology G2P Fix (`format_omni_flash_dialect_dialogue` in `scripts/arabic_helpers.py`)**:
-  - Fixed critical bug where `re.sub(r"[\u064B-\u0652\u0670]", ...)` stripped **`Shadda` (`\u0651`)**, causing Form-II imperatives (`وگّف` `wag-gif`) to collapse into Form-I past stems (`وُگَف` `wu-gaf`) and dental prefixes (`بتطفّيه`) to hallucinate `الـ` (`بالتطفيه`).
-  - Added `_soften_non_construct_gulf_taa_marbuta` converting non-construct `ة` (`المقلة -> المقله`, `ناريّة؟ -> ناريّه؟`) to spoken `ه` while preserving Construct-State (`Idafa`) `ة` (`سلامة المطبخ`), eliminating Fusha `-ti/-tu` case-ending leaks (`المَقْلَةِ`).
-  - Added automatic Gulf monophthongization cues (`/ay/ -> [eː]` in `الزيت، عليه، علينا` and `/aw/ -> [oː]` in `لو`).
+### Added & Upgraded (Zero-Flattery Forensic Verdict Gate, Gulf/Arabic Shadda & Taa-Marbuta G2P Phonology Fix, Storyboard Studio + `@Character` Voice Profiles, 4-Angle Camera System & Live Billing Correction)
+- **Gulf/Arabic Computational Phonology G2P Fix (`format_omni_flash_dialect_dialogue` in `scripts/arabic_helpers.py`)**:
+  - Fixed critical bug where `re.sub(r"[\u064B-\u0652\u0670]", ...)` stripped **`Shadda` (`\u0651`)**, causing Form-II imperatives (`رتّب` `rat-tib`) to collapse into Form-I stems (`رُتَب` `ru-tab`) and dental prefixes (`بتجهّزه`) to hallucinate `الـ` (`بالتجهيز`).
+  - Added `_soften_non_construct_gulf_taa_marbuta` converting non-construct `ة` (`الغرفة -> الغرفه`, `جديدة؟ -> جديده؟`) to spoken `ه` while preserving Construct-State (`Idafa`) `ة` (`إدارة المشروع`), eliminating Fusha `-ti/-tu` case-ending leaks (`الغُرْفَةِ`).
+  - Added automatic Gulf monophthongization cues (`/ay/ -> [eː]` in `البيت، عليه، علينا` and `/aw/ -> [oː]` in `اليوم، لو`).
 - **Zero-Flattery Post-Generation Forensic Verdict Gate (`audit_forensic_dialect_and_visual_verdict`, `lint_package.py forensic-verdict` & `cineflow_forensic_verdict` MCP Tool)**:
   - Enforces word-by-word expected-vs-heard phonetic diffing plus physical frame checks (residual flame frames after lid contact, hand-prop grip, character scale drift `> 8%`, and gibberish background text), capping score `<= 5.5/10` and blocking upscale/delivery on any defect without rationalization.
 - **Google Flow `Storyboard Studio` + `@Character` Voice-Profile Anchors + 4-Angle Camera System (`build_multi_angle_and_storyboard_plan`, `lint_package.py multi-angle-plan` & `cineflow_multi_angle_storyboard_plan` MCP Tool)**:
@@ -131,7 +131,7 @@ All notable changes to `cineflow-ai-studio` are documented in this file.
     - **Pillar 1**: `360p/720p` Fast Draft (`1 credit/s` at `360p` for `3..10s`, `3 credits/s` at `720p`) ➔ `0-credit` Multi-Turn Conversational Edit & Motion Transfer ➔ `0-credit` `1080p` / `50-credit` `4K` Master Upscale.
     - **Pillar 2**: Native **`3s` to `15s` in `1-second` increments** (`ALLOWED_CLIP_DURATIONS = (3..15)`, `MAX_SINGLE_SHOT_SECONDS = 15`, `Length` slider on `flow.google.com` for `t2v/i2v/r2v`, `3..10s` for `Frames` First-to-Last Keyframe Interpolation & `Extend`).
     - **Pillar 3**: Multi-Modal Reference Adherence (Front/Back Images + `3s` Motion Clips + `1s` Voice Cues).
-    - **Pillar 4**: Native Multi-Speaker Conditioning & Direct Arabic Dialect Prefix Law (`يتحدث باللهجة البحرينية: "<النص>"` directly before quoted dialogue).
+    - **Pillar 4**: Native Multi-Speaker Conditioning & Direct Arabic Dialect Prefix Law (`يتحدث باللهجة الخليجية: "<النص>"` or target regional dialect directly before quoted dialogue).
     - **Pillar 5**: Unbroken Cinematic Camera Control (continuous FPV drone flythroughs guided by architectural reference photos, unbroken crash zoom-outs, and `360°` orbits).
     - **Pillar 6**: Clean `Scenebuilder` Timeline Assembly (approved `1080p/4K` upscaled masters only, `Shot 1 -> Shot N`) + Full-Bleed Borderless Frame Sanitizer (stripping `Kodak Vision3 500T` / film-stock rebate tokens).
 - **Updated Schemas & Templates (`resources/blueprint_schema.json`, `resources/flow_pipeline_schema.json`, `templates/flow_agent_project_init.template.json`)**:

@@ -24,7 +24,7 @@ pip install -r requirements-dev.txt
 ```bash
 # 1. فحص البيئة والأدوات المتاحة (Rule Zero Probe)، بوابة التنبيه المسبق (GATE 1B) وحساب شبكة النبض (120 BPM)
 python scripts/post_production_engine.py probe
-python scripts/lint_package.py shot-feasibility --duration 8 --mode frames --dialogue "طف النار وغط المقلة بغطا معدن" --actions "turns off flame" "grips and places metal lid"
+python scripts/lint_package.py shot-feasibility --duration 8 --mode frames --dialogue "افصل المفتاح الرئيسي وثبت الغطاء المعدني بهدوء" --actions "turns off flame" "grips and places metal lid"
 python scripts/beat_grid.py --bpm 120 --time-signature 4/4 --fps 30 --duration 15 --pattern build_up
 
 # 2. تجميع مخطط إنتاج متكامل وتدقيقه وحساب الأرصدة وتوليد ملف الترجمة (.srt)
@@ -45,15 +45,15 @@ python scripts/lint_package.py check examples/example_03_showrunner_package.json
 python scripts/nle_project_exporters.py export-all examples/example_03_showrunner_package.json --output out/nle_exports
 
 # 4. توليد المقاطع والصور (flow.google.com) والموسيقى (flowmusic.app) والتعليق الصوتي (aistudio.google.com) والمحركات المستقلة (v9.3.0)
-python scripts/lint_package.py google-flow-plan "FPV camera soaring through ancient Dilmun stone arches into Manama skyline" --mode flow-text-to-video --model omni-flash --aspect-ratio 9:16 --duration 5
+python scripts/lint_package.py google-flow-plan "FPV camera soaring through ancient sandstone arches into an illuminated modern skyline" --mode flow-text-to-video --model omni-flash --aspect-ratio 9:16 --duration 5
 python scripts/lint_package.py flowmusic-prompt "موسيقى إعلانية فاخرة لعطر عربي" --mode instrumental_bed --bpm 120 --duration 30
-python scripts/lint_package.py aistudio-plan tts_single "عَبيرٌ يَروي حِكايةَ الفَخامَة الأصيلَهْ." --dialect "Bahraini / Gulf"
+python scripts/lint_package.py aistudio-plan tts_single "عَبيرٌ يَروي حِكايةَ الفَخامَة الأصيلَهْ." --dialect "Gulf Arabic"
 python scripts/lint_package.py plan-beat-edl --bpm 120 --duration 24 --finish-style white_flash_montage
 python scripts/lint_package.py ducking-envelope --music-db -6 --duck-db -12 --pause-bridge 0.85
 python scripts/lint_package.py caption-audit --aspect-ratio 9:16 --font-px 68 --bottom-margin 430
 python scripts/lint_package.py hooks-outliers "إنتاج الفيديو بالذكاء الاصطناعي" --proof "3.4x watch-time" --lang ar
 python scripts/lint_package.py craft-council --specialist all --duration 48 --bpm 120
-python scripts/lint_package.py font-pairing "ريل تراثي بحريني عن الخيل والمحرق"
+python scripts/lint_package.py font-pairing "ريل تراثي عربي عن الخيل والعمارة الأصيلة"
 python scripts/lint_package.py depth-reel-plan --mode orbit_reel_3d --duration 30 --bpm 110 --cards 5
 python scripts/lint_package.py route-ecosystem "ريل 9:16 إيقاعي مع موسيقى أصلية وتعليق صوتي"
 python scripts/lint_package.py audit-collisions
