@@ -1236,6 +1236,17 @@ def audit_generative_shot_feasibility(
             }
         )
 
+    if 6 <= total_words <= 9 and duration_s < 5.0:
+        violations.append(
+            {
+                "code": "SHORT_CLIP_ARABIC_TAIL_CUTOFF_RISK",
+                "message": (
+                    f"Shot places {total_words} spoken words inside {duration_s}s (< 5.0s floor); "
+                    "a 0.4-0.6s reaction/Foley lead-in clips the final word. Set duration >= 5.0s and start speech <= 0.2s."
+                ),
+            }
+        )
+
     if len(actions) > max_actions_per_shot:
         violations.append(
             {
@@ -1269,6 +1280,7 @@ def audit_generative_shot_feasibility(
 
     recommended_total_s = max(
         int(math.ceil(duration_s)),
+        5 if 6 <= total_words <= 9 else 0,
         int(math.ceil(total_min_natural_s + max(0, len(actions) - 1) * 1.0)),
     )
     recommended_shots = max(
@@ -1800,8 +1812,9 @@ def compile_flow_director_blueprint(
     aspect_ratio: str = "9:16",
     camera_profile: str = "drama_anamorphic_warm",
     dialect: str = "Gulf Arabic",
+    is_cohesive_story: bool = True,
 ) -> Dict[str, Any]:
-    """Compile a Master Google Flow Directorial JSON Blueprint (`v9.6.0`).
+    """Compile a Master Google Flow Directorial JSON Blueprint (`v9.8.0`).
 
     Synthesizes:
     1. Storyboard Studio (`Tools -> Storyboard Studio -> Script -> Assets Autofill -> Storyboard Autofill -> Save Story`)
@@ -1841,7 +1854,7 @@ def compile_flow_director_blueprint(
     default_shots: List[Dict[str, Any]] = [
         {
             "shot_id": "01_Hook_Tension_Master",
-            "duration_s": 4,
+            "duration_s": 5,
             "flow_execution_mode": f"All Media -> Add to prompt (Video -> Ingredients) + {c_apprentice} ONLY",
             "spoken_dialogue_allowed": True,
             "active_speaker": c_apprentice,
@@ -1889,7 +1902,7 @@ def compile_flow_director_blueprint(
         },
         {
             "shot_id": "03_Mentor_Command_LeadIn",
-            "duration_s": 4,
+            "duration_s": 5,
             "flow_execution_mode": f"All Media -> Add to prompt (Video -> Ingredients) + @MasterVideo + {c_mentor} ONLY",
             "spoken_dialogue_allowed": True,
             "active_speaker": c_mentor,
@@ -2012,11 +2025,41 @@ def compile_flow_director_blueprint(
 
     total_s = sum(s["duration_s"] for s in compiled_shots)
     return {
-        "engine_version": "9.6.0",
-        "workflow_mode": "Storyboard_Studio_Master_Director_Pipeline",
+        "engine_version": "9.8.0",
+        "workflow_mode": (
+            "Flow_Agent_Storyboard_And_Omni_Extend_Pipeline"
+            if is_cohesive_story
+            else "Manual_Composer_Standalone_Montage_Pipeline"
+        ),
         "project_title": str(project_title).strip(),
         "aspect_ratio": aspect_ratio,
         "total_duration_s": total_s,
+        "flow_agent_and_extend_orchestration": {
+            "is_cohesive_story": bool(is_cohesive_story),
+            "turn_on_flow_agent": bool(is_cohesive_story),
+            "composer_toggle_ui": (
+                "FLIP `Turn on Flow Agent` ON (sparkle toggle next to `Video · 360p · Ns · 9:16 · x1`, Expand panel, "
+                "and set `Agent settings -> Confirm before generating: Always`)"
+                if is_cohesive_story
+                else "Keep `Turn on Flow Agent` OFF (use direct Manual Composer for single clips or unrelated montage B-roll)"
+            ),
+            "location_anchor_requirement": (
+                "Generate/lock a clean empty `@Location` establishing plate (Nano Banana 3, 0 credits, zero characters in frame) "
+                "alongside clean single-portrait `@Characters` with bound Voice Profiles."
+            ),
+            "storyboard_reference_requirement": (
+                "Build unified full-story visual reference in one pass via `Tools -> Storyboard Studio -> Script -> "
+                "Autofill Characters/Locations/Props -> Autofill Scenes -> Save Story` before invoking Flow Agent."
+                if is_cohesive_story
+                else "Optional for standalone single shots."
+            ),
+            "omni_extend_continuity_rule": (
+                "Chain connected narrative beats with `Omni Extend` (3-10s per extension, up to 3 Nano Banana 3 reference images) "
+                "so motion, spatial geography, and transitions remain seamless instead of manually stitching isolated clips."
+                if is_cohesive_story
+                else "Direct single-clip generation at 360p x1."
+            ),
+        },
         "voice_consistency_iron_law": (
             "100% MANDATORY: Never generate spoken dialogue in `Video -> Frames` (which strips `@Character` Voice Profiles). "
             "Animate every speaking shot via `All Media -> Add to prompt` (`Video -> Ingredients`) attaching ONLY the active "
@@ -2060,6 +2103,10 @@ _DOOR_CABINET_ENV_RE = re.compile(
 )
 _PHONE_SCAM_RE = re.compile(
     r"(?:\bcall\s+this\s+number\b|\bdial\s+\d|\+\d{2,3}[\s\-]?\d{6,}|\b\d{3}[\s\-]\d{3,4}[\s\-]\d{3,4}\b)",
+    flags=re.IGNORECASE,
+)
+_NEGATIVE_EMITTER_TRAP_RE = re.compile(
+    r"\b(?:zero|no|without)\s+(?:[a-z]+\s+){0,2}(?:fire|flames?|burner(?:\s+flames?)?|smoke)\b",
     flags=re.IGNORECASE,
 )
 
@@ -2207,9 +2254,25 @@ def lint_flow_credit_waste_7_causes(
             }
         )
 
+    # Cause 8: Negative emitter / hazard phrase ("ZERO fire", "zero blue burner flame", "no smoke") positive-token trap
+    m_neg_emit = _NEGATIVE_EMITTER_TRAP_RE.search(rewritten)
+    if m_neg_emit:
+        bad_emit = m_neg_emit.group(0)
+        rewritten = _NEGATIVE_EMITTER_TRAP_RE.sub("a completely dark, cold, unlit surface", rewritten)
+        issues.append(
+            {
+                "cause_id": "8_NEGATIVE_EMITTER_POSITIVE_TOKEN_TRAP",
+                "trigger": bad_emit,
+                "fix": (
+                    "Removed negative fire/flame/burner/smoke words ('zero fire / no flame') which trigger positive-token "
+                    "re-ignition in video diffusion; replaced with purely positive 'a completely dark, cold, unlit surface'."
+                ),
+            }
+        )
+
     return {
         "valid": len(issues) == 0,
-        "engine_version": "9.7.0",
+        "engine_version": "9.8.0",
         "defect_count": len(issues),
         "issues": issues,
         "original_prompt": raw,
