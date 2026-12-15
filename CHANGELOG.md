@@ -2,6 +2,16 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [9.8.0] — 2026-12-15
+### Added & Upgraded (`Flow Agent ON + @Location + Storyboard Studio + Omni Extend` Routing Law, Cause #8 Negative-Emitter Positive-Token Trap Linter, `>= 5.0s` 6-Word Arabic Tail-Cutoff Guard & Zero-Upload Project-Library Law)
+- **Google Flow `Flow Agent ON` vs. Manual Composer Routing Law (`compile_flow_director_blueprint` `is_cohesive_story`, `cineflow_director_blueprint` & [`references/18-google-flow-cinematography-physics-and-storyboard-mastery.md`](references/18-google-flow-cinematography-physics-and-storyboard-mastery.md))**:
+  - Codifies the mandatory execution-mode decision matrix: cohesive narrative stories and connected multi-shot films (`is_cohesive_story=True`) **must** lock clean single-portrait `@Characters` (with bound Voice Profiles) + a clean empty `@Location` establishing plate (`Nano Banana 3`, `0 credits`, zero extra subjects), generate the unified full-story **Storyboard (`Tools -> Storyboard Studio -> Autofill Scenes -> Save Story`)**, **flip `Turn on Flow Agent` ON** (`Confirm before generating: Always`), and chain continuity via **`Omni Extend` (`3–10s`, up to `3` image references)**. Manual Composer (`Flow Agent OFF`) is reserved strictly for standalone single videos or unrelated montage B-roll (`is_cohesive_story=False`).
+  - Enforces **Zero-Upload Project-Library Reuse** (inspect `Images`, `Characters`, and `Uploads` tabs before uploading from disk, and never attach multi-view character sheets containing English labels to video prompts).
+- **8th Empirical Prompt Failure Cause — Negative-Emitter Positive-Token Re-Ignition Guard (`lint_flow_credit_waste_7_causes`, `lint_package.py prompt-check` & `cineflow_prompt_check`)**:
+  - Catches negative hazard/emitter phrases (`zero fire`, `no flame`, `zero blue burner flame`, `without smoke`) that trigger positive-token emitter re-ignition inside post-extinguish safe shots, rewriting them automatically to purely positive `"a completely dark, cold, unlit surface"` (`8_NEGATIVE_EMITTER_POSITIVE_TOKEN_TRAP`).
+- **Minimum `>= 5.0s` Arabic Dialogue Tail-Cutoff Guard (`audit_generative_shot_feasibility` / `GATE 1B`)**:
+  - Flags `SHORT_CLIP_ARABIC_TAIL_CUTOFF_RISK` whenever `6 <= total_words <= 9` are packed into a `< 5.0s` clip (where a `0.4–0.6s` reaction/Foley lead-in clips the final word at the `4.0s` boundary), recommending `>= 5.0s` duration with speech starting at `<= 0.2s`.
+
 ## [9.7.0] — 2026-12-14
 ### Added & Upgraded (7-Cause Empirical Flow Prompt Linter `prompt-check`, FFmpeg Cut-Seam & AI Tail-Snap Auditor `seam-audit`, Natural-Pause Motion Take Cutter, Commercial TVC Fluid/Solid ASMR & MotionLock 3D White-Model Packs, Official Google Flow Help Center 26-Doc Guardrails & 18-Tool MCP)
 - **7-Cause Credit-Waste & Hallucination Prompt Linter (`lint_flow_credit_waste_7_causes`, `lint_package.py prompt-check` & `cineflow_prompt_check` 17th MCP Tool)**:
