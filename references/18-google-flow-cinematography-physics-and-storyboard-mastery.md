@@ -1,6 +1,15 @@
-# 18 — Google Flow Advanced Cinematography, Storyboard Studio, Optical & Simulation Physics, 180-Degree Continuity & Voice-Lock Architecture (`v9.6.0`)
+# 18 — Google Flow Advanced Cinematography, Flow Agent + Storyboard Studio + Omni Extend Routing, Optical & Simulation Physics, 180-Degree Continuity & Voice-Lock Architecture (`v9.8.0`)
 
-This manual distills the **8 Advanced Google Flow Filmmaking Modules** and **5 End-to-End Storyboard Studio Workflows** (`A1 Republic`, `Kevin Stratvert`, `TechGyro`, `GenAI with Keera`, `AI & Tech for Education`) together with our live forensic discoveries on `flow.google.com` (`Omni 1.2 Flash` + `Nano Banana 3`).
+This manual distills the **8 Advanced Google Flow Filmmaking Modules**, the **Flow Agent vs. Manual Composer Routing Law (`v9.8.0`)**, and **5 End-to-End Storyboard Studio Workflows** (`A1 Republic`, `Kevin Stratvert`, `TechGyro`, `GenAI with Keera`, `AI & Tech for Education`) together with our live forensic discoveries on `flow.google.com` (`Omni 1.2 Flash` + `Nano Banana 3`).
+
+---
+
+## 0. Mandatory Execution Mode Decision Matrix (`Flow Agent ON vs. Manual Composer`)
+
+| Project Type | Mandatory Mode in Google Flow | Required Pre-Production Anchors & Continuity Workflow |
+| :--- | :--- | :--- |
+| **Cohesive Story / Narrative Short Film / Connected Multi-Shot Scene** (`is_cohesive_story=True`) | **FLIP `Turn on Flow Agent` ON** (sparkle-wand toggle next to `Video · 360p · Ns · 9:16 · x1` in the bottom composer bar; click **Expand** and keep **`Agent settings -> Confirm before generating: Always`**) + **`Omni Extend`** | 1. **Zero-Upload Project-Library Reuse**: Inspect `Images`, `Characters`, and `Uploads` tabs first; attach **ONLY clean single-character portraits** (never multi-view reference sheets with English labels).<br>2. **Lock `@Characters` + `@Location` + `@Props`**: Bind Voice Profiles to `@Characters` (`/character`, `0 cr`) and create a clean empty **`@Location` establishing plate** (`Nano Banana 3`, `0 cr`, zero characters in frame).<br>3. **One-Pass Unified `Storyboard Studio`**: Paste full script in `Storyboard Studio` -> lock `@Characters` & `@Location` in `Assets` -> run `Autofill Scenes` -> click **`Save Story`** as the Agent's unified blueprint.<br>4. **Execute via Flow Agent + `Omni Extend` (`3–10s`, up to `3` image references)**: Chain connected beats seamlessly across transitions rather than manually stitching isolated clips! |
+| **Standalone Single Clip OR Unrelated Montage / B-Roll Clips** (`is_cohesive_story=False`) | **Keep `Flow Agent` OFF** (Manual Composer) | Direct `Video -> Ingredients` / `Frames` / `Text-to-Video` at `360p x1` draft -> inspect -> `0-credit` `1080p` upscale (`<= 10s` clips). |
 
 ---
 

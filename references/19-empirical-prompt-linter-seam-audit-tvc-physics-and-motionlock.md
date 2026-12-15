@@ -1,12 +1,12 @@
-# 19 — 7-Cause Empirical Flow Prompt Linter, Cut-Seam / AI Tail-Snap Auditor, Natural-Pause Motion Takes, Commercial TVC Fluid/Solid Physics & MotionLock 3D White-Model Synthesis (`v9.7.0`)
+# 19 — 8-Cause Empirical Flow Prompt Linter, Cut-Seam / AI Tail-Snap Auditor, Natural-Pause Motion Takes, Commercial TVC Fluid/Solid Physics & MotionLock 3D White-Model Synthesis (`v9.8.0`)
 
 This manual codifies the clean-room `Apache-2.0` production breakthroughs synthesized from analyzing **163 open-source AI filmmaking, Google Flow, commercial TVC, motion-locking, editorial explainer, and post-production repositories** — strictly filtering out obsolete `Omni 1.1` / `Nano Banana Pro` / raw `/slash` legacy assumptions.
 
 ---
 
-## 1. The 7-Cause Pre-Flight Credit-Waste & Hallucination Prompt Linter (`lint_package.py prompt-check` / `cineflow_prompt_check`)
+## 1. The 8-Cause Pre-Flight Credit-Waste & Hallucination Prompt Linter (`lint_package.py prompt-check` / `cineflow_prompt_check`)
 
-Before clicking **Generate** on `flow.google.com`, run `python scripts/lint_package.py prompt-check "<prompt>" --duration 8` to catch and surgically rewrite only the failing clauses across 7 empirical failure causes:
+Before clicking **Generate** on `flow.google.com`, run `python scripts/lint_package.py prompt-check "<prompt>" --duration 8` to catch and surgically rewrite only the failing clauses across 8 empirical failure causes:
 
 | # | Empirical Failure Cause | What Happens in Google Flow | Surgical Automatic Fix |
 |---|---|---|---|
@@ -17,6 +17,7 @@ Before clicking **Generate** on `flow.google.com`, run `python scripts/lint_pack
 | **5** | **Unlocked Background Doors & Cabinets** | Kitchen cabinets, oven doors, or car doors pop open unprompted mid-clip | Appends **`"All background cabinet, oven, and room doors stay 100% closed and stationary."`** |
 | **6** | **Multiple Quoted Strings & Spare Tail Duration (`> 2.8s` idle tail)** | Extra quotes paint text onto walls; spare seconds cause Flow to **repeat spoken lines twice** | Keeps quotes strictly on spoken dialogue, trims clip length to `speech_s + 1.2s`, and appends **`"Speaks the quoted line once only, then closes lips naturally in calm silence."`** |
 | **7** | **Hero Sheet Bleed on Non-Hero Shots & Spoken Phone Digits** | Attaching the hero's character sheet when the hero is absent leaks their hair/wardrobe onto secondary cast; phone digits trigger scam safety refusals | Detach hero sheet on non-hero shots (attach style/location plate + secondary cast ref); move phone numbers to post-production end cards. |
+| **8** | **Negative Emitter / Hazard Phrases (`zero fire`, `no flame`, `zero blue burner flame`, `no smoke`)** | Positive-token attention re-ignites a fresh fire or burner flame inside post-extinguish safe shots! | Strips negative fire/flame/burner/smoke phrases and rewrites to purely positive **`"a completely dark, cold, unlit surface"`** (`8_NEGATIVE_EMITTER_POSITIVE_TOKEN_TRAP`). Also enforce **`>= 5.0s`** minimum clip duration whenever `6–9` spoken Arabic words appear so `0.4–0.6s` reaction lead-ins never clip the final word (`SHORT_CLIP_ARABIC_TAIL_CUTOFF_RISK`). |
 
 *(Note on Slash Commands: Lists of `/droneshot`, `/dollyin`, `/goldenhour` are **never** understood literally by Google Flow — `CineFlow`'s macro engine expands them into ordered natural-language optical slots automatically).*
 
