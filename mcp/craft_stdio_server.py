@@ -368,7 +368,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_director_blueprint",
-        "description": "Compile a Master Google Flow Directorial JSON Blueprint (v9.6.0): Storyboard Studio 5-step pipeline, Voice-Locked Ingredients + Hands-Only Silent Frames Mechanism Insert, 180-Degree Spatial Axis, Compound Camera Moves, 3-Layer Parallax, 2-Hand Anatomy Lock, Simulation Physics, 3-Layer Audio + J-Cut & Inpaint Emergency Fixes.",
+        "description": "Compile a Master Google Flow Directorial JSON Blueprint (v9.8.0): Flow Agent ON + @Location + Storyboard Studio + Omni Extend routing for cohesive stories (vs Manual Composer for standalone clips), Voice-Locked Ingredients + Hands-Only Silent Frames Mechanism Insert, 180-Degree Axis, Compound Camera Moves & 2-Hand Anatomy Lock.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -389,13 +389,14 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                     "default": "drama_anamorphic_warm",
                 },
                 "dialect": {"type": "string", "default": "Gulf Arabic"},
+                "is_cohesive_story": {"type": "boolean", "default": True},
             },
             "required": ["project_title"],
         },
     },
     {
         "name": "cineflow_prompt_check",
-        "description": "Audit and surgically rewrite a Google Flow / Omni 1.2 Flash prompt against 7 empirical credit-wasting traps (vague scale superlatives, literal tripod draw, unstopped/conflicting camera moves, doors popping open, multi-quote wall text & tail speech repeat, hero ref bleed, scam phone filter).",
+        "description": "Audit and surgically rewrite a Google Flow / Omni 1.2 Flash prompt against 8 empirical credit-wasting traps (vague scale superlatives, literal tripod draw, unstopped/conflicting camera moves, doors popping open, multi-quote wall text & tail speech repeat, hero ref bleed, scam phone filter, and negative-emitter 'zero fire/flame' positive-token re-ignition).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -540,6 +541,7 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             aspect_ratio=str(a.get("aspect_ratio", "9:16")),
             camera_profile=str(a.get("camera_profile", "drama_anamorphic_warm")),
             dialect=str(a.get("dialect", "Gulf Arabic")),
+            is_cohesive_story=bool(a.get("is_cohesive_story", True)),
         ),
         "cineflow_prompt_check": lambda a: lint_flow_credit_waste_7_causes(
             str(a.get("prompt", "")),
