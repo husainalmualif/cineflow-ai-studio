@@ -11,7 +11,7 @@ import math
 import os
 import re
 import sys
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from studio_config import (  # noqa: E402
@@ -541,27 +541,53 @@ def _soften_non_construct_gulf_taa_marbuta(text: str) -> str:
     return " ".join(out_tokens)
 
 
+_GULF_IMPERATIVE_STEM_VOWEL_LOCKS: Tuple[Tuple[str, str], ...] = (
+    ("وگّف", "وَگِّف"),
+    ("وگف", "وَگِّف"),
+    ("وقّف", "وَقِّف"),
+    ("رتّب", "رَتِّب"),
+    ("كمّل", "كَمِّل"),
+    ("سكّر", "سَكِّر"),
+    ("ثبّت", "ثَبِّت"),
+    ("طفّ", "طَفِّ"),
+    ("غطّ", "غَطِّ"),
+)
+
+
+def _preserve_stem_vowels_for_omni_flash(raw_text: str) -> str:
+    """Preserve internal stem vowels + Shadda while stripping only tanween, tatweel, and word-final I'rab case vowels."""
+    preserved = re.sub(r"[\u0640\u064B-\u064D\u0670]", "", raw_text)
+    # Strip word-final short case vowels on Taa-Marbuta / Ha before whitespace or punctuation
+    preserved = re.sub(r"(?<=[ةه])[\u064E-\u0650](?=\s|$|[،.؟!\":»”])", "", preserved)
+    preserved = re.sub(r"\s+", " ", preserved).strip()
+    preserved = _soften_non_construct_gulf_taa_marbuta(preserved)
+    for bare_tok, vocal_tok in _GULF_IMPERATIVE_STEM_VOWEL_LOCKS:
+        preserved = re.sub(rf"(?<!\w)([وف]?){re.escape(bare_tok)}(?!\w)", rf"\1{vocal_tok}", preserved)
+    return preserved
+
+
 def format_omni_flash_dialect_dialogue(
     dialogue_ar: str,
     dialect: str = "Gulf Arabic",
     voice_gender: str = "male",
 ) -> Dict[str, Any]:
     """
-    Implements the Google Flow `Gemini Omni 1.2 Flash` Native Dialect & Multi-Speaker Phonology Law (`v9.5.0`):
-    1. Strips MSA tanween (`\\u064b-\\u064d`), short case vowels (`\\u064e-\\u0650`), sukun (`\\u0652`), dagger alif (`\\u0670`),
-       and stray inline tatweel (`\\u0640`), while **PRESERVING `Shadda` (`\\u0651`)** so Form-II imperatives/causatives
-       (`رتّب`, `كمّل`, `بتجهّزه`, `سكّر`, `وگّف`) never collapse into Form-I past stems.
+    Implements the Google Flow `Gemini Omni 1.2 Flash` Native Dialect & Multi-Speaker Phonology Law (`v9.9.0`):
+    1. Preserves `Shadda` (`\\u0651`) in `clean_dialect_ar` AND preserves internal stem vowels (`Fatha/Damma/Kasra/Sukun`)
+       plus explicit Form-II/doubled imperative stem vocalization (`رَتِّب`, `وَقِّف / وَگِّف`, `طَفِّ`, `غَطِّ`) in
+       `vocalized_stem_dialect_ar` so G2P NEVER collapses imperatives into passive Damma (`وُقِف / طُفّ / رُتَب`) or Fusha `أَوْقِف`.
     2. Converts non-construct `ة` (`Taa-Marbuta`) into spoken `ه` (`الغرفة -> الغرفه`, `جديدة؟ -> جديده؟`) while
        preserving construct-state `Idafa` (`إدارة المشروع`), eliminating Fusha `-ti/-tu` case-linking errors.
-    3. Emits targeted phonetic & monophthongization anchors (`[rat-tib]`, `[bit-jah-hi-zah]` without `al-`,
-       `[il-beːt]`, `[aleːh]`, `[aleːna]`, `[loː]`) alongside `يتحدث باللهجة الخليجية: "<النص>"`.
+    3. Emits targeted phonetic & monophthongization anchors alongside `يتحدث باللهجة الخليجية: "<النص>"`.
     """
     raw = str(dialogue_ar or "").strip()
     has_tanween = bool(re.search(r"[\u064B-\u064D]", raw))
-    # Preserve Shadda (\u0651)! Strip only tanween, fatha/damma/kasra, sukun, dagger alif, and inline tatweel (\u0640)
+    # clean_dialect_ar: display-clean text with Shadda preserved and non-construct ة softened to ه
     clean_dialect_ar = re.sub(r"[\u0640\u064B-\u0650\u0652\u0670]", "", raw)
     clean_dialect_ar = re.sub(r"\s+", " ", clean_dialect_ar).strip()
     clean_dialect_ar = _soften_non_construct_gulf_taa_marbuta(clean_dialect_ar)
+    # vocalized_stem_dialect_ar: keeps internal stem vowels + explicit imperative Fatha+Shadda-Kasra locks for G2P
+    vocalized_stem_ar = _preserve_stem_vowels_for_omni_flash(raw)
 
     d_low = str(dialect or "").lower()
     dialect_label_ar = "باللهجة الخليجية"
@@ -582,9 +608,13 @@ def format_omni_flash_dialect_dialogue(
     if "باجر" in bare_lookup or "باگر" in bare_lookup:
         phonetic_notes.append('pronouncing "باجر" as "Baa-gir" with a hard G as in Good and soft r at the end')
     if "رتب" in bare_lookup:
-        phonetic_notes.append('pronouncing imperative "رتّب" as "rat-tib" with doubled T, never "ru-tab"')
-    if "وگف" in bare_lookup:
-        phonetic_notes.append('pronouncing imperative "وگّف" as "wag-gif" with doubled hard G [g], never "wu-gaf"')
+        phonetic_notes.append('pronouncing imperative "رَتِّب" as "rat-tib" with open Fatha [ra-] and doubled T, never passive "ru-tab"')
+    if "وگف" in bare_lookup or "وقف" in bare_lookup:
+        phonetic_notes.append(
+            'pronouncing imperative "وَگِّف" as "wag-gif" with open Fatha [wa-] and doubled voiced G [gg], never passive "wu-gif" and never Fusha "aw-qif"'
+        )
+    if re.search(r"(?<!\w)طف(?!\w)", bare_lookup):
+        phonetic_notes.append('pronouncing imperative "طَفِّ" as "taff" with open Fatha [ta-], never passive Damma "tuff"')
     if "بتجهزه" in bare_lookup:
         phonetic_notes.append('pronouncing "بتجهّزه" cleanly as "bit-jah-hi-zah" WITHOUT adding "al-" (never "bil-tajheez")')
     if "بتطفيه" in bare_lookup:
@@ -613,13 +643,14 @@ def format_omni_flash_dialect_dialogue(
         phonetic_notes.append(f'smoothing Gulf monophthongs: {", ".join(mono_pairs)}')
 
     bracket_str = ", ".join(phonetic_notes)
-    direct_ar_clause = f'يتحدث {dialect_label_ar}: "{clean_dialect_ar}"'
+    direct_ar_clause = f'يتحدث {dialect_label_ar}: "{vocalized_stem_ar}"'
     prompt_segment = (
         f"speaking in a warm, deep, natural conversational {dialect} {voice_gender} voice "
         f"({bracket_str})، {direct_ar_clause}"
     )
     return {
         "clean_dialect_ar": clean_dialect_ar,
+        "vocalized_stem_dialect_ar": vocalized_stem_ar,
         "dialect_label_ar": dialect_label_ar,
         "flow_direct_dialect_clause": direct_ar_clause,
         "had_msa_tanween_stripped": has_tanween,

@@ -1397,13 +1397,23 @@ def audit_forensic_dialect_and_visual_verdict(
             exp_has_al = any(tok in exp_norm for tok in ("bil-", "bal-")) or target.startswith("ال")
             unexpected_al = has_extra_al and not exp_has_al
             syllable_jump = abs(len(heard_norm.split("-")) - len(exp_norm.split("-"))) >= 1 and len(heard_norm) >= len(exp_norm) + 2
-            has_gemination = any(dbl in exp_norm for dbl in ("gg", "ff", "tt", "bb", "yy", "ww", "ss", "mm", "nn"))
-            shadda_shortened = ("-" in exp_norm and len(exp_norm) > len(heard_norm)) or ("ّ" in target) or has_gemination
+            gem_clusters = ("gg", "ff", "tt", "bb", "yy", "ww", "ss", "mm", "nn")
+            exp_compact = exp_norm.replace("-", "")
+            heard_compact = heard_norm.replace("-", "")
+            has_gemination = any(dbl in exp_compact for dbl in gem_clusters)
+            lost_gemination = any(dbl in exp_compact and dbl not in heard_compact for dbl in gem_clusters)
+            shadda_shortened = lost_gemination or ("-" in exp_norm and len(exp_norm) > len(heard_norm)) or ("ّ" in target and not has_gemination)
+            exp_init_a = bool(re.match(r"^[wtrkgsfghmnbd]+a", exp_norm))
+            has_prosthetic_aw = heard_norm.startswith(("aw-", "awq", "awg"))
+            heard_passive_u = bool(re.match(r"^[wtrkgsfghmnbd]+u", heard_norm))
+            stem_vowel_passive_shift = has_prosthetic_aw or (exp_init_a and heard_passive_u and not lost_gemination)
 
             if has_fusha_case and not exp_fusha_case:
                 defect_code = "PHONETIC_FUSHA_TAA_MARBUTA_CASE_ENDING"
             elif unexpected_al or syllable_jump:
                 defect_code = "PHONETIC_HALLUCINATED_ARTICLE_OR_SYLLABLE"
+            elif stem_vowel_passive_shift:
+                defect_code = "PHONETIC_INITIAL_STEM_VOWEL_PASSIVE_OR_HAMZA_SHIFT"
             elif shadda_shortened:
                 defect_code = "PHONETIC_LOST_SHADDA_OR_VOWEL_STEM"
             else:
@@ -1462,6 +1472,18 @@ def audit_forensic_dialect_and_visual_verdict(
             {
                 "code": "VISUAL_IN_FRAME_GIBBERISH_TEXT",
                 "message": "Hallucinated pseudo-text/badge lettering detected in background; clean plate in Nano Banana 3 or Inpaint before animating.",
+            }
+        )
+
+    if vis.get("slow_065x_phoneme_microscope_verified") is False:
+        catastrophic_performance_failure = True
+        defects.append(
+            {
+                "code": "QA_SLOW_065X_PHONEME_MICROSCOPE_SKIPPED",
+                "message": (
+                    "Dialect speech was audited only at 1.0x sentence speed without 0.65x isolated word-slice inspection "
+                    "(which masks passive Damma shifts like wu-gif/tuff vs wag-gif/taff). Slice and audit at atempo=0.65."
+                ),
             }
         )
 
@@ -2025,9 +2047,9 @@ def compile_flow_director_blueprint(
 
     total_s = sum(s["duration_s"] for s in compiled_shots)
     return {
-        "engine_version": "9.8.0",
+        "engine_version": "9.9.0",
         "workflow_mode": (
-            "Flow_Agent_Storyboard_And_Omni_Extend_Pipeline"
+            "Flow_Agent_Memory_Surgical_Repair_And_Continuous_Extend_Pipeline"
             if is_cohesive_story
             else "Manual_Composer_Standalone_Montage_Pipeline"
         ),
@@ -2038,26 +2060,40 @@ def compile_flow_director_blueprint(
             "is_cohesive_story": bool(is_cohesive_story),
             "turn_on_flow_agent": bool(is_cohesive_story),
             "composer_toggle_ui": (
-                "FLIP `Turn on Flow Agent` ON (sparkle toggle next to `Video · 360p · Ns · 9:16 · x1`, Expand panel, "
-                "and set `Agent settings -> Confirm before generating: Always`)"
+                "KEEP `Flow Agent` ON throughout the entire session (`Use side panel` -> `Agent settings -> Confirm before generating: Always`)"
                 if is_cohesive_story
-                else "Keep `Turn on Flow Agent` OFF (use direct Manual Composer for single clips or unrelated montage B-roll)"
+                else "Keep `Flow Agent` OFF (use direct Manual Composer for single clips or unrelated montage B-roll)"
+            ),
+            "agent_memory_pinning": (
+                "Flow has no separate `Locations` tab: store subject-free `@Location` plates in `Images` and pin them permanently "
+                "inside `Flow Agent -> Agent settings -> Memory -> + Add new` (`Use memory: ON` + `+ Add reference`) alongside "
+                "character scale ratios and stem-vowel dialect rules (`support.google.com/flow/answer/17093911`)."
             ),
             "location_anchor_requirement": (
-                "Generate/lock a clean empty `@Location` establishing plate (Nano Banana 3, 0 credits, zero characters in frame) "
+                "Generate/lock a clean empty `@Location` establishing plate in `Images` (Nano Banana 3, 0 credits, zero characters in frame) "
                 "alongside clean single-portrait `@Characters` with bound Voice Profiles."
             ),
             "storyboard_reference_requirement": (
-                "Build unified full-story visual reference in one pass via `Tools -> Storyboard Studio -> Script -> "
-                "Autofill Characters/Locations/Props -> Autofill Scenes -> Save Story` before invoking Flow Agent."
+                "Generate a unified 1-click full-story visual `Storyboard` inside Flow Agent (`Develop a storyboard` / Nano Banana 3, 0 credits) "
+                "so Flow Agent holds the complete visual arc before spending 1 video credit."
                 if is_cohesive_story
                 else "Optional for standalone single shots."
             ),
             "omni_extend_continuity_rule": (
-                "Chain connected narrative beats with `Omni Extend` (3-10s per extension, up to 3 Nano Banana 3 reference images) "
-                "so motion, spatial geography, and transitions remain seamless instead of manually stitching isolated clips."
+                "Build ONE unbroken multi-hop `Omni Extend` chain (`Base Clip 1 -> Surgical Repair if needed -> Extend Hop 2 -> Extend Hop 3 -> Extend Hop 4`, "
+                "3-10s per hop at 1 cr/s 360p, up to 3 `@Location/@Character/@Voice` refs per hop, extendable past 15s -> 19s+ with `Redo Extend`) "
+                "eliminating hard-cut teleportation jumps."
                 if is_cohesive_story
                 else "Direct single-clip generation at 360p x1."
+            ),
+            "surgical_repair_before_extend_law": (
+                "Audit every `<= 15s` base/hop clip at `0.65x` audio speed first; fix any single mispronounced word/lip-sync window or residual "
+                "emitter/prop defect surgically via `/edit/<clip-id>` -> `Describe how to edit this video…` (up to 3 stateful V1/V2/V3 History turns) "
+                "or `Redo Extend` BEFORE chaining the next `Extend` hop."
+            ),
+            "co_pilot_security_handoff_rule": (
+                "If `reCAPTCHA` (`BOT_CHECK_DETECTED`) blocks automated submission, NEVER turn `Flow Agent` OFF or downgrade to primitive clip-by-clip "
+                "manual stitching; pre-load 100% of the Flow Agent / Extend / Surgical Edit setup on screen and request 1 human click from the user."
             ),
         },
         "voice_consistency_iron_law": (
@@ -2272,12 +2308,70 @@ def lint_flow_credit_waste_7_causes(
 
     return {
         "valid": len(issues) == 0,
-        "engine_version": "9.8.0",
+        "engine_version": "9.9.0",
         "defect_count": len(issues),
         "issues": issues,
         "original_prompt": raw,
         "surgically_rewritten_prompt": rewritten,
         "recommended_duration_s": rec_dur,
+    }
+
+
+def build_flow_surgical_edit_and_extend_plan(
+    clip_duration_s: float,
+    *,
+    defect_kind: str = "spoken_word_pronunciation",
+    window_start_s: float = 1.5,
+    window_end_s: float = 2.8,
+    target_fix_instruction: str = 'Update ONLY the mispronounced word to open-Fatha imperative "وَقِّف!" [wag-gif!] with matching lip-sync',
+    extend_hops_s: Optional[List[int]] = None,
+    resolution: str = "360p",
+) -> Dict[str, Any]:
+    """Compile a Google Flow `/edit/<clip-id>` Surgical Video-to-Video Repair + Multi-Hop Continuous `Omni Extend` Plan (`v9.9.0`)."""
+    valid_defects = {"spoken_word_pronunciation", "residual_emitter_or_prop", "character_scale_or_pose"}
+    if defect_kind not in valid_defects:
+        raise ValueError(f"Unknown defect_kind '{defect_kind}'. Choose from {sorted(valid_defects)}.")
+    dur = float(clip_duration_s)
+    if dur <= 0:
+        raise ValueError("clip_duration_s must be positive.")
+
+    can_surgical_edit_directly = dur <= 15.0
+    per_sec_360 = 1 if dur <= 10.0 else 2
+    edit_credits = (
+        int(round(min(dur, 10.0) * 1 + max(0.0, dur - 10.0) * (2 if resolution == "360p" else 6)))
+        if can_surgical_edit_directly
+        else 0
+    )
+    if resolution == "720p" and can_surgical_edit_directly:
+        edit_credits = int(round(min(dur, 10.0) * 3 + max(0.0, dur - 10.0) * 6))
+
+    hops = [max(3, min(10, int(h))) for h in (extend_hops_s or [])]
+    hop_rate = 1 if resolution == "360p" else 3
+    extend_credits = sum(h * hop_rate for h in hops)
+
+    surgical_prompt = (
+        f"Keep the exact same {dur:.1f}-second video camera framing, environment architecture, lighting, character proportions, "
+        f"and surrounding motion 100% intact across the entire clip. Between {window_start_s:.1f}s and {window_end_s:.1f}s ONLY: "
+        f"{target_fix_instruction.strip()}. Preserve identical vocal timbre, natural room acoustics, and seamless lip-sync."
+    )
+
+    return {
+        "engine_version": "9.9.0",
+        "can_surgical_edit_directly": can_surgical_edit_directly,
+        "recommended_repair_action": (
+            "Open `/edit/<clip-id>` -> paste `surgical_edit_prompt` into `Describe how to edit this video…` (attach `@Character` / `@Voice` via `+`), "
+            "verify V2 at `0.65x` audio speed in `History`, THEN run `Extend` hops."
+            if can_surgical_edit_directly
+            else "Clip exceeds 15.0s conversational edit cap: open `/edit/<clip-id>` and click `Redo Extend` on the defective trailing hop (or repair the <=15s base clip before extending)."
+        ),
+        "defect_kind": defect_kind,
+        "surgical_edit_prompt": surgical_prompt,
+        "estimated_surgical_edit_credits": edit_credits,
+        "per_sec_base_rate_note": f"{per_sec_360} cr/s tier check ({resolution})",
+        "extend_hops_s": hops,
+        "estimated_extend_chain_credits": extend_credits,
+        "total_estimated_credits": edit_credits + extend_credits,
+        "order_of_operations_law": "ALWAYS execute Surgical Conversational Repair (`<= 15s`, up to 3 turns) BEFORE chaining downstream `Omni Extend` hops.",
     }
 
 
