@@ -2,6 +2,16 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [9.9.0] — 2026-12-16
+### Added & Upgraded (`Flow Agent Memory + Continuous Multi-Hop Omni Extend + Surgical Video-to-Video Repair` Pipeline, Arabic Stem-Vowel Imperative G2P Fix & `0.65x` Phoneme Microscope Gate)
+- **Arabic Stem-Vowel Preservation & Imperative `Fatha + Shadda-Kasra` G2P Fix (`format_omni_flash_dialect_dialogue` in `scripts/arabic_helpers.py`)**:
+  - Fixed root-cause phonology defect where stripping short vowels (`\u064E-\u0650`) alongside `tanween` deleted stem-internal `Fatha` on Form-II / doubled Arabic imperatives (`رَتِّب`, `وَقِّف / وَگِّف`, `طَفِّ`, `غَطِّ`, `كَمِّل`, `سَكِّر`), causing G2P to default to passive `Damma` (`رُتَب`, `وُقِف / وُگِف`, `طُفّ`) or Fusha prosthetic `أَوْقِف`.
+  - Added `vocalized_stem_dialect_ar` preserving internal stem vowels + explicit imperative `Fatha + Shadda-Kasra` locks while stripping only `tanween`, `tatweel`, and word-final *I'rab* case vowels.
+- **Mandatory `0.65x` Phoneme Microscope & Passive Stem-Vowel Detector (`audit_forensic_dialect_and_visual_verdict`)**:
+  - Added `PHONETIC_INITIAL_STEM_VOWEL_PASSIVE_OR_HAMZA_SHIFT` and `QA_SLOW_065X_PHONEME_MICROSCOPE_SKIPPED` requiring `atempo=0.65` isolated word-slice verification before approving or extending dialogue clips.
+- **`Flow Agent Memory` + Continuous Multi-Hop `Omni Extend` + Surgical Video-to-Video Repair (`build_flow_surgical_edit_and_extend_plan`, `compile_flow_director_blueprint` & [`references/18-google-flow-cinematography-physics-and-storyboard-mastery.md`](references/18-google-flow-cinematography-physics-and-storyboard-mastery.md))**:
+  - Codifies live-verified `Flow Agent -> Use side panel -> Agent settings -> Memory -> + Add new (+ Add reference)` for pinning subject-free `@Location` plates (`Images` tab) + character scale invariants + dialect phonology rules, keeping `Flow Agent` ON throughout connected narrative stories, chaining unbroken multi-hop `Omni Extend` (`Base Clip 1 -> Extend Hop 2..4` past `15s -> 19s+` with `Redo Extend`), and executing Surgical Conversational Video Repair (`/edit/<clip-id>` -> `"Describe how to edit this video…"`, up to `3` stateful `V1/V2/V3` turns on `<= 15s` clips) **before** extending.
+
 ## [9.8.0] — 2026-12-15
 ### Added & Upgraded (`Flow Agent ON + @Location + Storyboard Studio + Omni Extend` Routing Law, Cause #8 Negative-Emitter Positive-Token Trap Linter, `>= 5.0s` 6-Word Arabic Tail-Cutoff Guard & Zero-Upload Project-Library Law)
 - **Google Flow `Flow Agent ON` vs. Manual Composer Routing Law (`compile_flow_director_blueprint` `is_cohesive_story`, `cineflow_director_blueprint` & [`references/18-google-flow-cinematography-physics-and-storyboard-mastery.md`](references/18-google-flow-cinematography-physics-and-storyboard-mastery.md))**:

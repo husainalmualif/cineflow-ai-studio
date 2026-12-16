@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cineflow-ai-studio"
-version = "9.8.0"
-description = "Master Autonomous Video Production Showrunner (v9.8.0): Google Flow Agent + @Location + Storyboard Studio + Omni Extend Routing Law, 8-Cause Credit-Waste & Negative-Emitter Prompt Linter, >=5s Arabic Tail-Safety Gate, FFmpeg Cut-Seam & AI Tail-Snap Auditor, Commercial TVC & MotionLock 3D White-Models, Full-Video Forensic Verdict Gate, Flow Music Maqam Producer, AI Studio Forensic QA Trinity, and 18-Tool CineFlow Craft MCP."
+version = "9.9.0"
+description = "Master Autonomous Video Production Showrunner (v9.9.0): Google Flow Agent Memory + Continuous Multi-Hop Omni Extend + Surgical Video Repair, Stem-Vowel Imperative G2P & 0.65x Phoneme Microscope, 8-Cause Prompt Linter, FFmpeg Cut-Seam Auditor, Commercial TVC & MotionLock 3D Hybrid Packs, Flow Music Maqam Producer, AI Studio Forensic QA Trinity, and 18-Tool CineFlow Craft MCP."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"
