@@ -71,6 +71,7 @@ from standalone_craft_engines import (  # noqa: E402
     audit_generative_shot_feasibility,
     audit_mobile_caption_styling,
     audit_video_cut_seams_and_tail_snaps,
+    build_flow_surgical_edit_and_extend_plan,
     build_multi_angle_and_storyboard_plan,
     build_speech_ducking_envelope,
     compile_flow_director_blueprint,
@@ -282,7 +283,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
     def test_v8_1_precision_qa_gates_bidi_decision_log_and_omni_1_2_blocks(self) -> None:
         """Verify v8.1.0 BiDi ranges, Omni 1.2 native partitioning, B Studio 21-25 gates, cover/<29MB, and DecisionLog."""
-        self.assertEqual(STUDIO_VERSION, "9.8.0")
+        self.assertEqual(STUDIO_VERSION, "9.9.0")
         self.assertEqual(len(HYPERFRAMES_9_OFFICIAL_SKILLS), 9)
         self.assertEqual(HYPERFRAMES_SKILLS_UPDATE_COMMAND, "npx hyperframes skills update")
         self.assertIn("elevenlabs_v4_dialogue", PROVIDER_REFRESH_2026_10_23)
@@ -803,8 +804,8 @@ class TestCineFlowV8Engines(unittest.TestCase):
     def test_v9_6_director_blueprint_voice_lock_and_full_video_forensic_gate(self) -> None:
         """Verify v9.6.0 Voice-Consistency Iron Law, Compound Cinematography Blueprint, and Full-Video Acting/Anatomy Gate."""
         # 1. Master Director Blueprint routes 100% of speaking shots via Ingredients + @Character and isolates Frames to silent Foley
-        bp = compile_flow_director_blueprint("Artisan Studio Sequence v9.8", characters=[])
-        self.assertEqual(bp["engine_version"], "9.8.0")
+        bp = compile_flow_director_blueprint("Artisan Studio Sequence v9.9", characters=[])
+        self.assertEqual(bp["engine_version"], "9.9.0")
         self.assertTrue(bp["flow_agent_and_extend_orchestration"]["turn_on_flow_agent"])
         self.assertEqual(len(bp["sequence_execution"]), 5)
         frames_shots = [s for s in bp["sequence_execution"] if "frames" in s["flow_execution_mode"].lower()]
@@ -865,7 +866,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
             "cineflow_director_blueprint",
             {"project_title": "Director Blueprint MCP Test", "camera_profile": "drama_anamorphic_warm"},
         )
-        self.assertEqual(mcp_bp["engine_version"], "9.8.0")
+        self.assertEqual(mcp_bp["engine_version"], "9.9.0")
 
     def test_v9_7_prompt_linter_seam_audit_motion_takes_and_hybrid_packs(self) -> None:
         """Verify v9.7.0 7-cause Flow prompt linter, cut-seam/tail-snap auditor, natural-pause take cutter, and TVC/MotionLock packs."""
@@ -939,7 +940,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
         # 1. Cohesive story -> Flow Agent ON + Storyboard + Omni Extend; Standalone/montage -> Flow Agent OFF
         story_bp = compile_flow_director_blueprint("Connected Artisan Narrative", characters=[], is_cohesive_story=True)
         self.assertTrue(story_bp["flow_agent_and_extend_orchestration"]["turn_on_flow_agent"])
-        self.assertEqual(story_bp["workflow_mode"], "Flow_Agent_Storyboard_And_Omni_Extend_Pipeline")
+        self.assertEqual(story_bp["workflow_mode"], "Flow_Agent_Memory_Surgical_Repair_And_Continuous_Extend_Pipeline")
 
         montage_bp = compile_flow_director_blueprint("Standalone Montage Clip", characters=[], is_cohesive_story=False)
         self.assertFalse(montage_bp["flow_agent_and_extend_orchestration"]["turn_on_flow_agent"])
@@ -974,6 +975,46 @@ class TestCineFlowV8Engines(unittest.TestCase):
             mode="ingredients",
         )
         self.assertTrue(safe_5s["valid"])
+
+    def test_v9_9_stem_vowel_lock_065x_microscope_surgical_edit_and_extend_chain(self) -> None:
+        """Verify v9.9.0 stem-vowel preservation ('وَگِّف' / 'طَفِّ'), 0.65x phoneme microscope gate, and Surgical Edit BEFORE Extend planner."""
+        # 1. Imperative stem vowels preserved/locked so G2P never reads passive 'wu-gif / tuff' or 'aw-qif'
+        g2p = format_omni_flash_dialect_dialogue("وگّف! طفّ المفتاح الحين ورتّب الطاولة.", dialect="Gulf Arabic")
+        self.assertIn("وَگِّف", g2p["vocalized_stem_dialect_ar"])
+        self.assertIn("طَفِّ", g2p["vocalized_stem_dialect_ar"])
+        self.assertIn("رَتِّب", g2p["vocalized_stem_dialect_ar"])
+        self.assertIn("الطاوله", g2p["vocalized_stem_dialect_ar"])
+        self.assertIn("never passive", g2p["omni_flash_prompt_segment"])
+
+        # 2. Forensic Verdict catches passive Damma / prosthetic Hamza shift & skipped 0.65x microscope
+        fv = audit_forensic_dialect_and_visual_verdict(
+            word_ledger=[
+                {"target_word": "وَگِّف", "expected_phonetics": "wag-gif", "heard_phonetics": "aw-qif"},
+                {"target_word": "طَفِّ", "expected_phonetics": "taff", "heard_phonetics": "tuff"},
+            ],
+            visual_checks={"slow_065x_phoneme_microscope_verified": False},
+        )
+        self.assertFalse(fv["valid"])
+        codes = {d["code"] for d in fv["defects"]}
+        self.assertIn("PHONETIC_INITIAL_STEM_VOWEL_PASSIVE_OR_HAMZA_SHIFT", codes)
+        self.assertIn("QA_SLOW_065X_PHONEME_MICROSCOPE_SKIPPED", codes)
+
+        # 3. Surgical Video-to-Video Repair BEFORE Multi-Hop Omni Extend planner
+        plan_ok = build_flow_surgical_edit_and_extend_plan(
+            9.0,
+            defect_kind="spoken_word_pronunciation",
+            window_start_s=1.8,
+            window_end_s=2.6,
+            extend_hops_s=[6, 4],
+            resolution="360p",
+        )
+        self.assertTrue(plan_ok["can_surgical_edit_directly"])
+        self.assertEqual(plan_ok["estimated_surgical_edit_credits"], 9)
+        self.assertEqual(plan_ok["estimated_extend_chain_credits"], 10)
+
+        plan_over_15 = build_flow_surgical_edit_and_extend_plan(18.0, extend_hops_s=[4])
+        self.assertFalse(plan_over_15["can_surgical_edit_directly"])
+        self.assertIn("Redo Extend", plan_over_15["recommended_repair_action"])
 
 
 if __name__ == "__main__":
