@@ -368,7 +368,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_director_blueprint",
-        "description": "Compile a Master Google Flow Directorial JSON Blueprint (v9.8.0): Flow Agent ON + @Location + Storyboard Studio + Omni Extend routing for cohesive stories (vs Manual Composer for standalone clips), Voice-Locked Ingredients + Hands-Only Silent Frames Mechanism Insert, 180-Degree Axis, Compound Camera Moves & 2-Hand Anatomy Lock.",
+        "description": "Compile a Master Google Flow Directorial JSON Blueprint (v9.9.0): Flow Agent ON + Agent Memory (@Location & Scale/Dialect Invariants) + Storyboard + Multi-Hop Continuous Omni Extend & Surgical Video-to-Video Repair (/edit/<clip-id> BEFORE Extend) for cohesive stories (vs Manual Composer for standalone clips), Voice-Locked Ingredients, 180-Degree Axis & 2-Hand Anatomy Lock.",
         "inputSchema": {
             "type": "object",
             "properties": {
