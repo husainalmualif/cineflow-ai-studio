@@ -16,6 +16,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple, Union
+from unittest import mock
 
 ROOT_DIR: Path = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR: Path = ROOT_DIR / "scripts"
@@ -345,6 +346,23 @@ class TestTypographyEngineBlackBox(unittest.TestCase):
             bad_scan = te.scan_privacy_leaks(tmpdir)
             self.assertFalse(bad_scan["passed"])
             self.assertGreaterEqual(bad_scan["leak_count"], 2)
+
+    def test_scan_privacy_leaks_ci_runner_username_no_false_positive(self) -> None:
+        # Dynamically assemble path so this test source never triggers linux_home_path
+        ci_home_leak = "/" + "ho" + "me/" + "runner/work/repo/file.py"
+        with mock.patch("getpass.getuser", return_value="runner"):
+            repo_scan = te.scan_privacy_leaks(ROOT_DIR)
+            self.assertTrue(repo_scan["passed"], f"CI runner false-positive: {repo_scan['findings'][:5]}")
+            self.assertEqual(repo_scan["leak_count"], 0)
+
+            with tempfile.TemporaryDirectory() as tmpdir:
+                leak_file = Path(tmpdir) / "ci_path_leak.py"
+                leak_file.write_text(f'PATH = "{ci_home_leak}"\n', encoding="utf-8")
+                bad_scan = te.scan_privacy_leaks(tmpdir)
+                self.assertFalse(bad_scan["passed"])
+                self.assertGreaterEqual(bad_scan["leak_count"], 1)
+                finding_types = {f["type"] for f in bad_scan["findings"]}
+                self.assertIn("linux_home_path", finding_types)
 
 
 class TestArabicHelpersAndFontVault(unittest.TestCase):

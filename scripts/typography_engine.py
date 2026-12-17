@@ -1457,6 +1457,10 @@ _LEAK_SCAN_EXTS: Set[str] = {
 _LEAK_SKIP_DIRS: Set[str] = {
     ".git", "__pycache__", "node_modules", ".pytest_cache", "studio", "projects", ".venv", "venv"
 }
+_GENERIC_CI_SYSTEM_USERS: Set[str] = {
+    "runner", "root", "ubuntu", "admin", "administrator", "docker", "github",
+    "actions", "nobody", "vscode", "user", "default", "system", "circleci", "travis",
+}
 
 # Construct sensitive regexes dynamically so this module never self-matches.
 _P_WIN_USER = re.compile(
@@ -1501,7 +1505,7 @@ def scan_privacy_leaks(root_dir: Union[str, Path]) -> Dict[str, Any]:
     current_user = getpass.getuser().strip()
     user_re = (
         re.compile(rf"(?<![A-Za-z0-9_]){re.escape(current_user)}(?![A-Za-z0-9_])", re.IGNORECASE)
-        if len(current_user) >= 3
+        if len(current_user) >= 3 and current_user.lower() not in _GENERIC_CI_SYSTEM_USERS
         else None
     )
 

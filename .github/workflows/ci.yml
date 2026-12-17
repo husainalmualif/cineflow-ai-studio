@@ -45,7 +45,7 @@ jobs:
       - name: Verify Skill References, Font Registry Privacy & Evals Synchronization Dynamically
         run: |
           python scripts/verify_skill_references.py
-          python scripts/lint_package.py privacy-scan > /tmp/test_privacy_scan.json
+          set -o pipefail; python scripts/lint_package.py privacy-scan | tee /tmp/test_privacy_scan.json
           test -s /tmp/test_privacy_scan.json
 
       - name: Lint All Scripts, Ecosystem Engines, MCP Servers & Unit Tests with Pylint (via pyproject.toml)

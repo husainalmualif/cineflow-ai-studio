@@ -47,6 +47,10 @@ _WIN_USER_PATH_RE = re.compile(r"[A-Za-z]:[/\\]+Users[/\\]+(?!(?:<|YOUR_|USERNAM
 _MAC_USER_PATH_RE = re.compile(r"/Users/(?!(?:<|your_|username\b))[A-Za-z0-9._-]+", re.IGNORECASE)
 _HOME_LINUX_PATH_RE = re.compile(r"/home/(?!(?:<|your_|username\b))[A-Za-z0-9._-]+", re.IGNORECASE)
 _SCAN_EXTS = {".py", ".md", ".json", ".txt", ".yaml", ".yml", ".ps1", ".css", ".html"}
+_GENERIC_CI_SYSTEM_USERS = {
+    "runner", "root", "ubuntu", "admin", "administrator", "docker", "github",
+    "actions", "nobody", "vscode", "user", "default", "system", "circleci", "travis",
+}
 
 _AR_CHAR_RE = re.compile(r"[\u0600-\u06FF]")
 _AR_CONNECT_CHAR_RE = re.compile(r"[\u0621-\u064A]")
@@ -109,7 +113,7 @@ def run_leak_scan(paths: Optional[Sequence[Union[str, Path]]] = None) -> Dict[st
     current_user = getpass.getuser().strip()
     user_re = (
         re.compile(rf"(?<![A-Za-z0-9_]){re.escape(current_user)}(?![A-Za-z0-9_])", re.IGNORECASE)
-        if len(current_user) >= 3
+        if len(current_user) >= 3 and current_user.lower() not in _GENERIC_CI_SYSTEM_USERS
         else None
     )
 
