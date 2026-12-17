@@ -25,6 +25,8 @@ import sfx_and_audio_master  # noqa: E402
 
 
 class TestDomainCatalogAndGates(unittest.TestCase):
+    """Tests for domain catalog specs, safe-zone geometry, Gate 1B, and Gate 2."""
+
     EXPECTED_DOMAINS = (
         "psychology",
         "technology",
@@ -38,6 +40,7 @@ class TestDomainCatalogAndGates(unittest.TestCase):
     )
 
     def test_nine_domains_and_font_budget(self) -> None:
+        """Verify all 9 domains satisfy font budget, palette, act count, and diacritic rules."""
         self.assertEqual(len(domain_catalog.DOMAINS), 9)
         for did in self.EXPECTED_DOMAINS:
             self.assertIn(did, domain_catalog.DOMAINS)
@@ -56,6 +59,7 @@ class TestDomainCatalogAndGates(unittest.TestCase):
                 )
 
     def test_safe_zone_geometry_constants(self) -> None:
+        """Verify 1080x1920 canvas, universal box, text box, and zone boundary constants."""
         sz = domain_catalog.SAFE_ZONE_SPEC
         self.assertEqual(sz["canvas_width"], 1080)
         self.assertEqual(sz["canvas_height"], 1920)
@@ -75,6 +79,7 @@ class TestDomainCatalogAndGates(unittest.TestCase):
         self.assertEqual(sz["zones"]["caption"]["y_max"], 1480)
 
     def test_gate1b_and_gate2_estimator(self) -> None:
+        """Verify Gate 1B feasibility limits and Gate 2 credit pricing calculations."""
         # 7 Arabic words in 4.0s violates both 5.0s floor for 6-9 words (and 1.75 wps)
         bad_floor = domain_catalog.check_shot_feasibility("كلمة أولى ثانية ثالثة رابعة خامسة سادسة", 4.0)
         self.assertFalse(bad_floor["passed"])
@@ -114,7 +119,10 @@ class TestDomainCatalogAndGates(unittest.TestCase):
 
 
 class TestSafeZoneAssAndFonts(unittest.TestCase):
+    """Tests for ASS/SRT safe-zone wrapping, Arabic font guards, and vault checks."""
+
     def test_rtl_wrapping_and_font_guards(self) -> None:
+        """Verify em-dash sanitization, Aref Ruqaa ZWJ guard, and Zunburk auto-swap."""
         # Em-dash sanitized
         self.assertEqual(safe_zone_ass.sanitize_em_dash("الفكرة—الأولى"), "الفكرة · الأولى")
 
@@ -136,6 +144,7 @@ class TestSafeZoneAssAndFonts(unittest.TestCase):
         self.assertIn(safe_zone_ass.PDF, res["ass_text"])
 
     def test_strict_104px_floor_and_clause_splitting(self) -> None:
+        """Verify sub-104px rejections, unbreakable token errors, and multi-burst splitting."""
         # Reject sub-104px burst size
         with self.assertRaises(ValueError):
             safe_zone_ass.build_ass_and_srt(
@@ -165,6 +174,7 @@ class TestSafeZoneAssAndFonts(unittest.TestCase):
             self.assertLessEqual(len(ev["lines"]), 2)
 
     def test_pixel_rendered_ass_safe_zone_bbox(self) -> None:
+        """Verify pixel-rendered ASS subtitle bounding boxes remain inside safe zone."""
         with tempfile.TemporaryDirectory() as tmp:
             ass_file = Path(tmp) / "test_safe.ass"
             safe_zone_ass.build_ass_and_srt(
@@ -187,6 +197,7 @@ class TestSafeZoneAssAndFonts(unittest.TestCase):
                 self.assertLessEqual(bb["y_max"], 1532)
 
     def test_font_vault_static_and_libass_resolution(self) -> None:
+        """Verify static font vault checks and libass font resolution pass without fallbacks."""
         report = audit_reel.check_font_vault()
         self.assertTrue(report["passed"], f"Font vault audit failed: {report}")
         self.assertEqual(report["fvar_failures"], [])
@@ -195,7 +206,10 @@ class TestSafeZoneAssAndFonts(unittest.TestCase):
 
 
 class TestAudioMotionAndForensics(unittest.TestCase):
+    """Tests for SFX synthesis, EBU R128 mastering, motion layers, 0.65x slicing, and CLI."""
+
     def test_all_12_sfx_and_ebur128_master_with_and_without_vo(self) -> None:
+        """Verify all 12 SFX cues synthesize cleanly and EBU R128 mastering hits targets."""
         self.assertEqual(len(sfx_and_audio_master.SUPPORTED_SFX), 12)
         for sfx_name in sfx_and_audio_master.SUPPORTED_SFX:
             l_buf, r_buf = sfx_and_audio_master.synthesize_sfx_samples(sfx_name)
@@ -230,6 +244,7 @@ class TestAudioMotionAndForensics(unittest.TestCase):
             self.assertLessEqual(rep_vo["master"]["post"]["true_peak_dbtp"], -1.5)
 
     def test_motion_layers_render_and_track_a_filtergraph(self) -> None:
+        """Verify Track A filtergraphs and procedural motion video rendering dimensions."""
         fg_hdr = motion_layers.build_track_a_clip_filtergraph(target_fps=30, is_hdr=True, placement="cover")
         self.assertIn("tonemap=hable", fg_hdr)
         self.assertIn("scale=1080:1920", fg_hdr)
@@ -253,6 +268,7 @@ class TestAudioMotionAndForensics(unittest.TestCase):
             self.assertEqual(res["total_frames"], 60)
 
     def test_065x_phoneme_slicer(self) -> None:
+        """Verify 0.65x phoneme forensic slicer splits turns and scales durations accurately."""
         sr = 48000
         # 2 active speech turns separated by 0.6s silence
         samples = [0.0] * (sr * 4)
@@ -279,10 +295,12 @@ class TestAudioMotionAndForensics(unittest.TestCase):
                     self.assertAlmostEqual(d2 / d1, 1.0 / 0.65, delta=0.08)
 
     def test_leak_scan_clean_on_skill_root(self) -> None:
+        """Verify privacy leak scan reports zero findings on the skill root directory."""
         res = audit_reel.run_leak_scan([SKILL_ROOT])
         self.assertTrue(res["passed"], f"Leak scan failed: {res['findings']}")
 
     def test_rtl_shaping_linter_and_fallback_spec(self) -> None:
+        """Verify RTL code linter rules, domain ASS checks, and empty-registry fallback."""
         bad_html = '<div style="letter-spacing: 2px;">عربي</div><script>el.innerText.split(\'\')</script>'
         bad_rep = audit_reel.lint_rtl_code(bad_html, filename="bad.html")
         self.assertFalse(bad_rep["passed"])
@@ -310,6 +328,7 @@ class TestAudioMotionAndForensics(unittest.TestCase):
         self.assertEqual(remapped["family"], "Marhey")
 
     def test_cli_plan_and_estimate_gate2(self) -> None:
+        """Verify `reel_engine.py` CLI `plan` and `estimate-gate2` JSON outputs."""
         engine = SCRIPTS_DIR / "reel_engine.py"
         p_res = subprocess.run(
             [sys.executable, str(engine), "plan", "--domain", "mystery_forensics", "--duration", "24"],

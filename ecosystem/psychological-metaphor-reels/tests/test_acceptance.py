@@ -5,7 +5,6 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -13,7 +12,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, Tuple
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = SKILL_ROOT / "scripts"
@@ -47,6 +46,7 @@ _USER_HOME_RE = re.compile(
 
 
 def _run_cli(script: Path, *args: str, timeout: int = 120) -> subprocess.CompletedProcess:
+    """Execute a CLI Python script with UTF-8 output capture."""
     return subprocess.run(
         [sys.executable, str(script), *args],
         capture_output=True,
@@ -58,6 +58,7 @@ def _run_cli(script: Path, *args: str, timeout: int = 120) -> subprocess.Complet
 
 
 def _ffprobe_json(media_path: Path) -> Dict[str, Any]:
+    """Run ffprobe on a media file and return parsed stream and format JSON."""
     proc = subprocess.run(
         ["ffprobe", "-v", "quiet", "-print_format", "json", "-show_streams", "-show_format", str(media_path)],
         capture_output=True,
@@ -73,6 +74,7 @@ class TestAcceptanceCLIPlan9Domains(unittest.TestCase):
     """Requirement 1: CLI `plan` across all 9 domains."""
 
     def test_cli_plan_all_nine_domains(self) -> None:
+        """Verify CLI `plan` across all 9 domains for palettes, fonts, BPM, SFX, and acts."""
         palettes_seen: Dict[Tuple[str, ...], str] = {}
         supported_sfx = {
             "whoosh_fast",
@@ -176,6 +178,7 @@ class TestAcceptanceSafeZoneAllDomains(unittest.TestCase):
     """Requirement 2: All-9-domain ASS generation & pixel-bbox safe-zone compliance."""
 
     def test_all_nine_domains_pixel_bbox_compliance(self) -> None:
+        """Verify ASS subtitle generation and pixel-bbox safe-zone audit across all 9 domains."""
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)
             for domain_id in EXPECTED_DOMAINS:
@@ -249,6 +252,7 @@ class TestAcceptanceGate2AndGate1B(unittest.TestCase):
     """Requirement 3: GATE 2 hard credit boundary & GATE 1B infeasible shot rejection."""
 
     def test_gate2_credit_boundary_and_gate1b_rejections(self) -> None:
+        """Verify Gate 2 credit boundary enforcement and Gate 1B infeasible shot rejections."""
         # 1. Domain estimate halts at GATE 2 with non-zero credits
         g2_res = _run_cli(REEL_ENGINE, "estimate-gate2", "--domain", "economics", "--resolution", "720p")
         self.assertEqual(g2_res.returncode, 0, g2_res.stderr)
@@ -325,6 +329,7 @@ class TestAcceptanceTrackALocalClip(unittest.TestCase):
     """Requirement 4: Track A local short clip normalization & CLI integration."""
 
     def test_track_a_synthetic_clip_normalization_and_build_demo(self) -> None:
+        """Verify Track A clip normalization and end-to-end `build-demo --clips` output."""
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)
             raw_clip = tmp / "synthetic_720x1280.mp4"
@@ -420,6 +425,7 @@ class TestAcceptancePrivacyAndFontVault(unittest.TestCase):
     """Requirement 5: Privacy leak scan, 29-OFL/43-font vault verification, and RTL audit."""
 
     def test_audit_reel_leak_scan_and_check_fonts_cli(self) -> None:
+        """Verify `audit_reel.py` CLI passes leak scan, font vault, and RTL shaping checks."""
         res = _run_cli(AUDIT_REEL, "--leak-scan", "--check-fonts", "--check-rtl")
         self.assertEqual(res.returncode, 0, f"audit_reel failed: {res.stdout} {res.stderr}")
         payload = json.loads(res.stdout)
@@ -436,6 +442,7 @@ class TestAcceptancePrivacyAndFontVault(unittest.TestCase):
         self.assertGreaterEqual(payload["font_vault"]["disk_font_count"], expected_min)
 
     def test_open_ofl_29_fallback_remapping_without_commercial_fonts(self) -> None:
+        """Verify OFL fallback font remapping and ASS safe-zone compliance without commercial fonts."""
         src_vault = domain_catalog.resolve_fonts_dir()
         if not src_vault.is_dir():
             self.skipTest("Arabic studio fonts directory not present")
@@ -489,6 +496,7 @@ class TestAcceptancePrivacyAndFontVault(unittest.TestCase):
             self.assertGreaterEqual(cli_payload["font_vault"]["disk_font_count"], 29)
 
     def test_acceptance_suite_has_zero_hardcoded_user_paths(self) -> None:
+        """Verify this acceptance test file contains no hardcoded user home paths or leaks."""
         self_path = Path(__file__).resolve()
         self_text = self_path.read_text(encoding="utf-8")
         self.assertIsNone(_USER_HOME_RE.search(self_text))

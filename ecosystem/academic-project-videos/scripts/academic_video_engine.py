@@ -858,10 +858,10 @@ def build_academic_ass_and_srt(
             ass_events.append(
                 f"Dialogue: 1,{t_start},{t_end},StageAccent,,0,0,0,,{{\\pos(1505,206)}}{format_rtl_ass_text(chart_specs['pipeline_title'], lang=lang, max_words_per_line=6, max_chars_per_line=32, max_lines=1)}"
             )
-            for b_idx, bar in enumerate(chart_specs["bars"]):
+            for b_idx, bar_item in enumerate(chart_specs["bars"]):
                 bx = 240 + b_idx * 240
                 ass_events.append(
-                    f"Dialogue: 1,{t_start},{t_end},StageLabel,,0,0,0,,{{\\pos({bx},768)}}{format_rtl_ass_text(bar['label'], lang=lang, max_words_per_line=2, max_chars_per_line=16, max_lines=1)}"
+                    f"Dialogue: 1,{t_start},{t_end},StageLabel,,0,0,0,,{{\\pos({bx},768)}}{format_rtl_ass_text(bar_item['label'], lang=lang, max_words_per_line=2, max_chars_per_line=16, max_lines=1)}"
                 )
             node_ys = (325, 495, 650)
             for n_lbl, ny in zip(chart_specs["pipeline_nodes"], node_ys):
@@ -880,10 +880,10 @@ def build_academic_ass_and_srt(
             ass_events.append(
                 f"Dialogue: 1,{t_start},{t_end},StageAccent,,0,0,0,,{{\\pos(510,604)}}{format_rtl_ass_text(chart_specs['chart_title'], lang=lang, max_words_per_line=5, max_chars_per_line=26, max_lines=1)}"
             )
-            for b_idx, bar in enumerate(chart_specs["bars"][:3]):
+            for b_idx, bar_item in enumerate(chart_specs["bars"][:3]):
                 bx = 240 + b_idx * 270
                 ass_events.append(
-                    f"Dialogue: 1,{t_start},{t_end},StageLabel,,0,0,0,,{{\\pos({bx},978)}}{format_rtl_ass_text(bar['label'], lang=lang, max_words_per_line=2, max_chars_per_line=14, max_lines=1)}"
+                    f"Dialogue: 1,{t_start},{t_end},StageLabel,,0,0,0,,{{\\pos({bx},978)}}{format_rtl_ass_text(bar_item['label'], lang=lang, max_words_per_line=2, max_chars_per_line=14, max_lines=1)}"
                 )
             ass_events.append(
                 f"Dialogue: 1,{t_start},{t_end},FormulaAccent,,0,0,0,,{{\\pos(510,1065)}}{LRI}{chart_specs['equation_ltr']}{PDI}"
@@ -1141,9 +1141,9 @@ def _render_frame(
         bar_w = 130
         base_y = 720
         max_h = 370
-        for b_idx, bar in enumerate(bars[:4]):
+        for b_idx, bar_item in enumerate(bars[:4]):
             bx = 175 + b_idx * 240
-            val = int(bar["value"])
+            val = int(bar_item["value"])
             stagger_u = _ease_out_expo(max(0.0, min(1.0, (t_s - b_idx * 0.25) / 1.4)))
             cur_val = int(round(val * stagger_u))
             bh = max(8, int(max_h * (val / 100.0) * stagger_u))
@@ -1174,9 +1174,9 @@ def _render_frame(
         bar_w = 136
         base_y = 935
         max_h = 225
-        for b_idx, bar in enumerate(bars[:3]):
+        for b_idx, bar_item in enumerate(bars[:3]):
             bx = 172 + b_idx * 270
-            val = int(bar["value"])
+            val = int(bar_item["value"])
             stagger_u = _ease_out_expo(max(0.0, min(1.0, (t_s - b_idx * 0.25) / 1.4)))
             cur_val = int(round(val * stagger_u))
             bh = max(8, int(max_h * (val / 100.0) * stagger_u))
@@ -1242,7 +1242,8 @@ def _synthesize_academic_audio(plan: Dict[str, Any], out_wav: Path) -> None:
         li = max(-32767, min(32767, int(round(l_s * 32767.0))))
         ri = max(-32767, min(32767, int(round(r_s * 32767.0))))
         pcm.extend(struct.pack("<hh", li, ri))
-    with wave.open(str(out_wav), "wb") as wf:
+    wf: Any = wave.open(str(out_wav), "wb")
+    with wf:
         wf.setnchannels(2)
         wf.setsampwidth(2)
         wf.setframerate(SAMPLE_RATE)
@@ -1463,8 +1464,9 @@ def render_academic_demo(
             "bt709",
             str(video_only),
         ]
-        with ffmpeg_stderr_log.open("wb") as err_fh:
-            proc = subprocess.Popen(cmd_v, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=err_fh)
+        with ffmpeg_stderr_log.open("wb") as err_fh, subprocess.Popen(
+            cmd_v, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=err_fh
+        ) as proc:
             assert proc.stdin is not None
             for f_idx in range(total_frames):
                 proc.stdin.write(_render_frame(plate_base, plan, f_idx, total_frames))

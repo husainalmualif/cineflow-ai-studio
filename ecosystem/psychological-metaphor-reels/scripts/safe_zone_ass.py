@@ -124,6 +124,35 @@ def _strip_marks(text: str) -> str:
     return _HARAKAT_STRIP_RE.sub("", str(text or ""))
 
 
+def _cmap_has_ascii_alpha(data: bytes, c_off: int) -> bool:
+    """Check SFNT `cmap` format-4/12 subtables for ASCII 'A'..'W' coverage."""
+    num_sub = struct.unpack(">H", data[c_off + 2 : c_off + 4])[0]
+    for i in range(num_sub):
+        _, _, sub_off = struct.unpack(">HHI", data[c_off + 4 + i * 8 : c_off + 12 + i * 8])
+        s_pos = c_off + sub_off
+        if s_pos + 14 > len(data):
+            continue
+        fmt = struct.unpack(">H", data[s_pos : s_pos + 2])[0]
+        if fmt == 4:
+            seg_x2 = struct.unpack(">H", data[s_pos + 6 : s_pos + 8])[0]
+            seg_cnt = seg_x2 // 2
+            end_codes = struct.unpack(f">{seg_cnt}H", data[s_pos + 14 : s_pos + 14 + seg_x2])
+            start_off = s_pos + 16 + seg_x2
+            start_codes = struct.unpack(f">{seg_cnt}H", data[start_off : start_off + seg_x2])
+            if any(sc <= 87 <= ec for sc, ec in zip(start_codes, end_codes)):
+                return True
+        elif fmt == 12 and s_pos + 16 <= len(data):
+            n_grp = struct.unpack(">I", data[s_pos + 12 : s_pos + 16])[0]
+            for g in range(min(n_grp, 256)):
+                g_pos = s_pos + 16 + g * 12
+                if g_pos + 12 > len(data):
+                    break
+                sc, ec, _ = struct.unpack(">III", data[g_pos : g_pos + 12])
+                if sc <= 87 <= ec:
+                    return True
+    return False
+
+
 def _read_font_vmetrics_and_ascii(font_path: Path) -> Dict[str, Any]:
     """Read SFNT vertical metrics (`head`, `hhea`, `OS/2`) and ASCII `cmap` coverage."""
     key = str(font_path)
@@ -156,41 +185,9 @@ def _read_font_vmetrics_and_ascii(font_path: Path) -> Dict[str, Any]:
             top_overhang = max(0, max(ymax, win_asc) - h_asc) / upm
             info["y_bias_ratio"] = top_overhang * 0.25
             info["bbox_inflation"] = (ymax - ymin) / h_span
-        # Quick cmap format-4/12 check for ASCII 'A' (65) and 'W' (87)
         if "cmap" in tabs:
-            c_off, _ = tabs["cmap"]
-            num_sub = struct.unpack(">H", data[c_off + 2 : c_off + 4])[0]
-            has_a = False
-            for i in range(num_sub):
-                _, _, sub_off = struct.unpack(">HHI", data[c_off + 4 + i * 8 : c_off + 12 + i * 8])
-                s_pos = c_off + sub_off
-                if s_pos + 14 > len(data):
-                    continue
-                fmt = struct.unpack(">H", data[s_pos : s_pos + 2])[0]
-                if fmt == 4:
-                    seg_x2 = struct.unpack(">H", data[s_pos + 6 : s_pos + 8])[0]
-                    seg_cnt = seg_x2 // 2
-                    end_codes = struct.unpack(f">{seg_cnt}H", data[s_pos + 14 : s_pos + 14 + seg_x2])
-                    start_off = s_pos + 16 + seg_x2
-                    start_codes = struct.unpack(f">{seg_cnt}H", data[start_off : start_off + seg_x2])
-                    for sc, ec in zip(start_codes, end_codes):
-                        if sc <= 87 <= ec:
-                            has_a = True
-                            break
-                elif fmt == 12 and s_pos + 16 <= len(data):
-                    n_grp = struct.unpack(">I", data[s_pos + 12 : s_pos + 16])[0]
-                    for g in range(min(n_grp, 256)):
-                        g_pos = s_pos + 16 + g * 12
-                        if g_pos + 12 > len(data):
-                            break
-                        sc, ec, _ = struct.unpack(">III", data[g_pos : g_pos + 12])
-                        if sc <= 87 <= ec:
-                            has_a = True
-                            break
-                if has_a:
-                    break
-            info["has_ascii_alpha"] = has_a
-    except Exception:
+            info["has_ascii_alpha"] = _cmap_has_ascii_alpha(data, tabs["cmap"][0])
+    except (OSError, struct.error, UnicodeDecodeError):
         pass
     _FONT_VMETRICS_CACHE[key] = info
     return info
@@ -586,19 +583,15 @@ def _scan_gray_bbox(frame_bytes: bytes, width: int = 1080, height: int = 1920, t
         # Fast C-level check if row has any lit pixel before scanning columns
         if max(row) <= threshold:
             continue
-        if y < y_min:
-            y_min = y
-        if y > y_max:
-            y_max = y
+        y_min = min(y_min, y)
+        y_max = max(y_max, y)
         for x in range(width):
             if row[x] > threshold:
-                if x < x_min:
-                    x_min = x
+                x_min = min(x_min, x)
                 break
         for x in range(width - 1, -1, -1):
             if row[x] > threshold:
-                if x > x_max:
-                    x_max = x
+                x_max = max(x_max, x)
                 break
     if y_max < 0:
         return None
@@ -680,11 +673,9 @@ def audit_ass_safe_zone(
 
     # Also detect simultaneously active events with different zones in the real timeline
     overlap_pairs: List[str] = []
-    for i in range(len(parsed_events)):
-        _, s1, e1, st1, _ = parsed_events[i]
+    for i, (_, s1, e1, st1, _) in enumerate(parsed_events):
         z1 = _classify_style_zone(st1)
-        for j in range(i + 1, len(parsed_events)):
-            _, s2, e2, st2, _ = parsed_events[j]
+        for _, s2, e2, st2, _ in parsed_events[i + 1 :]:
             if s2 >= e1:
                 break
             z2 = _classify_style_zone(st2)

@@ -4,7 +4,6 @@
 
 from __future__ import annotations
 
-import os
 import sys
 import tempfile
 import unittest
@@ -20,6 +19,8 @@ import safe_zone_ass  # noqa: E402
 
 
 class TestSafeZoneRegressions(unittest.TestCase):
+    """Regression suite for Stage-3 ASS safe-zone calibration and token bounds."""
+
     def test_hook_2line_156px_vertical_headroom_stays_inside_252_560(self) -> None:
         """
         SPEC allows 132-156px hook titles inside Y:[252, 560] and requires font-aware
@@ -111,6 +112,7 @@ class TestSafeZoneRegressions(unittest.TestCase):
             self.assertTrue(audit["passed"], f"Wide Latin token escaped safe box: {audit['violations']}")
 
     def test_regressions_file_has_zero_privacy_leaks(self) -> None:
+        """Verify this regression test file contains zero privacy leak tokens."""
         res = audit_reel.run_leak_scan([Path(__file__).resolve()])
         self.assertTrue(res["passed"], f"Leak scan failed: {res['findings']}")
 

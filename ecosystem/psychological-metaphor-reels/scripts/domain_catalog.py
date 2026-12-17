@@ -205,7 +205,7 @@ def parse_sfnt_metadata(font_path: Path) -> Dict[str, Any]:
                     raw = data[s_start : s_start + length]
                     try:
                         val = raw.decode("utf-16-be") if pid in (0, 3) else raw.decode("latin1", errors="replace")
-                    except Exception:
+                    except UnicodeDecodeError:
                         val = raw.decode("latin1", errors="replace")
                     if pid == 3 or nid not in names:
                         names[nid] = val.strip("\x00")
@@ -376,7 +376,7 @@ def validate_domain_font_budget(domain_cfg: Dict[str, Any]) -> Tuple[bool, List[
         errors.append(f"HUD font size {hud_sz}px < {floors['hud_label_min_px']}px")
 
     bpm = int(domain_cfg.get("music", {}).get("bpm", 0))
-    if not (98 <= bpm <= 138):
+    if not 98 <= bpm <= 138:
         errors.append(f"Domain {domain_cfg.get('id')} BPM {bpm} outside energetic 98..138 range")
 
     return len(errors) == 0, errors
@@ -464,17 +464,17 @@ def _omni_shot_credits(duration_s: float, resolution: str = "360p", upscale_720p
         raise ValueError(f"Unsupported Omni resolution {resolution!r}; expected '360p' or '720p'.")
 
     if res == "360p":
-        credits = dur if dur <= 10 else 10 + 2 * (dur - 10)
+        credit_quote = dur if dur <= 10 else 10 + 2 * (dur - 10)
     else:
-        credits = dur * 3 if dur <= 10 else 30 + 6 * (dur - 10)
+        credit_quote = dur * 3 if dur <= 10 else 30 + 6 * (dur - 10)
 
     upscale_credits = 0 if (upscale_720p and dur <= 10) else (2 if upscale_720p else 0)
     return {
         "duration_s": dur,
         "resolution": res,
-        "base_credits": credits,
+        "base_credits": credit_quote,
         "upscale_credits": upscale_credits,
-        "total_credits": credits + upscale_credits,
+        "total_credits": credit_quote + upscale_credits,
         "zero_credit_upscale_eligible": dur <= 10,
     }
 

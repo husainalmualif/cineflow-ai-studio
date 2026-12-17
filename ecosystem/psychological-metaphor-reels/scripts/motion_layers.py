@@ -18,7 +18,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from domain_catalog import SAFE_ZONE_SPEC, get_domain  # noqa: E402
@@ -44,6 +44,7 @@ _SEG_MAP: Dict[str, Tuple[int, ...]] = {
 
 
 def hex_to_rgb(hex_color: str) -> Tuple[int, int, int]:
+    """Convert `#RRGGBB` hex color into an `(R, G, B)` byte tuple."""
     c = str(hex_color).strip().lstrip("#")
     if len(c) != 6:
         raise ValueError(f"Expected #RRGGBB, got {hex_color!r}")
@@ -76,6 +77,7 @@ def fill_rect(buf: bytearray, x: int, y: int, w: int, h: int, rgb: Tuple[int, in
 
 
 def draw_rect_outline(buf: bytearray, x: int, y: int, w: int, h: int, thickness: int, rgb: Tuple[int, int, int]) -> None:
+    """Draw a rectangular outline of `thickness` pixels onto an RGB24 buffer."""
     fill_rect(buf, x, y, w, thickness, rgb)
     fill_rect(buf, x, y + h - thickness, w, thickness, rgb)
     fill_rect(buf, x, y, thickness, h, rgb)
@@ -83,6 +85,7 @@ def draw_rect_outline(buf: bytearray, x: int, y: int, w: int, h: int, thickness:
 
 
 def draw_line(buf: bytearray, x0: int, y0: int, x1: int, y1: int, thickness: int, rgb: Tuple[int, int, int]) -> None:
+    """Draw a thick line segment between `(x0, y0)` and `(x1, y1)` onto an RGB24 buffer."""
     dx = x1 - x0
     dy = y1 - y0
     steps = max(1, int(max(abs(dx), abs(dy))))
@@ -242,7 +245,6 @@ def render_motion_frame(
     accent2 = hex_to_rgb(pal["accent2"])
 
     t = frame_idx / max(1, fps)
-    total_s = total_frames / max(1, fps)
     global_u = min(1.0, frame_idx / max(1, total_frames - 1))
 
     # Determine active Act (1..4) and HUD metric interpolation

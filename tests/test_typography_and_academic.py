@@ -9,13 +9,12 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple, Union
+from typing import Any, List, Set, Tuple
 from unittest import mock
 
 ROOT_DIR: Path = Path(__file__).resolve().parent.parent
@@ -60,6 +59,7 @@ class TestTypographyEngineBlackBox(unittest.TestCase):
     """Tests for `scripts/typography_engine.py`."""
 
     def test_design_schools_50_across_7_families(self) -> None:
+        """Verify all 50 design schools span 7 families with valid metadata and pairings."""
         self.assertEqual(len(te.DESIGN_SCHOOLS_50), 50)
         self.assertEqual(len(te.DESIGN_SCHOOL_FAMILIES), 7)
 
@@ -85,6 +85,7 @@ class TestTypographyEngineBlackBox(unittest.TestCase):
         self.assertIsNotNone(te.resolve_design_school("bento_grid"))
 
     def test_ai_video_director_kb_8_styles_and_hard_conflicts(self) -> None:
+        """Verify the 4-layer cognitive director KB defines 8 styles and hard conflicts."""
         styles = te.AI_VIDEO_DIRECTOR_KB_4LAYER["styles"]
         self.assertEqual(len(styles), 8)
         expected_ids = {
@@ -105,6 +106,7 @@ class TestTypographyEngineBlackBox(unittest.TestCase):
         )
 
     def test_lint_arabic_typography_latin_bypass_and_compliant_rtl(self) -> None:
+        """Verify pure-Latin snippets bypass Arabic rules and compliant RTL HTML passes."""
         pure_latin = (
             "<div class='hero' style='font-family: Inter, sans-serif; "
             "letter-spacing: 0.08em; text-transform: uppercase;'>Hello World</div>"
@@ -126,6 +128,7 @@ class TestTypographyEngineBlackBox(unittest.TestCase):
         self.assertEqual(res_ok["issue_count"], 0)
 
     def test_lint_arabic_typography_all_12_negative_rules(self) -> None:
+        """Verify all 12 negative Arabic typography lint rules and video 44px floor trigger."""
         cases: List[Tuple[str, str, str]] = [
             (
                 "AR_LETTER_SPACING_NONZERO",
@@ -208,6 +211,7 @@ class TestTypographyEngineBlackBox(unittest.TestCase):
         self.assertIn("AR_SMALL_FONT_SIZE", {i["rule_id"] for i in res_vid["issues"]})
 
     def test_check_wcag_contrast(self) -> None:
+        """Verify WCAG AA contrast thresholds for normal and large text."""
         pass_high = te.check_wcag_contrast("#FFFFFF", "#0F172A")
         self.assertTrue(pass_high["passed"])
         self.assertGreaterEqual(pass_high["ratio"], 4.5)
@@ -223,6 +227,7 @@ class TestTypographyEngineBlackBox(unittest.TestCase):
         self.assertTrue(mid_large["passed"])
 
     def test_route_4layer_cognitive_director_and_hard_conflict(self) -> None:
+        """Verify 4-layer cognitive director routing passes clean blends and rejects conflicts."""
         ok_res = te.route_4layer_cognitive_director(
             "University graduation capstone explainer in Arabic",
             platform="16:9",
@@ -254,6 +259,7 @@ class TestTypographyEngineBlackBox(unittest.TestCase):
         self.assertFalse(bad_res["self_qa_rubric"]["execution_readiness"])
 
     def test_rtl_container_regression_and_director_conflict_dedup(self) -> None:
+        """Verify RTL container enforcement and conflict deduplication in director routing."""
         # 1. Inline <span dir="rtl"> and comment-only dir="rtl" must fail with AR_MISSING_RTL_DIR
         bad_rtl_cases: List[Tuple[str, str]] = [
             (
@@ -312,6 +318,7 @@ class TestTypographyEngineBlackBox(unittest.TestCase):
         self.assertEqual(len(dedup_res["conflicts"]), 1, dedup_res["conflicts"])
 
     def test_kinetic_reveal_recipes_6_rtl_safe(self) -> None:
+        """Verify all 6 kinetic reveal recipes produce RTL-safe, lint-passing HTML/CSS."""
         expected = {
             "mask_line_rise",
             "rtl_word_by_word",
@@ -333,6 +340,7 @@ class TestTypographyEngineBlackBox(unittest.TestCase):
                 self.assertTrue(lint["passed"], f"Recipe {recipe_id} failed lint: {lint['issues']}")
 
     def test_scan_privacy_leaks_repo_clean_and_catches_synthetic_leak(self) -> None:
+        """Verify repository passes privacy leak scan and synthetic path leaks are caught."""
         repo_scan = te.scan_privacy_leaks(ROOT_DIR)
         self.assertTrue(repo_scan["passed"], f"Repo leaks found: {repo_scan['findings'][:5]}")
         self.assertEqual(repo_scan["leak_count"], 0)
@@ -348,6 +356,7 @@ class TestTypographyEngineBlackBox(unittest.TestCase):
             self.assertGreaterEqual(bad_scan["leak_count"], 2)
 
     def test_scan_privacy_leaks_ci_runner_username_no_false_positive(self) -> None:
+        """Verify CI runner username produces no false positives while flagging real home paths."""
         # Dynamically assemble path so this test source never triggers linux_home_path
         ci_home_leak = "/" + "ho" + "me/" + "runner/work/repo/file.py"
         with mock.patch("getpass.getuser", return_value="runner"):
@@ -369,6 +378,7 @@ class TestArabicHelpersAndFontVault(unittest.TestCase):
     """Tests for `arabic_helpers.py` and `resources/arabic-studio/`."""
 
     def test_format_bidi_isolated_text_idempotency(self) -> None:
+        """Verify HTML and Unicode bidi isolation formatting is idempotent."""
         sample = "دقة النموذج 96.4% عند p < 0.05 راجع https://example.org/doc و @TeamLead"
         html_once = arabic_helpers.format_bidi_isolated_text(sample, mode="html")
         html_twice = arabic_helpers.format_bidi_isolated_text(html_once, mode="html")
@@ -383,6 +393,7 @@ class TestArabicHelpersAndFontVault(unittest.TestCase):
         self.assertIn("\u206696.4%\u2069", uni_once)
 
     def test_validate_kashida_string(self) -> None:
+        """Verify Kashida validation accepts valid joins and rejects invalid or protected words."""
         ok_res = arabic_helpers.validate_kashida_string("جميـل ومتقن")
         self.assertTrue(ok_res["valid"], ok_res)
 
@@ -395,6 +406,7 @@ class TestArabicHelpersAndFontVault(unittest.TestCase):
         self.assertIn("KASHIDA_PROTECTED_WORD", {i["rule_id"] for i in sacred["issues"]})
 
     def test_resources_arabic_studio_29_ofl_and_v3_registry(self) -> None:
+        """Verify the 29 bundled OFL fonts, v3.0.0 registry, CSS, and privacy cleanliness."""
         ttf_files = sorted(p.name for p in RESOURCES_FONTS_DIR.glob("*.ttf"))
         otf_files = sorted(p.name for p in RESOURCES_FONTS_DIR.glob("*.otf"))
         self.assertEqual(len(ttf_files), 29)
@@ -432,6 +444,7 @@ class TestArabicHelpersAndFontVault(unittest.TestCase):
         self.assertTrue(leak_scan["passed"], leak_scan["findings"])
 
     def test_psychological_metaphor_reels_ofl_fallback_with_29_fonts(self) -> None:
+        """Verify psychological-metaphor-reels remaps commercial fonts to bundled OFL fallbacks."""
         dc = _load_module_isolated("test_m5_domain_catalog", PSYCH_ROOT / "scripts" / "domain_catalog.py")
         reg = dc.load_font_registry(RESOURCES_FONTS_DIR)
         self.assertEqual(reg["disk_font_count"], 29)
@@ -450,6 +463,7 @@ class TestEcosystemAcademicSyncAndInterfaces(unittest.TestCase):
     """Tests for `academic-project-videos`, `sync_ecosystem_skills.py`, `lint_package.py`, MCP, and references."""
 
     def test_academic_video_engine_plan_and_estimate_gate2(self) -> None:
+        """Verify academic plan modes, Mayer checks, bidi cues, and Gate 2 credit estimates."""
         ave = _load_module_isolated(
             "test_m5_academic_engine",
             ACADEMIC_ROOT / "scripts" / "academic_video_engine.py",
@@ -492,6 +506,7 @@ class TestEcosystemAcademicSyncAndInterfaces(unittest.TestCase):
         self.assertEqual(gate_paid["gate_status"], "BLOCKED_PENDING_GATE_2_APPROVAL")
 
     def test_sync_ecosystem_skills_dry_run_and_temp_materialization(self) -> None:
+        """Verify ecosystem sync dry-run, skill materialization, and commercial font preservation."""
         with tempfile.TemporaryDirectory() as tmpdir:
             dry = sync_ecosystem_skills.sync_ecosystem(tmpdir, dry_run=True, repo_root=ROOT_DIR)
             self.assertTrue(dry["valid"], dry)
@@ -515,6 +530,7 @@ class TestEcosystemAcademicSyncAndInterfaces(unittest.TestCase):
             self.assertTrue((local_fonts / "LyonArabic-DisplayBold.ttf").is_file())
 
     def test_lint_package_cli_subcommands(self) -> None:
+        """Verify `lint_package.py` CLI subcommands return expected exit codes and JSON."""
         lint_script = str(SCRIPTS_DIR / "lint_package.py")
         commands: List[Tuple[List[str], int]] = [
             (
@@ -571,6 +587,7 @@ class TestEcosystemAcademicSyncAndInterfaces(unittest.TestCase):
                 self.assertIsInstance(parsed, dict)
 
     def test_craft_stdio_server_21_tools_and_calls(self) -> None:
+        """Verify Craft MCP stdio server exposes 21 tools and dispatches core calls."""
         self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 21)
 
         res_lint = craft_stdio_server.dispatch_tool_call(
@@ -597,10 +614,12 @@ class TestEcosystemAcademicSyncAndInterfaces(unittest.TestCase):
         self.assertEqual(res_acad["credits_spent"], 0)
 
     def test_verify_skill_references_clean(self) -> None:
+        """Verify all repository skill references resolve without errors."""
         errors = verify_skill_references.verify_repository_references(ROOT_DIR)
         self.assertEqual(errors, [], f"Reference verification errors: {errors}")
 
     def test_this_test_file_has_zero_privacy_leaks(self) -> None:
+        """Verify this test file itself contains zero privacy leak tokens."""
         scan = te.scan_privacy_leaks(Path(__file__).resolve())
         self.assertTrue(scan["passed"], f"Self-leak in test file: {scan['findings']}")
 

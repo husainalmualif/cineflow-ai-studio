@@ -740,8 +740,7 @@ def _cmd_typo_lint(args: argparse.Namespace) -> int:
         return 2
 
     res = lint_arabic_typography_code(source_text, filename=fname, context=args.context)
-    if args.json or True:
-        print(json.dumps(res, ensure_ascii=False, indent=2))
+    print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0 if res["passed"] else 1
 
 

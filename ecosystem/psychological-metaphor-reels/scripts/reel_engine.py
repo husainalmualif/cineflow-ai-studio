@@ -123,6 +123,7 @@ def build_domain_blueprint(domain_id: str, *, duration_s: Optional[float] = None
 
 
 def cmd_plan(args: argparse.Namespace) -> int:
+    """CLI handler for `plan`: generate and optionally save a 4-act domain blueprint."""
     bp = build_domain_blueprint(args.domain, duration_s=args.duration)
     payload = json.dumps(bp, ensure_ascii=False, indent=2)
     if args.out:
@@ -134,6 +135,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
 
 
 def cmd_estimate_gate2(args: argparse.Namespace) -> int:
+    """CLI handler for `estimate-gate2`: run GATE 1B feasibility and GATE 2 credit quote."""
     if args.shots_json:
         shots = json.loads(Path(args.shots_json).read_text(encoding="utf-8"))
         if isinstance(shots, dict) and "shots" in shots:
@@ -167,6 +169,7 @@ def cmd_estimate_gate2(args: argparse.Namespace) -> int:
 
 
 def cmd_build_demo(args: argparse.Namespace) -> int:
+    """CLI handler for `build-demo`: render a 0-credit procedural + audio + ASS demo reel MP4."""
     out_dir = Path(args.out).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -328,6 +331,7 @@ def cmd_build_demo(args: argparse.Namespace) -> int:
 
 
 def cmd_audit(args: argparse.Namespace) -> int:
+    """CLI handler for `audit`: forward QA flags to `audit_reel.main`."""
     cli_args: List[str] = []
     if args.leak_scan:
         cli_args.append("--leak-scan")
@@ -350,6 +354,7 @@ def cmd_audit(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build the CLI argument parser for `reel_engine.py`."""
     parser = argparse.ArgumentParser(description="Psychological-Metaphor Reels v2.1.0 Studio Engine")
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -393,6 +398,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """CLI entrypoint for the psychological-metaphor-reels studio engine."""
     parser = build_parser()
     args = parser.parse_args(argv)
     return int(args.func(args))

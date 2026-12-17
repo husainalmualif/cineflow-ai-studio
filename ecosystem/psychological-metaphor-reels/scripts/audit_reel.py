@@ -438,7 +438,8 @@ def slice_speech_065x(
             raw_turn = dest / f"turn_{t_idx:02d}_100x.wav"
             slow_turn = dest / f"turn_{t_idx:02d}_065x.wav"
 
-            with wave.open(str(raw_turn), "wb") as out_wf:
+            out_wf: Any = wave.open(str(raw_turn), "wb")
+            with out_wf:
                 out_wf.setnchannels(1)
                 out_wf.setsampwidth(2)
                 out_wf.setframerate(sr)
@@ -500,7 +501,7 @@ def _try_import_typography_engine() -> Optional[Any]:
             try:
                 import typography_engine  # type: ignore  # pylint: disable=import-outside-toplevel
                 return typography_engine
-            except Exception:
+            except (ImportError, OSError, SyntaxError, ValueError, RuntimeError):
                 return None
     return None
 
@@ -673,6 +674,7 @@ def check_rtl_shaping(
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """CLI entrypoint for automated QA checks on psychological-metaphor-reels."""
     parser = argparse.ArgumentParser(description="Psychological-Metaphor Reels v2.1 Automated QA Auditor")
     parser.add_argument("--leak-scan", action="store_true", help="Scan skill and companion files for path/user leaks")
     parser.add_argument("--check-fonts", action="store_true", help="Verify static SFNT fonts and libass fontselect")

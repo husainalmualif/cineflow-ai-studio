@@ -100,10 +100,12 @@ def _float_stereo_to_pcm16(left: Sequence[float], right: Sequence[float]) -> byt
 
 
 def write_stereo_wav(path: Union[str, Path], left: Sequence[float], right: Sequence[float], sample_rate: int = SAMPLE_RATE) -> Path:
+    """Write normalized float stereo channels `[-1.0, 1.0]` to a 16-bit PCM WAV file."""
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
     pcm = _float_stereo_to_pcm16(left, right)
-    with wave.open(str(out), "wb") as wf:
+    wf: Any = wave.open(str(out), "wb")
+    with wf:
         wf.setnchannels(CHANNELS)
         wf.setsampwidth(SAMPLE_WIDTH)
         wf.setframerate(sample_rate)
@@ -112,6 +114,7 @@ def write_stereo_wav(path: Union[str, Path], left: Sequence[float], right: Seque
 
 
 def read_stereo_wav(path: Union[str, Path]) -> Tuple[List[float], List[float], int]:
+    """Read a 16-bit PCM WAV file into `(left, right, sample_rate)` float lists."""
     with wave.open(str(path), "rb") as wf:
         sr = wf.getframerate()
         ch = wf.getnchannels()
@@ -303,6 +306,7 @@ def synthesize_sfx_samples(name: str, sample_rate: int = SAMPLE_RATE) -> Tuple[L
 
 
 def generate_sfx_file(name: str, out_wav: Union[str, Path], sample_rate: int = SAMPLE_RATE) -> Path:
+    """Synthesize a named SFX cue and write it to a 48 kHz stereo WAV file."""
     left, right = synthesize_sfx_samples(name, sample_rate=sample_rate)
     return write_stereo_wav(out_wav, left, right, sample_rate=sample_rate)
 
