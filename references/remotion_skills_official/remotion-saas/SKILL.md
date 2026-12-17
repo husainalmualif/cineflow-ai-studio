@@ -1,6 +1,6 @@
 ---
-name: remotion-saas
-description: Build an app with Remotion
+name: cineflow-ref-remotion-saas
+description: "[CineFlow Ref] Upstream Remotion v4.0.539 `remotion-saas` reference doc (not a standalone skill)."
 version: 4.0.539
 ---
 

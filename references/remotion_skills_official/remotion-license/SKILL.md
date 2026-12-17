@@ -1,6 +1,6 @@
 ---
-name: remotion-license
-description: Find Remotion license information, FAQs, terms, and where to buy a license.
+name: cineflow-ref-remotion-license
+description: "[CineFlow Ref] Upstream Remotion v4.0.539 `remotion-license` reference doc (not a standalone skill)."
 version: 4.0.539
 ---
 

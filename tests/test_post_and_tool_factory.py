@@ -1016,6 +1016,43 @@ class TestCineFlowV8Engines(unittest.TestCase):
         self.assertFalse(plan_over_15["can_surgical_edit_directly"])
         self.assertIn("Redo Extend", plan_over_15["recommended_repair_action"])
 
+    def test_v10_0_lyria4_48khz_location_lock_and_video_edit_audio_copy_law(self) -> None:
+        """Verify v10.0.0 Lyria 4 (48kHz, 307s, Instrumental only forcing), 4-Method Location Lock, and Video-Edit Audio-Copy Law."""
+        bed = build_flowmusic_prompt(
+            "Dark psychological ambient underscore for documentary voiceover",
+            mode="instrumental_bed",
+            bpm=76,
+            duration_s=60,
+            has_voiceover=True,
+        )
+        self.assertEqual(bed["model_id"], "lyria-4")
+        self.assertEqual(bed["sample_rate_hz"], 48000)
+        self.assertEqual(bed["max_duration_s"], 307)
+        self.assertTrue(bed["prompt_en"].startswith("Instrumental only, no vocals."))
+
+        montage = build_flowmusic_prompt(
+            "Fast action sports reel",
+            mode="beat_montage_track",
+            bpm=128,
+            duration_s=30,
+        )
+        self.assertTrue(montage["prompt_en"].startswith("Instrumental only, no vocals."))
+
+        ais = build_aistudio_workflow("lyria_sketch", "90-second cinematic strings cue at 112 BPM")
+        self.assertIn("Lyria 4", ais["recommended_surface"])
+        self.assertIn("48kHz", ais["recommended_surface"])
+
+        surg = build_flow_surgical_edit_and_extend_plan(
+            10.0,
+            defect_kind="spoken_word_pronunciation",
+            extend_hops_s=[5, 6],
+        )
+        self.assertEqual(surg["engine_version"], "10.0.0")
+        self.assertTrue(surg["video_edit_copies_original_audio_track"])
+        self.assertTrue(surg["requires_extend_regeneration_for_audio"])
+        self.assertEqual(surg["extend_lookback_window_s"], 10)
+        self.assertEqual(len(surg["four_method_location_lock"]), 4)
+
 
 if __name__ == "__main__":
     unittest.main()

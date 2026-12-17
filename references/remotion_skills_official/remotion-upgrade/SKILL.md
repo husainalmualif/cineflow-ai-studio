@@ -1,6 +1,6 @@
 ---
-name: remotion-upgrade
-description: Upgrade Remotion, and related packages
+name: cineflow-ref-remotion-upgrade
+description: "[CineFlow Ref] Upstream Remotion v4.0.539 `remotion-upgrade` reference doc (not a standalone skill)."
 version: 4.0.539
 ---
 

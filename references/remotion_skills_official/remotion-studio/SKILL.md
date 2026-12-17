@@ -1,6 +1,6 @@
 ---
-name: remotion-studio
-description: Preview a Remotion video
+name: cineflow-ref-remotion-studio
+description: "[CineFlow Ref] Upstream Remotion v4.0.539 `remotion-studio` reference doc (not a standalone skill)."
 version: 4.0.539
 ---
 

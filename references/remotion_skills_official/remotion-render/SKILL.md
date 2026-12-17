@@ -1,6 +1,6 @@
 ---
-name: remotion-render
-description: Export a Remotion video
+name: cineflow-ref-remotion-render
+description: "[CineFlow Ref] Upstream Remotion v4.0.539 `remotion-render` reference doc (not a standalone skill)."
 version: 4.0.539
 ---
 

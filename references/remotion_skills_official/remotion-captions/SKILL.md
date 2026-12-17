@@ -1,6 +1,6 @@
 ---
-name: remotion-captions
-description: Transcribing, displaying and animating captions
+name: cineflow-ref-remotion-captions
+description: "[CineFlow Ref] Upstream Remotion v4.0.539 `remotion-captions` reference doc (not a standalone skill)."
 version: 4.0.539
 ---
 

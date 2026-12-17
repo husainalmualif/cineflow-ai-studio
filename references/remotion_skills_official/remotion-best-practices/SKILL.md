@@ -1,6 +1,6 @@
 ---
-name: remotion-best-practices
-description: Router for all Remotion skills
+name: cineflow-ref-remotion-best-practices
+description: "[CineFlow Ref] Upstream Remotion v4.0.539 `remotion-best-practices` reference doc (not a standalone skill)."
 version: 4.0.539
 ---
 

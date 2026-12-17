@@ -1,6 +1,6 @@
 ---
-name: remotion-markup
-description: Content, animation and effects best practices
+name: cineflow-ref-remotion-markup
+description: "[CineFlow Ref] Upstream Remotion v4.0.539 `remotion-markup` reference doc (not a standalone skill)."
 version: 4.0.539
 ---
 

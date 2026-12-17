@@ -1,6 +1,6 @@
 ---
-name: remotion-docs
-description: Search Remotion documentation
+name: cineflow-ref-remotion-docs
+description: "[CineFlow Ref] Upstream Remotion v4.0.539 `remotion-docs` reference doc (not a standalone skill)."
 version: 4.0.539
 ---
 

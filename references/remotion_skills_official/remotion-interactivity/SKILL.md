@@ -1,6 +1,6 @@
 ---
-name: remotion-interactivity
-description: Structure Remotion markup for interactivity
+name: cineflow-ref-remotion-interactivity
+description: "[CineFlow Ref] Upstream Remotion v4.0.539 `remotion-interactivity` reference doc (not a standalone skill)."
 version: 4.0.539
 ---
 

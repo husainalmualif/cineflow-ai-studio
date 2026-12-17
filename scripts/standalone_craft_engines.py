@@ -2355,9 +2355,25 @@ def build_flow_surgical_edit_and_extend_plan(
         f"{target_fix_instruction.strip()}. Preserve identical vocal timbre, natural room acoustics, and seamless lip-sync."
     )
 
+    is_audio_defect = defect_kind == "spoken_word_pronunciation"
+    audio_routing_note = (
+        "EMPIRICAL VIDEO-EDIT AUDIO-COPY LAW (v10.0.0): Flow's `Describe how to edit this video…` modifies video pixels ONLY and copies the input audio track unchanged (-54.48 dB RMS; API `No voice editing`). For `spoken_word_pronunciation` fixes, regenerate/extend via `Extend` (`Redo Extend` or split 4-6s hop) rather than Video-to-Video Edit; use `Describe how to edit this video…` strictly for visual repairs (`residual_emitter_or_prop`, `character_scale_or_pose`)."
+    )
+
     return {
-        "engine_version": "9.9.0",
+        "engine_version": "10.0.0",
         "can_surgical_edit_directly": can_surgical_edit_directly,
+        "video_edit_copies_original_audio_track": True,
+        "requires_extend_regeneration_for_audio": is_audio_defect,
+        "audio_vs_visual_routing_note": audio_routing_note,
+        "extend_lookback_window_s": 10,
+        "cloud_720p_upscale_max_extend_s": 10,
+        "four_method_location_lock": [
+            "1_clean_uppercase_location_asset (@OFFICE in Images, zero subjects)",
+            "2_storyboard_or_scenebuilder_location_profile (Assets architectural & lighting lock)",
+            "3_world_anchor_and_same_location_unbroken_scene_clause",
+            "4_multi_angle_tools (Shot Explorer / Scene Explorer / Scout360) + 10s-lookback Extend",
+        ],
         "recommended_repair_action": (
             "Open `/edit/<clip-id>` -> paste `surgical_edit_prompt` into `Describe how to edit this video…` (attach `@Character` / `@Voice` via `+`), "
             "verify V2 at `0.65x` audio speed in `History`, THEN run `Extend` hops."

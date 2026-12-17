@@ -147,21 +147,21 @@ def build_flowmusic_prompt(
 
     if norm_mode == "instrumental_bed":
         prompt_en = (
-            f"Instrumental {genre} soundtrack for: {brief.strip()}. "
+            f"Instrumental only, no vocals. {genre} soundtrack for: {brief.strip()}. "
             f"Mood: {mood}. Tempo: {bpm} BPM in {key_signature}. "
-            f"Instrumentation: {inst_str}. No vocals, no spoken words. "
+            f"Instrumentation: {inst_str}. No lead vocalists, no spoken words. "
             f"Keep the mid-range (800Hz-3.5kHz) spacious and uncluttered for clear voiceover narration, "
             f"with a clean rhythmic pulse and a resolved final downbeat at {duration_s}s."
         )
         lyrics_block = ""
     elif norm_mode == "beat_montage_track":
         prompt_en = (
-            f"High-energy {genre} beat-synced montage track for: {brief.strip()}. "
+            f"Instrumental only, no vocals. High-energy {genre} beat-synced montage track for: {brief.strip()}. "
             f"Strict steady {bpm} BPM in {key_signature}, mood: {mood}. "
             f"Structure: 3-second anticipation intro with rising tension leading into a heavy bass drop at 0:03, "
             f"driving rhythmic groove with crisp snares and kick transients through the body, "
             f"brief melodic breakdown before the final climax drop, and a tight hard-stop downbeat at {duration_s}s. "
-            f"Instrumentation: {inst_str}. Instrumental focus."
+            f"Instrumentation: {inst_str}."
         )
         lyrics_block = ""
     elif norm_mode == "vocal_song":
@@ -200,14 +200,18 @@ def build_flowmusic_prompt(
     )
     producer_edits = [
         "Make the kick and sub-bass drop punchier at the chorus while keeping the tempo locked.",
-        "Open the mid-range around 1kHz-3kHz so narration sits effortlessly on top.",
-        "Separate vocal and instrumental stems if you need a clean instrumental version under spoken dialogue.",
+        "Remove the lead synth/melody across the entire track while keeping bass, pads, and drums unchanged to open the 1kHz-3.5kHz vocal pocket.",
+        "Separate vocal and instrumental stems (or export 48kHz WAV) if layering under spoken dialogue.",
     ]
 
     return {
         "platform": "Google Labs Flow Music",
         "platform_url": FLOWMUSIC_APP_URL,
-        "engine_family": "Google Lyria + Gemini ProducerAI",
+        "engine_family": "Google Lyria 4 (48kHz) + Gemini ProducerAI",
+        "model_id": "lyria-4",
+        "sample_rate_hz": 48000,
+        "max_duration_s": 307,
+        "api_endpoint": "POST https://generativelanguage.googleapis.com/v1beta/interactions",
         "mode": norm_mode,
         "bpm": bpm,
         "key_signature": key_signature,
@@ -371,7 +375,7 @@ def build_aistudio_workflow(
         surface_map = {
             "imagen_keyframe": "Images Playground — Nano Banana 3 (1K/2K/4K/8K, Background: Transparent RGBA + Acetate layer splitter)",
             "veo_prototype": "Video Playground — Gemini Omni 1.2 Flash (360p/720p/1080p/4K up to 15s 24fps)",
-            "lyria_sketch": "Music Playground — Lyria 3.5 (/new_music section arranger + Score your video with Lyria)",
+            "lyria_sketch": "Music Playground — Lyria 4 (lyria-4, 48kHz WAV/MP3 up to 5m/307s, single-stem midrange carve & section inpaint/outpaint via v1beta/interactions; lyria-3.5 for image inputs)",
             "genie_4_world": "3D World Playground — Genie 4 real-time interactive 3D world & camera blocking scout",
             "script_json_studio": "Structured Output Playground — Gemini 2.5 Pro / Gemini Decision 1 Script & Blueprint JSON",
         }

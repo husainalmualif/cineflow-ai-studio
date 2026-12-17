@@ -1,8 +1,8 @@
-# الدليل الموحد: توليد الموسيقى والأغاني (`Flow Music`)، الترسانة الكاملة لـ `Google AI Studio` وفحص الجودة الجنائي (`Forensic QA`)، وتنسيق حزم المهارات الـ 11 بلا تضارب (`v9.4.0`)
+# الدليل الموحد: توليد الموسيقى والأغاني بـ `Lyria 4` (`Flow Music` `48kHz`)، الترسانة الكاملة لـ `Google AI Studio` (`Omni 1.2` API & `Forensic QA`)، وتنسيق حزم المهارات الـ 11 بلا تضارب (`v10.0.0`)
 
-يمثّل هذا المرجع الدستور التنفيذي للإصدار **`v9.4.0`** من **CineFlow AI Studio** بصفته **المنسّق الأعلى (Master Showrunner & Zero-Collision Orchestrator)** الذي يدمج:
-1. توليد الموسيقى والأغاني المخصصة عبر **[Flow Music](https://www.flowmusic.app/)** عند الحاجة إلى خلفية موسيقية أو أغنية أصلية.
-2. الترسانة الحية الكاملة لـ **[Google AI Studio](https://aistudio.google.com/)** (`Gemini 3.8 Flash TTS` مع 40 وسم أداء صوتي، `Nano Banana 3` بخلفية شفافة `RGBA`، `Gemini Omni 1.2 Flash` حتى `4K`، `Lyria 3.5`، `Genie 4`، وثلاثي الفحص الجنائي للفيديو والصوت: **`Gemini Decision 1` + `Gemini Transcribe 1` + `Gemini Robotics-ER 2`**).
+يمثّل هذا المرجع الدستور التنفيذي للإصدار **`v10.0.0`** من **CineFlow AI Studio** بصفته **المنسّق الأعلى (Master Showrunner & Zero-Collision Orchestrator)** الذي يدمج:
+1. توليد الموسيقى التصويرية والأغاني المخصصة بتردد **`48 kHz`** عبر **`Lyria 4` (`lyria-4`)** في **[Flow Music](https://www.flowmusic.app/s)** وواجهة `v1beta/interactions` (مع تعديل المسارات المنفردة `Single-Stem Edit` لتفريغ جيب التعليق الصوتي، وإيقاف `lyria-realtime-exp` المتوقف في `15 ديسمبر 2026`).
+2. الترسانة الحية الكاملة لـ **[Google AI Studio](https://aistudio.google.com/)** (`Gemini 3.8 Flash TTS` مع 40 وسم أداء صوتي، `Nano Banana 3` بخلفية شفافة `RGBA`، `Gemini Omni 1.2 Flash` حتى `4K` عبر `Interactions API` مع `6` صور مرجعية و`3` فيديوهات مرجعية `<= 3s`، **`Lyria 4`** حتى `5` دقائق `307s`، `Genie 4`، وثلاثي الفحص الجنائي للفيديو والصوت: **`Gemini Decision 1` + `Gemini Transcribe 1` + `Gemini Robotics-ER 2`**).
 3. التفويض الذكي إلى **الإضافات الـ 11 المثبتة (`385` مهارة نشطة بلا أي تضارب)** مع بوابة التنبيه المسبق الإلزامية (`GATE 1B`).
 
 ---
@@ -30,19 +30,25 @@
 
 ---
 
-## 2. المسار `route_15_flowmusic_song_and_score` — توليد الموسيقى والأغاني عبر `https://www.flowmusic.app/`
+## 2. المسار `route_15_flowmusic_song_and_score` — توليد الموسيقى والأغاني عبر `Lyria 4` (`https://www.flowmusic.app/s` & `v1beta/interactions`)
 
-استخدم **[Flow Music (`https://www.flowmusic.app/`)](https://www.flowmusic.app/)** (مختبرات جوجل — مدعوم بنماذج `Google Lyria` والمنتج المحادثي `Gemini ProducerAI`) تلقائياً كلما احتاج العمل إلى **خلفية موسيقية أصلية** أو **أغنية/شيلة/جنجل بكلمات مخصصة** أو **مسار إيقاعي بـ BPM محدد**.
+استخدم **[Flow Music (`https://www.flowmusic.app/s`)](https://www.flowmusic.app/s)** (المدعوم افتراضياً بموديل **`Lyria 4` (`lyria-4`)** والمنتج المحادثي `Gemini ProducerAI`) أو واجهة `POST /v1beta/interactions` تلقائياً كلما احتاج العمل إلى **خلفية موسيقية أصلية `48 kHz`** أو **أغنية بكلمات مخصصة** أو **مسار إيقاعي بـ BPM محدد**.
 
-### الأوضاع الأربعة المعتمدة (`lint_package.py flowmusic-prompt`)
-1. **`instrumental_bed` (خلفية موسيقية آمنة تحت التعليق الصوتي):**
-   - موسيقى بدون غناء مع إبقاء نطاق الترددات المتوسطة **`800 Hz – 3500 Hz` مفتوحاً (`Vocal Pocket`)** حتى يبرز التعليق الصوتي العربي بوضوح دون تداخل.
-2. **`vocal_song` (أغنية كاملة بكلمات مخصصة عربية أو إنجليزية):**
-   - هيكلة الكلمات بوسوم واضحة `[Intro]`, `[Verse 1]`, `[Pre-Chorus]`, `[Chorus]`, `[Bridge]`, `[Outro]` وتحديد النبرة الصوتية والآلات والـ `BPM` والمقام/المفتاح الموسيقي.
+### مصفوفة نماذج `Lyria` الرسمية (`Dec 2026 Verified`)
+- **`lyria-4` (النموذج الرئيسي المعتمد)**: يخرج **`48 kHz` ستيريو `16-bit PCM WAV` أو `192 kbps CBR MP3`** بمدة **`45s` حتى `5` دقائق (`307s`)** (`$0.10 / request` على `v1beta`، `timeout = 300_000 ms`، `Api-Revision: 2026-05-20`). يدعم التعديل المحادثي متعدد الجولات (`previous_interaction_id` أو `Part.thought_signature`) لتعديل مقطع زمني محدد (`Inpainting`)، التمديد للأمام أو قبل البداية (`Extend` / `Prepend` / `Insert`)، وتعديل مسار واحد في كل جولة (`Single-Stem Isolate/Remove/Add/Swap`)، بالإضافة إلى قبول مرجع صوتي **آلي صِرْف (`Instrumental-only`, `3s–307s`)** بصيغة **inline base64** (إرسال أي صوت غنائي يعيد `400 prohibited_content`، ورفع الملفات عبر `Files API` ينتهي بعد `48h` فيكسر سلسلة الـ `55` يوماً).
+- **`lyria-3.5`**: يُستخدم حصرياً عند إرفاق صور مرجعية للموسيقى (`حتى 10 صور`، `44.1 kHz`، حتى `3` دقائق) لأن `lyria-4` يرفض مدخلات الصور بـ `400 INVALID_ARGUMENT`.
+- **`lyria-realtime-exp`**: **متوقف نهائياً منذ 15 ديسمبر 2026** (لا يوجد تحويل تلقائي؛ يُحظر استخدامه).
+
+### الأوضاع الأربعة المعتمدة (`lint_package.py flowmusic-prompt`) وضوابط `flowmusic.app/s`
+- **ضبط جلسة `Producer settings` في `flowmusic.app/s`**: اختر `Music model: Lyria 4`، وأوقف **`Memories: OFF`** عند بدء مشروع جديد لمنع تسرب ألحان الجلسات السابقة، واستخدم محرر **`Lyrics -> Sections`** (`0/5,000` حرف، `12` وسماً: `[Intro]`, `[Verse]`, `[Pre-Chorus]`, `[Chorus]`, `[Bridge]`, `[Outro]`, `[Hook]`, `[Break]`, `[Build Up]`, `[Drop]`, `[Solo]`, `[Instrumental]` مع `+ Sound cue` لكل قسم)، ونافذة **`Style`** لقفل السرعة (`50–200 BPM` + `Seed`)، بينما يُحدَّد المفتاح/المقام والميزان نصياً داخل وصف الأسلوب (مثل `"in D minor, 4/4 time"`).
+1. **`instrumental_bed` (خلفية موسيقية آمنة تحت التعليق الصوتي — `3-Turn Carving`):**
+   - **إلزامي في `lyria-4`:** كتابة **`Instrumental only, no vocals`** صراحةً (لأن `lyria-4` يولّد غناءً افتراضياً) مع إبقاء نطاق **`800 Hz – 3500 Hz` مفتوحاً (`Vocal Pocket`)**، وفي الجولة الثانية عبر `previous_interaction_id` احذف أي آلة ميلودية تزاحم المتحدث (`"Remove the lead synth across the entire song while keeping bass, pads, and drums unchanged"`).
+2. **`vocal_song` (أغنية كاملة بكلمات مخصصة عربية أو متعددة اللغات):**
+   - هيكلة الكلمات تحت ترويسة `Lyrics:` بوسوم الأقسام وتشكيل الكلمات العربية الحساسة، مع تجنب الأقواس `( ... )` حول الشطر الكامل إلا عند طلب صدى كورال خلفي (`Backing Ad-lib`).
 3. **`beat_montage_track` (مسار إيقاعي لمونتاج الـ Velocity / Reels):**
-   - ضبط `BPM` ثابت (`115–140 BPM`) مع تصاعد أول `3` ثوانٍ ينفجر في `Bass Drop` عند `00:03`، واستراحة قصيرة قبل الذروة، وختام حاد على نبضة قوية لسهولة الربط مع `scripts/beat_grid.py`.
-4. **`remix_extend` (تعديل وتمديد حواري عبر `Gemini ProducerAI`):**
-   - تعديل المسار بالمحادثة داخل `flowmusic.app` (تبديل آلة بعود أو بيانو، تقوية الـ `Sub-Bass`، تمديد المقطع، أو فصل المسارات **`Vocal / Instrumental Stems`**).
+   - فرض `Instrumental only, no vocals` + `BPM` ثابت (`115–140 BPM`) مع تصاعد أول `3` ثوانٍ ينفجر في `Bass Drop` عند `00:03` وختام حاد لربطه مع `scripts/beat_grid.py`.
+4. **`remix_extend` (تعديل وتمديد وفصل مسارات عبر `ProducerAI`):**
+   - استخدام `Remix (Extend / Cover / Replace)` أو تنزيل **`WAV`** و**`As stems`** (`Split stems`) أو تصدير فلاتر وآلات تركيبية بصيغة **`.fmx`** لمضيف `Flow Instrument / Flow Effect` (`VST3/AU` على macOS).
 
 ### خطوات الدمج في ما بعد الإنتاج
 ```bash
@@ -95,9 +101,9 @@ python scripts/lint_package.py audit-collisions
 | الأداة / النموذج في `aistudio.google.com` | المسار / الوظيفة المباشرة في إنتاج المحتوى المرئي |
 | :--- | :--- |
 | **`Nano Banana 3` (`gemini-nano-banana-3`) + `Acetate`** | توليد إطارات مرجعية `1K/2K/4K/8K` مع خيار **`Background: Transparent`** لعزل الشخصيات والعناصر بشفافية `RGBA` أصلية وتفكيك الطبقات لمشاهد الموشن والـ `Frames`. |
-| **`Gemini Omni 1.2 Flash` (`gemini-omni-1.2-flash`)** | يتيح في AI Studio دقات **`360p / 720p / 1080p / 4K`** مباشرة حتى `15s` (`24fps`) عبر `Text/Image/Reference/Edit/Extend Video`. |
+| **`Gemini Omni 1.2 Flash` (`gemini-omni-1.2-flash`)** | عبر `Interactions API` (`POST /v1beta/interactions`): دقات **`360p / 720p / 1080p / 4k`** حتى `15s` (`delivery: "uri"` للملفات `>4MB`)، حتى **`6` صور مرجعية** (`3` لكل شخصية لشخصيتين) و**`3` فيديوهات مرجعية (`<= 3s`)**، وتمديد متسلسل بنافذة استرجاع **`10s lookback`** حتى `30s` (يُحظر استخدام الوسوم المهجورة `<FIRST_FRAME>` و`<IMAGE_REF_0>`، ولا يدعم تعديل الأصوات البشرية `No voice editing`). |
 | **`Gemini 3.8 Flash TTS` (`/generate-speech`)** | أكثر من `2,000` صوت، وضع سيناريو متعدد المتحدثين (`+ Add speech block`)، **`40` وسماً صوتياً مدمجاً** (`<gasp>`, `<sigh>`, `<phew>`, `<short pause>`)، و`Voice Design / Replication` (يُوجَّه النطق العربي واللهجات عبر حقل `Style` لعدم وجود شريحة تصفية `Arabic` في القائمة). |
-| **`Lyria 3.5` (`/new_music`) + `Score your video with Lyria`** | توزيع موسيقي بالمقاطع (`Intro/Verse/Drop/Outro`) وتأليف موسيقى تصويرية متزامنة مباشرة مع الفيديو المرفوع. |
+| **`Lyria 4` (`lyria-4`) + `gemini-api music -m lyria-4`** | جيل الموسيقى الرئيسي بتردد **`48 kHz` ستيريو `WAV/MP3`** حتى **`5` دقائق (`307s`)** مع تعديل المسارات المنفردة (`Single-Stem Remove/Swap`) والـ `Inpainting/Prepend/Extend` عبر `previous_interaction_id` (`lyria-3.5` للصور فقط؛ `lyria-realtime-exp` متوقف). |
 | **`Genie 4` (`genie-4`)** | استكشاف عوالم ثلاثية الأبعاد تفاعلية بالزمن الحقيقي لاختيار زوايا الكاميرا وتخطيط حركة المشهد (`Camera Blocking`) قبل الرندر. |
 | **`Gemini Robotics-ER 2 Preview`** | فحص التلامس الفيزيائي في الفيديو (هل أمسكت أصابع الشخصية بمقبض الغطاء فعلاً؟ هل انطفأت شعلة الموقد تماماً؟). |
 | **`Gemini Transcribe 1` + `EchoScript`** | تفريغ صوتي بطوابع زمنية على مستوى الكلمة لكشف أي كلمة محذوفة أو انحراف للفصحى أو تشابك مقاطع صوتية. |

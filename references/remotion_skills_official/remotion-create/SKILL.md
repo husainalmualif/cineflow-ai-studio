@@ -1,6 +1,6 @@
 ---
-name: remotion-create
-description: Create a new Remotion video
+name: cineflow-ref-remotion-create
+description: "[CineFlow Ref] Upstream Remotion v4.0.539 `remotion-create` reference doc (not a standalone skill)."
 version: 4.0.539
 ---
 

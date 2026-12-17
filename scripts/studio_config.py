@@ -808,13 +808,13 @@ AUTONOMOUS_16_PIPELINES: Tuple[str, ...] = (
 
 ECOSYSTEM_EXTENDED_TOOLS_REGISTRY["flowmusic_app"] = {
     "category": "music_and_songs",
-    "name": "Google Labs Flow Music (flowmusic.app)",
-    "automation": "Lyria + Gemini ProducerAI custom songs, vocal-pocket instrumentals, BPM montage tracks & vocal/instrumental stems",
+    "name": "Google Labs Flow Music (flowmusic.app/s)",
+    "automation": "Lyria 4 (48kHz WAV, up to 307s) + Gemini ProducerAI custom songs, single-stem vocal-pocket instrumentals, BPM montage tracks & vocal/instrumental stems",
 }
 ECOSYSTEM_EXTENDED_TOOLS_REGISTRY["google_ai_studio"] = {
     "category": "voice_and_multimodal",
     "name": "Google AI Studio (aistudio.google.com)",
-    "automation": "Gemini 3.8 Flash TTS (40 vocal tags, 2000+ voices), Nano Banana 3 (RGBA transparent), Omni 1.2 Flash (up to 4K), Lyria 3.5, Genie 4, Decision 1 / Transcribe 1 / Robotics-ER 2 forensic video QA",
+    "automation": "Gemini 3.8 Flash TTS (40 vocal tags, 2000+ voices), Nano Banana 3 (RGBA transparent), Omni 1.2 Flash (up to 4K via Interactions API), Lyria 4 (48kHz), Genie 4, Decision 1 / Transcribe 1 / Robotics-ER 2 forensic video QA",
 }
 
 ARABIC_STUDIO_FONT_VAULT_DIR: str = (Path.home() / ".gemini" / "config" / "fonts" / "arabic-studio").as_posix()
