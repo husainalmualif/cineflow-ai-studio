@@ -6,6 +6,8 @@ Single Source of Truth (fixes H2, H3, H5, H6, D4, D6):
   make_srt.py, multi_agent_orchestrator.py) import thresholds from this module.
 """
 
+from __future__ import annotations
+
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 
@@ -63,8 +65,8 @@ VIDEO_LAYOUT_MAX_FOCAL_POINTS_PER_SCENE: int = 1
 
 # Gemini Omni Flash Stateful Interactions API & FastMCP Agent (`omni-skill-agy`)
 # Single Source of Truth for Model IDs and Verification Metadata
-STUDIO_VERSION: str = "9.9.0"
-MODEL_REGISTRY_LAST_VERIFIED: str = "2026-12-16"
+STUDIO_VERSION: str = "11.0.0"
+MODEL_REGISTRY_LAST_VERIFIED: str = "2026-12-17"
 OMNI_FLASH_MODEL_DEFAULT: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_STABLE_MODEL: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_LEGACY_MODEL: str = "gemini-omni-1.1-flash"
@@ -77,9 +79,9 @@ MAX_DIALECT_WORDS_PER_SECOND_SPEAKING_WINDOW: float = 2.0
 MAX_PROP_ACTIONS_PER_SINGLE_SHOT: int = 2
 
 OMNI_1_2_FLASH_DIRECTOR_SPEC: Dict[str, Any] = {
-    "edition": "Pure Gemini Omni 1.2 Flash + Nano Banana 3 Live Dec-2026 Edition (google-flow-director v3.4.0)",
+    "edition": "Pure Gemini Omni 1.2 Flash + Nano Banana 3 Live Dec-2026 Edition (google-flow-director v3.9.0)",
     "release_date": "2026-11-05",
-    "last_live_ui_audit": "2026-12-13",
+    "last_live_ui_audit": "2026-12-17",
     "source_url": "https://blog.google/innovation-and-ai/technology/developers-tools/introducing-gemini-omni-1-2-flash/",
     "target_platform": "https://flow.google.com/",
     "flow_ui_name": "Omni 1.2 Flash",
@@ -125,11 +127,11 @@ OMNI_1_2_FLASH_DIRECTOR_SPEC: Dict[str, Any] = {
         "Full Clip Re-Generation on Background/Lighting/Aspect Changes (purged: replaced by up-to-3-turn stateful Multi-Turn Conversational Editing at standard 1 cr/s 360p rate without re-building from scratch)",
     ],
     "core_pillars_v3": [
-        "Pillar 1: 360p Draft (1 cr/s up to 10s, +2 cr/s 11-15s) -> Stateful Edit (up to 3 turns) -> Upscale up to 1080p (0 cr for 1-10s, +1 cr/s over 10s)",
-        "Pillar 2: Native 3s-to-15s (1s increments) Generation, First-to-Last Frame Interpolation & Video Extension",
-        "Pillar 3: Multi-Modal Reference Adherence (Front/Back Images + 3s Motion Clips + 1s Voice Cues)",
-        "Pillar 4: Native Multi-Speaker Conditioning & Multi-Dialect Arabic Routing",
-        "Pillar 5: Unbroken Cinematic Camera Control (FPV Flythroughs, Continuous Crash Zoom-Outs, 360 Orbits)",
+        "Pillar 1: 360p Draft (1 cr/s up to 10s, +2 cr/s 11-15s) -> Stateful Visual-Only Edit (copies audio unchanged, -54.48 dB RMS) -> Upscale up to 1080p (0 cr for 1-10s, +1 cr/s over 10s)",
+        "Pillar 2: Native 3s-to-15s (1s increments) Generation, First-to-Last Frame Interpolation & Multi-Hop Omni Extend (10s lookback, 3-slot math, Split Entrance + Multi-Sentence Hops)",
+        "Pillar 3: 4-Method Location Lock (@LOCATION Plate, Location Profile, World Anchor, Shot/Scene Explorer + Scout360) & Multi-Modal Reference Adherence",
+        "Pillar 4: Native Multi-Speaker Conditioning, Explicit Regional Imperatives, Zero Negative-Phoneme Priming & 0.65x Phoneme Microscope",
+        "Pillar 5: Flow Agent /image /video /animate Commands, Stage-Scoped Memory Cards & Unbroken Cinematic Camera Control",
         "Pillar 6: Clean Scenebuilder Timeline Assembly (Approved 1080p/4K Masters Only)",
     ],
     "prompt_templates_v3": {
@@ -806,6 +808,71 @@ AUTONOMOUS_16_PIPELINES: Tuple[str, ...] = (
     "route_16_aistudio_voiceover_and_multimodal_studio",
 )
 
+AUTONOMOUS_17_PIPELINES: Tuple[str, ...] = (
+    *AUTONOMOUS_16_PIPELINES,
+    "route_17_academic_project_video",
+)
+
+ARABIC_STUDIO_OPEN_OFL_COUNT: int = 29
+ARABIC_STUDIO_TOTAL_FONTS: int = 43
+
+ACADEMIC_FORMAT_ZONES: Dict[str, Any] = {
+    "16:9": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30,
+        "header": {"x_min": 80, "x_max": 1840, "y_min": 40, "y_max": 140, "font_px_range": (36, 48)},
+        "stage": {"x_min": 80, "x_max": 1840, "y_min": 165, "y_max": 835},
+        "caption": {"x_min": 120, "x_max": 1800, "y_min": 860, "y_max": 1020, "font_px_range": (44, 64)},
+    },
+    "9:16": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30,
+        "optical_center_x": 510,
+        "safe_text_x": (105, 915),
+        "hook": {"x_min": 105, "x_max": 915, "y_min": 276, "y_max": 540, "font_px_range": (96, 132)},
+        "stage": {"x_min": 105, "x_max": 915, "y_min": 560, "y_max": 1120},
+        "caption": {"x_min": 105, "x_max": 915, "y_min": 1140, "y_max": 1480, "font_floor_px": 68, "burst_floor_px": 104},
+    },
+}
+
+STANDALONE_ECOSYSTEM_SKILLS_MAP: Dict[str, Dict[str, Any]] = {
+    "academic-project-videos": {
+        "display_name": "Academic & University Project Videos Studio (16:9 & 9:16, Mayer 6 Principles)",
+        "modes": ("school_presentation", "graduation_capstone", "research_explainer", "stem_formula_walkthrough"),
+        "delegated_skills": (
+            "course-editor",
+            "explainer-producer",
+            "explainer-video",
+            "manim-composer",
+            "manimce-best-practices",
+            "beautiful-mermaid",
+            "d3-viz",
+            "chart-animation",
+            "animated-infographic",
+            "frametell-story-pages",
+            "arabic-html-presentation",
+            "slideshow",
+            "hyperframes",
+        ),
+    },
+    "psychological-metaphor-reels": {
+        "display_name": "Flagship Multi-Domain Arabic 9:16 Reels Studio (9 Domains, 43-Font / 29-OFL Fallback)",
+        "domains": (
+            "psychology",
+            "technology",
+            "history",
+            "society",
+            "stories",
+            "economics",
+            "science_cosmos",
+            "philosophy_models",
+            "mystery_forensics",
+        ),
+    },
+}
+
 ECOSYSTEM_EXTENDED_TOOLS_REGISTRY["flowmusic_app"] = {
     "category": "music_and_songs",
     "name": "Google Labs Flow Music (flowmusic.app/s)",
@@ -830,7 +897,7 @@ EXTERNAL_MCP_SERVERS_ECOSYSTEM: Dict[str, Dict[str, str]] = {
         "repo": "https://github.com/husainalmualif/cineflow-ai-studio",
         "transport": "stdio",
         "entrypoint": "mcp/craft_stdio_server.py",
-        "role": "Zero-dependency Python stdlib MCP server exposing 13 CineFlow Pre-Flight Shot Feasibility, Editing Craft, Beat-EDL, 20-Font Vault, Depth Reels, Google Flow, Flow Music, AI Studio & CapCut Draft tools",
+        "role": "Zero-dependency Python stdlib MCP server exposing 21 CineFlow Pre-Flight Shot Feasibility, Typography Linter, 4-Layer Cognitive Director, Academic Project Video Planner, Editing Craft, Beat-EDL, 43-Font Vault (29 SIL OFL 1.1 + 14 Optional Local), Depth Reels, Google Flow, Flow Music, AI Studio & CapCut Draft tools",
     },
     "capcut-drafts": {
         "repo": "https://github.com/JmsLdrn/capcut-mcp",
@@ -879,7 +946,7 @@ INSTALLED_PLUGIN_ECOSYSTEM_MAP: Dict[str, Dict[str, Any]] = {
         ),
     },
     "arabic-creator-motion": {
-        "display_name": "Arabic Motion Graphics, Hojas Studio, Content Studio & 20-Font Vault",
+        "display_name": "Arabic Motion Graphics, Hojas Studio, Content Studio & 43-Font Arabic Studio Vault",
         "skill_count": 11,
         "core_skills": (
             "arabic-motion-graphics",

@@ -1,0 +1,1556 @@
+{
+  "version": "3.0.0",
+  "vault_dir": "${ARABIC_STUDIO_FONTS_DIR:-~/.gemini/config/fonts/arabic-studio}",
+  "total_font_files": 43,
+  "pairing_presets": {
+    "viral_hook_reel": {
+      "headline": "TS Zunburk VF",
+      "subtitle_caption": "Lyon Arabic Display",
+      "latin_badge": "Guesswhat",
+      "notes": "أقصى قوة جذب في أول 3 ثوانٍ + خلف المتحدث (Behind-the-Person) مع وضوح عالٍ على الجوال"
+    },
+    "national_khaleeji_heritage": {
+      "headline": "Tasees",
+      "subtitle_caption": "Lyon Arabic Display",
+      "emblem_accent": "Arslan Wessam",
+      "notes": "مثالي لريلات التراث الخليجي والعربي والعمارة الأصيلة والخيول مع وقار بصري فخم"
+    },
+    "prestige_documentary_editorial": {
+      "headline": "Lyon Arabic Display",
+      "emphasis_italic": "Lyon Arabic Display",
+      "quote_serif": "Amiri",
+      "notes": "أسلوب المجلات الوثائقية والأفلام القصيرة عالية التباين"
+    },
+    "paper_collage_and_aldaheeh": {
+      "headline": "Aref Ruqaa",
+      "callout_art": "Khalid Art",
+      "body_note": "Amiri",
+      "notes": "مثالي لأسلوب الورق المتحرك (Vox / Hojas Paper) مع تفعيل حارس التاء المربوطة ZWJ لخط الرقعة"
+    },
+    "poetic_majlis_and_calligraphy": {
+      "headline": "Arslan Wessam",
+      "verse_body": "Amiri",
+      "swash_ornament": "DecoType Naskh Swashes",
+      "nastaliq_alt": "Urdu Typesetting",
+      "notes": "للأعمال الشعرية والروحانية والمخطوطات المشكولة بالحركات الكاملة"
+    }
+  },
+  "domain_presets": {
+    "psychology": {
+      "domain_ar": "علم النفس",
+      "hook": {
+        "family": "Lalezar",
+        "slug": "Lalezar-Regular.ttf",
+        "fontname": "Lalezar Regular",
+        "size_px": 144
+      },
+      "caption": {
+        "family": "Lyon Arabic Display",
+        "slug": "LyonArabic-DisplayBold.ttf",
+        "fontname": "Lyon Arabic Display Bold",
+        "size_px": 116
+      },
+      "hud": {
+        "family": "Lyon Arabic Display",
+        "slug": "LyonArabic-DisplayBold.ttf",
+        "fontname": "Lyon Arabic Display Bold",
+        "size_px": 78,
+        "quote_slanted_slug": "LyonArabic-DisplayBoldSlanted.ttf"
+      },
+      "latin_accent": "Guesswhat",
+      "arabic_families": [
+        "Lalezar",
+        "Lyon Arabic Display"
+      ]
+    },
+    "technology": {
+      "domain_ar": "التكنولوجيا",
+      "hook": {
+        "family": "Changa",
+        "slug": "Changa-ExtraBold.ttf",
+        "fontname": "Changa ExtraBold",
+        "size_px": 140
+      },
+      "caption": {
+        "family": "IBM Plex Sans Arabic",
+        "slug": "IBMPlexSansArabic-Bold.ttf",
+        "fontname": "IBM Plex Sans Arabic Bold",
+        "size_px": 112
+      },
+      "hud": {
+        "family": "IBM Plex Sans Arabic",
+        "slug": "IBMPlexSansArabic-SemiBold.ttf",
+        "fontname": "IBM Plex Sans Arabic SemiBold",
+        "size_px": 76
+      },
+      "latin_accent": "Guesswhat",
+      "arabic_families": [
+        "Changa",
+        "IBM Plex Sans Arabic"
+      ]
+    },
+    "history": {
+      "domain_ar": "التاريخ",
+      "hook": {
+        "family": "Reem Kufi",
+        "slug": "ReemKufi-Bold.ttf",
+        "fontname": "Reem Kufi Bold",
+        "size_px": 138
+      },
+      "caption": {
+        "family": "El Messiri",
+        "slug": "ElMessiri-Bold.ttf",
+        "fontname": "El Messiri Bold",
+        "size_px": 114
+      },
+      "hud": {
+        "family": "El Messiri",
+        "slug": "ElMessiri-Bold.ttf",
+        "fontname": "El Messiri Bold",
+        "size_px": 78
+      },
+      "alt_quote_swap": {
+        "family": "Amiri",
+        "slug": "Amiri-Bold.ttf",
+        "fontname": "Amiri Bold",
+        "replaces": "Reem Kufi"
+      },
+      "latin_accent": "Guesswhat",
+      "arabic_families": [
+        "Reem Kufi",
+        "El Messiri"
+      ]
+    },
+    "society": {
+      "domain_ar": "المجتمع",
+      "hook": {
+        "family": "Cairo",
+        "slug": "Cairo-Black.ttf",
+        "fontname": "Cairo Black",
+        "size_px": 142
+      },
+      "caption": {
+        "family": "Tajawal",
+        "slug": "Tajawal-Black.ttf",
+        "fontname": "Tajawal Black",
+        "size_px": 114
+      },
+      "hud": {
+        "family": "Tajawal",
+        "slug": "Tajawal-Bold.ttf",
+        "fontname": "Tajawal-Bold",
+        "size_px": 76
+      },
+      "latin_accent": "Guesswhat",
+      "arabic_families": [
+        "Cairo",
+        "Tajawal"
+      ]
+    },
+    "stories": {
+      "domain_ar": "القصص",
+      "hook": {
+        "family": "TS Zunburk VF",
+        "slug": "TSZunburkVF-Black.ttf",
+        "fontname": "TS Zunburk VF Black",
+        "size_px": 146
+      },
+      "hook_safe_swap": {
+        "family": "Marhey",
+        "slug": "Marhey-Bold.ttf",
+        "fontname": "Marhey Bold",
+        "trigger": "words_ending_in_yeen"
+      },
+      "caption": {
+        "family": "El Messiri",
+        "slug": "ElMessiri-Bold.ttf",
+        "fontname": "El Messiri Bold",
+        "size_px": 114
+      },
+      "hud": {
+        "family": "El Messiri",
+        "slug": "ElMessiri-Bold.ttf",
+        "fontname": "El Messiri Bold",
+        "size_px": 78
+      },
+      "latin_accent": "Guesswhat",
+      "arabic_families": [
+        "TS Zunburk VF",
+        "El Messiri"
+      ]
+    },
+    "economics": {
+      "domain_ar": "الاقتصاد والمال",
+      "hook": {
+        "family": "Alexandria",
+        "slug": "Alexandria-Black.ttf",
+        "fontname": "Alexandria Black",
+        "size_px": 142
+      },
+      "caption": {
+        "family": "Vazirmatn",
+        "slug": "Vazirmatn-Bold.ttf",
+        "fontname": "Vazirmatn Bold",
+        "size_px": 114
+      },
+      "hud": {
+        "family": "Vazirmatn",
+        "slug": "Vazirmatn-Black.ttf",
+        "fontname": "Vazirmatn Black",
+        "size_px": 128
+      },
+      "latin_accent": "Guesswhat",
+      "arabic_families": [
+        "Alexandria",
+        "Vazirmatn"
+      ]
+    },
+    "science_cosmos": {
+      "domain_ar": "العلوم والفضاء",
+      "hook": {
+        "family": "Noto Kufi Arabic",
+        "slug": "NotoKufiArabic-ExtraBold.ttf",
+        "fontname": "Noto Kufi Arabic ExtraBold",
+        "size_px": 136
+      },
+      "caption": {
+        "family": "Readex Pro",
+        "slug": "ReadexPro-Bold.ttf",
+        "fontname": "Readex Pro Bold",
+        "size_px": 112
+      },
+      "hud": {
+        "family": "Readex Pro",
+        "slug": "ReadexPro-SemiBold.ttf",
+        "fontname": "Readex Pro SemiBold",
+        "size_px": 76
+      },
+      "latin_accent": "Guesswhat",
+      "arabic_families": [
+        "Noto Kufi Arabic",
+        "Readex Pro"
+      ]
+    },
+    "philosophy_models": {
+      "domain_ar": "الفلسفة ونماذج القرار",
+      "hook": {
+        "family": "Aref Ruqaa",
+        "slug": "ArefRuqaa-Bold.ttf",
+        "fontname": "Aref Ruqaa Bold",
+        "size_px": 142,
+        "requires_ruqaa_zwj_guard": true
+      },
+      "caption": {
+        "family": "Cairo",
+        "slug": "Cairo-Bold.ttf",
+        "fontname": "Cairo Bold",
+        "size_px": 114
+      },
+      "hud": {
+        "family": "Cairo",
+        "slug": "Cairo-Black.ttf",
+        "fontname": "Cairo Black",
+        "size_px": 124,
+        "label_slug": "Cairo-SemiBold.ttf"
+      },
+      "latin_accent": "Guesswhat",
+      "arabic_families": [
+        "Aref Ruqaa",
+        "Cairo"
+      ]
+    },
+    "mystery_forensics": {
+      "domain_ar": "الألغاز والتحقيقات",
+      "hook": {
+        "family": "Changa",
+        "slug": "Changa-ExtraBold.ttf",
+        "fontname": "Changa ExtraBold",
+        "size_px": 140
+      },
+      "caption": {
+        "family": "Almarai",
+        "slug": "Almarai-ExtraBold.ttf",
+        "fontname": "Almarai Extrabold",
+        "size_px": 114
+      },
+      "hud": {
+        "family": "Almarai",
+        "slug": "Almarai-Bold.ttf",
+        "fontname": "Almarai Bold",
+        "size_px": 76
+      },
+      "latin_accent": "Guesswhat",
+      "arabic_families": [
+        "Changa",
+        "Almarai"
+      ]
+    }
+  },
+  "fonts": [
+    {
+      "src": "خط ليون عريض Lyon Bold .ttf",
+      "slug": "LyonArabic-DisplayBold.ttf",
+      "family": "Lyon Arabic",
+      "css_family": "Lyon Arabic Display",
+      "weight": 700,
+      "style": "normal",
+      "category": "prestige_editorial_headline",
+      "best_for": [
+        "عناوين الريلز الفاخرة",
+        "الوثائقيات والهوية الوطنية",
+        "البطاقات الختامية"
+      ],
+      "win_reg_name": "Lyon Arabic Display Bold (TrueType)",
+      "internal_family": "Lyon Arabic",
+      "subfamily": "Display Bold",
+      "full_name": "Lyon Arabic Display Bold",
+      "distribution_tier": "local_licensed_optional",
+      "open_fallback_slug": "Cairo-Bold.ttf",
+      "license": "Commercial / Local Optional License",
+      "design_schools": [
+        "editorial_magazine",
+        "minimalism",
+        "art_deco"
+      ],
+      "academic_roles": [
+        "display_accent"
+      ]
+    },
+    {
+      "src": "خط ليون عريض مائل Lyon B Slanted .ttf",
+      "slug": "LyonArabic-DisplayBoldSlanted.ttf",
+      "family": "Lyon Arabic",
+      "css_family": "Lyon Arabic Display",
+      "weight": 700,
+      "style": "italic",
+      "category": "prestige_editorial_emphasis",
+      "best_for": [
+        "الكلمات المفتاحية المميزة داخل العنوان",
+        "اقتباسات سينمائية"
+      ],
+      "win_reg_name": "Lyon Arabic Display Bold Slanted (TrueType)",
+      "internal_family": "Lyon Arabic",
+      "subfamily": "Display Bold Slanted",
+      "full_name": "Lyon Arabic Display Bold Slanted",
+      "distribution_tier": "local_licensed_optional",
+      "open_fallback_slug": "Amiri-BoldSlanted.ttf",
+      "license": "Commercial / Local Optional License",
+      "design_schools": [
+        "editorial_magazine",
+        "minimalism",
+        "art_deco"
+      ],
+      "academic_roles": [
+        "display_accent"
+      ]
+    },
+    {
+      "src": "TS Zunburk VF Black (2).ttf",
+      "slug": "TSZunburkVF-Black.ttf",
+      "family": "TS Zunburk VF",
+      "css_family": "TS Zunburk VF",
+      "weight": 900,
+      "style": "normal",
+      "category": "viral_hook_ultra_bold",
+      "dot_ligature_warning": "Avoid on words ending in 'ين' (e.g. البراكين): places noon dot below the tooth looking like 3 dots; use Lyon Arabic Display Bold instead.",
+      "best_for": [
+        "هوك أول 3 ثوانٍ",
+        "كلمات خلف المتحدث (Behind-the-Person)",
+        "أغلفة الريلز والثمبنيل"
+      ],
+      "win_reg_name": "TS Zunburk VF Black (TrueType)",
+      "internal_family": "TS Zunburk VF",
+      "subfamily": "Black",
+      "full_name": "TS Zunburk VF Black",
+      "distribution_tier": "local_licensed_optional",
+      "open_fallback_slug": "Marhey-Bold.ttf",
+      "license": "Commercial / Local Optional License",
+      "design_schools": [
+        "acid_graphics",
+        "neo_brutalism",
+        "maximalism"
+      ],
+      "academic_roles": [
+        "display_accent"
+      ]
+    },
+    {
+      "src": "Tasees-Regular.ttf",
+      "slug": "Tasees-Regular.ttf",
+      "family": "Tasees Regular",
+      "css_family": "Tasees",
+      "weight": 400,
+      "style": "normal",
+      "category": "khaleeji_heritage_geometric",
+      "best_for": [
+        "المناسبات الوطنية والخليجية",
+        "التراث والعمارة والخيول",
+        "هوية المكان"
+      ],
+      "win_reg_name": "Tasees Regular (TrueType)",
+      "internal_family": "Tasees Regular",
+      "subfamily": "Regular",
+      "full_name": "Tasees Regular",
+      "distribution_tier": "local_licensed_optional",
+      "open_fallback_slug": "ReemKufi-Bold.ttf",
+      "license": "Commercial / Local Optional License",
+      "design_schools": [
+        "art_deco",
+        "minimalism"
+      ],
+      "academic_roles": [
+        "display_accent"
+      ]
+    },
+    {
+      "src": "Khalid Art Bold.ttf",
+      "slug": "KhalidArt-Bold.ttf",
+      "family": "Khalid Art bold",
+      "css_family": "Khalid Art",
+      "weight": 700,
+      "style": "normal",
+      "category": "modern_display_art",
+      "best_for": [
+        "عناوين الإعلانات والمنتجات",
+        "بطاقات المواصفات والأسعار",
+        "الشعارات الحركية"
+      ],
+      "win_reg_name": "Khalid Art Bold (TrueType)",
+      "internal_family": "Khalid Art bold",
+      "subfamily": "Regular",
+      "full_name": "Khalid Art bold",
+      "distribution_tier": "local_licensed_optional",
+      "open_fallback_slug": "Tajawal-Bold.ttf",
+      "license": "Commercial / Local Optional License",
+      "design_schools": [
+        "kinetic_typography",
+        "neo_brutalism"
+      ],
+      "academic_roles": [
+        "display_accent"
+      ]
+    },
+    {
+      "src": "arslan_wessam.ttf",
+      "slug": "ArslanWessam-Regular.ttf",
+      "family": "(A) Arslan Wessam A",
+      "css_family": "Arslan Wessam",
+      "weight": 400,
+      "style": "normal",
+      "category": "calligraphic_emblem_thuluth",
+      "best_for": [
+        "الشعارات التراثية المزخرفة",
+        "الفواصل الاحتفالية والمناسبات",
+        "عناوين القصائد"
+      ],
+      "win_reg_name": "Arslan Wessam A (TrueType)",
+      "internal_family": "(A) Arslan Wessam A",
+      "subfamily": "(A) Arslan Wessam A",
+      "full_name": "(A) Arslan Wessam A (A) Arslan Wessam A",
+      "distribution_tier": "local_licensed_optional",
+      "open_fallback_slug": "Amiri-Bold.ttf",
+      "license": "Commercial / Local Optional License",
+      "design_schools": [
+        "art_deco",
+        "art_nouveau"
+      ],
+      "academic_roles": [
+        "display_accent"
+      ]
+    },
+    {
+      "src": "ArefRuqaa-Bold.ttf",
+      "slug": "ArefRuqaa-Bold.ttf",
+      "family": "Aref Ruqaa",
+      "css_family": "Aref Ruqaa",
+      "weight": 700,
+      "style": "normal",
+      "category": "authentic_ruqaa_calligraphy",
+      "requires_ruqaa_zwj_guard": true,
+      "best_for": [
+        "العناوين الخطية الأصيلة",
+        "أسلوب الورق المتحرك والكولاج",
+        "اقتباسات الحكمة"
+      ],
+      "win_reg_name": "Aref Ruqaa Bold (TrueType)",
+      "internal_family": "Aref Ruqaa",
+      "subfamily": "Bold",
+      "full_name": "Aref Ruqaa Bold",
+      "distribution_tier": "open_ofl",
+      "license": "SIL OFL 1.1",
+      "design_schools": [
+        "paper_cutout",
+        "hand_drawn_doodle",
+        "surrealism_dada_collage"
+      ],
+      "academic_roles": [
+        "handwritten_board_note",
+        "calligraphy_callout"
+      ]
+    },
+    {
+      "src": "ArefRuqaa-Regular.ttf",
+      "slug": "ArefRuqaa-Regular.ttf",
+      "family": "Aref Ruqaa",
+      "css_family": "Aref Ruqaa",
+      "weight": 400,
+      "style": "normal",
+      "category": "authentic_ruqaa_calligraphy",
+      "requires_ruqaa_zwj_guard": true,
+      "best_for": [
+        "العناوين الفرعية بالرقعة",
+        "التوقيعات والبطاقات الثقافية"
+      ],
+      "win_reg_name": "Aref Ruqaa Regular (TrueType)",
+      "internal_family": "Aref Ruqaa",
+      "subfamily": "Regular",
+      "full_name": "Aref Ruqaa Regular",
+      "distribution_tier": "open_ofl",
+      "license": "SIL OFL 1.1",
+      "design_schools": [
+        "paper_cutout",
+        "hand_drawn_doodle",
+        "surrealism_dada_collage"
+      ],
+      "academic_roles": [
+        "handwritten_board_note",
+        "calligraphy_callout"
+      ]
+    },
+    {
+      "src": "Amiri-Bold.ttf",
+      "slug": "Amiri-Bold.ttf",
+      "family": "Amiri",
+      "css_family": "Amiri",
+      "weight": 700,
+      "style": "normal",
+      "category": "classical_naskh_literary",
+      "best_for": [
+        "النصوص الشعرية والأدبية",
+        "التعليق الوثائقي الفصيح المشكول",
+        "المجالس والتراث"
+      ],
+      "win_reg_name": "Amiri Bold (TrueType)",
+      "internal_family": "Amiri",
+      "subfamily": "Bold",
+      "full_name": "Amiri Bold",
+      "distribution_tier": "open_ofl",
+      "license": "SIL OFL 1.1",
+      "design_schools": [
+        "editorial_magazine",
+        "art_nouveau",
+        "mid_century_modern"
+      ],
+      "academic_roles": [
+        "classical_citation",
+        "arabic_literature_verse"
+      ]
+    },
+    {
+      "src": "Amiri-Regular.ttf",
+      "slug": "Amiri-Regular.ttf",
+      "family": "Amiri",
+      "css_family": "Amiri",
+      "weight": 400,
+      "style": "normal",
+      "category": "classical_naskh_literary",
+      "best_for": [
+        "متن الاقتباسات الطويلة",
+        "الأبيات الشعرية المشكولة بالحركات"
+      ],
+      "win_reg_name": "Amiri Regular (TrueType)",
+      "internal_family": "Amiri",
+      "subfamily": "Regular",
+      "full_name": "Amiri",
+      "distribution_tier": "open_ofl",
+      "license": "SIL OFL 1.1",
+      "design_schools": [
+        "editorial_magazine",
+        "art_nouveau",
+        "mid_century_modern"
+      ],
+      "academic_roles": [
+        "classical_citation",
+        "arabic_literature_verse"
+      ]
+    },
+    {
+      "src": "Amiri-Slanted.ttf",
+      "slug": "Amiri-Slanted.ttf",
+      "family": "Amiri",
+      "css_family": "Amiri",
+      "weight": 400,
+      "style": "italic",
+      "category": "classical_naskh_literary",
+      "best_for": [
+        "تمييز الشطر الشعري أو الهامش الأدبي"
+      ],
+      "win_reg_name": "Amiri Slanted (TrueType)",
+      "internal_family": "Amiri",
+      "subfamily": "Slanted",
+      "full_name": "Amiri Slanted",
+      "distribution_tier": "open_ofl",
+      "license": "SIL OFL 1.1",
+      "design_schools": [
+        "editorial_magazine",
+        "art_nouveau",
+        "mid_century_modern"
+      ],
+      "academic_roles": [
+        "classical_citation",
+        "arabic_literature_verse"
+      ]
+    },
+    {
+      "src": "Amiri-BoldSlanted.ttf",
+      "slug": "Amiri-BoldSlanted.ttf",
+      "family": "Amiri",
+      "css_family": "Amiri",
+      "weight": 700,
+      "style": "italic",
+      "category": "classical_naskh_literary",
+      "best_for": [
+        "إبراز الكلمات الشعرية القوية"
+      ],
+      "win_reg_name": "Amiri Bold Slanted (TrueType)",
+      "internal_family": "Amiri",
+      "subfamily": "Bold Slanted",
+      "full_name": "Amiri Bold Slanted",
+      "distribution_tier": "open_ofl",
+      "license": "SIL OFL 1.1",
+      "design_schools": [
+        "editorial_magazine",
+        "art_nouveau",
+        "mid_century_modern"
+      ],
+      "academic_roles": [
+        "classical_citation",
+        "arabic_literature_verse"
+      ]
+    },
+    {
+      "src": "DTNASKH0.TTF",
+      "slug": "DecoTypeNaskh-Regular.ttf",
+      "family": "DecoType Naskh",
+      "css_family": "DecoType Naskh",
+      "weight": 400,
+      "style": "normal",
+      "category": "calligraphic_naskh_mushaf",
+      "best_for": [
+        "خط النسخ المطبعي الفاخر",
+        "المخطوطات التراثية"
+      ],
+      "win_reg_name": "DecoType Naskh (TrueType)",
+      "internal_family": "DecoType Naskh",
+      "subfamily": "Regular",
+      "full_name": "DecoType Naskh",
+      "distribution_tier": "local_licensed_optional",
+      "open_fallback_slug": "Amiri-Regular.ttf",
+      "license": "Commercial / Local Optional License",
+      "design_schools": [
+        "editorial_magazine",
+        "art_nouveau"
+      ],
+      "academic_roles": [
+        "display_accent"
+      ]
+    },
+    {
+      "src": "DTNASKH1.TTF",
+      "slug": "DecoTypeNaskh-Special.ttf",
+      "family": "DecoType Naskh Special",
+      "css_family": "DecoType Naskh Special",
+      "weight": 400,
+      "style": "normal",
+      "category": "calligraphic_naskh_variants",
+      "best_for": [
+        "التركيبات الخطية الخاصة للنسخ"
+      ],
+      "win_reg_name": "DecoType Naskh Special (TrueType)",
+      "internal_family": "DecoType Naskh Special",
+      "subfamily": "Regular",
+      "full_name": "DecoType Naskh Special",
+      "distribution_tier": "local_licensed_optional",
+      "open_fallback_slug": "Amiri-Regular.ttf",
+      "license": "Commercial / Local Optional License",
+      "design_schools": [
+        "editorial_magazine",
+        "art_nouveau"
+      ],
+      "academic_roles": [
+        "display_accent"
+      ]
+    },
+    {
+      "src": "DTNASKH2.TTF",
+      "slug": "DecoTypeNaskh-Variants.ttf",
+      "family": "DecoType Naskh Variants",
+      "css_family": "DecoType Naskh Variants",
+      "weight": 400,
+      "style": "normal",
+      "category": "calligraphic_naskh_variants",
+      "best_for": [
+        "البدائل الحرفية لخط النسخ"
+      ],
+      "win_reg_name": "DecoType Naskh Variants (TrueType)",
+      "internal_family": "DecoType Naskh Variants",
+      "subfamily": "Regular",
+      "full_name": "DecoType Naskh Variants",
+      "distribution_tier": "local_licensed_optional",
+      "open_fallback_slug": "Amiri-Regular.ttf",
+      "license": "Commercial / Local Optional License",
+      "design_schools": [
+        "editorial_magazine",
+        "art_nouveau"
+      ],
+      "academic_roles": [
+        "display_accent"
+      ]
+    },
+    {
+      "src": "DTNASKH3.TTF",
+      "slug": "DecoTypeNaskh-Extensions.ttf",
+      "family": "DecoType Naskh Extensions",
+      "css_family": "DecoType Naskh Extensions",
+      "weight": 400,
+      "style": "normal",
+      "category": "calligraphic_naskh_variants",
+      "best_for": [
+        "الكشيدة والامتدادات الخطية"
+      ],
+      "win_reg_name": "DecoType Naskh Extensions (TrueType)",
+      "internal_family": "DecoType Naskh Extensions",
+      "subfamily": "Regular",
+      "full_name": "DecoType Naskh Extensions",
+      "distribution_tier": "local_licensed_optional",
+      "open_fallback_slug": "Amiri-Regular.ttf",
+      "license": "Commercial / Local Optional License",
+      "design_schools": [
+        "editorial_magazine",
+        "art_nouveau"
+      ],
+      "academic_roles": [
+        "display_accent"
+      ]
+    },
+    {
+      "src": "DTNASKH4.TTF",
+      "slug": "DecoTypeNaskh-Swashes.ttf",
+      "family": "DecoType Naskh Swashes",
+      "css_family": "DecoType Naskh Swashes",
+      "weight": 400,
+      "style": "normal",
+      "category": "calligraphic_naskh_swashes",
+      "best_for": [
+        "الحليات والزخارف الختامية للحروف"
+      ],
+      "win_reg_name": "DecoType Naskh Swashes (TrueType)",
+      "internal_family": "DecoType Naskh Swashes",
+      "subfamily": "Regular",
+      "full_name": "DecoType Naskh Swashes",
+      "distribution_tier": "local_licensed_optional",
+      "open_fallback_slug": "Amiri-Slanted.ttf",
+      "license": "Commercial / Local Optional License",
+      "design_schools": [
+        "editorial_magazine",
+        "art_nouveau"
+      ],
+      "academic_roles": [
+        "display_accent"
+      ]
+    },
+    {
+      "src": "UrdType.ttf",
+      "slug": "UrduTypesetting-Regular.ttf",
+      "family": "Urdu Typesetting",
+      "css_family": "Urdu Typesetting",
+      "weight": 400,
+      "style": "normal",
+      "category": "nastaliq_poetic_script",
+      "best_for": [
+        "النستعليق الشعري والروحاني",
+        "العناوين الشرقية الكلاسيكية"
+      ],
+      "win_reg_name": "Urdu Typesetting (TrueType)",
+      "internal_family": "Urdu Typesetting",
+      "subfamily": "Regular",
+      "full_name": "Urdu Typesetting",
+      "distribution_tier": "local_licensed_optional",
+      "open_fallback_slug": "Amiri-Regular.ttf",
+      "license": "Commercial / Local Optional License",
+      "design_schools": [
+        "art_nouveau",
+        "editorial_magazine"
+      ],
+      "academic_roles": [
+        "display_accent"
+      ]
+    },
+    {
+      "src": "UrdTypeb.ttf",
+      "slug": "UrduTypesetting-Bold.ttf",
+      "family": "Urdu Typesetting",
+      "css_family": "Urdu Typesetting",
+      "weight": 700,
+      "style": "normal",
+      "category": "nastaliq_poetic_script",
+      "best_for": [
+        "عناوين النستعليق البارزة"
+      ],
+      "win_reg_name": "Urdu Typesetting Bold (TrueType)",
+      "internal_family": "Urdu Typesetting",
+      "subfamily": "Bold",
+      "full_name": "Urdu Typesetting Bold",
+      "distribution_tier": "local_licensed_optional",
+      "open_fallback_slug": "Amiri-Bold.ttf",
+      "license": "Commercial / Local Optional License",
+      "design_schools": [
+        "art_nouveau",
+        "editorial_magazine"
+      ],
+      "academic_roles": [
+        "display_accent"
+      ]
+    },
+    {
+      "src": "Guesswhat-Exceptional.otf",
+      "slug": "Guesswhat-Exceptional.otf",
+      "family": "Guesswhat",
+      "css_family": "Guesswhat",
+      "weight": 400,
+      "style": "normal",
+      "category": "latin_handcrafted_accent",
+      "best_for": [
+        "شارات الأسماء اللاتينية المرافقة (Bilingual Badges)",
+        "أرقام وإحصاءات فنية"
+      ],
+      "win_reg_name": "Guesswhat Exceptional (OpenType)",
+      "internal_family": "Guesswhat",
+      "subfamily": "Exceptional",
+      "full_name": "Guesswhat Exceptional",
+      "distribution_tier": "local_licensed_optional",
+      "open_fallback_slug": "Cairo-Bold.ttf",
+      "license": "Commercial / Local Optional License",
+      "design_schools": [
+        "bento_grid",
+        "hud_fui",
+        "kinetic_typography"
+      ],
+      "academic_roles": [
+        "display_accent"
+      ]
+    },
+    {
+      "src": "IBMPlexSansArabic-SemiBold.ttf",
+      "slug": "IBMPlexSansArabic-SemiBold.ttf",
+      "family": "IBM Plex Sans Arabic",
+      "css_family": "IBM Plex Sans Arabic",
+      "weight": 600,
+      "style": "normal",
+      "category": "corporate_tech_sans",
+      "best_for": [
+        "بيانات HUD التقنية والقياسات",
+        "مؤشرات الأداء والواجهات"
+      ],
+      "win_reg_name": "IBM Plex Sans Arabic SemiBold (TrueType)",
+      "internal_family": "IBM Plex Sans Arabic",
+      "subfamily": "SemiBold",
+      "full_name": "IBM Plex Sans Arabic SemiBold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://github.com/google/fonts/raw/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-SemiBold.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "hud_fui",
+        "bento_grid",
+        "swiss_style",
+        "glassmorphism",
+        "dark_mode_oled"
+      ],
+      "academic_roles": [
+        "16x9_chart_hud",
+        "stem_code_label",
+        "research_metric"
+      ]
+    },
+    {
+      "src": "IBMPlexSansArabic-Bold.ttf",
+      "slug": "IBMPlexSansArabic-Bold.ttf",
+      "family": "IBM Plex Sans Arabic",
+      "css_family": "IBM Plex Sans Arabic",
+      "weight": 700,
+      "style": "normal",
+      "category": "corporate_tech_sans",
+      "best_for": [
+        "كابشن التكنولوجيا والذكاء الاصطناعي",
+        "عناوين تقنية دقيقة"
+      ],
+      "win_reg_name": "IBM Plex Sans Arabic Bold (TrueType)",
+      "internal_family": "IBM Plex Sans Arabic",
+      "subfamily": "Bold",
+      "full_name": "IBM Plex Sans Arabic Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://github.com/google/fonts/raw/main/ofl/ibmplexsansarabic/IBMPlexSansArabic-Bold.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "hud_fui",
+        "bento_grid",
+        "swiss_style",
+        "glassmorphism",
+        "dark_mode_oled"
+      ],
+      "academic_roles": [
+        "16x9_chart_hud",
+        "stem_code_label",
+        "research_metric"
+      ]
+    },
+    {
+      "src": "Tajawal-Bold.ttf",
+      "slug": "Tajawal-Bold.ttf",
+      "family": "Tajawal",
+      "css_family": "Tajawal",
+      "weight": 700,
+      "style": "normal",
+      "category": "clean_geometric_sans",
+      "best_for": [
+        "بطاقات HUD والاستطلاعات الاجتماعية",
+        "جمل شرح سريعة"
+      ],
+      "win_reg_name": "Tajawal-Bold (TrueType)",
+      "internal_family": "Tajawal",
+      "subfamily": "Bold",
+      "full_name": "Tajawal-Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://github.com/google/fonts/raw/main/ofl/tajawal/Tajawal-Bold.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "flat_design",
+        "kinetic_typography",
+        "corporate_memphis"
+      ],
+      "academic_roles": [
+        "9x16_bullet_card",
+        "school_presentation_body"
+      ]
+    },
+    {
+      "src": "Tajawal-Black.ttf",
+      "slug": "Tajawal-Black.ttf",
+      "family": "Tajawal",
+      "css_family": "Tajawal",
+      "weight": 900,
+      "style": "normal",
+      "category": "clean_geometric_sans",
+      "best_for": [
+        "كابشن مجتمعي عريض ومباشر",
+        "تركيز بصري فوري"
+      ],
+      "win_reg_name": "Tajawal Black (TrueType)",
+      "internal_family": "Tajawal",
+      "subfamily": "Black",
+      "full_name": "Tajawal Black",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://github.com/google/fonts/raw/main/ofl/tajawal/Tajawal-Black.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "flat_design",
+        "kinetic_typography",
+        "corporate_memphis"
+      ],
+      "academic_roles": [
+        "9x16_bullet_card",
+        "school_presentation_body"
+      ]
+    },
+    {
+      "src": "Almarai-Bold.ttf",
+      "slug": "Almarai-Bold.ttf",
+      "family": "Almarai",
+      "css_family": "Almarai",
+      "weight": 700,
+      "style": "normal",
+      "category": "forensic_crisp_sans",
+      "best_for": [
+        "سجلات التحقيق والملفات الزمنية HUD",
+        "أدلة وملاحظات واضحة"
+      ],
+      "win_reg_name": "Almarai Bold (TrueType)",
+      "internal_family": "Almarai",
+      "subfamily": "Bold",
+      "full_name": "Almarai Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://github.com/google/fonts/raw/main/ofl/almarai/Almarai-Bold.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "monochromatic",
+        "dark_mode_oled",
+        "hud_fui"
+      ],
+      "academic_roles": [
+        "research_evidence_callout",
+        "timeline_step"
+      ]
+    },
+    {
+      "src": "Almarai-ExtraBold.ttf",
+      "slug": "Almarai-ExtraBold.ttf",
+      "family": "Almarai",
+      "css_family": "Almarai",
+      "weight": 800,
+      "style": "normal",
+      "category": "forensic_crisp_sans",
+      "best_for": [
+        "كابشن الألغاز والتحقيقات الحاد",
+        "عناوين الدليل الجنائي"
+      ],
+      "win_reg_name": "Almarai Extrabold (TrueType)",
+      "internal_family": "Almarai",
+      "subfamily": "ExtraBold",
+      "full_name": "Almarai Extrabold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://github.com/google/fonts/raw/main/ofl/almarai/Almarai-ExtraBold.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "monochromatic",
+        "dark_mode_oled",
+        "hud_fui"
+      ],
+      "academic_roles": [
+        "research_evidence_callout",
+        "timeline_step"
+      ]
+    },
+    {
+      "src": "Lalezar-Regular.ttf",
+      "slug": "Lalezar-Regular.ttf",
+      "family": "Lalezar",
+      "css_family": "Lalezar",
+      "weight": 400,
+      "style": "normal",
+      "category": "dramatic_poster_display",
+      "best_for": [
+        "هوك علم النفس الدرامي الكبير",
+        "صدمة البداية في أول ثانيتين"
+      ],
+      "win_reg_name": "Lalezar Regular (TrueType)",
+      "internal_family": "Lalezar",
+      "subfamily": "Regular",
+      "full_name": "Lalezar Regular",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://github.com/google/fonts/raw/main/ofl/lalezar/Lalezar-Regular.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "neo_brutalism",
+        "anti_design",
+        "psychedelic"
+      ],
+      "academic_roles": [
+        "9x16_attention_hook"
+      ]
+    },
+    {
+      "src": "Cairo-SemiBold.ttf",
+      "slug": "Cairo-SemiBold.ttf",
+      "family": "Cairo",
+      "css_family": "Cairo",
+      "weight": 600,
+      "style": "normal",
+      "category": "modern_editorial_geometric",
+      "best_for": [
+        "عناوين فرعية وبطاقات HUD للمجتمع والفلسفة",
+        "مقارنات واضحة ومؤشرات قرار"
+      ],
+      "win_reg_name": "Cairo SemiBold (TrueType)",
+      "internal_family": "Cairo",
+      "subfamily": "SemiBold",
+      "full_name": "Cairo SemiBold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/cairo/v31/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hD45W1Q.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "bento_grid",
+        "glassmorphism",
+        "kinetic_typography",
+        "minimalism",
+        "aurora_ui"
+      ],
+      "academic_roles": [
+        "16x9_chapter_header",
+        "9x16_study_caption",
+        "quiz_prompt"
+      ]
+    },
+    {
+      "src": "Cairo-Bold.ttf",
+      "slug": "Cairo-Bold.ttf",
+      "family": "Cairo",
+      "css_family": "Cairo",
+      "weight": 700,
+      "style": "normal",
+      "category": "modern_editorial_geometric",
+      "best_for": [
+        "كابشن سريع الوضوح للفلسفة والمجتمع",
+        "نصوص الشاشة والبطاقات"
+      ],
+      "win_reg_name": "Cairo Bold (TrueType)",
+      "internal_family": "Cairo",
+      "subfamily": "Bold",
+      "full_name": "Cairo Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/cairo/v31/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hAc5W1Q.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "bento_grid",
+        "glassmorphism",
+        "kinetic_typography",
+        "minimalism",
+        "aurora_ui"
+      ],
+      "academic_roles": [
+        "16x9_chapter_header",
+        "9x16_study_caption",
+        "quiz_prompt"
+      ]
+    },
+    {
+      "src": "Cairo-Black.ttf",
+      "slug": "Cairo-Black.ttf",
+      "family": "Cairo",
+      "css_family": "Cairo",
+      "weight": 900,
+      "style": "normal",
+      "category": "modern_editorial_geometric",
+      "best_for": [
+        "هوك المجتمع العريض",
+        "أرقام HUD ومؤشرات القرار الكبرى"
+      ],
+      "win_reg_name": "Cairo Black (TrueType)",
+      "internal_family": "Cairo",
+      "subfamily": "Black",
+      "full_name": "Cairo Black",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/cairo/v31/SLXgc1nY6HkvangtZmpQdkhzfH5lkSs2SgRjCAGMQ1z0hEk5W1Q.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "bento_grid",
+        "glassmorphism",
+        "kinetic_typography",
+        "minimalism",
+        "aurora_ui"
+      ],
+      "academic_roles": [
+        "16x9_chapter_header",
+        "9x16_study_caption",
+        "quiz_prompt"
+      ]
+    },
+    {
+      "src": "Alexandria-Bold.ttf",
+      "slug": "Alexandria-Bold.ttf",
+      "family": "Alexandria",
+      "css_family": "Alexandria",
+      "weight": 700,
+      "style": "normal",
+      "category": "high_impact_display",
+      "best_for": [
+        "عناوين الاقتصاد والمال والأرقام",
+        "بطاقات الثروة والعائد"
+      ],
+      "win_reg_name": "Alexandria Bold (TrueType)",
+      "internal_family": "Alexandria",
+      "subfamily": "Bold",
+      "full_name": "Alexandria Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/alexandria/v6/UMBCrPdDqW66y0Y2usFeQCH18mulUxBvI9ocSabH.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "swiss_style",
+        "duotone",
+        "synthwave_outrun",
+        "liquid_chrometype"
+      ],
+      "academic_roles": [
+        "16x9_capstone_title",
+        "9x16_hook_banner"
+      ]
+    },
+    {
+      "src": "Alexandria-Black.ttf",
+      "slug": "Alexandria-Black.ttf",
+      "family": "Alexandria",
+      "css_family": "Alexandria",
+      "weight": 900,
+      "style": "normal",
+      "category": "high_impact_display",
+      "best_for": [
+        "هوك الاقتصاد والمال الصادم",
+        "أرقام المليارات والنسب"
+      ],
+      "win_reg_name": "Alexandria Black (TrueType)",
+      "internal_family": "Alexandria",
+      "subfamily": "Black",
+      "full_name": "Alexandria Black",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/alexandria/v6/UMBCrPdDqW66y0Y2usFeQCH18mulUxBvI9pSSabH.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "swiss_style",
+        "duotone",
+        "synthwave_outrun",
+        "liquid_chrometype"
+      ],
+      "academic_roles": [
+        "16x9_capstone_title",
+        "9x16_hook_banner"
+      ]
+    },
+    {
+      "src": "Changa-Bold.ttf",
+      "slug": "Changa-Bold.ttf",
+      "family": "Changa",
+      "css_family": "Changa",
+      "weight": 700,
+      "style": "normal",
+      "category": "squared_tech_display",
+      "best_for": [
+        "عناوين تقنية وتحقيقات هندسية",
+        "شعارات زوايا حادة"
+      ],
+      "win_reg_name": "Changa Bold (TrueType)",
+      "internal_family": "Changa",
+      "subfamily": "Bold",
+      "full_name": "Changa Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/changa/v29/2-c79JNi2YuVOUcOarRPgnNGooxCZ0q2QjA.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "isometric_design",
+        "cyberpunk",
+        "glitch_art",
+        "low_poly"
+      ],
+      "academic_roles": [
+        "stem_architecture_label",
+        "engineering_diagram"
+      ]
+    },
+    {
+      "src": "Changa-ExtraBold.ttf",
+      "slug": "Changa-ExtraBold.ttf",
+      "family": "Changa",
+      "css_family": "Changa",
+      "weight": 800,
+      "style": "normal",
+      "category": "squared_tech_display",
+      "best_for": [
+        "هوك التكنولوجيا والألغاز المربع",
+        "خطوط سايبربانك وتحليل جنائي"
+      ],
+      "win_reg_name": "Changa ExtraBold (TrueType)",
+      "internal_family": "Changa",
+      "subfamily": "ExtraBold",
+      "full_name": "Changa ExtraBold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/changa/v29/2-c79JNi2YuVOUcOarRPgnNGooxCZy22QjA.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "isometric_design",
+        "cyberpunk",
+        "glitch_art",
+        "low_poly"
+      ],
+      "academic_roles": [
+        "stem_architecture_label",
+        "engineering_diagram"
+      ]
+    },
+    {
+      "src": "ReadexPro-SemiBold.ttf",
+      "slug": "ReadexPro-SemiBold.ttf",
+      "family": "Readex Pro",
+      "css_family": "Readex Pro",
+      "weight": 600,
+      "style": "normal",
+      "category": "digital_ui_sans",
+      "best_for": [
+        "قياسات العلوم والفضاء HUD",
+        "مقاييس لوغاريتمية وبيانات"
+      ],
+      "win_reg_name": "Readex Pro SemiBold (TrueType)",
+      "internal_family": "Readex Pro",
+      "subfamily": "SemiBold",
+      "full_name": "Readex Pro SemiBold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/readexpro/v27/SLXnc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2KY8TL0kGZN6blTCP0Omgg.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "material_design",
+        "fluent_design",
+        "solarpunk",
+        "spatial_ui"
+      ],
+      "academic_roles": [
+        "science_caption",
+        "accessibility_body"
+      ]
+    },
+    {
+      "src": "ReadexPro-Bold.ttf",
+      "slug": "ReadexPro-Bold.ttf",
+      "family": "Readex Pro",
+      "css_family": "Readex Pro",
+      "weight": 700,
+      "style": "normal",
+      "category": "digital_ui_sans",
+      "best_for": [
+        "كابشن العلوم والفضاء الواضح",
+        "تفسير الظواهر الكونية"
+      ],
+      "win_reg_name": "Readex Pro Bold (TrueType)",
+      "internal_family": "Readex Pro",
+      "subfamily": "Bold",
+      "full_name": "Readex Pro Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/readexpro/v27/SLXnc1bJ7HE5YDoGPuzj_dh8uc7wUy8ZQQyX2KY8TL0kGZN6blTCBkOmgg.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "material_design",
+        "fluent_design",
+        "solarpunk",
+        "spatial_ui"
+      ],
+      "academic_roles": [
+        "science_caption",
+        "accessibility_body"
+      ]
+    },
+    {
+      "src": "ElMessiri-Bold.ttf",
+      "slug": "ElMessiri-Bold.ttf",
+      "family": "El Messiri",
+      "css_family": "El Messiri",
+      "weight": 700,
+      "style": "normal",
+      "category": "curved_editorial_serif",
+      "best_for": [
+        "كابشن التاريخ والقصص الأنيق",
+        "اقتباسات تاريخية وإنسانية"
+      ],
+      "win_reg_name": "El Messiri Bold (TrueType)",
+      "internal_family": "El Messiri",
+      "subfamily": "Bold",
+      "full_name": "El Messiri Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/elmessiri/v25/K2FhfZBRmr9vQ1pHEey6GIGo8_pv3myYjuUXfK5g.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "scrollytelling",
+        "mid_century_modern",
+        "grunge_style"
+      ],
+      "academic_roles": [
+        "humanities_quote",
+        "historical_timeline"
+      ]
+    },
+    {
+      "src": "ReemKufi-Bold.ttf",
+      "slug": "ReemKufi-Bold.ttf",
+      "family": "Reem Kufi",
+      "css_family": "Reem Kufi",
+      "weight": 700,
+      "style": "normal",
+      "category": "modern_kufi_display",
+      "best_for": [
+        "هوك التاريخ والعمارة الكوفي",
+        "لوحات زمنية ومخطوطات حديثة"
+      ],
+      "win_reg_name": "Reem Kufi Bold (TrueType)",
+      "internal_family": "Reem Kufi",
+      "subfamily": "Bold",
+      "full_name": "Reem Kufi Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/reemkufi/v28/2sDPZGJLip7W2J7v7wQZZE1I0yCmYzzQtgFgEGE.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "bauhaus_style",
+        "art_deco",
+        "swiss_style"
+      ],
+      "academic_roles": [
+        "capstone_section_divider",
+        "heritage_academic_header"
+      ]
+    },
+    {
+      "src": "NotoKufiArabic-Bold.ttf",
+      "slug": "NotoKufiArabic-Bold.ttf",
+      "family": "Noto Kufi Arabic",
+      "css_family": "Noto Kufi Arabic",
+      "weight": 700,
+      "style": "normal",
+      "category": "geometric_kufi_display",
+      "best_for": [
+        "عناوين علمية ومعرفية متزنة",
+        "بطاقات المصطلحات"
+      ],
+      "win_reg_name": "Noto Kufi Arabic Bold (TrueType)",
+      "internal_family": "Noto Kufi Arabic",
+      "subfamily": "Bold",
+      "full_name": "Noto Kufi Arabic Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/notokufiarabic/v27/CSRp4ydQnPyaDxEXLFF6LZVLKrodhu8t57o1kDc5Wh6I2IbP.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "bauhaus_style",
+        "swiss_style",
+        "modular_design"
+      ],
+      "academic_roles": [
+        "stem_theorem_heading",
+        "diagram_axis_title"
+      ]
+    },
+    {
+      "src": "NotoKufiArabic-ExtraBold.ttf",
+      "slug": "NotoKufiArabic-ExtraBold.ttf",
+      "family": "Noto Kufi Arabic",
+      "css_family": "Noto Kufi Arabic",
+      "weight": 800,
+      "style": "normal",
+      "category": "geometric_kufi_display",
+      "best_for": [
+        "هوك العلوم والفضاء الهندسي",
+        "عناوين المرصد الكوني"
+      ],
+      "win_reg_name": "Noto Kufi Arabic ExtraBold (TrueType)",
+      "internal_family": "Noto Kufi Arabic",
+      "subfamily": "ExtraBold",
+      "full_name": "Noto Kufi Arabic ExtraBold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/notokufiarabic/v27/CSRp4ydQnPyaDxEXLFF6LZVLKrodhu8t57o1kDc5Wh7v2IbP.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "bauhaus_style",
+        "swiss_style",
+        "modular_design"
+      ],
+      "academic_roles": [
+        "stem_theorem_heading",
+        "diagram_axis_title"
+      ]
+    },
+    {
+      "src": "Vazirmatn-Bold.ttf",
+      "slug": "Vazirmatn-Bold.ttf",
+      "family": "Vazirmatn",
+      "css_family": "Vazirmatn",
+      "weight": 700,
+      "style": "normal",
+      "category": "tabular_numeric_sans",
+      "best_for": [
+        "كابشن الاقتصاد والمال المتوازن",
+        "نصوص مالية واضحة"
+      ],
+      "win_reg_name": "Vazirmatn Bold (TrueType)",
+      "internal_family": "Vazirmatn",
+      "subfamily": "Bold",
+      "full_name": "Vazirmatn Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/vazirmatn/v16/Dxx78j6PP2D_kU2muijPEe1n2vVbfJRklY80ORc.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "pixel_art",
+        "bento_grid",
+        "hud_fui"
+      ],
+      "academic_roles": [
+        "tabular_data_counter",
+        "regression_axis_value"
+      ]
+    },
+    {
+      "src": "Vazirmatn-Black.ttf",
+      "slug": "Vazirmatn-Black.ttf",
+      "family": "Vazirmatn",
+      "css_family": "Vazirmatn",
+      "weight": 900,
+      "style": "normal",
+      "category": "tabular_numeric_sans",
+      "best_for": [
+        "عدادات الأرقام والنسب المالية HUD",
+        "مؤشرات النمو والمخاطرة"
+      ],
+      "win_reg_name": "Vazirmatn Black (TrueType)",
+      "internal_family": "Vazirmatn",
+      "subfamily": "Black",
+      "full_name": "Vazirmatn Black",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/vazirmatn/v16/Dxx78j6PP2D_kU2muijPEe1n2vVbfJRklcE0ORc.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "pixel_art",
+        "bento_grid",
+        "hud_fui"
+      ],
+      "academic_roles": [
+        "tabular_data_counter",
+        "regression_axis_value"
+      ]
+    },
+    {
+      "src": "Marhey-Bold.ttf",
+      "slug": "Marhey-Bold.ttf",
+      "family": "Marhey",
+      "css_family": "Marhey",
+      "weight": 700,
+      "style": "normal",
+      "category": "playful_display_safe_swap",
+      "best_for": [
+        "بديل آمن لهوك القصص عند انتهاء الكلمة بـ (ين)",
+        "عناوين قصصية دافئة"
+      ],
+      "win_reg_name": "Marhey Bold (TrueType)",
+      "internal_family": "Marhey",
+      "subfamily": "Bold",
+      "full_name": "Marhey Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/marhey/v8/x3d8ck7Laq-T7wl7mqfVrEe9sDvtBSx3O2c.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "claymorphism",
+        "memphis_design",
+        "maximalism"
+      ],
+      "academic_roles": [
+        "k12_friendly_title",
+        "school_story_hook"
+      ]
+    }
+  ],
+  "open_ofl_font_files": 29,
+  "local_optional_font_files": 14,
+  "academic_presets": {
+    "academic_whiteboard_16x9": {
+      "headline": "Cairo",
+      "body_caption": "IBM Plex Sans Arabic",
+      "citation_serif": "Amiri",
+      "design_school": "swiss_style",
+      "notes": "16:9 school & university whiteboard presentations with WCAG >= 4.5:1 legibility"
+    },
+    "academic_research_dark_hud": {
+      "headline": "Noto Kufi Arabic",
+      "body_caption": "IBM Plex Sans Arabic",
+      "numeric_tabular": "Vazirmatn",
+      "design_school": "hud_fui",
+      "notes": "16:9 STEM, thesis defense & empirical research data explainers"
+    },
+    "academic_vertical_explainer_9x16": {
+      "headline": "Alexandria",
+      "body_caption": "Readex Pro",
+      "note_accent": "Aref Ruqaa",
+      "design_school": "bento_grid",
+      "notes": "9:16 mobile educational Reels/Shorts respecting safe-zone stack X in [105, 915]"
+    }
+  }
+}

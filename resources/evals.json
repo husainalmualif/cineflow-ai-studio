@@ -1,7 +1,7 @@
 {
   "suite": "CineFlow AI Studio Skill & Rhythmic Montage Evaluation Suite",
-  "version": "3.0.0",
-  "last_updated": "2026-12-11",
+  "version": "4.0.0",
+  "last_updated": "2026-12-17",
   "trigger_evals": {
     "should_trigger": [
       "اصنع لي إعلاناً سريع الإيقاع لمنتج رياضي",
@@ -332,6 +332,32 @@
         "hooks_count": 22,
         "hyperframes_seams_count": 5,
         "pause_bridge_s": 0.85
+      }
+    },
+    {
+      "id": "EVAL_POS_20",
+      "category": "positive",
+      "prompt": "افحص شيفرة HTML/CSS عربية ضد قواعد التايبوغرافي الـ 12 (letter-spacing: 0 و dir='rtl' ومنع SplitText chars)، ثم وجّه المشروع عبر المخرج المعرفي ذي الـ 4 طبقات بقفل الأسلوب 70/20/10 ومدرسة التصميم السويسرية",
+      "should_trigger": true,
+      "expected": {
+        "typography_engine": "scripts/typography_engine.py",
+        "design_schools_count": 50,
+        "blend_ratio": "70/20/10",
+        "mcp_tools_count": 21
+      }
+    },
+    {
+      "id": "EVAL_POS_21",
+      "category": "positive",
+      "route": "route_17_academic_project_video",
+      "prompt": "أنشئ خطة فيديو مشروع تخرج جامعي وورقة بحثية بصيغتي 16:9 و 9:16 وفق مبادئ ماير الستة وعزل المعادلات بوسم bdi مع تفويض المهارات التعليمية الـ 13 بصفر رصيد",
+      "should_trigger": true,
+      "expected": {
+        "pipeline_type": "route_17_academic_project_video",
+        "academic_skill": "academic-project-videos",
+        "formats": ["16:9", "9:16"],
+        "delegated_skills_count": 13,
+        "credits_spent": 0
       }
     }
   ]

@@ -69,7 +69,7 @@ else
     DEST="$TARGET/.gemini/skills/$SKILL_NAME"
 fi
 
-mkdir -p "$DEST/mcp" "$DEST/references" "$DEST/scripts" "$DEST/templates" "$DEST/resources"
+mkdir -p "$DEST/mcp" "$DEST/references" "$DEST/scripts" "$DEST/templates" "$DEST/resources/arabic-studio" "$DEST/ecosystem"
 cp "$SKILL_SRC/SKILL.md" "$DEST/SKILL.md"
 cp "$SKILL_SRC/mcp/server.py" "$DEST/mcp/server.py"
 cp "$SKILL_SRC/mcp/craft_stdio_server.py" "$DEST/mcp/craft_stdio_server.py"
@@ -79,8 +79,28 @@ chmod +x "$DEST/mcp/project-setup.sh" 2>/dev/null || true
 cp "$SKILL_SRC"/scripts/*.py "$DEST/scripts/"
 cp "$SKILL_SRC"/templates/*.json "$DEST/templates/"
 cp "$SKILL_SRC"/resources/*.json "$DEST/resources/"
+if [ -d "$SKILL_SRC/resources/arabic-studio" ]; then
+    cp -R "$SKILL_SRC"/resources/arabic-studio/* "$DEST/resources/arabic-studio/"
+fi
+if [ -d "$SKILL_SRC/ecosystem" ]; then
+    cp -R "$SKILL_SRC"/ecosystem/* "$DEST/ecosystem/"
+fi
 cp "$SKILL_SRC"/references/*.md "$DEST/references/"
-echo "✅ Installed skill '$SKILL_NAME' to $DEST"
+if [ "$GLOBAL" -eq 1 ] && [ -f "$DEST/scripts/sync_ecosystem_skills.py" ]; then
+    python3 "$DEST/scripts/sync_ecosystem_skills.py" --target-config "${GEMINI_CONFIG_DIR:-$HOME/.gemini/config}" >/dev/null 2>&1 || true
+elif [ -d "$DEST/ecosystem" ]; then
+    for eco_dir in "$DEST"/ecosystem/*; do
+        [ -d "$eco_dir" ] || continue
+        eco_name="$(basename "$eco_dir")"
+        eco_dest="$TARGET/.gemini/skills/$eco_name"
+        mkdir -p "$eco_dest"
+        cp -R "$eco_dir"/* "$eco_dest/"
+        if [ -f "$eco_dest/SKILL.template.md" ]; then
+            mv -f "$eco_dest/SKILL.template.md" "$eco_dest/SKILL.md"
+        fi
+    done
+fi
+echo "✅ Installed skill '$SKILL_NAME' (plus 29 open OFL fonts & ecosystem skills) to $DEST"
 
 # --- Dependency check (warn only; never creates a venv) -----------------------
 if [ "$SKIP_DEPS" -eq 0 ]; then

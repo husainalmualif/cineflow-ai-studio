@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cineflow-ai-studio"
-version = "10.0.0"
-description = "Master Autonomous Video Production Showrunner (v10.0.0): Google Flow 4-Method Location Lock + Flow Agent / Commands + Multi-Hop Omni Extend (10s Lookback & Video-Edit Audio-Copy Law), Lyria 4 (48kHz 307s Single-Stem Video Scoring), Gemini Omni 1.2 Interactions API, Stem-Vowel G2P & 0.65x Phoneme Microscope, 8-Cause Prompt Linter, FFmpeg Seam Auditor, and 18-Tool Craft MCP."
+version = "11.0.0"
+description = "Master Autonomous Video Production Showrunner (v11.0.0): 12-Rule Arabic Typography Linter, 50 Design Schools, 4-Layer Cognitive Director, Academic Project Videos (16:9 & 9:16, route_17), 43-Font (29 SIL OFL 1.1) Vault, Google Flow v3.9.0, Lyria 4 (48kHz 307s), and 21-Tool Craft MCP."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"

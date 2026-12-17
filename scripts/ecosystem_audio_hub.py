@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v9.0.0 — Flow Music (flowmusic.app), Google AI Studio (aistudio.google.com),
+"""CineFlow AI Studio v11.0.0 — Flow Music (flowmusic.app), Google AI Studio (aistudio.google.com),
 and Zero-Collision Multi-Plugin Ecosystem Orchestration Hub.
 
 Provides deterministic, executable compilers and auditors for:
@@ -35,6 +35,7 @@ from studio_config import (  # noqa: E402
     INSTALLED_PLUGIN_ECOSYSTEM_MAP,
     MIN_DIACRITIC_RATIO,
     SIDECHAIN_DUCKING_DB,
+    STANDALONE_ECOSYSTEM_SKILLS_MAP,
 )
 
 VALID_FLOWMUSIC_MODES = {
@@ -522,6 +523,80 @@ def route_to_installed_plugin(
             }
         )
 
+    # 0. Academic, School, University, Graduation/Capstone, Thesis, Research, Whiteboard & STEM Formula Explainers
+    ecosystem_skills: List[Dict[str, Any]] = []
+    academic_keywords = (
+        "academic", "school", "university", "graduation", "capstone", "thesis", "research",
+        "whiteboard", "diagram", "formula", "stem", "mayer", "classroom",
+        "تخرج", "جامع", "مدرس", "بحث علمي", "ورقة بحث", "ورقة علمية", "معادلة", "سبورة", "مخطط", "مشروع طالب",
+    )
+    is_academic = any(k in text for k in academic_keywords)
+    if is_academic:
+        acad_meta = STANDALONE_ECOSYSTEM_SKILLS_MAP["academic-project-videos"]
+        ecosystem_skills.append(
+            {
+                "skill": "academic-project-videos",
+                "display_name": acad_meta["display_name"],
+                "pipeline_route": "route_17_academic_project_video",
+                "delegated_skills": list(acad_meta["delegated_skills"]),
+                "cli_command": "python ecosystem/academic-project-videos/scripts/academic_video_engine.py plan",
+                "reason": "School/university presentations, graduation capstones, research explainers & STEM walkthroughs (16:9 & 9:16, 0-credit default)",
+            }
+        )
+        _add(
+            "openmotion-huashu",
+            ["chart-animation", "animated-infographic", "explainer-video"],
+            "Academic KPI dashboards, animated charts, and code-drawn explainers",
+        )
+        _add(
+            "openmontage-studio",
+            ["manim-composer", "manimce-best-practices", "beautiful-mermaid", "d3-viz"],
+            "Deterministic Manim STEM derivations, Mermaid architecture diagrams, and D3 scientific plots",
+        )
+        _add(
+            "vidmoat-editing-craft",
+            ["course-editor", "explainer-producer"],
+            "Lesson pacing, zoom callouts, and narration-led educational structure",
+        )
+        _add(
+            "cineflow-filmmaker-pack",
+            ["frametell-story-pages", "arabic-html-presentation"],
+            "Warm-story/chalkboard/whiteboard study pages and RTL Arabic HTML presentations",
+        )
+        _add(
+            "hyperframes",
+            ["slideshow", "hyperframes"],
+            "HTML presentation slides and deterministic HTML-to-MP4 rendering",
+        )
+        _add_native(
+            "academic_video_engine",
+            "python scripts/lint_package.py academic-plan --mode graduation_capstone --format 16:9 --lang ar",
+            "references/20-typography-design-schools-and-academic-videos.md",
+        )
+        _add_native(
+            "cognitive_4layer_director",
+            "python scripts/lint_package.py director-style-route \"academic research explainer\" --platform 16:9",
+            "references/20-typography-design-schools-and-academic-videos.md",
+        )
+
+    # 0b. 9-Domain Vertical Metaphor Reels (psychological-metaphor-reels v2.1.0)
+    metaphor_keywords = (
+        "psychology", "technology", "history", "society", "stories", "economics",
+        "science_cosmos", "philosophy_models", "mystery_forensics", "metaphor",
+        "safe zone", "علم النفس", "استعارة", "نماذج القرار", "تحقيقات",
+    )
+    if any(k in text for k in metaphor_keywords):
+        pmr_meta = STANDALONE_ECOSYSTEM_SKILLS_MAP["psychological-metaphor-reels"]
+        ecosystem_skills.append(
+            {
+                "skill": "psychological-metaphor-reels",
+                "display_name": pmr_meta["display_name"],
+                "domains": list(pmr_meta["domains"]),
+                "cli_command": "python ecosystem/psychological-metaphor-reels/scripts/reel_engine.py plan",
+                "reason": "9-domain vertical 9:16 reels with X=510 safe zones, 104-156px 43-font/29-OFL typography & 98-138 BPM energetic audio",
+            }
+        )
+
     # 1. Beat-sync / velocity montage / AMV / Song2MV lyric video / CapCut Reels / Google Flow generation
     if any(k in text for k in ("beat", "bpm", "velocity", "montage", "amv", "song2mv", "lyric", "capcut", "كاب كات", "flow.google", "توليد فيديو", "توليد صور", "كليب", "كاريوكي", "كلمات أغنية", "إيقاع", "نبض", "مونتاج سريع", "ريل")):
         _add(
@@ -541,12 +616,12 @@ def route_to_installed_plugin(
             "references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md",
         )
 
-    # 1b. Arabic Motion Graphics, Hojas Studio, Arabic Hooks & 20-Font Typography Vault
+    # 1b. Arabic Motion Graphics, Hojas Studio, Arabic Hooks & 43-Font Typography Vault
     if any(k in text for k in ("عربي", "خط", "خطوط", "موشن", "هوجاس", "hojas", "الدحيح", "ورق متحرك", "رقعة", "نسخ", "ليون", "تأسيس", "زنبرك", "تراث", "خليجي", "arabic")):
         _add(
             "arabic-creator-motion",
             ["arabic-motion-graphics", "hojas-studio", "arabic-typography-fonts", "arabic-hooks-library", "arabic-content-producer", "arabic-culture-guide"],
-            "Arabic RTL code motion, Hojas Studio 4.70 timeline, Arabic hooks & 20-font Arabic Studio Vault",
+            "Arabic RTL code motion, Hojas Studio 4.70 timeline, Arabic hooks & 43-font (29 OFL + 14 local) Arabic Studio Vault",
         )
         _add_native(
             "select_arabic_font_pairing",
@@ -726,7 +801,19 @@ def route_to_installed_plugin(
         "standalone_ready": True,
         "anti_collision_policy": "standalone_native_engines_plus_zero_collision_plugin_delegation",
         "standalone_native_engines": standalone_engines,
+        "ecosystem_skills": ecosystem_skills,
         "delegated_plugins": selected,
+        "academic_project_provider": (
+            {
+                "enabled": True,
+                "skill": "academic-project-videos",
+                "pipeline_route": "route_17_academic_project_video",
+                "cli_helper": "python scripts/lint_package.py academic-plan",
+                "delegated_13_skills": list(STANDALONE_ECOSYSTEM_SKILLS_MAP["academic-project-videos"]["delegated_skills"]),
+            }
+            if is_academic
+            else {"enabled": False}
+        ),
         "visual_generation_provider": (
             {
                 "enabled": True,

@@ -1013,3 +1013,132 @@ def isolate_bidi_number_ranges(text: str) -> str:
         return ""
     unwrapped = re.sub(r"\u2066([^\u2066\u2069]+)\u2069", r"\1", raw)
     return _BIDI_RANGE_RE.sub("\u2066\\1\u2069", unwrapped)
+
+
+_BIDI_ISOLATE_TOKEN_RE = re.compile(
+    r"(<bdi\b[^>]*>.*?</bdi>|\u2066[^\u2066\u2069]*\u2069)"
+    r"|(https?://[^\s<>\"']+)"
+    r"|(@[A-Za-z0-9_.-]+)"
+    r"|([A-Za-z][A-Za-z0-9_]*(?:\s*[=<>±×÷*/^+-]\s*[A-Za-z0-9_.^+-]+)+)"
+    r"|([+-]?[0-9\u0660-\u0669]+(?:[.,][0-9\u0660-\u0669]+)?(?:\s*[\-\u2013\u2014/:]\s*[0-9\u0660-\u0669]+(?:[.,][0-9\u0660-\u0669]+)?)*(?:\s*%|\s*(?:LUFS|dBTP|dB|ms|fps|px|kHz|Hz|MB|GB|km|m|s|K)\b)?)"
+    r"|([A-Za-z][A-Za-z0-9_.-]*(?:\s+[A-Za-z][A-Za-z0-9_.-]*)*)",
+    re.IGNORECASE,
+)
+
+
+def format_bidi_isolated_text(text: str, *, mode: str = "html") -> str:
+    """
+    Idempotently wrap LTR islands (URLs, @handles, STEM equations, metrics/units,
+    numeric ranges, and Latin identifiers) inside RTL Arabic strings using either
+    `<bdi dir="ltr">...</bdi>` (mode='html') or Unicode LRI..PDI (`\\u2066..\\u2069`).
+    """
+    raw = str(text or "")
+    if not raw:
+        return ""
+    use_unicode = str(mode or "html").strip().lower() in ("unicode", "plain", "ass", "srt", "lri")
+
+    def _repl(m: Any) -> str:
+        existing = m.group(1)
+        if existing is not None:
+            if use_unicode and existing.lower().startswith("<bdi"):
+                inner = re.sub(r"^<bdi\b[^>]*>|</bdi>$", "", existing, flags=re.IGNORECASE)
+                return f"\u2066{inner}\u2069"
+            if (not use_unicode) and existing.startswith("\u2066"):
+                inner = existing[1:-1]
+                return f'<bdi dir="ltr">{inner}</bdi>'
+            return existing
+        token = m.group(0).strip()
+        if not token:
+            return m.group(0)
+        if use_unicode:
+            return f"\u2066{token}\u2069"
+        return f'<bdi dir="ltr">{token}</bdi>'
+
+    return _BIDI_ISOLATE_TOKEN_RE.sub(_repl, raw)
+
+
+def validate_kashida_string(text: str) -> Dict[str, Any]:
+    """
+    Validate Tatweel/Kashida (`U+0640`) placement inside Arabic text:
+    - Rejects Kashida inside protected words (e.g., 'الله', 'لا').
+    - Rejects Kashida after non-connecting right-join-only letters (`اأإآدذرزوؤةءٱى`).
+    - Rejects Kashida breaking Lam-Alef ligatures or placed at word boundaries.
+    """
+    raw = str(text or "")
+    kashida_count = raw.count("\u0640")
+    if kashida_count == 0:
+        return {"valid": True, "kashida_count": 0, "issues": []}
+
+    issues: List[Dict[str, Any]] = []
+    non_conn = set(NON_CONNECTING_ARABIC_LETTERS) | _RIGHT_JOIN_ONLY_SET | {"ى"}
+    words = [w for w in re.split(r"\s+", raw.strip()) if w and "\u0640" in w]
+
+    for word in words:
+        clean_word = re.sub(r"[\u064B-\u0652\u0670\u0640]", "", word)
+        if clean_word in KASHIDA_PROTECTED_WORDS:
+            issues.append({
+                "rule_id": "KASHIDA_PROTECTED_WORD",
+                "word": word,
+                "message": f"Kashida must not be inserted inside protected word '{clean_word}'.",
+            })
+
+        chars = list(word)
+        for idx, ch in enumerate(chars):
+            if ch != "\u0640":
+                continue
+            # Find previous base character (skipping harakat and adjacent tatweels)
+            prev_base = ""
+            for j in range(idx - 1, -1, -1):
+                if chars[j] not in HARAKAT_CHARS and chars[j] != "\u0640":
+                    prev_base = chars[j]
+                    break
+            # Find next base character (skipping harakat and adjacent tatweels)
+            next_base = ""
+            for j in range(idx + 1, len(chars)):
+                if chars[j] not in HARAKAT_CHARS and chars[j] != "\u0640":
+                    next_base = chars[j]
+                    break
+
+            if not prev_base:
+                issues.append({
+                    "rule_id": "KASHIDA_WORD_START",
+                    "word": word,
+                    "position": idx,
+                    "message": "Kashida cannot appear at the beginning of a word.",
+                })
+                continue
+            if not ARABIC_BASE_RE.match(prev_base):
+                issues.append({
+                    "rule_id": "KASHIDA_NON_ARABIC_PREV",
+                    "word": word,
+                    "position": idx,
+                    "message": f"Kashida follows non-Arabic character '{prev_base}'.",
+                })
+                continue
+            if prev_base in non_conn:
+                issues.append({
+                    "rule_id": "KASHIDA_AFTER_NON_CONNECTING",
+                    "word": word,
+                    "position": idx,
+                    "message": f"Kashida cannot follow non-connecting letter '{prev_base}'.",
+                })
+            if prev_base == "ل" and next_base in _ALEF_WITH_LAM_SET:
+                issues.append({
+                    "rule_id": "KASHIDA_BREAKS_LAM_ALEF",
+                    "word": word,
+                    "position": idx,
+                    "message": "Kashida cannot break a Lam-Alef ligature.",
+                })
+            if not next_base or not ARABIC_BASE_RE.match(next_base):
+                issues.append({
+                    "rule_id": "KASHIDA_WORD_END",
+                    "word": word,
+                    "position": idx,
+                    "message": "Kashida must connect between two Arabic letters, not at word end.",
+                })
+
+    return {
+        "valid": len(issues) == 0,
+        "kashida_count": kashida_count,
+        "issues": issues,
+    }

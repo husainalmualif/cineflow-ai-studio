@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v9.2.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v11.0.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
-Exposes CineFlow's deterministic Editing Craft, Beat-Sync EDL, Speech-Ducking,
-20-Font Arabic Typography Vault, Depth-Composited Reels (3D Orbit / Behind-the-Person /
-Trial Reels), Song2MV, Huashu Energy Curve, Flow Music, Google AI Studio TTS,
-Multi-Plugin Router, and CapCut/Multi-NLE Exporters over the Model Context Protocol
-(JSON-RPC 2.0 over stdio) using 100% Python standard library.
+Exposes CineFlow's 21 deterministic tools: Editing Craft, Beat-Sync EDL, Speech-Ducking,
+43-Font Arabic Typography Vault (29 SIL OFL 1.1 + 14 Optional Local), Shaping-Aware RTL
+Typography Linter, 4-Layer Cognitive Director + 50 Design Schools, Academic Project Video
+Planner (16:9 & 9:16), Depth-Composited Reels (3D Orbit / Behind-the-Person / Trial Reels),
+Song2MV, Huashu Energy Curve, Flow Music, Google AI Studio TTS, Multi-Plugin Router,
+and CapCut/Multi-NLE Exporters over the Model Context Protocol (JSON-RPC 2.0 over stdio)
+using 100% Python standard library.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import sys
 from pathlib import Path
@@ -44,13 +47,39 @@ from standalone_craft_engines import (  # noqa: E402  # pylint: disable=wrong-im
     select_arabic_font_pairing,
 )
 from studio_config import STUDIO_VERSION  # noqa: E402  # pylint: disable=wrong-import-position
+from typography_engine import (  # noqa: E402  # pylint: disable=wrong-import-position
+    lint_arabic_typography_code,
+    route_4layer_cognitive_director,
+)
+
+
+def _call_academic_plan(args: Dict[str, Any]) -> Dict[str, Any]:
+    repo_root = Path(__file__).resolve().parent.parent
+    engine_path = repo_root / "ecosystem" / "academic-project-videos" / "scripts" / "academic_video_engine.py"
+    if not engine_path.is_file():
+        engine_path = Path.home() / ".gemini" / "config" / "skills" / "academic-project-videos" / "scripts" / "academic_video_engine.py"
+    if not engine_path.is_file():
+        raise FileNotFoundError(f"academic_video_engine.py not found at {engine_path}")
+    spec = importlib.util.spec_from_file_location("cineflow_mcp_academic_engine", str(engine_path))
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load academic_video_engine from {engine_path}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["cineflow_mcp_academic_engine"] = mod
+    spec.loader.exec_module(mod)
+    return mod.build_academic_plan(
+        str(args.get("mode", "graduation_capstone")),
+        fmt=str(args.get("format", "16:9")),
+        lang=str(args.get("lang", "ar")),
+        title=args.get("title"),
+        duration_s=float(args["duration_s"]) if args.get("duration_s") is not None else None,
+    )
 
 PROTOCOL_VERSION = "2024-11-05"
 
 TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     {
         "name": "cineflow_route_ecosystem",
-        "description": "Route a video/motion brief across all 11 installed plugins (288+ plugin skills, 385 total skills), Flow Music, Google AI Studio & CapCut MCP without collisions.",
+        "description": "Route a video/motion/academic brief across all 11 installed plugins, standalone ecosystem skills (academic-project-videos, psychological-metaphor-reels), Flow Music, Google AI Studio & CapCut MCP without collisions.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -109,11 +138,12 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_font_pairing",
-        "description": "Recommend an Arabic + Latin typography pairing from the 20-font Arabic Studio Vault with @font-face & FFmpeg paths.",
+        "description": "Recommend an Arabic + Latin typography pairing from the 43-font Arabic Studio Vault (29 SIL OFL 1.1 + 14 optional local with open fallback) with @font-face & FFmpeg paths.",
         "inputSchema": {
             "type": "object",
             "properties": {
-                "brief": {"type": "string", "description": "Genre, mood, or creative brief (e.g. Arabian heritage, viral hook, Vox paper)."},
+                "brief": {"type": "string", "description": "Genre, mood, academic preset, or creative brief (e.g. Arabian heritage, viral hook, Vox paper, graduation capstone)."},
+                "design_school": {"type": "string", "description": "Optional design school id/name from the 50-school registry."},
             },
             "required": ["brief"],
         },
@@ -368,7 +398,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_director_blueprint",
-        "description": "Compile a Master Google Flow Directorial JSON Blueprint (v9.9.0): Flow Agent ON + Agent Memory (@Location & Scale/Dialect Invariants) + Storyboard + Multi-Hop Continuous Omni Extend & Surgical Video-to-Video Repair (/edit/<clip-id> BEFORE Extend) for cohesive stories (vs Manual Composer for standalone clips), Voice-Locked Ingredients, 180-Degree Axis & 2-Hand Anatomy Lock.",
+        "description": "Compile a Master Google Flow Directorial JSON Blueprint (v11.0.0 / google-flow-director v3.9.0): Flow Agent ON + Agent Memory + 4-Method Location Lock + Split Entrance Hops + Multi-Hop Continuous Omni Extend & Surgical Video-to-Video Repair (/edit/<clip-id> BEFORE Extend) for cohesive stories (vs Manual Composer for standalone clips), Voice-Locked Ingredients, 180-Degree Axis & 2-Hand Anatomy Lock.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -422,6 +452,54 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "cineflow_typo_lint",
+        "description": "Shaping-aware 12-rule Arabic/RTL typography linter catching non-zero letter-spacing, word-break: break-all, disabled ligatures, tight line-height, sub-floor font sizes, char-split animations, Latin-only stacks, and missing dir='rtl'.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "source_text": {"type": "string", "description": "HTML/CSS/JSX/ASS snippet to inspect."},
+                "filename": {"type": "string", "default": "snippet.html"},
+                "context": {"type": "string", "enum": ["auto", "web", "video"], "default": "auto"},
+            },
+            "required": ["source_text"],
+        },
+    },
+    {
+        "name": "cineflow_cognitive_style_route",
+        "description": "Route a creative brief through the 4-Layer Cognitive Video Director (Intent-to-Style Router, Prompt Token Engine, Quantified Editing Params, 70/20/10 Global Style Lock across 50 Design Schools, Hard Conflict Matrix & 5-Check Self-QA Rubric).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "brief": {"type": "string"},
+                "platform": {"type": "string", "default": "9:16"},
+                "goal": {"type": "string", "default": "auto"},
+                "base_style": {"type": "string"},
+                "editing_pacing": {"type": "string"},
+                "design_school": {"type": "string"},
+                "allow_conflict_override": {"type": "boolean", "default": False},
+            },
+            "required": ["brief"],
+        },
+    },
+    {
+        "name": "cineflow_academic_video_plan",
+        "description": "Generate a 0-credit Mayer-validated 16:9 or 9:16 school, university capstone, research explainer, or STEM formula walkthrough storyboard plan with BiDi equation isolation and 13-skill delegation.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {
+                    "type": "string",
+                    "enum": ["school_presentation", "graduation_capstone", "research_explainer", "stem_formula_walkthrough"],
+                    "default": "graduation_capstone",
+                },
+                "format": {"type": "string", "enum": ["16:9", "9:16"], "default": "16:9"},
+                "lang": {"type": "string", "enum": ["ar", "en"], "default": "ar"},
+                "title": {"type": "string"},
+                "duration_s": {"type": "number"},
+            },
+        },
+    },
 ]
 
 
@@ -463,7 +541,10 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             duck_depth_db=float(a.get("duck_depth_db", -10.5)),
             pause_bridge_s=float(a.get("pause_bridge_s", 0.85)),
         ),
-        "cineflow_font_pairing": lambda a: select_arabic_font_pairing(str(a.get("brief", ""))),
+        "cineflow_font_pairing": lambda a: select_arabic_font_pairing(
+            str(a.get("brief", "")),
+            design_school=a.get("design_school"),
+        ),
         "cineflow_depth_reel_plan": lambda a: plan_depth_composited_reel_or_mv(
             str(a.get("mode", "orbit_reel_3d")),
             duration_s=float(a.get("duration_s", 30.0)),
@@ -556,6 +637,21 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             fps=float(a.get("fps", 24.0)),
             uses_cross_dissolve_on_faces=bool(a.get("uses_cross_dissolve_on_faces", False)),
         ),
+        "cineflow_typo_lint": lambda a: lint_arabic_typography_code(
+            str(a.get("source_text", "")),
+            filename=str(a.get("filename", "snippet.html")),
+            context=str(a.get("context", "auto")),
+        ),
+        "cineflow_cognitive_style_route": lambda a: route_4layer_cognitive_director(
+            str(a.get("brief", "")),
+            platform=str(a.get("platform", "9:16")),
+            goal=str(a.get("goal", "auto")),
+            base_style=a.get("base_style"),
+            editing_pacing=a.get("editing_pacing"),
+            design_school=a.get("design_school"),
+            allow_conflict_override=bool(a.get("allow_conflict_override", False)),
+        ),
+        "cineflow_academic_video_plan": _call_academic_plan,
     }
     if name not in handlers:
         raise KeyError(f"Unknown MCP tool: {name}")

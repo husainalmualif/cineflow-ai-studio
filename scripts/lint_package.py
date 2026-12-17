@@ -23,10 +23,12 @@ Exit code: 0 = clean, 1 = rule violations (or warnings with --strict), 2 = unrea
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import os
 import re
 import sys
+from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -70,6 +72,12 @@ from standalone_craft_engines import (  # noqa: E402
     plan_natural_pause_motion_takes,
     run_specialist_craft_council,
     select_arabic_font_pairing,
+)
+from sync_ecosystem_skills import sync_ecosystem  # noqa: E402
+from typography_engine import (  # noqa: E402
+    lint_arabic_typography_code,
+    route_4layer_cognitive_director,
+    scan_privacy_leaks,
 )
 from validate_package import convert_scene_breakdown_to_package  # noqa: E402
 
@@ -534,7 +542,7 @@ def _cmd_craft_council(args: argparse.Namespace) -> int:
 
 
 def _cmd_font_pairing(args: argparse.Namespace) -> int:
-    res = select_arabic_font_pairing(args.brief)
+    res = select_arabic_font_pairing(args.brief, design_school=getattr(args, "design_school", None))
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0
 
@@ -697,6 +705,95 @@ def _cmd_hybrid_pack(args: argparse.Namespace) -> int:
         return 2
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0
+
+
+def _load_academic_engine() -> Any:
+    """Dynamically load `ecosystem/academic-project-videos/scripts/academic_video_engine.py`."""
+    repo_root = Path(__file__).resolve().parent.parent
+    engine_path = repo_root / "ecosystem" / "academic-project-videos" / "scripts" / "academic_video_engine.py"
+    if not engine_path.is_file():
+        engine_path = Path.home() / ".gemini" / "config" / "skills" / "academic-project-videos" / "scripts" / "academic_video_engine.py"
+    if not engine_path.is_file():
+        raise FileNotFoundError(f"academic_video_engine.py not found at {engine_path}")
+    spec = importlib.util.spec_from_file_location("cineflow_academic_video_engine", str(engine_path))
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load module spec from {engine_path}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["cineflow_academic_video_engine"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _cmd_typo_lint(args: argparse.Namespace) -> int:
+    if args.file:
+        try:
+            source_text = Path(args.file).read_text(encoding="utf-8")
+            fname = args.file
+        except OSError as exc:
+            print(f"FAIL: cannot read file '{args.file}': {exc}", file=sys.stderr)
+            return 2
+    elif args.code is not None:
+        source_text = args.code
+        fname = "snippet.html"
+    else:
+        print("FAIL: provide either --file <path> or --code <snippet>", file=sys.stderr)
+        return 2
+
+    res = lint_arabic_typography_code(source_text, filename=fname, context=args.context)
+    if args.json or True:
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res["passed"] else 1
+
+
+def _cmd_director_style_route(args: argparse.Namespace) -> int:
+    res = route_4layer_cognitive_director(
+        args.brief,
+        platform=args.platform,
+        base_style=args.base_style,
+        editing_pacing=args.pacing,
+        design_school=args.school,
+        allow_conflict_override=args.allow_conflict_override,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res["passed"] else 1
+
+
+def _cmd_academic_plan(args: argparse.Namespace) -> int:
+    try:
+        mod = _load_academic_engine()
+        plan = mod.build_academic_plan(
+            args.mode,
+            fmt=args.format,
+            lang=args.lang,
+            title=args.title,
+            duration_s=args.duration,
+        )
+    except (ValueError, OSError, ImportError) as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+    if args.out:
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(plan, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_privacy_scan(args: argparse.Namespace) -> int:
+    target = Path(args.root).resolve() if args.root else Path(__file__).resolve().parent.parent
+    try:
+        res = scan_privacy_leaks(target)
+    except FileNotFoundError as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res["passed"] else 1
+
+
+def _cmd_sync_ecosystem(args: argparse.Namespace) -> int:
+    res = sync_ecosystem(args.target_config, dry_run=args.dry_run)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if res["valid"] else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -895,8 +992,9 @@ def build_parser() -> argparse.ArgumentParser:
     council_p.add_argument("--bpm", type=float, default=120.0)
     council_p.set_defaults(func=_cmd_craft_council)
 
-    font_p = sub.add_parser("font-pairing", help="recommend an optimal Arabic + Latin font pairing from the 20-font vault")
+    font_p = sub.add_parser("font-pairing", help="recommend an optimal <=2-family Arabic + Latin font pairing from the 43-font (29 SIL OFL 1.1 + 14 optional local) vault")
     font_p.add_argument("brief", help="creative brief, genre, or visual style")
+    font_p.add_argument("--design-school", default=None, help="optional design school id/name from the 50-school registry")
     font_p.set_defaults(func=_cmd_font_pairing)
 
     depth_p = sub.add_parser("depth-reel-plan", help="compile 3D Orbit, Behind-the-Person, Shape-Shift, Trial Reels, Song2MV, or Huashu Launch plans")
@@ -1020,6 +1118,44 @@ def build_parser() -> argparse.ArgumentParser:
     hp_p.add_argument("--duration", type=int, default=5)
     hp_p.add_argument("--aspect-ratio", default="9:16", choices=["9:16", "16:9", "1:1"])
     hp_p.set_defaults(func=_cmd_hybrid_pack)
+
+    tl_p = sub.add_parser("typo-lint", help="run shaping-aware Arabic/RTL typography linter (12 rules)")
+    tl_p.add_argument("--file", default=None, help="path to HTML/CSS/JSX/ASS/text file")
+    tl_p.add_argument("--code", default=None, help="inline code/HTML/CSS snippet string")
+    tl_p.add_argument("--context", default="auto", choices=["auto", "web", "video"])
+    tl_p.add_argument("--json", action="store_true", help="emit structured JSON output")
+    tl_p.set_defaults(func=_cmd_typo_lint)
+
+    ds_p = sub.add_parser("director-style-route", help="route brief through the 4-layer Cognitive Video Director + 50 Design Schools + 70/20/10 Lock")
+    ds_p.add_argument("brief", help="project brief or creative intent")
+    ds_p.add_argument("--platform", default="9:16")
+    ds_p.add_argument("--school", default=None, help="optional design school id or English name")
+    ds_p.add_argument("--base-style", default=None, help="optional base visual style id")
+    ds_p.add_argument("--pacing", default=None, help="optional editing pacing style id")
+    ds_p.add_argument("--allow-conflict-override", action="store_true")
+    ds_p.set_defaults(func=_cmd_director_style_route)
+
+    ac_p = sub.add_parser("academic-plan", help="generate a 0-credit Mayer-validated 16:9 or 9:16 school/university/research video plan")
+    ac_p.add_argument(
+        "--mode",
+        default="graduation_capstone",
+        choices=["school_presentation", "graduation_capstone", "research_explainer", "stem_formula_walkthrough"],
+    )
+    ac_p.add_argument("--format", default="16:9", choices=["16:9", "9:16"])
+    ac_p.add_argument("--lang", default="ar", choices=["ar", "en"])
+    ac_p.add_argument("--title", default=None)
+    ac_p.add_argument("--duration", type=float, default=None)
+    ac_p.add_argument("--out", default=None, help="optional output JSON file path")
+    ac_p.set_defaults(func=_cmd_academic_plan)
+
+    ps_p = sub.add_parser("privacy-scan", help="scan repository or directory for hardcoded user paths, desktop archives, or private identifiers")
+    ps_p.add_argument("--root", default=None, help="root directory or file to scan (defaults to repo root)")
+    ps_p.set_defaults(func=_cmd_privacy_scan)
+
+    se_p = sub.add_parser("sync-ecosystem", help="materialize ecosystem SKILL.template.md -> SKILL.md and sync 29 open OFL fonts into ~/.gemini/config")
+    se_p.add_argument("--target-config", default=None, help="target config root (defaults to ~/.gemini/config)")
+    se_p.add_argument("--dry-run", action="store_true")
+    se_p.set_defaults(func=_cmd_sync_ecosystem)
     return parser
 
 

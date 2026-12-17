@@ -1,0 +1,373 @@
+{
+  "version": "1.0.0",
+  "skill_name": "academic-project-videos",
+  "formats": {
+    "16:9": {
+      "label": "16:9 Landscape Academic Stage",
+      "width": 1920,
+      "height": 1080,
+      "fps": 30,
+      "zones": {
+        "header": {
+          "x_min": 80,
+          "x_max": 1840,
+          "y_min": 40,
+          "y_max": 140,
+          "anchor_x": 960,
+          "anchor_y": 90,
+          "font_size_px": 40,
+          "font_floor_px": 36
+        },
+        "stage": {
+          "x_min": 80,
+          "x_max": 1840,
+          "y_min": 165,
+          "y_max": 835,
+          "split_left": {
+            "x_min": 80,
+            "x_max": 1140,
+            "y_min": 165,
+            "y_max": 835
+          },
+          "split_right": {
+            "x_min": 1170,
+            "x_max": 1840,
+            "y_min": 165,
+            "y_max": 835
+          }
+        },
+        "caption": {
+          "x_min": 120,
+          "x_max": 1800,
+          "y_min": 860,
+          "y_max": 1020,
+          "anchor_x": 960,
+          "anchor_y": 940,
+          "font_size_px": 50,
+          "font_floor_px": 44
+        }
+      }
+    },
+    "9:16": {
+      "label": "9:16 Portrait Mobile Safe-Zone Stack",
+      "width": 1080,
+      "height": 1920,
+      "fps": 30,
+      "optical_center_x": 510,
+      "safe_box": {
+        "x_min": 60,
+        "x_max": 960,
+        "y_min": 252,
+        "y_max": 1532
+      },
+      "text_box": {
+        "x_min": 105,
+        "x_max": 915,
+        "y_min": 270,
+        "y_max": 1512,
+        "max_width": 810,
+        "margin_l": 105,
+        "margin_r": 165
+      },
+      "zones": {
+        "hook": {
+          "x_min": 105,
+          "x_max": 915,
+          "y_min": 276,
+          "y_max": 540,
+          "anchor_x": 510,
+          "anchor_y": 408,
+          "font_size_px": 98,
+          "font_floor_px": 96
+        },
+        "stage": {
+          "x_min": 105,
+          "x_max": 915,
+          "y_min": 560,
+          "y_max": 1120
+        },
+        "caption": {
+          "x_min": 105,
+          "x_max": 915,
+          "y_min": 1140,
+          "y_max": 1480,
+          "anchor_x": 510,
+          "anchor_y": 1310,
+          "font_size_px": 72,
+          "font_floor_px": 68,
+          "burst_floor_px": 104
+        }
+      }
+    }
+  },
+  "modes": {
+    "school_presentation": {
+      "label_en": "School Presentation & Classroom Lesson",
+      "label_ar": "عرض مدرسي ودرس تعليمي",
+      "default_duration_s": 24.0,
+      "design_school": "warm_editorial_whiteboard",
+      "palette": {
+        "bg": "#FAF7F0",
+        "surface": "#EFE9DA",
+        "text": "#1E293B",
+        "muted_text": "#475569",
+        "accent1": "#0F766E",
+        "accent2": "#C2410C",
+        "caption_bg": "#1E293B",
+        "caption_text": "#FAF7F0"
+      },
+      "fonts": {
+        "arabic_families": ["Cairo", "Amiri"],
+        "header": {
+          "family": "Cairo",
+          "ass_fontname": "Cairo Bold",
+          "slug": "Cairo-Bold.ttf",
+          "bold": -1
+        },
+        "caption": {
+          "family": "Cairo",
+          "ass_fontname": "Cairo SemiBold",
+          "slug": "Cairo-SemiBold.ttf",
+          "bold": 0
+        },
+        "quote_or_calligraphy": {
+          "family": "Amiri",
+          "ass_fontname": "Amiri Bold",
+          "slug": "Amiri-Bold.ttf",
+          "bold": -1
+        }
+      },
+      "narrative_arc": [
+        {"id": "setting", "role": "setting_and_hook", "weight": 0.18},
+        {"id": "challenge", "role": "challenge_question", "weight": 0.20},
+        {"id": "discovery", "role": "concept_discovery", "weight": 0.26},
+        {"id": "application", "role": "guided_application", "weight": 0.18},
+        {"id": "retrieval_quiz", "role": "retrieval_quiz_with_pause", "weight": 0.18}
+      ],
+      "requires_quiz_beat": true,
+      "default_thinking_interval_s": 4.5,
+      "primary_delegations": ["frametell-story-pages", "explainer-producer", "course-editor", "arabic-html-presentation", "hyperframes"]
+    },
+    "graduation_capstone": {
+      "label_en": "University Graduation & Capstone Project",
+      "label_ar": "مشروع تخرج جامعي وتطبيق هندسي",
+      "default_duration_s": 24.0,
+      "design_school": "swiss_grid_technical_hud",
+      "palette": {
+        "bg": "#0B1120",
+        "surface": "#162033",
+        "text": "#F8FAFC",
+        "muted_text": "#CBD5E1",
+        "accent1": "#38BDF8",
+        "accent2": "#10B981",
+        "caption_bg": "#0F172A",
+        "caption_text": "#F8FAFC"
+      },
+      "fonts": {
+        "arabic_families": ["IBM Plex Sans Arabic", "Cairo"],
+        "header": {
+          "family": "Cairo",
+          "ass_fontname": "Cairo Bold",
+          "slug": "Cairo-Bold.ttf",
+          "bold": -1
+        },
+        "caption": {
+          "family": "IBM Plex Sans Arabic",
+          "ass_fontname": "IBM Plex Sans Arabic Bold",
+          "slug": "IBMPlexSansArabic-Bold.ttf",
+          "bold": -1
+        }
+      },
+      "narrative_arc": [
+        {"id": "problem", "role": "hook_and_problem", "weight": 0.18},
+        {"id": "architecture", "role": "system_architecture", "weight": 0.25},
+        {"id": "metrics", "role": "implementation_and_metrics", "weight": 0.27},
+        {"id": "impact", "role": "impact_and_future_work", "weight": 0.16},
+        {"id": "references", "role": "references_and_credits", "weight": 0.14}
+      ],
+      "requires_quiz_beat": false,
+      "default_thinking_interval_s": 4.0,
+      "primary_delegations": ["beautiful-mermaid", "chart-animation", "animated-infographic", "slideshow", "hyperframes"]
+    },
+    "research_explainer": {
+      "label_en": "Academic Paper & Lab Research Explainer",
+      "label_ar": "شرح ورقة بحثية ومنهجية علمية",
+      "default_duration_s": 24.0,
+      "design_school": "editorial_data_journal",
+      "palette": {
+        "bg": "#0F172A",
+        "surface": "#1E293B",
+        "text": "#F8FAFC",
+        "muted_text": "#CBD5E1",
+        "accent1": "#60A5FA",
+        "accent2": "#F59E0B",
+        "caption_bg": "#090D16",
+        "caption_text": "#F8FAFC"
+      },
+      "fonts": {
+        "arabic_families": ["Cairo", "IBM Plex Sans Arabic"],
+        "header": {
+          "family": "Cairo",
+          "ass_fontname": "Cairo Bold",
+          "slug": "Cairo-Bold.ttf",
+          "bold": -1
+        },
+        "caption": {
+          "family": "IBM Plex Sans Arabic",
+          "ass_fontname": "IBM Plex Sans Arabic SemiBold",
+          "slug": "IBMPlexSansArabic-SemiBold.ttf",
+          "bold": 0
+        }
+      },
+      "narrative_arc": [
+        {"id": "question", "role": "research_question", "weight": 0.22},
+        {"id": "methodology", "role": "hypothesis_and_methodology", "weight": 0.26},
+        {"id": "findings", "role": "empirical_findings_and_charts", "weight": 0.32},
+        {"id": "takeaway", "role": "limitations_and_takeaway", "weight": 0.20}
+      ],
+      "requires_quiz_beat": false,
+      "default_thinking_interval_s": 4.0,
+      "primary_delegations": ["d3-viz", "chart-animation", "explainer-video", "arabic-html-presentation", "hyperframes"]
+    },
+    "stem_formula_walkthrough": {
+      "label_en": "STEM Formula & Algorithm Walkthrough",
+      "label_ar": "شرح معادلة وخوارزمية علمية خطوة بخطوة",
+      "default_duration_s": 24.0,
+      "design_school": "blueprint_precision_chalkboard",
+      "palette": {
+        "bg": "#09111E",
+        "surface": "#132238",
+        "text": "#F8FAFC",
+        "muted_text": "#CBD5E1",
+        "accent1": "#22D3EE",
+        "accent2": "#A78BFA",
+        "caption_bg": "#060B14",
+        "caption_text": "#F8FAFC"
+      },
+      "fonts": {
+        "arabic_families": ["Readex Pro", "Cairo"],
+        "header": {
+          "family": "Readex Pro",
+          "ass_fontname": "Readex Pro Bold",
+          "slug": "ReadexPro-Bold.ttf",
+          "bold": -1
+        },
+        "caption": {
+          "family": "Cairo",
+          "ass_fontname": "Cairo Bold",
+          "slug": "Cairo-Bold.ttf",
+          "bold": -1
+        }
+      },
+      "narrative_arc": [
+        {"id": "intuition", "role": "intuition_and_setup", "weight": 0.18},
+        {"id": "variables", "role": "variables_and_units", "weight": 0.20},
+        {"id": "derivation", "role": "deterministic_derivation", "weight": 0.26},
+        {"id": "worked_check", "role": "worked_numerical_example", "weight": 0.18},
+        {"id": "retrieval_quiz", "role": "retrieval_quiz_with_pause", "weight": 0.18}
+      ],
+      "requires_quiz_beat": true,
+      "default_thinking_interval_s": 5.0,
+      "primary_delegations": ["manim-composer", "manimce-best-practices", "d3-viz", "explainer-video", "hyperframes"]
+    }
+  },
+  "mayer_principles": [
+    {
+      "id": "segmenting",
+      "name": "Segmenting Principle",
+      "rule": "Divide explanations into concise 15-30s chapters (or proportional beats) with clean 0.3-0.6s transitions and zero abrupt cut collisions."
+    },
+    {
+      "id": "redundancy_modality",
+      "name": "Redundancy & Modality Principles",
+      "rule": "Visual cards display concise keywords, labels, or metrics (<= 8 words per card); full explanatory prose lives in spoken narration and synced captions."
+    },
+    {
+      "id": "spatial_contiguity",
+      "name": "Spatial Contiguity Principle",
+      "rule": "Diagram labels, variable tags, and metric values sit directly adjacent to their corresponding visual elements inside the stage zone."
+    },
+    {
+      "id": "temporal_contiguity",
+      "name": "Temporal Contiguity Principle",
+      "rule": "Highlight active nodes, bars, and formula terms synchronously with the corresponding narration timestamps."
+    },
+    {
+      "id": "coherence",
+      "name": "Coherence Principle",
+      "rule": "Eliminate decorative clutter, neon glare, or competing motion; maintain >= 4.5:1 WCAG contrast and <= 2 Arabic font families."
+    },
+    {
+      "id": "signaling",
+      "name": "Signaling Principle",
+      "rule": "Use persistent chapter headers, numbered steps, directional arrows, and accent highlights to cue learner attention."
+    }
+  ],
+  "delegated_skills_catalog": [
+    {
+      "skill": "manim-composer",
+      "category": "stem_math",
+      "role": "Math and physics 3b1b-style storyboard planning for derivations and vector fields"
+    },
+    {
+      "skill": "manimce-best-practices",
+      "category": "stem_math",
+      "role": "Deterministic Manim Community equation rendering (never AI-hallucinated math)"
+    },
+    {
+      "skill": "beautiful-mermaid",
+      "category": "architecture_diagrams",
+      "role": "System architecture, block diagrams, sequence flows, and database ERDs in crisp SVG/PNG"
+    },
+    {
+      "skill": "d3-viz",
+      "category": "data_visualization",
+      "role": "Custom D3.js SVG scientific plots, regression curves, and coordinate charts"
+    },
+    {
+      "skill": "chart-animation",
+      "category": "data_visualization",
+      "role": "Animated comparison bar charts, line trajectories, and CSV benchmark reveals"
+    },
+    {
+      "skill": "animated-infographic",
+      "category": "data_visualization",
+      "role": "Animated KPI dashboards, ablation tables, and research summary cards"
+    },
+    {
+      "skill": "frametell-story-pages",
+      "category": "pedagogical_pages",
+      "role": "Warm-story, study, chalkboard, whiteboard, and tech-dark page-motion explainers"
+    },
+    {
+      "skill": "arabic-html-presentation",
+      "category": "arabic_slides",
+      "role": "Single-file RTL Arabic HTML5 interactive presentation decks with SVG icons"
+    },
+    {
+      "skill": "slideshow",
+      "category": "slides_deck",
+      "role": "Live HTML presentation deck sequencing for defense and seminar walkthroughs"
+    },
+    {
+      "skill": "course-editor",
+      "category": "lesson_pacing",
+      "role": "Lesson zoom callouts, section recaps, and <= 6 minute pacing discipline"
+    },
+    {
+      "skill": "explainer-producer",
+      "category": "lesson_pacing",
+      "role": "Narration-led educational storyboard and visual beat alignment"
+    },
+    {
+      "skill": "explainer-video",
+      "category": "code_explainer",
+      "role": "30-90s code-drawn explainer scripting, storyboarding, and rendering"
+    },
+    {
+      "skill": "hyperframes",
+      "category": "html_to_mp4",
+      "role": "Deterministic HTML/CSS/SVG-to-MP4 timeline composition and seam rendering"
+    }
+  ]
+}

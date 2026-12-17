@@ -9,11 +9,18 @@ requiring external plugins or colliding SKILL.md definitions.
 from __future__ import annotations
 
 import math
+import os
 import re
 import statistics
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+
+_THIS_DIR = str(Path(__file__).resolve().parent)
+if _THIS_DIR not in sys.path:
+    sys.path.insert(0, _THIS_DIR)
+from typography_engine import resolve_design_school  # noqa: E402  # pylint: disable=wrong-import-position
 
 
 HOOK_22_ARCHETYPES: Tuple[Dict[str, str], ...] = (
@@ -891,19 +898,25 @@ def run_specialist_craft_council(
     }
 
 
-ARABIC_20_FONT_PAIRING_MATRIX: Dict[str, Dict[str, Any]] = {
+ARABIC_43_FONT_PAIRING_MATRIX: Dict[str, Dict[str, Any]] = {
     "viral_hook_reel": {
         "preset_id": "viral_hook_reel",
         "headline_font": "TS Zunburk VF",
         "headline_weight": 900,
         "headline_file": "TSZunburkVF-Black.ttf",
+        "open_fallback_headline_font": "Marhey",
+        "open_fallback_headline_file": "Marhey-Bold.ttf",
         "caption_font": "Lyon Arabic Display",
         "caption_weight": 700,
         "caption_file": "LyonArabic-DisplayBold.ttf",
+        "open_fallback_caption_font": "Cairo",
+        "open_fallback_caption_file": "Cairo-Bold.ttf",
         "latin_accent_font": "Guesswhat",
         "latin_accent_file": "Guesswhat-Exceptional.otf",
+        "open_fallback_latin_file": "Cairo-Bold.ttf",
+        "design_school": "neo_brutalism",
         "separator_glyph": "·",
-        "dot_ligature_warning": "TS Zunburk VF renders 3 calligraphic dots under final -ين/-تين/-بين (e.g. البراكين); switch headline to Lyon Arabic Display Bold whenever a title word ends in -ين.",
+        "dot_ligature_warning": "TS Zunburk VF renders 3 calligraphic dots under final -ين/-تين/-بين (e.g. البراكين); switch headline to Lyon Arabic Display Bold (or Cairo Bold OFL) whenever a title word ends in -ين.",
         "use_cases": ("viral 9:16 reels", "behind-the-person titles", "1:1 reel covers", "3s hook punch"),
     },
     "national_khaleeji_heritage": {
@@ -911,13 +924,19 @@ ARABIC_20_FONT_PAIRING_MATRIX: Dict[str, Dict[str, Any]] = {
         "headline_font": "Tasees",
         "headline_weight": 400,
         "headline_file": "Tasees-Regular.ttf",
+        "open_fallback_headline_font": "Reem Kufi",
+        "open_fallback_headline_file": "ReemKufi-Bold.ttf",
         "caption_font": "Lyon Arabic Display",
         "caption_weight": 700,
         "caption_file": "LyonArabic-DisplayBold.ttf",
+        "open_fallback_caption_font": "Cairo",
+        "open_fallback_caption_file": "Cairo-Bold.ttf",
         "emblem_font": "Arslan Wessam",
         "emblem_file": "ArslanWessam-Regular.ttf",
         "latin_accent_font": "Guesswhat",
         "latin_accent_file": "Guesswhat-Exceptional.otf",
+        "open_fallback_latin_file": "Cairo-Bold.ttf",
+        "design_school": "art_deco",
         "separator_glyph": "·",
         "use_cases": ("Arabian & Gulf heritage", "cultural documentaries", "equestrian & classic architecture"),
     },
@@ -926,11 +945,16 @@ ARABIC_20_FONT_PAIRING_MATRIX: Dict[str, Dict[str, Any]] = {
         "headline_font": "Aref Ruqaa",
         "headline_weight": 700,
         "headline_file": "ArefRuqaa-Bold.ttf",
+        "open_fallback_headline_font": "Aref Ruqaa",
+        "open_fallback_headline_file": "ArefRuqaa-Bold.ttf",
         "caption_font": "Khalid Art",
         "caption_weight": 700,
         "caption_file": "KhalidArt-Bold.ttf",
+        "open_fallback_caption_font": "Tajawal",
+        "open_fallback_caption_file": "Tajawal-Bold.ttf",
         "quote_font": "Amiri",
         "quote_file": "Amiri-Bold.ttf",
+        "design_school": "paper_cutout",
         "requires_ruqaa_zwj_guard": True,
         "separator_glyph": "·",
         "use_cases": ("Vox paper collage", "Hojas Paper & Al-Daheeh styles", "educational explainers"),
@@ -940,13 +964,18 @@ ARABIC_20_FONT_PAIRING_MATRIX: Dict[str, Dict[str, Any]] = {
         "headline_font": "Arslan Wessam",
         "headline_weight": 400,
         "headline_file": "ArslanWessam-Regular.ttf",
+        "open_fallback_headline_font": "Amiri",
+        "open_fallback_headline_file": "Amiri-Bold.ttf",
         "caption_font": "Amiri",
         "caption_weight": 700,
         "caption_file": "Amiri-Bold.ttf",
+        "open_fallback_caption_font": "Amiri",
+        "open_fallback_caption_file": "Amiri-Bold.ttf",
         "swash_font": "DecoType Naskh Swashes",
         "swash_file": "DecoTypeNaskh-Swashes.ttf",
         "nastaliq_font": "Urdu Typesetting",
         "nastaliq_file": "UrduTypesetting-Bold.ttf",
+        "design_school": "art_nouveau",
         "separator_glyph": "ـ",
         "use_cases": ("vocalized Arabic poetry", "majlis & spiritual storytelling", "manuscript Naskh"),
     },
@@ -955,27 +984,120 @@ ARABIC_20_FONT_PAIRING_MATRIX: Dict[str, Dict[str, Any]] = {
         "headline_font": "Khalid Art",
         "headline_weight": 700,
         "headline_file": "KhalidArt-Bold.ttf",
+        "open_fallback_headline_font": "Tajawal",
+        "open_fallback_headline_file": "Tajawal-Bold.ttf",
         "caption_font": "Lyon Arabic Display",
         "caption_weight": 700,
         "caption_file": "LyonArabic-DisplayBold.ttf",
+        "open_fallback_caption_font": "Cairo",
+        "open_fallback_caption_file": "Cairo-Bold.ttf",
         "emphasis_file": "LyonArabic-DisplayBoldSlanted.ttf",
         "latin_accent_font": "Guesswhat",
         "latin_accent_file": "Guesswhat-Exceptional.otf",
+        "open_fallback_latin_file": "Cairo-Bold.ttf",
+        "design_school": "kinetic_typography",
         "separator_glyph": "|",
         "use_cases": ("product reviews", "Huashu/OpenMotion launch films", "tech & e-commerce ads"),
     },
+    "academic_whiteboard_16x9": {
+        "preset_id": "academic_whiteboard_16x9",
+        "headline_font": "Cairo",
+        "headline_weight": 700,
+        "headline_file": "Cairo-Bold.ttf",
+        "open_fallback_headline_font": "Cairo",
+        "open_fallback_headline_file": "Cairo-Bold.ttf",
+        "caption_font": "Amiri",
+        "caption_weight": 700,
+        "caption_file": "Amiri-Bold.ttf",
+        "open_fallback_caption_font": "Amiri",
+        "open_fallback_caption_file": "Amiri-Bold.ttf",
+        "latin_accent_font": "Cairo",
+        "latin_accent_file": "Cairo-SemiBold.ttf",
+        "open_fallback_latin_file": "Cairo-SemiBold.ttf",
+        "design_school": "hand_drawn_doodle",
+        "separator_glyph": "·",
+        "use_cases": ("16:9 school presentations", "whiteboard lessons", "warm editorial explainers"),
+    },
+    "academic_research_dark_hud": {
+        "preset_id": "academic_research_dark_hud",
+        "headline_font": "Cairo",
+        "headline_weight": 700,
+        "headline_file": "Cairo-Bold.ttf",
+        "open_fallback_headline_font": "Cairo",
+        "open_fallback_headline_file": "Cairo-Bold.ttf",
+        "caption_font": "IBM Plex Sans Arabic",
+        "caption_weight": 700,
+        "caption_file": "IBMPlexSansArabic-Bold.ttf",
+        "open_fallback_caption_font": "IBM Plex Sans Arabic",
+        "open_fallback_caption_file": "IBMPlexSansArabic-Bold.ttf",
+        "latin_accent_font": "IBM Plex Sans Arabic",
+        "latin_accent_file": "IBMPlexSansArabic-SemiBold.ttf",
+        "open_fallback_latin_file": "IBMPlexSansArabic-SemiBold.ttf",
+        "design_school": "swiss_style",
+        "separator_glyph": "·",
+        "use_cases": ("16:9 graduation capstone", "university research explainers", "architecture & metric HUDs"),
+    },
+    "academic_vertical_explainer_9x16": {
+        "preset_id": "academic_vertical_explainer_9x16",
+        "headline_font": "Readex Pro",
+        "headline_weight": 700,
+        "headline_file": "ReadexPro-Bold.ttf",
+        "open_fallback_headline_font": "Readex Pro",
+        "open_fallback_headline_file": "ReadexPro-Bold.ttf",
+        "caption_font": "Cairo",
+        "caption_weight": 700,
+        "caption_file": "Cairo-Bold.ttf",
+        "open_fallback_caption_font": "Cairo",
+        "open_fallback_caption_file": "Cairo-Bold.ttf",
+        "latin_accent_font": "Readex Pro",
+        "latin_accent_file": "ReadexPro-SemiBold.ttf",
+        "open_fallback_latin_file": "ReadexPro-SemiBold.ttf",
+        "design_school": "bento_grid",
+        "separator_glyph": "·",
+        "use_cases": ("9:16 vertical academic reels", "STEM formula walkthroughs", "mobile study cards"),
+    },
 }
+
+# Backward-compatible symbol alias preserved for existing callers
+ARABIC_20_FONT_PAIRING_MATRIX: Dict[str, Dict[str, Any]] = ARABIC_43_FONT_PAIRING_MATRIX
+
+
+def _resolve_arabic_studio_vault(vault_dir: Optional[str] = None) -> str:
+    """Resolve the Arabic Studio font vault without hardcoded OS user paths."""
+    if vault_dir and str(vault_dir).strip():
+        return str(vault_dir).strip()
+    env_dir = os.environ.get("ARABIC_STUDIO_FONTS_DIR", "").strip()
+    if env_dir:
+        return env_dir
+    home_vault = Path.home() / ".gemini" / "config" / "fonts" / "arabic-studio"
+    if home_vault.is_dir():
+        return home_vault.as_posix()
+    repo_vault = Path(__file__).resolve().parent.parent / "resources" / "arabic-studio"
+    if repo_vault.is_dir():
+        return repo_vault.as_posix()
+    return home_vault.as_posix()
 
 
 def select_arabic_font_pairing(
     brief_or_style: str,
     *,
     vault_dir: Optional[str] = None,
+    design_school: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Select an optimal 2-family Arabic + 1 Latin accent pairing from the 20-font vault."""
-    resolved_vault = vault_dir or (Path.home() / ".gemini" / "config" / "fonts" / "arabic-studio").as_posix()
+    """Select an optimal <=2-family Arabic + 1 Latin accent pairing from the 43-font (29 OFL + 14 optional local) vault."""
+    resolved_vault = _resolve_arabic_studio_vault(vault_dir)
     text = str(brief_or_style or "").strip().lower()
-    if any(k in text for k in ("تراث", "عربي", "خليجي", "وطني", "خيل", "تأسيس", "عمارة", "heritage", "national", "arabian", "khaleeji")):
+    school_obj = resolve_design_school(design_school)
+
+    if any(k in text for k in ("9:16", "stem", "formula", "معادلة", "خوارزمية", "vertical explainer")) and any(
+        k in text for k in ("academic", "school", "university", "stem", "formula", "شرح", "معادلة", "علمي", "درس")
+    ):
+        key = "academic_vertical_explainer_9x16"
+    elif any(k in text for k in ("graduation", "capstone", "thesis", "research", "paper", "تخرج", "جامع", "ورقة بحث", "بحث علمي", "hud")):
+        key = "academic_research_dark_hud"
+    elif any(k in text for k in ("school", "whiteboard", "classroom", "academic", "درس", "مدرس", "سبورة", "تعليمي", "مشروع طالب")):
+        key = "academic_whiteboard_16x9"
+    elif any(k in text for k in ("تراث", "عربي", "خليجي", "وطني", "خيل", "تأسيس", "عمارة", "heritage", "national", "arabian", "khaleeji")):
         key = "national_khaleeji_heritage"
     elif any(k in text for k in ("ورق", "كولاج", "الدحيح", "رقعة", "شرح", "vox", "paper", "collage", "explainer", "ruqaa")):
         key = "paper_collage_and_aldaheeh"
@@ -986,16 +1108,61 @@ def select_arabic_font_pairing(
     else:
         key = "viral_hook_reel"
 
-    preset = dict(ARABIC_20_FONT_PAIRING_MATRIX[key])
+    preset = dict(ARABIC_43_FONT_PAIRING_MATRIX[key])
+    effective_school = school_obj or resolve_design_school(preset.get("design_school"))
+    if school_obj is not None:
+        school_pair = school_obj.get("arabic_font_pairing", {})
+        preset["design_school"] = school_obj["id"]
+        preset["school_recommended_headline"] = school_pair.get("headline", preset["headline_font"])
+        preset["school_recommended_body"] = school_pair.get("body", preset["caption_font"])
+
     norm_vault = resolved_vault.rstrip("/\\").replace("\\", "/")
-    headline_abs = f"{norm_vault}/{preset['headline_file']}"
-    caption_abs = f"{norm_vault}/{preset['caption_file']}"
+    vault_path = Path(resolved_vault)
+    h_file = preset["headline_file"]
+    c_file = preset["caption_file"]
+    h_fb = preset.get("open_fallback_headline_file", h_file)
+    c_fb = preset.get("open_fallback_caption_file", c_file)
+    used_fallback = False
+    if vault_path.is_dir():
+        if not (vault_path / h_file).is_file() and (vault_path / h_fb).is_file():
+            h_file = h_fb
+            used_fallback = True
+        if not (vault_path / c_file).is_file() and (vault_path / c_fb).is_file():
+            c_file = c_fb
+            used_fallback = True
+
+    headline_abs = f"{norm_vault}/{h_file}"
+    caption_abs = f"{norm_vault}/{c_file}"
     return {
         "selected_preset": key,
         "vault_dir": norm_vault,
         "fonts_css_path": f"{norm_vault}/fonts.css",
         "font_registry_path": f"{norm_vault}/font_registry.json",
+        "vault_stats": {
+            "total_fonts": 43,
+            "open_ofl_fonts": 29,
+            "local_optional_fonts": 14,
+        },
         "pairing": preset,
+        "open_fallback": {
+            "used_fallback_on_disk": used_fallback,
+            "headline_file": h_fb,
+            "caption_file": c_fb,
+            "headline_font": preset.get("open_fallback_headline_font", preset["headline_font"]),
+            "caption_font": preset.get("open_fallback_caption_font", preset["caption_font"]),
+        },
+        "design_school": (
+            {
+                "id": effective_school["id"],
+                "name_en": effective_school["name_en"],
+                "name_ar": effective_school["name_ar"],
+                "family": effective_school["family"],
+                "palette_hints": effective_school["palette_hints"],
+                "arabic_font_pairing": effective_school["arabic_font_pairing"],
+            }
+            if effective_school
+            else None
+        ),
         "ffmpeg_headline_fontfile": headline_abs.replace(":", "\\:"),
         "ffmpeg_caption_fontfile": caption_abs.replace(":", "\\:"),
         "canvas_rtl_rules": {
@@ -2047,7 +2214,7 @@ def compile_flow_director_blueprint(
 
     total_s = sum(s["duration_s"] for s in compiled_shots)
     return {
-        "engine_version": "9.9.0",
+        "engine_version": "11.0.0",
         "workflow_mode": (
             "Flow_Agent_Memory_Surgical_Repair_And_Continuous_Extend_Pipeline"
             if is_cohesive_story
@@ -2308,7 +2475,7 @@ def lint_flow_credit_waste_7_causes(
 
     return {
         "valid": len(issues) == 0,
-        "engine_version": "9.9.0",
+        "engine_version": "11.0.0",
         "defect_count": len(issues),
         "issues": issues,
         "original_prompt": raw,
@@ -2327,7 +2494,7 @@ def build_flow_surgical_edit_and_extend_plan(
     extend_hops_s: Optional[List[int]] = None,
     resolution: str = "360p",
 ) -> Dict[str, Any]:
-    """Compile a Google Flow `/edit/<clip-id>` Surgical Video-to-Video Repair + Multi-Hop Continuous `Omni Extend` Plan (`v9.9.0`)."""
+    """Compile a Google Flow `/edit/<clip-id>` Surgical Video-to-Video Repair + Multi-Hop Continuous `Omni Extend` Plan (`v11.0.0`)."""
     valid_defects = {"spoken_word_pronunciation", "residual_emitter_or_prop", "character_scale_or_pose"}
     if defect_kind not in valid_defects:
         raise ValueError(f"Unknown defect_kind '{defect_kind}'. Choose from {sorted(valid_defects)}.")

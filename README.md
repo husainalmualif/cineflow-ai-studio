@@ -1,8 +1,8 @@
-# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v10.0.0`)
+# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v11.0.0`)
 
-**الإصدار `10.0.0` (`Google Flow 4-Method Location Lock + Flow Agent / Direct Commands + Multi-Hop Omni Extend [10s Lookback & Video-Edit Audio-Copy Law], Lyria 4 [48kHz 307s Single-Stem Video Scoring], Gemini Omni 1.2 Interactions API, Stem-Vowel G2P & 0.65x Phoneme Microscope, 8-Cause Prompt Linter [prompt-check], Deterministic FFmpeg Cut-Seam Auditor [seam-audit] & 18-Tool MCP Server`)** — المنسّق الأعلى والمستقل بالكامل لإنتاج الفيديوهات السينمائية والإعلانية والقصيرة، مع **بوابة التنبيه المسبق الإلزامية قبل صرف أي رصيد (`GATE 1B` — `shot-feasibility` + `prompt-check`)**، وبوابة **الحكم الجنائي الكامل للفيديو والميكروسكوب الصوتي (`0.65x`) وفواصل القطع بلا مجاملة (`forensic-verdict` + `seam-audit`)**، وتوليد القصص والأفلام المترابطة عبر **[Google Flow](https://flow.google.com/)** (`4-Method Location Lock • Flow Agent /image /video /animate • Shot Explorer / Scene Explorer / Scout360 • Continuous Multi-Hop Omni Extend • @Location & @Character Voice Profiles • Nano Banana 3 2K/8K 0-credit Frames • Gemini Omni 1.2 Flash • flow-connector MCP`)، وتوليد الموسيقى التصويرية والأغاني بتردد **`48 kHz`** عبر **[Flow Music (`Lyria 4`)](https://www.flowmusic.app/s)** (`lyria-4 48kHz WAV up to 307s • Single-Stem Midrange Carving • Maqam Saba/Lami/Nahawand • Gemini ProducerAI • Music Videos • .fmx VST3/AU`)، وتوليد التعليق الصوتي (`Gemini 3.8 Flash TTS` مع 40 وسم أداء صوتي) والفحص الجنائي الثلاثي للفيديو والصوت (`Gemini Decision 1` + `Gemini Transcribe 1` + `Gemini Robotics-ER 2`) عبر **[Google AI Studio](https://aistudio.google.com/)**، مدعوماً بمحركات بايثون مستقلة (`Apache-2.0`) وخادم MCP مدمج بلا اعتماديات خارجية ([`mcp/craft_stdio_server.py`](mcp/craft_stdio_server.py) — **18 أداة MCP**) للتكامل المباشر مع **`flow-connector`** و **CapCut MCP** (`JmsLdrn/capcut-mcp` و `Atx-Guy/capcut-mcp-server`) و **Craft CMS MCP** (`stimmtdigital/craft-mcp`)، مع خزنة **20 خطاً عربياً وعرضياً** والتفويض الاختياري بلا تضارب عبر **11 إضافة فيديو وموشن وسينما (`382` مهارة نشطة بصفر تضارب)**.
+**الإصدار `11.0.0` (`Arabic/RTL Typography Linter [12 Rules], 50 Design Schools & 4-Layer Cognitive Director [70/20/10 Lock], Academic & University Project Videos [academic-project-videos 16:9 & 9:16, route_17], psychological-metaphor-reels v2.1.0, 43-Font Arabic Studio Vault [29 SIL OFL 1.1 + 14 Optional Local], Google Flow v3.9.0 [4-Method Location Lock + Flow Agent / Commands + Split Entrance Hops + Zero Negative-Phoneme Priming], Lyria 4 [48kHz 307s], & 21-Tool Craft MCP`)** — المنسّق الأعلى والمستقل بالكامل لإنتاج الفيديوهات السينمائية والإعلانية والتعليمية والجامعية والقصيرة، مع **بوابة التنبيه المسبق الإلزامية قبل صرف أي رصيد (`GATE 1B` — `shot-feasibility` + `prompt-check`)**، والتشغيل الافتراضي **بصفر رصيد (`0 credits`)** للتخطيط والتحقق والريندر الإجرائي، وبوابة **الحكم الجنائي الكامل للفيديو والميكروسكوب الصوتي (`0.65x`) وفواصل القطع بلا مجاملة (`forensic-verdict` + `seam-audit`)**، وتوليد القصص والأفلام المترابطة عبر **[Google Flow](https://flow.google.com/)** (`v3.9.0` • `4-Method Location Lock • Flow Agent /image /video /animate • Shot Explorer / Scene Explorer / Scout360 • Continuous Multi-Hop Omni Extend • @Location & @Character Voice Profiles • Nano Banana 3 2K/8K 0-credit Frames • Gemini Omni 1.2 Flash • flow-connector MCP`)، وتوليد الموسيقى التصويرية والأغاني بتردد **`48 kHz`** عبر **[Flow Music (`Lyria 4`)](https://www.flowmusic.app/s)** (`lyria-4 48kHz WAV up to 307s • Single-Stem Midrange Carving • Maqam Saba/Lami/Nahawand • Gemini ProducerAI`), وتوليد التعليق الصوتي (`Gemini 3.8 Flash TTS` مع 40 وسم أداء صوتي) والفحص الجنائي الثلاثي للفيديو والصوت (`Gemini Decision 1` + `Gemini Transcribe 1` + `Gemini Robotics-ER 2`) عبر **[Google AI Studio](https://aistudio.google.com/)**، مدعوماً بمحركات بايثون مستقلة (`Apache-2.0`) وخادم MCP مدمج بلا اعتماديات خارجية ([`mcp/craft_stdio_server.py`](mcp/craft_stdio_server.py) — **21 أداة MCP**) للتكامل المباشر مع **`flow-connector`** و **CapCut MCP** (`JmsLdrn/capcut-mcp` و `Atx-Guy/capcut-mcp-server`) و **Craft CMS MCP** (`stimmtdigital/craft-mcp`)، مع خزنة **43 خطاً عربياً وعرضياً (`29` SIL OFL 1.1 مرفقة + `14` خطاً محلياً اختيارياً مع بدائل مفتوحة)** والتفويض الاختياري بلا تضارب عبر **11 إضافة فيديو وموشن وسينما + مهارات `academic-project-videos` و`psychological-metaphor-reels` (`382+` مهارة نشطة بصفر تضارب)**.
 
-> 📖 **الدستور الكامل والمعمارية التفصيلية:** راجع [`SKILL.md`](SKILL.md) و[`references/19-empirical-prompt-linter-seam-audit-tvc-physics-and-motionlock.md`](references/19-empirical-prompt-linter-seam-audit-tvc-physics-and-motionlock.md) و[`references/18-google-flow-cinematography-physics-and-storyboard-mastery.md`](references/18-google-flow-cinematography-physics-and-storyboard-mastery.md) و[`references/17-depth-reels-song2mv-huashu-and-arabic-20-font-vault.md`](references/17-depth-reels-song2mv-huashu-and-arabic-20-font-vault.md) و[`references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md`](references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md) و[`references/16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md`](references/16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md) و[`references/14-flowmusic-aistudio-and-unified-plugin-orchestration.md`](references/14-flowmusic-aistudio-and-unified-plugin-orchestration.md) و[`references/13-on-demand-tool-synthesis-and-nle-automation.md`](references/13-on-demand-tool-synthesis-and-nle-automation.md) و[`references/09-google-flow-agent-scenes-and-tools-mastery.md`](references/09-google-flow-agent-scenes-and-tools-mastery.md) و[`references/10-google-flow-cli-scripting-and-automation-mastery.md`](references/10-google-flow-cli-scripting-and-automation-mastery.md) و[`references/architecture-and-pipelines.md`](references/architecture-and-pipelines.md) و[`references/b-studio-and-video-edit-mastery.md`](references/b-studio-and-video-edit-mastery.md).
+> 📖 **الدستور الكامل والمعمارية التفصيلية:** راجع [`SKILL.md`](SKILL.md) و[`references/20-typography-design-schools-and-academic-videos.md`](references/20-typography-design-schools-and-academic-videos.md) و[`references/19-empirical-prompt-linter-seam-audit-tvc-physics-and-motionlock.md`](references/19-empirical-prompt-linter-seam-audit-tvc-physics-and-motionlock.md) و[`references/18-google-flow-cinematography-physics-and-storyboard-mastery.md`](references/18-google-flow-cinematography-physics-and-storyboard-mastery.md) و[`references/17-depth-reels-song2mv-huashu-and-arabic-20-font-vault.md`](references/17-depth-reels-song2mv-huashu-and-arabic-20-font-vault.md) و[`references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md`](references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md) و[`references/16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md`](references/16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md) و[`references/14-flowmusic-aistudio-and-unified-plugin-orchestration.md`](references/14-flowmusic-aistudio-and-unified-plugin-orchestration.md) و[`references/13-on-demand-tool-synthesis-and-nle-automation.md`](references/13-on-demand-tool-synthesis-and-nle-automation.md) و[`references/09-google-flow-agent-scenes-and-tools-mastery.md`](references/09-google-flow-agent-scenes-and-tools-mastery.md) و[`references/10-google-flow-cli-scripting-and-automation-mastery.md`](references/10-google-flow-cli-scripting-and-automation-mastery.md) و[`references/architecture-and-pipelines.md`](references/architecture-and-pipelines.md) و[`references/b-studio-and-video-edit-mastery.md`](references/b-studio-and-video-edit-mastery.md).
 
 ---
 
@@ -62,7 +62,14 @@ python scripts/lint_package.py audit-collisions
 python scripts/on_demand_tool_synthesizer.py synthesize browser_nle_studio --output-dir out/browser_nle --package examples/example_03_showrunner_package.json
 python scripts/on_demand_tool_synthesizer.py synthesize procedural_sfx_pack --output-dir out/sfx
 
-# 6. تشغيل فحص المراجع والاختبارات الآلية الشاملة
+# 6. فحص التايبوغرافي العربي، المخرج المعرفي ذو الـ 4 طبقات، المشاريع الأكاديمية وفحص الخصوصية (v11.0.0)
+python scripts/lint_package.py typo-lint --code '<div dir="rtl" style="font-family: Cairo; letter-spacing: 0;">مرحبا</div>' --context video --json
+python scripts/lint_package.py director-style-route "مشروع تخرج ذكاء اصطناعي 16:9" --platform 16:9 --school swiss_style
+python scripts/lint_package.py academic-plan --mode graduation_capstone --format 16:9 --lang ar
+python scripts/lint_package.py privacy-scan
+python scripts/lint_package.py sync-ecosystem --dry-run
+
+# 7. تشغيل فحص المراجع والاختبارات الآلية الشاملة
 python scripts/verify_skill_references.py
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
@@ -73,7 +80,7 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 ```text
 cineflow-ai-studio/
-├── SKILL.md                                     # الدستور الرئيسي للمهارة (name: cineflow-ai-studio — v9.1.0)
+├── SKILL.md                                     # الدستور الرئيسي للمهارة (name: cineflow-ai-studio — v11.0.0)
 ├── README.md                                    # المدخل السريع للتثبيت والاستخدام
 ├── CHANGELOG.md                                 # سجل تغييرات الإصدارات
 ├── LICENSE                                      # رخصة Apache-2.0
@@ -81,15 +88,21 @@ cineflow-ai-studio/
 ├── templates/
 │   ├── package.template.json                    # قالب حزمة الإنتاج القياسي (06_package.json)
 │   └── flow_agent_project_init.template.json    # قالب تهيئة وكيل Google Flow بصيغة JSON
+├── ecosystem/
+│   ├── academic-project-videos/                 # مهارة فيديوهات المشاريع المدرسية والجامعية والأبحاث (16:9 و 9:16)
+│   └── psychological-metaphor-reels/            # مهارة ريلات الاستعارات الـ 9 الآمنة (v2.1.0)
 ├── mcp/
 │   ├── server.py                                # خادم FastMCP بـ 8 أدوات لتوليد وتعديل الفيديو عبر Gemini Omni 1.2
+│   ├── craft_stdio_server.py                    # خادم Craft MCP المدمج (21 أداة حتمية بدون اعتماديات خارجية)
 │   ├── requirements.txt                         # متطلبات خادم FastMCP
-│   └── project-setup.sh                         # سكربت تثبيت المهارة وتسجيل الخادم
+│   └── project-setup.sh                         # سكربت تثبيت المهارة والخطوط المفتوحة ومهارات النظام البيئي وتسجيل الخادم
 ├── scripts/
-│   ├── studio_config.py                         # المصدر الموحد للثوابت وسجل النماذج والـ 16 مساراً وخريطة الإضافات الـ 7
-│   ├── standalone_craft_engines.py              # محركات v9.1.0 المستقلة: Beat-EDL، خفض الموسيقى الاستباقي، فحص الكابشن، 22 خطافاً وOutliers، ومجلس الحرفة ووصلات HyperFrames/3D/Rigging
+│   ├── studio_config.py                         # المصدر الموحد للثوابت وسجل النماذج والـ 17 مساراً وخريطة الإضافات
+│   ├── typography_engine.py                     # مدقق التايبوغرافي العربي (12 قاعدة)، الـ 50 مدرسة تصميم، والمخرج المعرفي (4 طبقات + 70/20/10) وفاحص الخصوصية
+│   ├── sync_ecosystem_skills.py                 # مزامن مهارات النظام البيئي والـ 29 خطاً مفتوح المصدر (SIL OFL 1.1)
+│   ├── standalone_craft_engines.py              # محركات v11.0.0 المستقلة: Beat-EDL، خفض الموسيقى الاستباقي، فحص الكابشن، 22 خطافاً، مصفوفة الخطوط الـ 43 ومجلس الحرفة
 │   ├── ecosystem_audio_hub.py                   # محرك Flow Music (flowmusic.app) وGoogle AI Studio (aistudio.google.com) ومنسّق منع التضارب
-│   ├── arabic_helpers.py                        # اللهجات الـ 12، الكشيدة خلف الرأس (headGap)، ترقيع الرقعة (ZWJ)، وباني أوامر Omni 1.2
+│   ├── arabic_helpers.py                        # اللهجات الـ 12، الكشيدة خلف الرأس (headGap)، ترقيع الرقعة (ZWJ)، عزل BiDi وباني أوامر Omni 1.2
 │   ├── governance_and_omni.py                   # الحوكمة، باني حمولات Omni الحفظية، ومطهر أوامر Google Flow
 │   ├── cineflow_compiler.py                     # المترجم الرئيسي لمخططات الإنتاج (JSON Blueprint Compiler)
 │   ├── beat_grid.py                             # حاسبة شبكة النبض الموسيقي وخريطة القطع والـ Speed Ramps
@@ -100,25 +113,30 @@ cineflow-ai-studio/
 │   ├── validate_package.py                      # مدقق الحزم القياسي
 │   ├── estimate_cost.py                         # حاسبة الأرصدة قبل GATE 2
 │   ├── make_srt.py                              # مولد ملفات الترجمة العربية (.srt)
-│   ├── lint_package.py                          # واجهة سطر الأوامر الموحدة: check / sanitize / storyboard / tool-payload / cultural-audit / export-nle / synthesize-tool / validate-seams / preflight-audit / flowmusic-prompt / aistudio-plan / route-ecosystem / audit-collisions
-│   ├── verify_skill_references.py               # مدقق الروابط والمراجع الديناميكي للـ CI
+│   ├── lint_package.py                          # واجهة سطر الأوامر الموحدة (+ typo-lint / director-style-route / academic-plan / privacy-scan / sync-ecosystem)
+│   ├── verify_skill_references.py               # مدقق الروابط والمراجع والخصوصية للـ CI
 │   ├── sync_remotion_skills.py                  # أداة تحديث وتوثيق مراجع Remotion الرسمية
 │   └── Compile-CineFlowBlueprint.ps1            # غلاف PowerShell
 ├── references/
+│   ├── 20-typography-design-schools-and-academic-videos.md # دليل التايبوغرافي الـ 12، الـ 50 مدرسة تصميم، المخرج المعرفي وacademic-project-videos
+│   ├── 17-depth-reels-song2mv-huashu-and-arabic-20-font-vault.md # دليل Depth Reels وخزنة الـ 43 خطاً ونظام Multi-MCP
 │   ├── 16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md # دليل وصلات HyperFrames الخمس وعوالم Three.js وGSAP وManim وتحريك الشخصيات 2D
 │   ├── 15-unified-editing-craft-beat-edl-and-creator-growth-manual.md # دليل Beat-EDL وخفض الصوت وهندسة الكابشن ومجلس المراجعة التخصصي ونمو صناع المحتوى
-│   ├── 14-flowmusic-aistudio-and-unified-plugin-orchestration.md # دليل Flow Music وGoogle AI Studio وتنسيق الإضافات الـ 7 بلا تضارب
+│   ├── 14-flowmusic-aistudio-and-unified-plugin-orchestration.md # دليل Flow Music وGoogle AI Studio وتنسيق الإضافات بلا تضارب
 │   ├── 13-on-demand-tool-synthesis-and-nle-automation.md # دليل مصنع الأدوات الفوري ومصدرات NLE وبوابة HyperFrames ومحركات الصوت واللون
 │   ├── 01-team-and-roles.md .. 12-human-cultural-dialects-and-media-psychology.md
 │   ├── architecture-and-pipelines.md .. taxonomy.md
 │   └── remotion_skills_official/                # مكتبة قواعد Remotion v4.0.539 المرجعية الرسمية (مع UPSTREAM_ATTRIBUTION.md)
-├── resources/ & evals/ & examples/              # مخططات JSON Schema وحالات التقييم والأمثلة القياسية
+├── resources/
+│   ├── arabic-studio/                           # 29 خطاً عربياً مفتوح المصدر (SIL OFL 1.1) + font_registry.json v3.0.0 + fonts.css
+│   └── *.json & evals/ & examples/              # مخططات JSON Schema وحالات التقييم والأمثلة القياسية
 └── tests/
     ├── test_cineflow_compiler.py
     ├── test_montage.py
     ├── test_omni_agent.py
     ├── test_lint_package.py
-    └── test_post_and_tool_factory.py            # اختبارات محركات v8.0.0 ومصدرات NLE ومصنع الأدوات الفوري
+    ├── test_post_and_tool_factory.py            # اختبارات محركات الاستوديو ومصدرات NLE ومصنع الأدوات الفوري
+    └── test_typography_and_academic.py          # اختبارات التايبوغرافي والـ 50 مدرسة والمخرج المعرفي والمشاريع الأكاديمية
 ```
 
 ---

@@ -1,0 +1,1116 @@
+{
+  "version": "2.1.0",
+  "safe_zone_spec": {
+    "canvas_width": 1080,
+    "canvas_height": 1920,
+    "universal_box": {
+      "x_min": 60,
+      "x_max": 960,
+      "y_min": 252,
+      "y_max": 1532,
+      "width": 900,
+      "height": 1280
+    },
+    "text_box": {
+      "x_min": 105,
+      "x_max": 915,
+      "y_min": 270,
+      "y_max": 1512,
+      "max_width": 810,
+      "max_height": 1242,
+      "margin_l": 105,
+      "margin_r": 165
+    },
+    "optical_center_x": 510,
+    "zones": {
+      "hook": {
+        "y_min": 276,
+        "y_max": 560,
+        "anchor_y": 410
+      },
+      "focal": {
+        "x_min": 105,
+        "x_max": 915,
+        "y_min": 570,
+        "y_max": 1110,
+        "center_y": 840
+      },
+      "caption": {
+        "y_min": 1130,
+        "y_max": 1480,
+        "anchor_y": 1310
+      },
+      "tactical_center_drop": {
+        "y_min": 820,
+        "y_max": 1080,
+        "anchor_y": 950
+      }
+    },
+    "typography_floors": {
+      "hook_hero_min_px": 132,
+      "hook_hero_max_px": 156,
+      "hook_lead_min_px": 118,
+      "burst_primary_min_px": 116,
+      "burst_primary_max_px": 136,
+      "burst_context_min_px": 104,
+      "hud_metric_min_px": 96,
+      "hud_metric_max_px": 136,
+      "hud_label_min_px": 64,
+      "hud_label_max_px": 88,
+      "max_words_per_line": 3,
+      "max_chars_per_line": 14,
+      "max_lines_per_burst": 2
+    }
+  },
+  "domains": [
+    {
+      "id": "psychology",
+      "name_ar": "علم النفس",
+      "name_en": "Psychology & Cognitive Science",
+      "visual_theme": "Tactile Ink-Noir + Neural Telemetry",
+      "design_school": {
+        "id": "dark_mode_oled",
+        "family": "lighting_atmospheric",
+        "secondary_id": "editorial_magazine",
+        "name_en": "Dark Mode OLED + Editorial Ink-Noir"
+      },
+      "cognitive_style_lock": {
+        "base_video_style": "motion_graphics_kinetic_typography",
+        "editing_pacing_style": "high_paced_retention_edit",
+        "design_school_id": "dark_mode_oled",
+        "color_lock_70_20_10": {
+          "primary_70": "#090B10",
+          "secondary_20": "#131824",
+          "accent_10": "#FF3B5C"
+        },
+        "conflict_guardrails": ["no_flat_daylight_wash", "no_comic_clipart", "no_linear_stiff_easing"]
+      },
+      "fps": 30,
+      "runtime_target_s": 50,
+      "asl_range_s": [1.8, 2.5],
+      "palette": {
+        "bg": "#090B10",
+        "surface": "#131824",
+        "text": "#F8FAFC",
+        "accent1": "#FF3B5C",
+        "accent2": "#F5C542"
+      },
+      "fonts": {
+        "arabic_families": ["Lalezar", "Lyon Arabic Display"],
+        "latin_family": "Guesswhat",
+        "hook": {
+          "family": "Lalezar",
+          "ass_fontname": "Lalezar",
+          "ass_bold": 0,
+          "fontfile": "Lalezar-Regular.ttf",
+          "size_px": 144
+        },
+        "caption": {
+          "family": "Lyon Arabic Display",
+          "ass_fontname": "Lyon Arabic Display Bold",
+          "ass_bold": 0,
+          "fontfile": "LyonArabic-DisplayBold.ttf",
+          "size_px": 116
+        },
+        "hud": {
+          "family": "Lyon Arabic Display",
+          "ass_fontname": "Lyon Arabic Display Bold",
+          "ass_bold": 0,
+          "fontfile": "LyonArabic-DisplayBold.ttf",
+          "size_px": 78
+        }
+      },
+      "music": {
+        "genre": "Dark Kinetic Synth-Pulse",
+        "bpm": 112,
+        "bpm_range": [108, 118],
+        "key": "D minor",
+        "structure": "Tense build -> 0.7s tactical drop -> driving pulse",
+        "drop_duration_s": 0.7
+      },
+      "sfx_triggers": {
+        "hook": "sub_impact",
+        "pre_drop": "riser_tension",
+        "hud": "hud_lock",
+        "pause": "ui_tick",
+        "cut": "whoosh_fast",
+        "payoff": "chime_reveal"
+      },
+      "motion_grammar": {
+        "hud_widget": "neural_pulse_gauge",
+        "cut_cadence_s": [1.8, 2.5],
+        "elements": ["slow push-in", "neural pulse rings", "cognitive meter HUD"]
+      },
+      "acts": [
+        {
+          "act": 1,
+          "label": "Hook",
+          "time_range_s": [0.0, 5.0],
+          "tts_text": "عَقْلُكَ يَخْدَعُكَ كُلَّ يَوْمٍ بِاسْمِ الْحِمَايَةِ.",
+          "display_bursts": ["عَقْلُكَ يَخْدَعُكَ", "بِاسْمِ الْحِمَايَةِ"],
+          "hud_metric": {"label": "BIAS", "start": 12, "end": 94, "unit": "%"},
+          "sfx_cue": "sub_impact"
+        },
+        {
+          "act": 2,
+          "label": "Mechanism",
+          "time_range_s": [5.0, 22.0],
+          "tts_text": "كُلَّمَا زَادَ الْخَوْفُ أَغْلَقَ الدِّمَاغُ بَابَ التَّحْلِيلِ فَوْراً.",
+          "display_bursts": ["الْخَوْفُ يُغْلِقُ", "بَابَ التَّحْلِيلِ", "دُونَ شُعُورٍ"],
+          "hud_metric": {"label": "CORTISOL", "start": 35, "end": 88, "unit": "ms"},
+          "sfx_cue": "hud_lock"
+        },
+        {
+          "act": 3,
+          "label": "Pivot",
+          "time_range_s": [22.0, 42.0],
+          "tts_text": "تَوَقَّفْ لِثَانِيَتَيْنِ وَرَاقِبْ رَدَّةَ فِعْلِكَ قَبْلَ الْحُكْمِ.",
+          "display_bursts": ["تَوَقَّفْ ثَانِيَتَيْنِ", "رَاقِبْ رَدَّكَ", "قَبْلَ الْحُكْمِ"],
+          "hud_metric": {"label": "FOCUS", "start": 20, "end": 96, "unit": "%"},
+          "sfx_cue": "riser_tension"
+        },
+        {
+          "act": 4,
+          "label": "Payoff",
+          "time_range_s": [42.0, 50.0],
+          "tts_text": "الْوَعْيُ لَحْظَةُ صَمْتٍ تَسْبِقُ الْقَرَارَ.",
+          "display_bursts": ["الْوَعْيُ صَمْتٌ", "يَسْبِقُ الْقَرَارَ"],
+          "hud_metric": {"label": "CLARITY", "start": 50, "end": 100, "unit": "%"},
+          "sfx_cue": "chime_reveal"
+        }
+      ]
+    },
+    {
+      "id": "technology",
+      "name_ar": "التكنولوجيا",
+      "name_en": "Technology & AI Systems",
+      "visual_theme": "Cyber-Grid Telemetry & Glass HUD",
+      "design_school": {
+        "id": "glassmorphism",
+        "family": "depth_texture_3d",
+        "secondary_id": "cyberpunk",
+        "name_en": "Glassmorphism + Cyber-Grid Telemetry"
+      },
+      "cognitive_style_lock": {
+        "base_video_style": "motion_graphics_kinetic_typography",
+        "editing_pacing_style": "high_paced_retention_edit",
+        "design_school_id": "glassmorphism",
+        "color_lock_70_20_10": {
+          "primary_70": "#050914",
+          "secondary_20": "#0D1B2A",
+          "accent_10": "#00E5FF"
+        },
+        "conflict_guardrails": ["no_parchment_sepia", "no_hand_drawn_wobble", "no_low_contrast_glass"]
+      },
+      "fps": 30,
+      "runtime_target_s": 50,
+      "asl_range_s": [1.4, 2.0],
+      "palette": {
+        "bg": "#050914",
+        "surface": "#0D1B2A",
+        "text": "#F1F5F9",
+        "accent1": "#00E5FF",
+        "accent2": "#7C3AED"
+      },
+      "fonts": {
+        "arabic_families": ["Changa", "IBM Plex Sans Arabic"],
+        "latin_family": "Guesswhat",
+        "hook": {
+          "family": "Changa",
+          "ass_fontname": "Changa ExtraBold",
+          "ass_bold": 0,
+          "fontfile": "Changa-ExtraBold.ttf",
+          "size_px": 140
+        },
+        "caption": {
+          "family": "IBM Plex Sans Arabic",
+          "ass_fontname": "IBM Plex Sans Arabic",
+          "ass_bold": -1,
+          "fontfile": "IBMPlexSansArabic-Bold.ttf",
+          "size_px": 112
+        },
+        "hud": {
+          "family": "IBM Plex Sans Arabic",
+          "ass_fontname": "IBM Plex Sans Arabic SemiBold",
+          "ass_bold": 0,
+          "fontfile": "IBMPlexSansArabic-SemiBold.ttf",
+          "size_px": 76
+        }
+      },
+      "music": {
+        "genre": "Future Bass / Tech-House Pulse",
+        "bpm": 128,
+        "bpm_range": [124, 134],
+        "key": "F# minor",
+        "structure": "Snappy arp intro -> 0.55s glitch drop -> punchy kick groove",
+        "drop_duration_s": 0.55
+      },
+      "sfx_triggers": {
+        "hook": "glitch_zap",
+        "counter": "ui_tick",
+        "cut": "whoosh_fast",
+        "hud": "hud_lock",
+        "payoff": "chime_reveal"
+      },
+      "motion_grammar": {
+        "hud_widget": "telemetry_bars_and_counter",
+        "cut_cadence_s": [1.4, 2.0],
+        "elements": ["coordinate grid", "live FPS/latency counter", "split-bar comparison HUD"]
+      },
+      "acts": [
+        {
+          "act": 1,
+          "label": "Hook",
+          "time_range_s": [0.0, 5.0],
+          "tts_text": "سُرْعَةُ الْمُعَالَجَةِ تَغَيَّرَتْ ثَلَاثِينَ ضِعْفاً فِي عَامٍ وَاحِدٍ.",
+          "display_bursts": ["سُرْعَةٌ مُضَاعَفَةٌ", "ثَلَاثِينَ مَرَّةً"],
+          "hud_metric": {"label": "LATENCY", "start": 480, "end": 16, "unit": "ms"},
+          "sfx_cue": "glitch_zap"
+        },
+        {
+          "act": 2,
+          "label": "Mechanism",
+          "time_range_s": [5.0, 22.0],
+          "tts_text": "اَلسِّرُّ لَيْسَ فِيْ حَجْمِ النَّمُوْذَجِ بَلْ فِيْ تَوْزِيْعِ الذَّاكِرَةِ.",
+          "display_bursts": ["السِّرُّ هُنَا", "تَوْزِيعُ الذَّاكِرَةِ", "بِدِقَّةٍ عَالِيَةٍ"],
+          "hud_metric": {"label": "THROUGHPUT", "start": 24, "end": 98, "unit": "%"},
+          "sfx_cue": "ui_tick"
+        },
+        {
+          "act": 3,
+          "label": "Pivot",
+          "time_range_s": [22.0, 42.0],
+          "tts_text": "عِنْدَمَا تُزِيلُ الْحَلْقَةَ الْمُعَطِّلَةَ تَنْخَفِضُ التَّكْلِفَةُ فَوْراً.",
+          "display_bursts": ["تَنْخَفِضُ التَّكْلِفَةُ", "بِشَكْلٍ فَوْرِيٍّ", "نَتِيجَةٌ فَائِقَةٌ"],
+          "hud_metric": {"label": "EFFICIENCY", "start": 31, "end": 95, "unit": "x"},
+          "sfx_cue": "whoosh_fast"
+        },
+        {
+          "act": 4,
+          "label": "Payoff",
+          "time_range_s": [42.0, 50.0],
+          "tts_text": "الْهَنْدَسَةُ الذَّكِيَّةُ تَغْلِبُ الْقُوَّةَ الْعَمْيَاءَ دَائِماً.",
+          "display_bursts": ["الْهَنْدَسَةُ تَغْلِبُ", "الْقُوَّةَ الْعَمْيَاءَ"],
+          "hud_metric": {"label": "BENCHMARK", "start": 60, "end": 100, "unit": "pts"},
+          "sfx_cue": "chime_reveal"
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "name_ar": "التاريخ",
+      "name_en": "History & Civilizations",
+      "visual_theme": "Archival Parchment, Brass & Wax-Seal Map",
+      "design_school": {
+        "id": "editorial_magazine",
+        "family": "editorial_kinetic_illustrative",
+        "secondary_id": "art_deco",
+        "name_en": "Editorial Archival + Brass Art Deco"
+      },
+      "cognitive_style_lock": {
+        "base_video_style": "cinematic_film_look",
+        "editing_pacing_style": "motion_graphics_kinetic_typography",
+        "design_school_id": "editorial_magazine",
+        "color_lock_70_20_10": {
+          "primary_70": "#14100C",
+          "secondary_20": "#241C14",
+          "accent_10": "#D4AF37"
+        },
+        "conflict_guardrails": ["no_neon_cyberpunk", "no_frantic_tiktok_whip_cuts", "no_acid_gradients"]
+      },
+      "fps": 24,
+      "runtime_target_s": 54,
+      "asl_range_s": [1.8, 2.4],
+      "palette": {
+        "bg": "#14100C",
+        "surface": "#241C14",
+        "text": "#FAF3E0",
+        "accent1": "#D4AF37",
+        "accent2": "#B91C1C"
+      },
+      "fonts": {
+        "arabic_families": ["Reem Kufi", "El Messiri"],
+        "latin_family": "Guesswhat",
+        "alt_swap_family": "Amiri",
+        "hook": {
+          "family": "Reem Kufi",
+          "ass_fontname": "Reem Kufi",
+          "ass_bold": -1,
+          "fontfile": "ReemKufi-Bold.ttf",
+          "size_px": 138
+        },
+        "caption": {
+          "family": "El Messiri",
+          "ass_fontname": "El Messiri",
+          "ass_bold": -1,
+          "fontfile": "ElMessiri-Bold.ttf",
+          "size_px": 114
+        },
+        "hud": {
+          "family": "El Messiri",
+          "ass_fontname": "El Messiri",
+          "ass_bold": -1,
+          "fontfile": "ElMessiri-Bold.ttf",
+          "size_px": 78
+        }
+      },
+      "music": {
+        "genre": "Epic Hybrid Percussion & Oud-Strings",
+        "bpm": 110,
+        "bpm_range": [106, 116],
+        "key": "A minor (Bayati)",
+        "structure": "Frame-drum drive -> 0.7s seal drop -> cello ostinato",
+        "drop_duration_s": 0.7
+      },
+      "sfx_triggers": {
+        "hook": "paper_snap",
+        "year_stamp": "sub_impact",
+        "portrait": "shutter_click",
+        "cut": "whoosh_heavy",
+        "payoff": "chime_reveal"
+      },
+      "motion_grammar": {
+        "hud_widget": "timeline_scrubber",
+        "cut_cadence_s": [1.8, 2.4],
+        "elements": ["animated timeline scrubber", "parallax parchment plates", "seal stamp pop"]
+      },
+      "acts": [
+        {
+          "act": 1,
+          "label": "Hook",
+          "time_range_s": [0.0, 5.5],
+          "tts_text": "خَرِيطَةٌ مَفْقُودَةٌ غَيَّرَتْ مَسَارَ إِمْبَرَاطُورِيَّةٍ كَامِلَةٍ.",
+          "display_bursts": ["خَرِيطَةٌ مَفْقُودَةٌ", "غَيَّرَتِ التَّارِيخَ"],
+          "hud_metric": {"label": "YEAR", "start": 750, "end": 1258, "unit": "CE"},
+          "sfx_cue": "paper_snap"
+        },
+        {
+          "act": 2,
+          "label": "Mechanism",
+          "time_range_s": [5.5, 24.0],
+          "tts_text": "فِي ذَلِكَ الْعَصْرِ كَانَ الْمَمَرُّ الْبَحْرِيُّ أَغْلَى مِنْ كُنُوزِ الذَّهَبِ.",
+          "display_bursts": ["الْمَمَرُّ الْبَحْرِيُّ", "أَغْلَى مِنْ الذَّهَبِ", "صِرَاعُ السَّيْطَرَةِ"],
+          "hud_metric": {"label": "ROUTES", "start": 2, "end": 14, "unit": ""},
+          "sfx_cue": "sub_impact"
+        },
+        {
+          "act": 3,
+          "label": "Pivot",
+          "time_range_s": [24.0, 44.0],
+          "tts_text": "حِينَ تَحَوَّلَتِ التِّجَارَةُ انْهَارَتِ الْحُصُونُ دُونَ قِتَالٍ وَاحِدٍ.",
+          "display_bursts": ["تَحَوَّلَتِ التِّجَارَةُ", "انْهَارَتِ الْحُصُونُ", "دُونَ قِتَالٍ"],
+          "hud_metric": {"label": "TRADE", "start": 90, "end": 18, "unit": "%"},
+          "sfx_cue": "whoosh_heavy"
+        },
+        {
+          "act": 4,
+          "label": "Payoff",
+          "time_range_s": [44.0, 54.0],
+          "tts_text": "مَنْ يَمْلِكُ الطَّرِيْقَ يَكْتُبُ التَّارِيْخَ قَبْلَ السَّيْفِ.",
+          "display_bursts": ["مَنْ يَمْلِكُ الطَّرِيقَ", "يَكْتُبُ التَّارِيخَ"],
+          "hud_metric": {"label": "ERA", "start": 100, "end": 1492, "unit": "CE"},
+          "sfx_cue": "chime_reveal"
+        }
+      ]
+    },
+    {
+      "id": "society",
+      "name_ar": "المجتمع",
+      "name_en": "Society & Cultural Trends",
+      "visual_theme": "Editorial Kinetic Press & Split-Focus",
+      "design_school": {
+        "id": "bento_grid",
+        "family": "grids_minimalism_systems",
+        "secondary_id": "kinetic_typography",
+        "name_en": "Bento Grid + Kinetic Press Typography"
+      },
+      "cognitive_style_lock": {
+        "base_video_style": "motion_graphics_kinetic_typography",
+        "editing_pacing_style": "high_paced_retention_edit",
+        "design_school_id": "bento_grid",
+        "color_lock_70_20_10": {
+          "primary_70": "#0E1116",
+          "secondary_20": "#1B2230",
+          "accent_10": "#FF6B35"
+        },
+        "conflict_guardrails": ["no_muddy_desaturated_sepia", "no_unaligned_floating_cards", "no_static_slide_holds"]
+      },
+      "fps": 30,
+      "runtime_target_s": 48,
+      "asl_range_s": [1.5, 2.2],
+      "palette": {
+        "bg": "#0E1116",
+        "surface": "#1B2230",
+        "text": "#FFFFFF",
+        "accent1": "#FF6B35",
+        "accent2": "#2EC4B6"
+      },
+      "fonts": {
+        "arabic_families": ["Cairo", "Tajawal"],
+        "latin_family": "Guesswhat",
+        "hook": {
+          "family": "Cairo",
+          "ass_fontname": "Cairo Black",
+          "ass_bold": 0,
+          "fontfile": "Cairo-Black.ttf",
+          "size_px": 142
+        },
+        "caption": {
+          "family": "Tajawal",
+          "ass_fontname": "Tajawal Black",
+          "ass_bold": 0,
+          "fontfile": "Tajawal-Black.ttf",
+          "size_px": 114
+        },
+        "hud": {
+          "family": "Tajawal",
+          "ass_fontname": "Tajawal",
+          "ass_bold": -1,
+          "fontfile": "Tajawal-Bold.ttf",
+          "size_px": 76
+        }
+      },
+      "music": {
+        "genre": "Urban Afro-Groove / Funk Bass",
+        "bpm": 122,
+        "bpm_range": [116, 126],
+        "key": "G minor",
+        "structure": "Crisp clap groove -> 0.6s silence pop -> muted guitar drive",
+        "drop_duration_s": 0.6
+      },
+      "sfx_triggers": {
+        "hook": "pop_bright",
+        "poll": "ui_tick",
+        "cut": "whoosh_fast",
+        "quote": "paper_snap",
+        "payoff": "chime_reveal"
+      },
+      "motion_grammar": {
+        "hud_widget": "bar_chart_race",
+        "cut_cadence_s": [1.5, 2.2],
+        "elements": ["percentage bar race", "social card slide-ins", "2-way comparison HUD"]
+      },
+      "acts": [
+        {
+          "act": 1,
+          "label": "Hook",
+          "time_range_s": [0.0, 5.0],
+          "tts_text": "ثَمَانُونَ فِي الْمِئَةِ مِنَ النَّاسِ يَتْبَعُونَ الْأَغْلَبِيَّةَ بِصَمْتٍ.",
+          "display_bursts": ["ثَمَانُونَ فِي الْمِئَةِ", "يَتْبَعُونَ بِصَمْتٍ"],
+          "hud_metric": {"label": "CONFORMITY", "start": 10, "end": 80, "unit": "%"},
+          "sfx_cue": "pop_bright"
+        },
+        {
+          "act": 2,
+          "label": "Mechanism",
+          "time_range_s": [5.0, 21.0],
+          "tts_text": "كُلَّمَا زَادَ الضَّجِيْجُ الرَّقْمِيُّ قَلَّ التَّفْكِيْرُ الْمُسْتَقِلُّ فِيْ الْحَيَاةِ.",
+          "display_bursts": ["ضَجِيجٌ رَقْمِيٌّ", "يُضْعِفُ الْقَرَارَ", "شَيْئاً فَشَيْئاً"],
+          "hud_metric": {"label": "SIGNAL", "start": 75, "end": 22, "unit": "%"},
+          "sfx_cue": "ui_tick"
+        },
+        {
+          "act": 3,
+          "label": "Pivot",
+          "time_range_s": [21.0, 40.0],
+          "tts_text": "لَكِنَّ فَرْداً وَاحِداً يَسْأَلُ السُّؤَالَ الصَّحِيْحَ يَكْسِرُ اَلدَّائِرَةَ.",
+          "display_bursts": ["سُؤَالٌ وَاحِدٌ", "يَكْسِرُ الدَّائِرَةَ", "وَيُغَيِّرُ الْمَسَارَ"],
+          "hud_metric": {"label": "IMPACT", "start": 1, "end": 64, "unit": "%"},
+          "sfx_cue": "whoosh_fast"
+        },
+        {
+          "act": 4,
+          "label": "Payoff",
+          "time_range_s": [40.0, 48.0],
+          "tts_text": "لَا تَقِسِ الْحَقِيقَةَ بِعَدَدِ الْمُصَفِّقِينَ حَوْلَكَ.",
+          "display_bursts": ["الْحَقِيقَةُ لَيْسَتْ", "بِعَدَدِ الْمُصَفِّقِينَ"],
+          "hud_metric": {"label": "CLARITY", "start": 40, "end": 100, "unit": "%"},
+          "sfx_cue": "paper_snap"
+        }
+      ]
+    },
+    {
+      "id": "stories",
+      "name_ar": "القصص",
+      "name_en": "Narrative & Dramatic Stories",
+      "visual_theme": "Anamorphic Chiaroscuro & Frame-Card",
+      "design_school": {
+        "id": "paper_cutout",
+        "family": "depth_texture_3d",
+        "secondary_id": "dark_mode_oled",
+        "name_en": "Layered Paper Cutout + Chiaroscuro"
+      },
+      "cognitive_style_lock": {
+        "base_video_style": "cinematic_film_look",
+        "editing_pacing_style": "mixed_media",
+        "design_school_id": "paper_cutout",
+        "color_lock_70_20_10": {
+          "primary_70": "#0B090C",
+          "secondary_20": "#1A141D",
+          "accent_10": "#F59E0B"
+        },
+        "conflict_guardrails": ["no_corporate_flat_ui", "no_frantic_meme_zooms", "no_unmotivated_neon"]
+      },
+      "fps": 24,
+      "runtime_target_s": 55,
+      "asl_range_s": [1.8, 2.8],
+      "palette": {
+        "bg": "#0B090C",
+        "surface": "#1A141D",
+        "text": "#FDFBF7",
+        "accent1": "#F59E0B",
+        "accent2": "#EF4444"
+      },
+      "fonts": {
+        "arabic_families": ["TS Zunburk VF", "El Messiri"],
+        "latin_family": "Guesswhat",
+        "alt_swap_family": "Marhey",
+        "hook": {
+          "family": "TS Zunburk VF",
+          "ass_fontname": "TS Zunburk VF Black",
+          "ass_bold": 0,
+          "fontfile": "TSZunburkVF-Black.ttf",
+          "size_px": 146,
+          "safe_swap_family": "Marhey",
+          "safe_swap_ass_fontname": "Marhey",
+          "safe_swap_ass_bold": -1,
+          "safe_swap_fontfile": "Marhey-Bold.ttf"
+        },
+        "caption": {
+          "family": "El Messiri",
+          "ass_fontname": "El Messiri",
+          "ass_bold": -1,
+          "fontfile": "ElMessiri-Bold.ttf",
+          "size_px": 114
+        },
+        "hud": {
+          "family": "El Messiri",
+          "ass_fontname": "El Messiri",
+          "ass_bold": -1,
+          "fontfile": "ElMessiri-Bold.ttf",
+          "size_px": 78
+        }
+      },
+      "music": {
+        "genre": "Cinematic Trailer Hybrid",
+        "bpm": 104,
+        "bpm_range": [100, 112],
+        "key": "C minor",
+        "structure": "Rising pizzicato -> 0.8s suspense drop -> heroic brass/perc hit",
+        "drop_duration_s": 0.8
+      },
+      "sfx_triggers": {
+        "hook": "shutter_click",
+        "pre_climax": "riser_tension",
+        "twist": "sub_impact",
+        "cut": "whoosh_heavy",
+        "payoff": "chime_reveal"
+      },
+      "motion_grammar": {
+        "hud_widget": "chapter_card_progress",
+        "cut_cadence_s": [1.8, 2.8],
+        "elements": ["letterbox breathing parallax", "chapter badge counter", "dramatic zoom-snap"]
+      },
+      "acts": [
+        {
+          "act": 1,
+          "label": "Hook",
+          "time_range_s": [0.0, 5.5],
+          "tts_text": "فَتَحَ الرَّجُلُ الصُّنْدُوْقَ بَعْدَ ثَلَاثِيْنَ سَنَةً مِنَ الصَّمْتِ.",
+          "display_bursts": ["ثَلَاثُونَ سَنَةً", "مِنَ الصَّمْتِ"],
+          "hud_metric": {"label": "CHAPTER", "start": 1, "end": 4, "unit": "/04"},
+          "sfx_cue": "shutter_click"
+        },
+        {
+          "act": 2,
+          "label": "Mechanism",
+          "time_range_s": [5.5, 24.0],
+          "tts_text": "ظَنَّ أَنَّهُ سَيَجِدُ ثَرْوَةً لَكِنَّهُ وَجَدَ رِسَالَةً وَاحِدَةً فَقَطْ.",
+          "display_bursts": ["لَا ثَرْوَةَ هُنَا", "رِسَالَةٌ وَاحِدَةٌ", "بِخَطِّ يَدِهِ"],
+          "hud_metric": {"label": "TENSION", "start": 30, "end": 85, "unit": "%"},
+          "sfx_cue": "riser_tension"
+        },
+        {
+          "act": 3,
+          "label": "Pivot",
+          "time_range_s": [24.0, 44.0],
+          "tts_text": "كَانَتِ الرِّسَالَةُ تَقُولُ لَهُ إِنَّ الْمِفْتَاحَ كَانَ فِي جَيْبِهِ طَوَالَ الْوَقْتِ.",
+          "display_bursts": ["الْمِفْتَاحُ مَعَكَ", "طَوَالَ الْوَقْتِ", "مُنْذُ الْبِدَايَةِ"],
+          "hud_metric": {"label": "REVEAL", "start": 10, "end": 100, "unit": "%"},
+          "sfx_cue": "sub_impact"
+        },
+        {
+          "act": 4,
+          "label": "Payoff",
+          "time_range_s": [44.0, 55.0],
+          "tts_text": "أَغْلَى مَا نَبْحَثُ عَنْهُ قَدْ يَكُونُ بَيْنَ أَيْدِينَا الْآنَ.",
+          "display_bursts": ["مَا تَبْحَثُ عَنْهُ", "بَيْنَ يَدَيْكَ"],
+          "hud_metric": {"label": "MORAL", "start": 0, "end": 100, "unit": "%"},
+          "sfx_cue": "chime_reveal"
+        }
+      ]
+    },
+    {
+      "id": "economics",
+      "name_ar": "الاقتصاد والمال",
+      "name_en": "Economics & Wealth Strategy",
+      "visual_theme": "Precision Financial Terminal & Bullion",
+      "design_school": {
+        "id": "swiss_style",
+        "family": "grids_minimalism_systems",
+        "secondary_id": "dark_mode_oled",
+        "name_en": "Swiss Grid + Bullion Terminal"
+      },
+      "cognitive_style_lock": {
+        "base_video_style": "motion_graphics_kinetic_typography",
+        "editing_pacing_style": "high_paced_retention_edit",
+        "design_school_id": "swiss_style",
+        "color_lock_70_20_10": {
+          "primary_70": "#060D0B",
+          "secondary_20": "#0E1F1A",
+          "accent_10": "#10B981"
+        },
+        "conflict_guardrails": ["no_hand_drawn_sketch", "no_chaotic_anti_design", "no_uncalibrated_tickers"]
+      },
+      "fps": 30,
+      "runtime_target_s": 50,
+      "asl_range_s": [1.4, 2.0],
+      "palette": {
+        "bg": "#060D0B",
+        "surface": "#0E1F1A",
+        "text": "#F8FAFC",
+        "accent1": "#10B981",
+        "accent2": "#FBBF24"
+      },
+      "fonts": {
+        "arabic_families": ["Alexandria", "Vazirmatn"],
+        "latin_family": "Guesswhat",
+        "hook": {
+          "family": "Alexandria",
+          "ass_fontname": "Alexandria Black",
+          "ass_bold": 0,
+          "fontfile": "Alexandria-Black.ttf",
+          "size_px": 142
+        },
+        "caption": {
+          "family": "Vazirmatn",
+          "ass_fontname": "Vazirmatn",
+          "ass_bold": -1,
+          "fontfile": "Vazirmatn-Bold.ttf",
+          "size_px": 114
+        },
+        "hud": {
+          "family": "Vazirmatn",
+          "ass_fontname": "Vazirmatn Black",
+          "ass_bold": 0,
+          "fontfile": "Vazirmatn-Black.ttf",
+          "size_px": 128
+        }
+      },
+      "music": {
+        "genre": "High-Stakes Trap-Corporate / Driving Synth Bass",
+        "bpm": 126,
+        "bpm_range": [122, 132],
+        "key": "E minor",
+        "structure": "Tight hi-hat build -> 0.55s bullion drop -> sub bass drive",
+        "drop_duration_s": 0.55
+      },
+      "sfx_triggers": {
+        "hook": "counter_tick_burst",
+        "hud": "hud_lock",
+        "cut": "whoosh_fast",
+        "payoff": "chime_reveal"
+      },
+      "motion_grammar": {
+        "hud_widget": "compounding_curve_and_ticker",
+        "cut_cadence_s": [1.4, 2.0],
+        "elements": ["animated compounding curve", "live $/percent ticker counter", "risk-reward gauge"]
+      },
+      "acts": [
+        {
+          "act": 1,
+          "label": "Hook",
+          "time_range_s": [0.0, 5.0],
+          "tts_text": "فَرْقُ وَاحِدٍ فِي الْمِئَةِ يَوْمِيّاً يَصْنَعُ ثَرْوَةً لَا تُصَدَّقُ.",
+          "display_bursts": ["فَرْقٌ بَسِيطٌ", "يَصْنَعُ الثَّرْوَةَ"],
+          "hud_metric": {"label": "COMPOUND", "start": 100, "end": 3780, "unit": "%"},
+          "sfx_cue": "counter_tick_burst"
+        },
+        {
+          "act": 2,
+          "label": "Mechanism",
+          "time_range_s": [5.0, 22.0],
+          "tts_text": "الْأَغْلَبِيَّةُ تَخْسَرُ لِأَنَّهَا تَنْتَظِرُ رِبْحاً سَرِيعاً وَتَهْمِلُ التَّرَاكُمَ.",
+          "display_bursts": ["الرِّبْحُ السَّرِيعُ", "يَخْدَعُ الْمُبْتَدِئَ", "السِّرُّ التَّرَاكُمُ"],
+          "hud_metric": {"label": "ROI", "start": 4, "end": 28, "unit": "%"},
+          "sfx_cue": "hud_lock"
+        },
+        {
+          "act": 3,
+          "label": "Pivot",
+          "time_range_s": [22.0, 42.0],
+          "tts_text": "إِذَا حَمَيْتَ رَأْسَ الْمَالِ أَوَّلاً تَضَاعَفَتِ الْأَرْبَاحُ تِلْقَائِيّاً.",
+          "display_bursts": ["احْمِ رَأْسَكَ", "تَتَضَاعَفُ الْأَرْبَاحُ", "بِثَبَاتٍ تَامٍّ"],
+          "hud_metric": {"label": "CAPITAL", "start": 100, "end": 420, "unit": "K"},
+          "sfx_cue": "whoosh_fast"
+        },
+        {
+          "act": 4,
+          "label": "Payoff",
+          "time_range_s": [42.0, 50.0],
+          "tts_text": "الثَّرْوَةُ نَتِيجَةُ انْضِبَاطٍ صَامِتٍ لَا ضَرْبَةِ حَظٍّ.",
+          "display_bursts": ["انْضِبَاطٌ صَامِتٌ", "لَا ضَرْبَةُ حَظٍّ"],
+          "hud_metric": {"label": "WEALTH", "start": 50, "end": 100, "unit": "pts"},
+          "sfx_cue": "chime_reveal"
+        }
+      ]
+    },
+    {
+      "id": "science_cosmos",
+      "name_ar": "العلوم والفضاء",
+      "name_en": "Science & Cosmos",
+      "visual_theme": "Deep-Space Observatory & Vector Orbitals",
+      "design_school": {
+        "id": "spatial_ui",
+        "family": "depth_texture_3d",
+        "secondary_id": "aurora_ui",
+        "name_en": "Spatial Observatory + Aurora Orbitals"
+      },
+      "cognitive_style_lock": {
+        "base_video_style": "3d_animation_stylized_art",
+        "editing_pacing_style": "motion_graphics_kinetic_typography",
+        "design_school_id": "spatial_ui",
+        "color_lock_70_20_10": {
+          "primary_70": "#040711",
+          "secondary_20": "#0B132B",
+          "accent_10": "#38BDF8"
+        },
+        "conflict_guardrails": ["no_retro_vhs_tracking_noise", "no_flat_clipart_stars", "no_muddy_contrast"]
+      },
+      "fps": 30,
+      "runtime_target_s": 52,
+      "asl_range_s": [1.6, 2.3],
+      "palette": {
+        "bg": "#040711",
+        "surface": "#0B132B",
+        "text": "#F0F9FF",
+        "accent1": "#38BDF8",
+        "accent2": "#F472B6"
+      },
+      "fonts": {
+        "arabic_families": ["Noto Kufi Arabic", "Readex Pro"],
+        "latin_family": "Guesswhat",
+        "hook": {
+          "family": "Noto Kufi Arabic",
+          "ass_fontname": "Noto Kufi Arabic ExtraBold",
+          "ass_bold": 0,
+          "fontfile": "NotoKufiArabic-ExtraBold.ttf",
+          "size_px": 136
+        },
+        "caption": {
+          "family": "Readex Pro",
+          "ass_fontname": "Readex Pro",
+          "ass_bold": -1,
+          "fontfile": "ReadexPro-Bold.ttf",
+          "size_px": 112
+        },
+        "hud": {
+          "family": "Readex Pro",
+          "ass_fontname": "Readex Pro SemiBold",
+          "ass_bold": 0,
+          "fontfile": "ReadexPro-SemiBold.ttf",
+          "size_px": 76
+        }
+      },
+      "music": {
+        "genre": "Uplifting Synthwave / Cosmic Arpeggio",
+        "bpm": 122,
+        "bpm_range": [118, 128],
+        "key": "A minor",
+        "structure": "Wide Juno pads -> 0.65s vacuum drop -> driving cosmic arp",
+        "drop_duration_s": 0.65
+      },
+      "sfx_triggers": {
+        "hook": "sub_impact",
+        "scale": "ui_tick",
+        "cut": "whoosh_heavy",
+        "payoff": "chime_reveal"
+      },
+      "motion_grammar": {
+        "hud_widget": "orbital_rings_and_scale",
+        "cut_cadence_s": [1.6, 2.3],
+        "elements": ["orbital ring rotation", "logarithmic scale bar", "telemetry reticle"]
+      },
+      "acts": [
+        {
+          "act": 1,
+          "label": "Hook",
+          "time_range_s": [0.0, 5.0],
+          "tts_text": "ضَوْءُ النَّجْمِ الَّذِي تَرَاهُ الْآنَ انْطَلَقَ قَبْلَ وِلَادَةِ التَّارِيخِ.",
+          "display_bursts": ["ضَوْءٌ قَدِيمٌ", "يَصِلُكَ الْآنَ"],
+          "hud_metric": {"label": "LIGHTYEARS", "start": 1, "end": 4300, "unit": "ly"},
+          "sfx_cue": "sub_impact"
+        },
+        {
+          "act": 2,
+          "label": "Mechanism",
+          "time_range_s": [5.0, 23.0],
+          "tts_text": "كُلُّ مَجَرَّةٍ تَدُورُ وَفْقَ تَوَازُنٍ دَقِيقٍ بَيْنَ الْجَاذِبِيَّةِ وَالسُّرْعَةِ.",
+          "display_bursts": ["تَوَازُنٌ كَوْنِيٌّ", "جَاذِبِيَّةٌ وَسُرْعَةٌ", "نِظَامٌ مُحْكَمٌ"],
+          "hud_metric": {"label": "ORBIT", "start": 12, "end": 220, "unit": "km/s"},
+          "sfx_cue": "ui_tick"
+        },
+        {
+          "act": 3,
+          "label": "Pivot",
+          "time_range_s": [23.0, 44.0],
+          "tts_text": "حَتَّى الذَّرَّةُ الصَّغِيرَةُ فِي يَدِكَ تَتْبَعُ نَفْسَ الْقَانُونِ الْهَنْدَسِيِّ.",
+          "display_bursts": ["مِنَ الذَّرَّةِ", "إِلَى الْمَجَرَّةِ", "قَانُونٌ وَاحِدٌ"],
+          "hud_metric": {"label": "SCALE", "start": 10, "end": 100, "unit": "x"},
+          "sfx_cue": "whoosh_heavy"
+        },
+        {
+          "act": 4,
+          "label": "Payoff",
+          "time_range_s": [44.0, 52.0],
+          "tts_text": "نَحْنُ نَنْظُرُ إِلَى الْمَاضِي كُلَّمَا رَفَعْنَا أَعْيُنَنَا لِلسَّمَاءِ.",
+          "display_bursts": ["تَنْظُرُ لِلْمَاضِي", "فِي كُلِّ نَجْمٍ"],
+          "hud_metric": {"label": "HORIZON", "start": 0, "end": 100, "unit": "%"},
+          "sfx_cue": "chime_reveal"
+        }
+      ]
+    },
+    {
+      "id": "philosophy_models",
+      "name_ar": "الفلسفة ونماذج القرار",
+      "name_en": "Philosophy & Mental Models",
+      "visual_theme": "Monolith Stone, Golden Ratio & Grid",
+      "design_school": {
+        "id": "bauhaus_style",
+        "family": "grids_minimalism_systems",
+        "secondary_id": "minimalism",
+        "name_en": "Bauhaus Geometry + Monolith Minimalism"
+      },
+      "cognitive_style_lock": {
+        "base_video_style": "clean_minimalist",
+        "editing_pacing_style": "motion_graphics_kinetic_typography",
+        "design_school_id": "bauhaus_style",
+        "color_lock_70_20_10": {
+          "primary_70": "#101012",
+          "secondary_20": "#1E1E24",
+          "accent_10": "#EAB308"
+        },
+        "conflict_guardrails": ["no_maximalist_clutter", "no_acid_rave_distortion", "no_aggressive_whip_pans"]
+      },
+      "fps": 30,
+      "runtime_target_s": 52,
+      "asl_range_s": [1.7, 2.5],
+      "palette": {
+        "bg": "#101012",
+        "surface": "#1E1E24",
+        "text": "#F5F5F4",
+        "accent1": "#EAB308",
+        "accent2": "#A855F7"
+      },
+      "fonts": {
+        "arabic_families": ["Aref Ruqaa", "Cairo"],
+        "latin_family": "Guesswhat",
+        "hook": {
+          "family": "Aref Ruqaa",
+          "ass_fontname": "Aref Ruqaa",
+          "ass_bold": -1,
+          "fontfile": "ArefRuqaa-Bold.ttf",
+          "size_px": 142
+        },
+        "caption": {
+          "family": "Cairo",
+          "ass_fontname": "Cairo",
+          "ass_bold": -1,
+          "fontfile": "Cairo-Bold.ttf",
+          "size_px": 114
+        },
+        "hud": {
+          "family": "Cairo",
+          "ass_fontname": "Cairo Black",
+          "ass_bold": 0,
+          "fontfile": "Cairo-Black.ttf",
+          "size_px": 124
+        }
+      },
+      "music": {
+        "genre": "Minimalist Driving Neoclassical",
+        "bpm": 106,
+        "bpm_range": [102, 114],
+        "key": "D minor",
+        "structure": "Staccato cello -> 0.7s reflective drop -> rhythmic marimba pulse",
+        "drop_duration_s": 0.7
+      },
+      "sfx_triggers": {
+        "hook": "paper_snap",
+        "matrix": "hud_lock",
+        "pause": "ui_tick",
+        "cut": "whoosh_fast",
+        "payoff": "chime_reveal"
+      },
+      "motion_grammar": {
+        "hud_widget": "decision_matrix_2x2",
+        "cut_cadence_s": [1.7, 2.5],
+        "elements": ["2x2 decision matrix highlight", "pendulum/balance beam HUD", "geometric ratio arcs"]
+      },
+      "acts": [
+        {
+          "act": 1,
+          "label": "Hook",
+          "time_range_s": [0.0, 5.0],
+          "tts_text": "أَكْثَرُ الْقَرَارَاتِ الصَّعْبَةِ لَيْسَتْ مُعَقَّدَةً بَلْ مَقْلُوبَةً.",
+          "display_bursts": ["قَرَارَاتٌ مَقْلُوبَةٌ", "تَخْدَعُ الْمَنْطِقَ"],
+          "hud_metric": {"label": "MATRIX", "start": 1, "end": 4, "unit": "Q"},
+          "sfx_cue": "paper_snap"
+        },
+        {
+          "act": 2,
+          "label": "Mechanism",
+          "time_range_s": [5.0, 23.0],
+          "tts_text": "بَدَلَ أَنْ تَسْأَلَ كَيْفَ أَنْجَحُ اسْأَلْ كَيْفَ أَتَجَنَّبُ الْفَشَلَ الْقَاتِلَ.",
+          "display_bursts": ["نَمُوذَجُ الْعَكْسِ", "تَجَنَّبِ الْفَشَلَ", "يَتَّضِحُ الطَّرِيقُ"],
+          "hud_metric": {"label": "RISK", "start": 88, "end": 12, "unit": "%"},
+          "sfx_cue": "hud_lock"
+        },
+        {
+          "act": 3,
+          "label": "Pivot",
+          "time_range_s": [23.0, 44.0],
+          "tts_text": "الْحِكْمَةُ هِيَ إِزَالَةُ الضَّجِيجِ حَتَّى يَبْقَى الْخِيَارُ الْجَوْهَرِيُّ وَحْدَهُ.",
+          "display_bursts": ["أَزِلِ الضَّجِيجَ", "يَبْقَى الْجَوْهَرُ", "الْخِيَارُ الصَّافِي"],
+          "hud_metric": {"label": "SIGNAL", "start": 25, "end": 97, "unit": "%"},
+          "sfx_cue": "ui_tick"
+        },
+        {
+          "act": 4,
+          "label": "Payoff",
+          "time_range_s": [44.0, 52.0],
+          "tts_text": "مَنْ يَعْرِفُ مَا يَتْرُكُ يَمْلِكُ حُرِّيَّةَ مَا يَخْتَارُ.",
+          "display_bursts": ["مَا تَتْرُكُهُ", "يُحَرِّرُ اخْتِيَارَكَ"],
+          "hud_metric": {"label": "WISDOM", "start": 50, "end": 100, "unit": "%"},
+          "sfx_cue": "chime_reveal"
+        }
+      ]
+    },
+    {
+      "id": "mystery_forensics",
+      "name_ar": "الألغاز والتحقيقات",
+      "name_en": "Mystery & Forensics",
+      "visual_theme": "Evidence Board, Red-Thread Pin & Spotlight",
+      "design_school": {
+        "id": "neo_brutalism",
+        "family": "brutalist_edgy_chaotic",
+        "secondary_id": "editorial_magazine",
+        "name_en": "Forensic Dossier + Neo-Brutalist Pinboard"
+      },
+      "cognitive_style_lock": {
+        "base_video_style": "mixed_media",
+        "editing_pacing_style": "high_paced_retention_edit",
+        "design_school_id": "neo_brutalism",
+        "color_lock_70_20_10": {
+          "primary_70": "#0A0808",
+          "secondary_20": "#191314",
+          "accent_10": "#DC2626"
+        },
+        "conflict_guardrails": ["no_pastel_claymorphism", "no_bright_playful_confetti", "no_soft_low_contrast_stamps"]
+      },
+      "fps": 30,
+      "runtime_target_s": 50,
+      "asl_range_s": [1.4, 2.1],
+      "palette": {
+        "bg": "#0A0808",
+        "surface": "#191314",
+        "text": "#F9FAFB",
+        "accent1": "#DC2626",
+        "accent2": "#FCD34D"
+      },
+      "fonts": {
+        "arabic_families": ["Changa", "Almarai"],
+        "latin_family": "Guesswhat",
+        "hook": {
+          "family": "Changa",
+          "ass_fontname": "Changa ExtraBold",
+          "ass_bold": 0,
+          "fontfile": "Changa-ExtraBold.ttf",
+          "size_px": 140
+        },
+        "caption": {
+          "family": "Almarai",
+          "ass_fontname": "Almarai Extrabold",
+          "ass_bold": 0,
+          "fontfile": "Almarai-ExtraBold.ttf",
+          "size_px": 114
+        },
+        "hud": {
+          "family": "Almarai",
+          "ass_fontname": "Almarai Bold",
+          "ass_bold": 0,
+          "fontfile": "Almarai-Bold.ttf",
+          "size_px": 76
+        }
+      },
+      "music": {
+        "genre": "Dark Investigation Suspense",
+        "bpm": 118,
+        "bpm_range": [112, 124],
+        "key": "F minor",
+        "structure": "Muted breakbeat -> 0.6s spotlight drop -> pulsing bass & sonar",
+        "drop_duration_s": 0.6
+      },
+      "sfx_triggers": {
+        "hook": "shutter_click",
+        "clue": "hud_lock",
+        "pre_reveal": "riser_tension",
+        "verdict": "sub_impact",
+        "cut": "whoosh_fast"
+      },
+      "motion_grammar": {
+        "hud_widget": "evidence_dossier_and_gauge",
+        "cut_cadence_s": [1.4, 2.1],
+        "elements": ["evidence dossier stamp", "red-thread vector connector", "timestamped log ticker"]
+      },
+      "acts": [
+        {
+          "act": 1,
+          "label": "Hook",
+          "time_range_s": [0.0, 5.0],
+          "tts_text": "ثَلَاثُ دَقَائِقَ فَقَطْ كَشَفَتِ الثَّغْرَةَ فِي الْقَضِيَّةِ الْمُغْلَقَةِ.",
+          "display_bursts": ["ثَلَاثُ دَقَائِقَ", "كَشَفَتِ اللُّغْزَ"],
+          "hud_metric": {"label": "CASE", "start": 101, "end": 404, "unit": "#"},
+          "sfx_cue": "shutter_click"
+        },
+        {
+          "act": 2,
+          "label": "Mechanism",
+          "time_range_s": [5.0, 22.0],
+          "tts_text": "لَمْ يَنْتَبِهُ أَحَدٌ إِلَى تَوْقِيتِ الرِّسَالَةِ الَّتِي وَصَلَتْ قَبْلَ الْحَادِثِ.",
+          "display_bursts": ["تَوْقِيتٌ غَرِيبٌ", "قَبْلَ الْحَادِثِ", "دَلِيلٌ صَامِتٌ"],
+          "hud_metric": {"label": "MATCH", "start": 14, "end": 87, "unit": "%"},
+          "sfx_cue": "hud_lock"
+        },
+        {
+          "act": 3,
+          "label": "Pivot",
+          "time_range_s": [22.0, 42.0],
+          "tts_text": "عِنْدَ مُقَارَنَةِ السِّجِلَّاتِ تَطَابَقَ التَّوْقِيعُ الزَّمَنِيُّ بِالثَّانِيَةِ.",
+          "display_bursts": ["تَطَابُقٌ كَامِلٌ", "بِالثَّانِيَةِ ذَاتِهَا", "انْكَشَفَ السِّرُّ"],
+          "hud_metric": {"label": "CONFIDENCE", "start": 45, "end": 99, "unit": "%"},
+          "sfx_cue": "riser_tension"
+        },
+        {
+          "act": 4,
+          "label": "Payoff",
+          "time_range_s": [42.0, 50.0],
+          "tts_text": "اَلتَّفْصِيْلُ الَّذِيْ يَبْدُوْ تَافِهاً هُوَ مِفْتَاحُ الْحَقِيْقَةِ دَائِماً.",
+          "display_bursts": ["التَّفْصِيلُ الصَّغِيرُ", "مِفْتَاحُ الْحَقِيقَةِ"],
+          "hud_metric": {"label": "SOLVED", "start": 0, "end": 100, "unit": "%"},
+          "sfx_cue": "sub_impact"
+        }
+      ]
+    }
+  ]
+}

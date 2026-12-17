@@ -1,4 +1,4 @@
-name: CineFlow AI Studio CI (Skill, Rhythmic Montage, 7-Agent Orchestrator, MCP & Showrunner Validation)
+name: CineFlow AI Studio CI v11.0.0 (Typography, 50 Schools, Cognitive Director, Academic Videos, Metaphor Reels, MCP & Showrunner)
 
 on:
   push:
@@ -7,9 +7,12 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+env:
+  ARABIC_STUDIO_FONTS_DIR: ${{ github.workspace }}/resources/arabic-studio
+
 jobs:
   validate-skill-and-compiler:
-    name: Validate Skill References, Pylint (24 Modules), Pytest (5 Suites), Multi-NLE, Craft MCP & v9.2.0 Suite
+    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v11.0.0 CLI/MCP
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -19,6 +22,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Install FFmpeg for Media & Academic Render Verification
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
@@ -34,17 +42,19 @@ jobs:
         if: matrix.python-version != '3.9'
         run: pip install -r requirements-dev.txt
 
-      - name: Verify Skill References & Evals Synchronization Dynamically
+      - name: Verify Skill References, Font Registry Privacy & Evals Synchronization Dynamically
         run: |
           python scripts/verify_skill_references.py
+          python scripts/lint_package.py privacy-scan > /tmp/test_privacy_scan.json
+          test -s /tmp/test_privacy_scan.json
 
-      - name: Lint All Scripts, MCP Servers & Unit Tests with Pylint (via pyproject.toml)
+      - name: Lint All Scripts, Ecosystem Engines, MCP Servers & Unit Tests with Pylint (via pyproject.toml)
         run: |
-          pylint scripts/studio_config.py scripts/arabic_helpers.py scripts/governance_and_omni.py scripts/ecosystem_audio_hub.py scripts/standalone_craft_engines.py scripts/beat_grid.py scripts/cineflow_compiler.py scripts/multi_agent_orchestrator.py scripts/validate_package.py scripts/estimate_cost.py scripts/make_srt.py scripts/verify_skill_references.py scripts/sync_remotion_skills.py scripts/lint_package.py scripts/post_production_engine.py scripts/nle_project_exporters.py scripts/on_demand_tool_synthesizer.py mcp/server.py mcp/craft_stdio_server.py tests/test_cineflow_compiler.py tests/test_montage.py tests/test_omni_agent.py tests/test_lint_package.py tests/test_post_and_tool_factory.py
+          pylint scripts/studio_config.py scripts/arabic_helpers.py scripts/typography_engine.py scripts/sync_ecosystem_skills.py scripts/governance_and_omni.py scripts/ecosystem_audio_hub.py scripts/standalone_craft_engines.py scripts/beat_grid.py scripts/cineflow_compiler.py scripts/multi_agent_orchestrator.py scripts/validate_package.py scripts/estimate_cost.py scripts/make_srt.py scripts/verify_skill_references.py scripts/sync_remotion_skills.py scripts/lint_package.py scripts/post_production_engine.py scripts/nle_project_exporters.py scripts/on_demand_tool_synthesizer.py mcp/server.py mcp/craft_stdio_server.py ecosystem/academic-project-videos/scripts/academic_video_engine.py ecosystem/psychological-metaphor-reels/scripts/audit_reel.py ecosystem/psychological-metaphor-reels/scripts/domain_catalog.py ecosystem/psychological-metaphor-reels/scripts/motion_layers.py ecosystem/psychological-metaphor-reels/scripts/reel_engine.py ecosystem/psychological-metaphor-reels/scripts/safe_zone_ass.py ecosystem/psychological-metaphor-reels/scripts/sfx_and_audio_master.py tests/test_cineflow_compiler.py tests/test_montage.py tests/test_omni_agent.py tests/test_lint_package.py tests/test_post_and_tool_factory.py tests/test_typography_and_academic.py ecosystem/academic-project-videos/tests/test_academic_videos.py ecosystem/psychological-metaphor-reels/tests/test_acceptance.py ecosystem/psychological-metaphor-reels/tests/test_reel_studio.py ecosystem/psychological-metaphor-reels/tests/test_regressions.py
 
-      - name: Run Automated Unit, Montage, MCP Agent & v9.0.0 Post/NLE/Audio-Hub Tests with Pytest
+      - name: Run All Automated Unit, Integration, Typography, Academic & Metaphor Reel Suites with Pytest
         run: |
-          pytest -v tests/test_cineflow_compiler.py tests/test_montage.py tests/test_omni_agent.py tests/test_lint_package.py tests/test_post_and_tool_factory.py
+          pytest -v tests/test_cineflow_compiler.py tests/test_montage.py tests/test_omni_agent.py tests/test_lint_package.py tests/test_post_and_tool_factory.py tests/test_typography_and_academic.py ecosystem/academic-project-videos/tests/test_academic_videos.py ecosystem/psychological-metaphor-reels/tests/test_acceptance.py ecosystem/psychological-metaphor-reels/tests/test_reel_studio.py ecosystem/psychological-metaphor-reels/tests/test_regressions.py
 
       - name: Test End-to-End Beat Grid -> Compiler -> Orchestrator -> Validator -> Cost -> SRT Interoperability
         run: |
@@ -116,5 +126,15 @@ jobs:
           test -s /tmp/test_gflow_plan.json
           python scripts/lint_package.py depth-reel-plan --mode orbit_reel_3d --duration 30 --bpm 110 --cards 5 > /tmp/test_depth_reel.json
           test -s /tmp/test_depth_reel.json
+          python scripts/lint_package.py typo-lint --code '<div dir="rtl" style="font-family: Cairo; letter-spacing: 0;">مرحبا</div>' --context video --json > /tmp/test_typo_lint.json
+          test -s /tmp/test_typo_lint.json
+          python scripts/lint_package.py director-style-route "Graduation capstone research explainer 16:9" --platform 16:9 --school swiss_style > /tmp/test_director_style.json
+          test -s /tmp/test_director_style.json
+          python scripts/lint_package.py academic-plan --mode graduation_capstone --format 16:9 --lang ar --out /tmp/test_academic_plan.json
+          test -s /tmp/test_academic_plan.json
+          python scripts/lint_package.py sync-ecosystem --target-config /tmp/test_eco_cfg > /tmp/test_sync_eco.json
+          test -s /tmp/test_sync_eco.json
+          python scripts/lint_package.py audit-collisions --config-root /tmp/test_eco_cfg > /tmp/test_eco_collisions.json
+          test -s /tmp/test_eco_collisions.json
           printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | python mcp/craft_stdio_server.py > /tmp/test_craft_mcp.jsonl
           test -s /tmp/test_craft_mcp.jsonl

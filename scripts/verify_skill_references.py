@@ -13,10 +13,16 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
 from typing import List, Set
+
+_SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
+if _SCRIPTS_DIR not in sys.path:
+    sys.path.insert(0, _SCRIPTS_DIR)
+from typography_engine import scan_privacy_leaks  # noqa: E402  # pylint: disable=wrong-import-position
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CHECKED_PREFIXES = (
@@ -28,6 +34,7 @@ CHECKED_PREFIXES = (
     "evals/",
     "mcp/",
     "tests/",
+    "ecosystem/",
 )
 
 # Paths in CLI snippets that are intentionally ephemeral runtime outputs
@@ -149,6 +156,19 @@ def verify_repository_references(root: Path = ROOT_DIR) -> List[str]:
     for stale_dir in (".agents", "studio"):
         if (root / stale_dir).exists():
             errors.append(f"Stale duplicate directory '{stale_dir}/' should not exist at repository root.")
+
+    # Verify bundled Arabic Studio font registry & CSS exist and contain zero privacy/user-path leaks
+    arabic_studio_dir = root / "resources" / "arabic-studio"
+    for req_asset in ("font_registry.json", "fonts.css"):
+        asset_path = arabic_studio_dir / req_asset
+        if not asset_path.is_file():
+            errors.append(f"Missing required Arabic Studio resource file: '{asset_path.relative_to(root).as_posix()}'")
+        else:
+            leak_res = scan_privacy_leaks(asset_path)
+            if not leak_res["passed"]:
+                errors.append(
+                    f"Privacy/user-path leak detected in '{asset_path.relative_to(root).as_posix()}': {leak_res['findings'][0]}"
+                )
 
     return errors
 

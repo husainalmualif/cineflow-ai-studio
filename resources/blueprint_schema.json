@@ -342,7 +342,8 @@
             "route_13_product_review_reel",
             "route_14_isometric_machine_explainer",
             "route_15_flowmusic_song_and_score",
-            "route_16_aistudio_voiceover_and_multimodal_studio"
+            "route_16_aistudio_voiceover_and_multimodal_studio",
+            "route_17_academic_project_video"
           ]
         },
         "execution_route": { "type": "string" },
@@ -394,6 +395,14 @@
     "production_governance": { "type": "object" },
     "outro_standardization": { "type": "object" },
     "marketing_expansion": { "type": "object" },
-    "qa_audit": { "type": "object" }
+    "qa_audit": { "type": "object" },
+    "typography_system": {
+      "type": "object",
+      "description": "Optional v11.0.0 Arabic/bilingual typography pairing, open OFL fallback, and BiDi/Kashida linter settings."
+    },
+    "cognitive_style_lock": {
+      "type": "object",
+      "description": "Optional v11.0.0 4-Layer Cognitive Director 70/20/10 Global Style Lock and Design School binding."
+    }
   }
 }
