@@ -525,6 +525,49 @@ def route_to_installed_plugin(
 
     # 0. Academic, School, University, Graduation/Capstone, Thesis, Research, Whiteboard & STEM Formula Explainers
     ecosystem_skills: List[Dict[str, Any]] = []
+
+    # 0a. Existing-Audio-to-Video Director (route_18_audio_to_video_director) — precedes music-gen / song2mv / podcast-video
+    audio_ext_hit = bool(re.search(r"\.(?:wav|mp3|m4a|flac)\b", text))
+    audio_intent_phrases = (
+        "audio to video",
+        "audio-to-video",
+        "from this audio",
+        "audio file",
+        "ملف صوتي",
+        "صوت إلى فيديو",
+        "صوت الى فيديو",
+        "تحليل صوت",
+        "لطمية",
+        "لطميه",
+        "أنشودة",
+        "انشودة",
+        "أنشوده",
+        "انشوده",
+        "خطبة",
+        "خطبه",
+        "تواشيح",
+        "نعي",
+    )
+    is_audio_to_video = audio_ext_hit or any(k in text for k in audio_intent_phrases)
+    if is_audio_to_video:
+        a2v_meta = STANDALONE_ECOSYSTEM_SKILLS_MAP["audio-to-video-director"]
+        ecosystem_skills.append(
+            {
+                "skill": "audio-to-video-director",
+                "display_name": a2v_meta["display_name"],
+                "pipeline_route": "route_18_audio_to_video_director",
+                "genres": list(a2v_meta["genres"]),
+                "formats": list(a2v_meta["formats"]),
+                "cli_command": "python ecosystem/audio-to-video-director/scripts/audio_to_video_engine.py render",
+                "reason": "Existing audio (.wav/.mp3/.m4a/.flac) FFmpeg/Python DSP study, 7-genre classification & unwarped-audio 16:9/9:16 0-credit montage",
+            }
+        )
+        _add_native(
+            "audio_to_video_engine",
+            "python scripts/lint_package.py audio-to-video <audio_path> --formats 9:16",
+            "references/21-audio-to-video-director-and-dsp-engine.md",
+        )
+
     academic_keywords = (
         "academic", "school", "university", "graduation", "capstone", "thesis", "research",
         "whiteboard", "diagram", "formula", "stem", "mayer", "classroom",
@@ -598,7 +641,10 @@ def route_to_installed_plugin(
         )
 
     # 1. Beat-sync / velocity montage / AMV / Song2MV lyric video / CapCut Reels / Google Flow generation
-    if any(k in text for k in ("beat", "bpm", "velocity", "montage", "amv", "song2mv", "lyric", "capcut", "كاب كات", "flow.google", "توليد فيديو", "توليد صور", "كليب", "كاريوكي", "كلمات أغنية", "إيقاع", "نبض", "مونتاج سريع", "ريل")):
+    _explicit_song2mv_or_flow = any(
+        k in text for k in ("song2mv", "lyric", "كاريوكي", "كلمات أغنية", "كلمات اغنية", "capcut", "كاب كات", "flow.google", "توليد فيديو", "توليد صور")
+    )
+    if (not is_audio_to_video and any(k in text for k in ("beat", "bpm", "velocity", "montage", "amv", "song2mv", "lyric", "capcut", "كاب كات", "flow.google", "توليد فيديو", "توليد صور", "كليب", "كاريوكي", "كلمات أغنية", "إيقاع", "نبض", "مونتاج سريع", "ريل"))) or (is_audio_to_video and _explicit_song2mv_or_flow):
         _add(
             "beat-sync-suite",
             ["beat-sync-edit", "beatsync-engine", "song2mv", "google-flow-studio", "capcut-reels", "ffmpeg-skill", "video-agents-atlas", "audio-ducking"],
@@ -656,7 +702,10 @@ def route_to_installed_plugin(
         )
 
     # 2. Arabic talking-head, product review, multicam podcast, thumbnails, ink machine explainer
-    if any(k in text for k in ("كلام", "متحدث", "talking", "سكتات", "كابشن", "إعلان", "شعر", "منتج", "مراجعة", "بودكاست", "كفر", "ثمبنيل", "اشرح لي")):
+    _explicit_talking_cam = any(
+        k in text for k in ("أمام الكاميرا", "متحدث للكاميرا", "talking head", "talking-head", "podcast-video", "review-video", "thumbnail-video", "كاميرا", "شعر")
+    )
+    if (not is_audio_to_video and any(k in text for k in ("كلام", "متحدث", "talking", "سكتات", "كابشن", "إعلان", "شعر", "منتج", "مراجعة", "بودكاست", "كفر", "ثمبنيل", "اشرح لي"))) or (is_audio_to_video and _explicit_talking_cam):
         _add(
             "video-ad-editor",
             ["video-ad-editor", "montage-video", "motion-video", "podcast-video", "review-video", "thumbnail-video"],
@@ -774,7 +823,7 @@ def route_to_installed_plugin(
         )
 
     # Default fallback if brief is broad
-    if not selected:
+    if not selected and not is_audio_to_video:
         _add("video-ad-editor", ["video-ad-editor", "montage-video"], "Default Arabic vertical video suite")
         _add("vidmoat-editing-craft", ["pacing", "colour-grade", "sound-designer"], "Universal editing craft & audio review")
         _add_native(
@@ -787,14 +836,23 @@ def route_to_installed_plugin(
     auto_flow = needs_visual_gen or any(
         k in text for k in ("flow.google", "google flow", "توليد فيديو", "توليد مقاطع", "توليد صور", "لقطات ذكاء", "بوابة", "انتقال مستحيل", "generate video", "generate image", "ai b-roll", "omni 1.2", "nano banana", "veo")
     )
-    # Detect music / song need automatically
-    auto_music = needs_music or any(
-        k in text for k in ("موسيقى", "أغنية", "اغنية", "خلفية صوتية", "لحن", "أنشودة", "music", "song", "soundtrack", "bgm", "jingle", "flowmusic")
-    )
-    # Detect voiceover / AI Studio multimodal need automatically
-    auto_vo = needs_voiceover or any(
-        k in text for k in ("تعليق صوتي", "فويس أوفر", "فويس اوفر", "صوت", "حوار", "دبلجة", "voiceover", "tts", "narration", "aistudio", "ai studio", "تحليل فيديو")
-    )
+    # Detect music / song generation need automatically (suppressed for existing-audio briefs unless explicitly requested)
+    explicit_music_gen_phrases = ("generate music", "flowmusic", "lyria", "توليد موسيقى", "اصنع أغنية", "اصنع اغنية")
+    if is_audio_to_video:
+        auto_music = needs_music or any(k in text for k in explicit_music_gen_phrases)
+    else:
+        auto_music = needs_music or any(
+            k in text for k in ("موسيقى", "أغنية", "اغنية", "خلفية صوتية", "لحن", "أنشودة", "music", "song", "soundtrack", "bgm", "jingle", "flowmusic")
+        )
+    # Detect voiceover / AI Studio multimodal need automatically (avoid bare 'صوت' match on existing audio files)
+    if is_audio_to_video:
+        auto_vo = needs_voiceover or any(
+            k in text for k in ("تعليق صوتي", "فويس أوفر", "فويس اوفر", "دبلجة", "voiceover", "tts", "narration", "aistudio", "ai studio", "تحليل فيديو")
+        )
+    else:
+        auto_vo = needs_voiceover or any(
+            k in text for k in ("تعليق صوتي", "فويس أوفر", "فويس اوفر", "صوت", "حوار", "دبلجة", "voiceover", "tts", "narration", "aistudio", "ai studio", "تحليل فيديو")
+        )
 
     return {
         "orchestrator": "cineflow-ai-studio",
@@ -803,6 +861,18 @@ def route_to_installed_plugin(
         "standalone_native_engines": standalone_engines,
         "ecosystem_skills": ecosystem_skills,
         "delegated_plugins": selected,
+        "audio_to_video_provider": (
+            {
+                "enabled": True,
+                "skill": "audio-to-video-director",
+                "pipeline_route": "route_18_audio_to_video_director",
+                "cli_helper": "python scripts/lint_package.py audio-to-video",
+                "genres": list(STANDALONE_ECOSYSTEM_SKILLS_MAP["audio-to-video-director"]["genres"]),
+                "formats": list(STANDALONE_ECOSYSTEM_SKILLS_MAP["audio-to-video-director"]["formats"]),
+            }
+            if is_audio_to_video
+            else {"enabled": False}
+        ),
         "academic_project_provider": (
             {
                 "enabled": True,
@@ -864,7 +934,7 @@ def route_to_installed_plugin(
     }
 
 
-_MARKETPLACE_VENDORED_SUBDIRS = {"inactive-skills", "opencode", "node_modules", ".git", "__pycache__"}
+_MARKETPLACE_VENDORED_SUBDIRS = {"inactive-skills", "skills-figquery", "domains", "opencode", "node_modules", ".git", "__pycache__"}
 
 
 def audit_skill_ecosystem_collisions(config_root: Optional[str] = None) -> Dict[str, Any]:

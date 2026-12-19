@@ -5,11 +5,15 @@
 from __future__ import annotations
 
 import json
+import math
 import re
+import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import unittest
+import wave
 from pathlib import Path
 from typing import List
 
@@ -219,6 +223,64 @@ class TestAcademicProjectVideos(unittest.TestCase):
             txt = path.read_text(encoding="utf-8", errors="replace")
             for pat in patterns:
                 self.assertIsNone(pat.search(txt), f"Privacy leak {pat.pattern} found in {path}")
+
+    def test_render_academic_demo_rgba_and_lufs_targets(self) -> None:
+        """Verify academic RGBA Chromium rendering, zero libass burn-in, glass blur, and -14/-20 LUFS."""
+        if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
+            self.skipTest("ffmpeg and ffprobe required")
+        if ave._art_comp is None or not ave._art_comp.find_headless_browser():
+            self.skipTest("Headless browser + art_direction_compositor required for RGBA render test")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            res_syn = ave.render_academic_demo(
+                "stem_formula_walkthrough",
+                fmt="16:9",
+                lang="ar",
+                duration_s=8.0,
+                out_dir=tmp / "syn",
+                overlay_engine="rgba",
+                backing_mode="swiss_editorial_card",
+            )
+            self.assertTrue(res_syn["passed"], res_syn)
+            self.assertEqual(res_syn["credits_spent"], 0)
+            self.assertEqual(res_syn["overlay_engine"], "rgba_chromium_canvas")
+            self.assertGreater(res_syn["rgba_overlay_count"], 0)
+            self.assertGreater(res_syn["glass_regions_count"], 0)
+            self.assertTrue(res_syn["glass_blur_applied"])
+            self.assertEqual(res_syn["target_lufs"], -14.0)
+            self.assertAlmostEqual(res_syn["ebur128"]["integrated_lufs"], -14.0, delta=1.2)
+            self.assertLessEqual(res_syn["ebur128"]["true_peak_dbtp"], -1.5)
+            self.assertTrue(Path(res_syn["mp4_path"]).is_file())
+
+            # Spoken narration WAV path targets -20.0 LUFS
+            spoken_wav = tmp / "spoken.wav"
+            with wave.open(str(spoken_wav), "wb") as wf:
+                wf.setnchannels(1)
+                wf.setsampwidth(2)
+                wf.setframerate(48000)
+                buf = bytearray()
+                for idx in range(48000 * 6):
+                    env = 0.6 + 0.4 * math.sin(2.0 * math.pi * 2.5 * idx / 48000.0)
+                    val = int(11000 * env * math.sin(2.0 * math.pi * 210.0 * idx / 48000.0))
+                    buf.extend(struct.pack("<h", val))
+                wf.writeframes(bytes(buf))
+
+            res_sp = ave.render_academic_demo(
+                "research_explainer",
+                fmt="16:9",
+                lang="ar",
+                duration_s=6.0,
+                out_dir=tmp / "spoken",
+                audio_path=spoken_wav,
+                overlay_engine="rgba",
+                backing_mode="frosted_glass_pill",
+            )
+            self.assertTrue(res_sp["passed"], res_sp)
+            self.assertEqual(res_sp["overlay_engine"], "rgba_chromium_canvas")
+            self.assertEqual(res_sp["target_lufs"], -20.0)
+            self.assertAlmostEqual(res_sp["ebur128"]["integrated_lufs"], -20.0, delta=1.2)
+            self.assertLessEqual(res_sp["ebur128"]["true_peak_dbtp"], -1.5)
 
 
 if __name__ == "__main__":

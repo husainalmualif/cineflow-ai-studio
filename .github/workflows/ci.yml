@@ -1,4 +1,4 @@
-name: CineFlow AI Studio CI v11.0.0 (Typography, 50 Schools, Cognitive Director, Academic Videos, Metaphor Reels, MCP & Showrunner)
+name: CineFlow AI Studio CI v12.0.0 (Universal Art Direction Studio, 3D LUTs, 3-Tier Transitions, RGBA Typography, Glassmorphism, 54-OFL Vault, 48kHz Spatial Sound & 24-Tool MCP)
 
 on:
   push:
@@ -12,7 +12,7 @@ env:
 
 jobs:
   validate-skill-and-compiler:
-    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v11.0.0 CLI/MCP
+    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v12.0.0 CLI/MCP
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -50,11 +50,11 @@ jobs:
 
       - name: Lint All Scripts, Ecosystem Engines, MCP Servers & Unit Tests with Pylint (via pyproject.toml)
         run: |
-          pylint scripts/studio_config.py scripts/arabic_helpers.py scripts/typography_engine.py scripts/sync_ecosystem_skills.py scripts/governance_and_omni.py scripts/ecosystem_audio_hub.py scripts/standalone_craft_engines.py scripts/beat_grid.py scripts/cineflow_compiler.py scripts/multi_agent_orchestrator.py scripts/validate_package.py scripts/estimate_cost.py scripts/make_srt.py scripts/verify_skill_references.py scripts/sync_remotion_skills.py scripts/lint_package.py scripts/post_production_engine.py scripts/nle_project_exporters.py scripts/on_demand_tool_synthesizer.py mcp/server.py mcp/craft_stdio_server.py ecosystem/academic-project-videos/scripts/academic_video_engine.py ecosystem/psychological-metaphor-reels/scripts/audit_reel.py ecosystem/psychological-metaphor-reels/scripts/domain_catalog.py ecosystem/psychological-metaphor-reels/scripts/motion_layers.py ecosystem/psychological-metaphor-reels/scripts/reel_engine.py ecosystem/psychological-metaphor-reels/scripts/safe_zone_ass.py ecosystem/psychological-metaphor-reels/scripts/sfx_and_audio_master.py tests/test_cineflow_compiler.py tests/test_montage.py tests/test_omni_agent.py tests/test_lint_package.py tests/test_post_and_tool_factory.py tests/test_typography_and_academic.py ecosystem/academic-project-videos/tests/test_academic_videos.py ecosystem/psychological-metaphor-reels/tests/test_acceptance.py ecosystem/psychological-metaphor-reels/tests/test_reel_studio.py ecosystem/psychological-metaphor-reels/tests/test_regressions.py
+          pylint scripts/studio_config.py scripts/arabic_helpers.py scripts/typography_engine.py scripts/sync_ecosystem_skills.py scripts/governance_and_omni.py scripts/ecosystem_audio_hub.py scripts/standalone_craft_engines.py scripts/story_lighting_sound_director.py scripts/art_direction_compositor.py scripts/beat_grid.py scripts/cineflow_compiler.py scripts/multi_agent_orchestrator.py scripts/validate_package.py scripts/estimate_cost.py scripts/make_srt.py scripts/verify_skill_references.py scripts/sync_remotion_skills.py scripts/lint_package.py scripts/post_production_engine.py scripts/nle_project_exporters.py scripts/on_demand_tool_synthesizer.py mcp/server.py mcp/craft_stdio_server.py ecosystem/academic-project-videos/scripts/academic_video_engine.py ecosystem/audio-to-video-director/scripts/audio_study.py ecosystem/audio-to-video-director/scripts/genre_director.py ecosystem/audio-to-video-director/scripts/procedural_renderer.py ecosystem/audio-to-video-director/scripts/cinematic_montage_engine.py ecosystem/audio-to-video-director/scripts/audio_to_video_engine.py ecosystem/psychological-metaphor-reels/scripts/audit_reel.py ecosystem/psychological-metaphor-reels/scripts/domain_catalog.py ecosystem/psychological-metaphor-reels/scripts/motion_layers.py ecosystem/psychological-metaphor-reels/scripts/reel_engine.py ecosystem/psychological-metaphor-reels/scripts/safe_zone_ass.py ecosystem/psychological-metaphor-reels/scripts/sfx_and_audio_master.py tests/test_cineflow_compiler.py tests/test_montage.py tests/test_omni_agent.py tests/test_lint_package.py tests/test_post_and_tool_factory.py tests/test_typography_and_academic.py tests/test_v12_art_direction_studio.py ecosystem/academic-project-videos/tests/test_academic_videos.py ecosystem/audio-to-video-director/tests/test_audio_to_video_director.py ecosystem/psychological-metaphor-reels/tests/test_acceptance.py ecosystem/psychological-metaphor-reels/tests/test_reel_studio.py ecosystem/psychological-metaphor-reels/tests/test_regressions.py
 
-      - name: Run All Automated Unit, Integration, Typography, Academic & Metaphor Reel Suites with Pytest
+      - name: Run All Automated Unit, Integration, Typography, Academic, Audio-to-Video & Metaphor Reel Suites with Pytest
         run: |
-          pytest -v tests/test_cineflow_compiler.py tests/test_montage.py tests/test_omni_agent.py tests/test_lint_package.py tests/test_post_and_tool_factory.py tests/test_typography_and_academic.py ecosystem/academic-project-videos/tests/test_academic_videos.py ecosystem/psychological-metaphor-reels/tests/test_acceptance.py ecosystem/psychological-metaphor-reels/tests/test_reel_studio.py ecosystem/psychological-metaphor-reels/tests/test_regressions.py
+          pytest -v tests/test_cineflow_compiler.py tests/test_montage.py tests/test_omni_agent.py tests/test_lint_package.py tests/test_post_and_tool_factory.py tests/test_typography_and_academic.py tests/test_v12_art_direction_studio.py ecosystem/academic-project-videos/tests/test_academic_videos.py ecosystem/audio-to-video-director/tests/test_audio_to_video_director.py ecosystem/psychological-metaphor-reels/tests/test_acceptance.py ecosystem/psychological-metaphor-reels/tests/test_reel_studio.py ecosystem/psychological-metaphor-reels/tests/test_regressions.py
 
       - name: Test End-to-End Beat Grid -> Compiler -> Orchestrator -> Validator -> Cost -> SRT Interoperability
         run: |
@@ -136,5 +136,20 @@ jobs:
           test -s /tmp/test_sync_eco.json
           python scripts/lint_package.py audit-collisions --config-root /tmp/test_eco_cfg > /tmp/test_eco_collisions.json
           test -s /tmp/test_eco_collisions.json
+          python -c "import math, struct, wave; wf = wave.open('/tmp/ci_smoke_audio.wav', 'wb'); wf.setnchannels(1); wf.setsampwidth(2); wf.setframerate(48000); wf.writeframes(b''.join(struct.pack('<h', int(12000 * math.sin(2.0 * math.pi * 440.0 * i / 48000.0))) for i in range(48000 * 2))); wf.close()"
+          python ecosystem/audio-to-video-director/scripts/audio_to_video_engine.py study /tmp/ci_smoke_audio.wav --out /tmp/test_a2v_study.json
+          test -s /tmp/test_a2v_study.json
+          python scripts/lint_package.py audio-study /tmp/ci_smoke_audio.wav --out /tmp/test_a2v_lint_study.json
+          test -s /tmp/test_a2v_lint_study.json
+          python scripts/lint_package.py audio-to-video /tmp/ci_smoke_audio.wav --formats 9:16 --out-dir /tmp/test_a2v_out > /tmp/test_a2v_render.json
+          test -s /tmp/test_a2v_out/video_9x16.mp4
+          python scripts/lint_package.py route-ecosystem "Convert this sample_track.mp3 audio to video in 9:16" > /tmp/test_a2v_route.json
+          test -s /tmp/test_a2v_route.json
           printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05"}}\n{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}\n' | python mcp/craft_stdio_server.py > /tmp/test_craft_mcp.jsonl
           test -s /tmp/test_craft_mcp.jsonl
+          python scripts/lint_package.py story-lighting-arc --archetype poetic_elegy_nasheed --duration 36 --mode dual_pre_and_post > /tmp/test_v12_arc.json
+          test -s /tmp/test_v12_arc.json
+          python scripts/lint_package.py theme-vfx-plan --theme crimson_storm_anamorphic --cuts 8 > /tmp/test_v12_theme.json
+          test -s /tmp/test_v12_theme.json
+          python scripts/lint_package.py spatial-sound-plan --genre poetic_elegy_nasheed --duration 36 --seams 6 12 18 > /tmp/test_v12_sound.json
+          test -s /tmp/test_v12_sound.json

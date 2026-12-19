@@ -7,13 +7,15 @@
       "اصنع لي إعلاناً سريع الإيقاع لمنتج رياضي",
       "اعمل Edit لتيك توك على إيقاع هذه الأغنية",
       "صمم لي فيديو شرح تطبيق جوال ثلاثي الأبعاد مع تعليق صوتي عربي",
-      "منتج هذا الفيديو المتحدث للكاميرا وقص السكتات وضف كابشن عربي"
+      "منتج هذا الفيديو المتحدث للكاميرا وقص السكتات وضف كابشن عربي",
+      "حوّل هذا الملف الصوتي lecture.mp3 إلى فيديو متزامن 16:9 و 9:16 بصفر رصيد دون تغيير سرعة الصوت"
     ],
     "should_not_trigger": [
       "اشرح لي تاريخ المونتاج",
       "صحّح لي هذا النص العربي فقط",
       "ترجم هذه الفقرة",
-      "اكتب لي استعلام SQL لحساب صافي المبيعات الشهرية"
+      "اكتب لي استعلام SQL لحساب صافي المبيعات الشهرية",
+      "حوّل هذه المعادلة الرياضية إلى صيغة LaTeX فقط"
     ]
   },
   "cases": [
@@ -358,6 +360,41 @@
         "formats": ["16:9", "9:16"],
         "delegated_skills_count": 13,
         "credits_spent": 0
+      }
+    },
+    {
+      "id": "EVAL_POS_22",
+      "category": "positive_trigger",
+      "route": "route_18_audio_to_video_director",
+      "prompt": "لدي ملف صوتي جاهز sermon_khutbah.mp3 وأريد تحويل هذا الصوت إلى فيديو 16:9 و 9:16 عبر تحليل DSP وتصنيف النمط دون تسريع الصوت وبصفر رصيد",
+      "should_trigger": true,
+      "expected": {
+        "pipeline_type": "route_18_audio_to_video_director",
+        "skill": "audio-to-video-director",
+        "formats": ["16:9", "9:16"],
+        "immutable_audio_spine": true,
+        "music_generation_enabled": false,
+        "credits_spent": 0
+      }
+    },
+    {
+      "id": "EVAL_NEG_05",
+      "category": "negative_non_trigger",
+      "prompt": "حوّل هذه المعادلة الرياضية إلى صيغة LaTeX فقط",
+      "should_trigger": false,
+      "reason": "Pure LaTeX formatting request unrelated to audio/video study or video production"
+    },
+    {
+      "id": "EVAL_EDGE_08",
+      "category": "edge_case",
+      "route": "route_18_audio_to_video_director",
+      "prompt": "توجيه لطمية حسينية أو أنشودة من ملف صوتي .wav مع طلب مقاطع AI بدون موافقة GATE 2 أو تمرير فيديو صامت بلا مسار صوتي",
+      "should_trigger": true,
+      "expected": {
+        "skill": "audio-to-video-director",
+        "gate_status_without_approval": "BLOCKED_PENDING_GATE_2_APPROVAL",
+        "silent_video_audio_streams_zero_error": "ValueError",
+        "zero_collisions": true
       }
     }
   ]

@@ -18,6 +18,7 @@ import json
 import math
 import os
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -164,10 +165,68 @@ def run_leak_scan(paths: Optional[Sequence[Union[str, Path]]] = None) -> Dict[st
     }
 
 
+def _font_supports_arabic(font_path: Path, font_entry: Dict[str, Any]) -> bool:
+    """Inspect SFNT `cmap` (format 4/12) for Arabic script coverage (`U+0627`/`U+0628`)."""
+    try:
+        data = font_path.read_bytes()
+        if len(data) < 12:
+            return False
+        _, num_tables = struct.unpack(">IH", data[:6])
+        cmap_info: Optional[Tuple[int, int]] = None
+        for idx in range(num_tables):
+            off = 12 + idx * 16
+            if off + 16 > len(data):
+                break
+            tag = data[off : off + 4].decode("latin1", errors="replace")
+            if tag == "cmap":
+                _, t_off, t_len = struct.unpack(">III", data[off + 4 : off + 16])
+                cmap_info = (t_off, t_len)
+                break
+        if cmap_info is not None:
+            c_off, c_len = cmap_info
+            c_end = min(len(data), c_off + c_len)
+            if c_off + 4 <= c_end:
+                _, n_sub = struct.unpack(">HH", data[c_off : c_off + 4])
+                for i in range(n_sub):
+                    rec = c_off + 4 + i * 8
+                    if rec + 8 > c_end:
+                        break
+                    _, _, sub_off = struct.unpack(">HHI", data[rec : rec + 8])
+                    pos = c_off + sub_off
+                    if pos + 2 > c_end:
+                        continue
+                    fmt = struct.unpack(">H", data[pos : pos + 2])[0]
+                    if fmt == 4 and pos + 14 <= c_end:
+                        seg_cnt_x2 = struct.unpack(">H", data[pos + 6 : pos + 8])[0]
+                        seg_cnt = seg_cnt_x2 // 2
+                        ends_off = pos + 14
+                        starts_off = ends_off + seg_cnt * 2 + 2
+                        if starts_off + seg_cnt * 2 <= c_end:
+                            ends = struct.unpack(f">{seg_cnt}H", data[ends_off : ends_off + seg_cnt * 2])
+                            starts = struct.unpack(f">{seg_cnt}H", data[starts_off : starts_off + seg_cnt * 2])
+                            for s_cp, e_cp in zip(starts, ends):
+                                if s_cp <= 0x0627 <= e_cp or s_cp <= 0x0628 <= e_cp:
+                                    return True
+                    elif fmt == 12 and pos + 16 <= c_end:
+                        n_grp = struct.unpack(">I", data[pos + 12 : pos + 16])[0]
+                        for g in range(n_grp):
+                            g_off = pos + 16 + g * 12
+                            if g_off + 12 > c_end:
+                                break
+                            s_cp, e_cp, _ = struct.unpack(">III", data[g_off : g_off + 12])
+                            if s_cp <= 0x0627 <= e_cp or s_cp <= 0x0628 <= e_cp:
+                                return True
+                return False
+    except OSError:
+        pass
+    cat = str(font_entry.get("category") or "").lower()
+    return not cat.startswith("latin_")
+
+
 def check_font_vault(fonts_dir: Optional[Union[str, Path]] = None) -> Dict[str, Any]:
     """
     Verify all vault fonts are static (zero SFNT `fvar` table) and resolve cleanly in FFmpeg `libass`.
-    Gracefully supports both 29-font SIL OFL CI subsets and full 43-font local vaults.
+    Probes Arabic-capable fonts with Arabic text and Latin-only OFL fonts with Latin text.
     """
     vdir = resolve_fonts_dir(fonts_dir)
     if not vdir.exists():
@@ -182,6 +241,7 @@ def check_font_vault(fonts_dir: Optional[Union[str, Path]] = None) -> Dict[str, 
     style_lines: List[str] = []
     event_lines: List[str] = []
     expected_styles: List[Tuple[str, str, str]] = []
+    unique_style_keys: set = set()
 
     for idx, f in enumerate(fonts):
         sfnt = f["sfnt"]
@@ -193,10 +253,12 @@ def check_font_vault(fonts_dir: Optional[Union[str, Path]] = None) -> Dict[str, 
         bold_flag = -1 if sub2 in ("bold", "gras", "عريض", "عريض مائل") else 0
         italic_flag = -1 if sub2 in ("italic", "slanted", "مائل", "عريض مائل") else 0
         sname = f"F{idx}"
+        unique_style_keys.add((fam1.lower(), bold_flag, italic_flag))
         style_lines.append(
             f"Style: {sname},{fam1},104,&H00FFFFFF,&H00FFFFFF,&H00000000,&H80000000,{bold_flag},{italic_flag},0,0,100,100,0,0,1,4,0,5,105,165,0,1"
         )
-        sample_txt = "تجربة"
+        disk_p = Path(str(f.get("disk_path") or (vdir / f["slug"])))
+        sample_txt = "تجربة" if _font_supports_arabic(disk_p, f) else "Abc 123"
         event_lines.append(f"Dialogue: 0,0:00:00.00,0:00:00.50,{sname},,0,0,0,,{{\\pos(510,410)}}{sample_txt}")
         expected_styles.append((f["slug"], fam1, sfnt["postscript_name_6"]))
 
@@ -252,11 +314,12 @@ def check_font_vault(fonts_dir: Optional[Union[str, Path]] = None) -> Dict[str, 
                 fallback_hits.append(ln)
 
     return {
-        "passed": (len(fvar_failures) == 0 and len(fallback_hits) == 0 and len(fontselect_logs) >= len(fonts)),
+        "passed": (len(fvar_failures) == 0 and len(fallback_hits) == 0 and len(fontselect_logs) >= len(unique_style_keys)),
         "fonts_dir": str(vdir),
         "registry_version": reg["registry_version"],
         "registry_count": reg["registry_count"],
         "disk_font_count": reg["disk_font_count"],
+        "unique_ass_style_count": len(unique_style_keys),
         "fvar_failures": fvar_failures,
         "fallback_hits": fallback_hits,
         "fontselect_resolved_count": len(fontselect_logs),

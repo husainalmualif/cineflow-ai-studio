@@ -1,4 +1,4 @@
-/* CineFlow & Arabic Studio Vault v3.0.0 — Bundled 29 SIL OFL 1.1 Open Fonts (@font-face) */
+/* CineFlow & Arabic Studio Vault v3.0.0 — Bundled 54 SIL OFL 1.1 Open Fonts (@font-face) */
 
 @font-face {
   font-family: 'Aref Ruqaa';
@@ -228,6 +228,206 @@
   font-family: 'Marhey';
   src: url('./Marhey-Bold.ttf') format('truetype'), local('Marhey');
   font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Scheherazade New';
+  src: url('./ScheherazadeNew-Regular.ttf') format('truetype'), local('Scheherazade New');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Scheherazade New';
+  src: url('./ScheherazadeNew-Bold.ttf') format('truetype'), local('Scheherazade New');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Markazi Text';
+  src: url('./MarkaziText-Regular.ttf') format('truetype'), local('Markazi Text');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Markazi Text';
+  src: url('./MarkaziText-SemiBold.ttf') format('truetype'), local('Markazi Text');
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Markazi Text';
+  src: url('./MarkaziText-Bold.ttf') format('truetype'), local('Markazi Text');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  src: url('./NotoNaskhArabic-Regular.ttf') format('truetype'), local('Noto Naskh Arabic');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  src: url('./NotoNaskhArabic-Bold.ttf') format('truetype'), local('Noto Naskh Arabic');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Harmattan';
+  src: url('./Harmattan-Regular.ttf') format('truetype'), local('Harmattan');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Harmattan';
+  src: url('./Harmattan-Bold.ttf') format('truetype'), local('Harmattan');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Mada';
+  src: url('./Mada-Regular.ttf') format('truetype'), local('Mada');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Mada';
+  src: url('./Mada-SemiBold.ttf') format('truetype'), local('Mada');
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Mada';
+  src: url('./Mada-Bold.ttf') format('truetype'), local('Mada');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Rakkas';
+  src: url('./Rakkas-Regular.ttf') format('truetype'), local('Rakkas');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Kufam';
+  src: url('./Kufam-Regular.ttf') format('truetype'), local('Kufam');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Kufam';
+  src: url('./Kufam-Bold.ttf') format('truetype'), local('Kufam');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Gulzar';
+  src: url('./Gulzar-Regular.ttf') format('truetype'), local('Gulzar');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('./PlayfairDisplay-Regular.ttf') format('truetype'), local('Playfair Display');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  src: url('./PlayfairDisplay-Bold.ttf') format('truetype'), local('Playfair Display');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('./SpaceGrotesk-Regular.ttf') format('truetype'), local('Space Grotesk');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('./SpaceGrotesk-Medium.ttf') format('truetype'), local('Space Grotesk');
+  font-weight: 500;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('./SpaceGrotesk-Bold.ttf') format('truetype'), local('Space Grotesk');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./JetBrainsMono-Regular.ttf') format('truetype'), local('JetBrains Mono');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('./JetBrainsMono-Bold.ttf') format('truetype'), local('JetBrains Mono');
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('./InstrumentSerif-Regular.ttf') format('truetype'), local('Instrument Serif');
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Bebas Neue';
+  src: url('./BebasNeue-Regular.ttf') format('truetype'), local('Bebas Neue');
+  font-weight: 400;
   font-style: normal;
   font-display: block;
 }

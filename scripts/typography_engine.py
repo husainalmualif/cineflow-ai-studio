@@ -23,7 +23,7 @@ from typing import Any, Dict, List, Optional, Pattern, Set, Tuple, Union
 EXCLUDED_NO_ARABIC_FONTS: Set[str] = {"rubik"}
 
 ARABIC_CAPABLE_FONTS_ALLOWLIST: Tuple[str, ...] = (
-    # 29 Open SIL OFL 1.1 Vault Families / Cuts
+    # Open SIL OFL 1.1 Arabic Vault Families (29 Baseline + 15 Multi-Genre Arabic Cuts)
     "Cairo",
     "IBM Plex Sans Arabic",
     "Alexandria",
@@ -39,6 +39,14 @@ ARABIC_CAPABLE_FONTS_ALLOWLIST: Tuple[str, ...] = (
     "Marhey",
     "Amiri",
     "Aref Ruqaa",
+    "Scheherazade New",
+    "Markazi Text",
+    "Noto Naskh Arabic",
+    "Harmattan",
+    "Mada",
+    "Rakkas",
+    "Kufam",
+    "Gulzar",
     # 14 Local Licensed / Optional Vault Families
     "Lyon Arabic",
     "Lyon Arabic Display",
@@ -56,15 +64,8 @@ ARABIC_CAPABLE_FONTS_ALLOWLIST: Tuple[str, ...] = (
     "Urdu Typesetting",
     # Standard System & Open Web Arabic Faces
     "Noto Sans Arabic",
-    "Noto Naskh Arabic",
-    "Scheherazade New",
     "Lateef",
-    "Harmattan",
-    "Mada",
-    "Markazi Text",
     "Baloo Bhaijaan 2",
-    "Kufam",
-    "Rakkas",
     "Mirza",
     "Dubai",
     "Geeza Pro",
@@ -74,6 +75,91 @@ ARABIC_CAPABLE_FONTS_ALLOWLIST: Tuple[str, ...] = (
     "Times New Roman",
     "Segoe UI",
 )
+
+# Curated Latin / Hybrid Technical & Editorial SIL OFL 1.1 Fonts (for <bdi dir="ltr"> & bilingual titles)
+LATIN_HYBRID_OFL_FONTS: Tuple[str, ...] = (
+    "Playfair Display",
+    "Space Grotesk",
+    "JetBrains Mono",
+    "Instrument Serif",
+    "Bebas Neue",
+)
+
+ARCHETYPE_FONT_ROLES: Dict[str, Dict[str, Any]] = {
+    "short_film_narrative": {
+        "arabic_headline": "Scheherazade New",
+        "arabic_caption": "Harmattan",
+        "latin_accent": "Playfair Display",
+        "latin_alt": "Instrument Serif",
+        "max_arabic_families": 2,
+        "notes": "Literary Naskh narrative titles paired with warm Harmattan captions and serif festival Latin titles.",
+    },
+    "poetic_elegy_nasheed": {
+        "arabic_headline": "Scheherazade New",
+        "arabic_caption": "Harmattan",
+        "arabic_hero_word": "Gulzar",
+        "latin_accent": "Instrument Serif",
+        "max_arabic_families": 2,
+        "notes": "Classical full-tashkeel Scheherazade New with Nastaliq Gulzar hero-word accents or warm Harmattan captions.",
+    },
+    "commercial_tvc": {
+        "arabic_headline": "Rakkas",
+        "arabic_caption": "Mada",
+        "latin_accent": "Bebas Neue",
+        "latin_subhead": "Space Grotesk",
+        "max_arabic_families": 2,
+        "notes": "High-impact Ruqah display hooks paired with clean Swiss geometric Mada spec cards and Bebas Neue badges.",
+    },
+    "short_form_reel": {
+        "arabic_headline": "Rakkas",
+        "arabic_caption": "Cairo",
+        "latin_accent": "Bebas Neue",
+        "max_arabic_families": 2,
+        "notes": "Punchy vertical 9:16 retention hooks in Rakkas with high-legibility Cairo captions and Bebas Neue counters.",
+    },
+    "documentary_essay": {
+        "arabic_headline": "Kufam",
+        "arabic_caption": "Markazi Text",
+        "arabic_body": "Noto Naskh Arabic",
+        "latin_accent": "Playfair Display",
+        "max_arabic_families": 2,
+        "notes": "Architectural neo-Kufi chapter headers with crisp editorial Markazi Text / Noto Naskh Arabic lower-thirds.",
+    },
+    "academic_explainer": {
+        "arabic_headline": "Noto Naskh Arabic",
+        "arabic_caption": "Markazi Text",
+        "latin_subhead": "Space Grotesk",
+        "latin_mono": "JetBrains Mono",
+        "max_arabic_families": 2,
+        "notes": "Authoritative Naskh academic prose paired with Space Grotesk subheads and JetBrains Mono <bdi dir='ltr'> equations.",
+    },
+    "podcast_talking_head": {
+        "arabic_headline": "Markazi Text",
+        "arabic_caption": "Cairo",
+        "latin_accent": "Space Grotesk",
+        "max_arabic_families": 2,
+        "notes": "Warm editorial Markazi Text quote headers with clean Cairo talking-head captions.",
+    },
+    "tech_product_launch": {
+        "arabic_headline": "Kufam",
+        "arabic_caption": "Mada",
+        "latin_subhead": "Space Grotesk",
+        "latin_mono": "JetBrains Mono",
+        "max_arabic_families": 2,
+        "notes": "Neo-Kufi architectural hero titles with minimalist Swiss Mada cards and Space Grotesk / JetBrains Mono telemetry.",
+    },
+}
+
+
+def get_archetype_font_recommendation(archetype: str) -> Dict[str, Any]:
+    """Return curated SIL OFL 1.1 Arabic + Latin/Hybrid font-role pairings for a video archetype."""
+    key = str(archetype or "").strip().lower()
+    if key not in ARCHETYPE_FONT_ROLES:
+        key = "documentary_essay"
+    rec = dict(ARCHETYPE_FONT_ROLES[key])
+    rec["archetype"] = key
+    rec["arabic_stack"] = f"'{rec['arabic_headline']}', '{rec['arabic_caption']}', 'Cairo', sans-serif"
+    return rec
 
 _ARABIC_ALLOWLIST_NORM: Set[str] = {
     f.strip().lower() for f in ARABIC_CAPABLE_FONTS_ALLOWLIST
@@ -1562,6 +1648,8 @@ def scan_privacy_leaks(root_dir: Union[str, Path]) -> Dict[str, Any]:
 
 __all__ = [
     "ARABIC_CAPABLE_FONTS_ALLOWLIST",
+    "LATIN_HYBRID_OFL_FONTS",
+    "ARCHETYPE_FONT_ROLES",
     "EXCLUDED_NO_ARABIC_FONTS",
     "DESIGN_SCHOOL_FAMILIES",
     "DESIGN_SCHOOLS_50",
@@ -1570,6 +1658,7 @@ __all__ = [
     "CANONICAL_10_MOTION_MOVES",
     "KINETIC_REVEAL_RECIPES",
     "resolve_design_school",
+    "get_archetype_font_recommendation",
     "lint_arabic_typography_code",
     "check_wcag_contrast",
     "route_4layer_cognitive_director",

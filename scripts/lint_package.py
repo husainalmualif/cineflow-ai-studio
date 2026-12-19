@@ -724,6 +724,23 @@ def _load_academic_engine() -> Any:
     return mod
 
 
+def _load_audio_to_video_engine() -> Any:
+    """Dynamically load `ecosystem/audio-to-video-director/scripts/audio_to_video_engine.py`."""
+    repo_root = Path(__file__).resolve().parent.parent
+    engine_path = repo_root / "ecosystem" / "audio-to-video-director" / "scripts" / "audio_to_video_engine.py"
+    if not engine_path.is_file():
+        engine_path = Path.home() / ".gemini" / "config" / "skills" / "audio-to-video-director" / "scripts" / "audio_to_video_engine.py"
+    if not engine_path.is_file():
+        raise FileNotFoundError(f"audio_to_video_engine.py not found at {engine_path}")
+    spec = importlib.util.spec_from_file_location("cineflow_audio_to_video_engine", str(engine_path))
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load module spec from {engine_path}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["cineflow_audio_to_video_engine"] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def _cmd_typo_lint(args: argparse.Namespace) -> int:
     if args.file:
         try:
@@ -793,6 +810,106 @@ def _cmd_sync_ecosystem(args: argparse.Namespace) -> int:
     res = sync_ecosystem(args.target_config, dry_run=args.dry_run)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0 if res["valid"] else 1
+
+
+def _cmd_audio_study(args: argparse.Namespace) -> int:
+    try:
+        mod = _load_audio_to_video_engine()
+        res = mod.run_study(
+            args.audio,
+            transcript_path=args.transcript,
+            out_path=args.out,
+        )
+    except (ValueError, OSError, ImportError, RuntimeError) as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_audio_to_video(args: argparse.Namespace) -> int:
+    try:
+        mod = _load_audio_to_video_engine()
+        res = mod.run_render(
+            args.audio,
+            genre=args.genre,
+            formats=args.formats,
+            media_clips=args.media_clips,
+            transcript_path=args.transcript,
+            design_school=args.design_school,
+            fonts_dir=args.fonts_dir,
+            title_or_brief=args.brief,
+            preserve_raw_gain=args.preserve_raw_gain,
+            normalize_voice=args.normalize_voice,
+            ai_clips=args.ai_clips,
+            resolution=args.resolution,
+            gate_1b_approved=args.gate_1b_approved,
+            gate_2_approved=args.gate_2_approved,
+            ai_prompt=args.ai_prompt,
+            fps=args.fps,
+            out_dir=args.out_dir,
+            extract_keyframes=args.keyframes,
+            video_theme=args.video_theme,
+            vfx_intensity=args.vfx_intensity,
+            transition_tier=args.transition_tier,
+            overlay_engine=args.overlay_engine,
+            archetype=args.archetype,
+            director_mode=args.director_mode,
+            shots_override=args.shots_override,
+        )
+    except (ValueError, OSError, ImportError, RuntimeError) as exc:
+        print(f"FAIL: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    if res.get("status") == "blocked" or not res.get("all_audits_passed", True):
+        return 1
+    return 0
+
+
+def _cmd_story_lighting_arc(args: argparse.Namespace) -> int:
+    from story_lighting_sound_director import compile_story_camera_lighting_arc
+    res = compile_story_camera_lighting_arc(
+        archetype=args.archetype,
+        duration_s=args.duration,
+        shot_count=args.shots,
+        mode=args.mode,
+        theme_id=args.theme,
+        brief=args.brief,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_theme_vfx_plan(args: argparse.Namespace) -> int:
+    from story_lighting_sound_director import DIRECTOR_THEME_PACKS, plan_3tier_cinematic_transitions, resolve_theme_pack
+    theme = resolve_theme_pack(args.theme, genre=args.genre, archetype=args.archetype)
+    out = {
+        "theme_pack": theme,
+        "available_themes": sorted(DIRECTOR_THEME_PACKS.keys()),
+        "transitions": plan_3tier_cinematic_transitions(
+            args.cuts, theme_id=theme["theme_id"], transition_tier=args.transition_tier,
+        ),
+    }
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_spatial_sound_plan(args: argparse.Namespace) -> int:
+    from story_lighting_sound_director import plan_spatial_sound_design
+    seams = [float(x) for x in (args.seams or [])]
+    peaks = [float(x) for x in (args.peaks or [])]
+    res = plan_spatial_sound_design(
+        genre=args.genre, duration_s=args.duration, seam_times_s=seams, dramatic_peaks_s=peaks,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_export_theme_lut(args: argparse.Namespace) -> int:
+    from story_lighting_sound_director import generate_theme_3d_cube_lut
+    res = generate_theme_3d_cube_lut(args.theme, args.out, size=args.size, intensity=args.intensity)
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1155,6 +1272,75 @@ def build_parser() -> argparse.ArgumentParser:
     se_p.add_argument("--target-config", default=None, help="target config root (defaults to ~/.gemini/config)")
     se_p.add_argument("--dry-run", action="store_true")
     se_p.set_defaults(func=_cmd_sync_ecosystem)
+
+    as_p = sub.add_parser("audio-study", help="run pure-stdlib FFmpeg/Python DSP audio study on an existing audio/video file")
+    as_p.add_argument("audio", help="input audio/video file (.wav, .mp3, .m4a, .flac, .mp4)")
+    as_p.add_argument("--transcript", default=None, help="optional .srt, .lrc, or .txt transcript")
+    as_p.add_argument("--out", default=None, help="optional output JSON path")
+    as_p.set_defaults(func=_cmd_audio_study)
+
+    a2v_p = sub.add_parser("audio-to-video", help="classify existing audio across 7 genres and render an unwarped-audio 16:9 / 9:16 montage (0-credit default)")
+    a2v_p.add_argument("audio", help="input audio/video file (.wav, .mp3, .m4a, .flac, .mp4)")
+    a2v_p.add_argument("--genre", default="auto", help="auto or explicit genre ID")
+    a2v_p.add_argument("--formats", nargs="+", default=["9:16"], choices=["16:9", "9:16"])
+    a2v_p.add_argument("--media-clips", nargs="+", default=None, help="optional local images/videos for Track A mode")
+    a2v_p.add_argument("--transcript", default=None, help="optional .srt, .lrc, or .txt transcript")
+    a2v_p.add_argument("--design-school", default=None, help="optional Design School override")
+    a2v_p.add_argument("--brief", default="", help="optional title or creative brief")
+    a2v_p.add_argument("--fonts-dir", default=None, help="optional Arabic Studio fonts directory")
+    a2v_p.add_argument("--preserve-raw-gain", action="store_true", help="keep raw audio gain untouched")
+    a2v_p.add_argument("--normalize-voice", action="store_true", help="apply linear-only voice normalization")
+    a2v_p.add_argument("--ai-clips", type=int, default=0, help="optional paid AI clip count (default 0)")
+    a2v_p.add_argument("--resolution", default="720p", choices=["360p", "720p"])
+    a2v_p.add_argument("--gate-1b-approved", action="store_true", help="explicit GATE 1B approval")
+    a2v_p.add_argument("--gate-2-approved", action="store_true", help="explicit GATE 2 spending approval")
+    a2v_p.add_argument("--ai-prompt", default=None, help="optional custom generative AI prompt for GATE 1B lint")
+    a2v_p.add_argument("--fps", type=int, default=30, help="target output frame rate (default 30)")
+    a2v_p.add_argument("--keyframes", action="store_true", help="extract Start/Mid/Climax/End audit PNGs")
+    a2v_p.add_argument("--video-theme", default="auto", help="Unified Director Theme Pack ID or auto")
+    a2v_p.add_argument("--vfx-intensity", default="cinematic", choices=["none", "subtle", "cinematic", "intense"])
+    a2v_p.add_argument("--transition-tier", default="auto", choices=["auto", "tier1", "tier2", "tier3"])
+    a2v_p.add_argument("--overlay-engine", default="rgba", choices=["rgba", "ass"])
+    a2v_p.add_argument("--archetype", default="auto", help="Video archetype (auto or explicit archetype ID)")
+    a2v_p.add_argument(
+        "--director-mode",
+        default="dual_pre_and_post",
+        choices=["dual_pre_and_post", "pre_production_prompts_only", "post_production_grading_only", "manual_shot_override"],
+    )
+    a2v_p.add_argument("--shots-override", default=None, help="Optional JSON string or path overriding per-shot arc directives")
+    a2v_p.add_argument("--out-dir", default=None, help="output directory")
+    a2v_p.set_defaults(func=_cmd_audio_to_video)
+
+    sl_p = sub.add_parser("story-lighting-arc", help="compile a Story, Camera & Lighting Arc across 8 video archetypes and 4 modes")
+    sl_p.add_argument("--archetype", default="short_film_narrative")
+    sl_p.add_argument("--duration", type=float, default=36.0)
+    sl_p.add_argument("--shots", type=int, default=None)
+    sl_p.add_argument("--mode", default="dual_pre_and_post", choices=["dual_pre_and_post", "pre_production_prompts_only", "post_production_grading_only", "manual_shot_override"])
+    sl_p.add_argument("--theme", default="auto")
+    sl_p.add_argument("--brief", default="")
+    sl_p.set_defaults(func=_cmd_story_lighting_arc)
+
+    tv_p = sub.add_parser("theme-vfx-plan", help="resolve a Unified Director Theme Pack and plan 3-Tier Cinematic Transitions")
+    tv_p.add_argument("--theme", default="auto")
+    tv_p.add_argument("--genre", default="")
+    tv_p.add_argument("--archetype", default="")
+    tv_p.add_argument("--cuts", type=int, default=8)
+    tv_p.add_argument("--transition-tier", default="auto", choices=["auto", "tier1", "tier2", "tier3"])
+    tv_p.set_defaults(func=_cmd_theme_vfx_plan)
+
+    ss_p = sub.add_parser("spatial-sound-plan", help="plan 48kHz 3-layer spatial sound design with sacred non-musical lock and vocal pocket EQ")
+    ss_p.add_argument("--genre", default="spoken_word_or_general")
+    ss_p.add_argument("--duration", type=float, default=36.0)
+    ss_p.add_argument("--seams", nargs="*", default=[])
+    ss_p.add_argument("--peaks", nargs="*", default=[])
+    ss_p.set_defaults(func=_cmd_spatial_sound_plan)
+
+    lut_p = sub.add_parser("export-theme-lut", help="generate a standards-compliant 33x33x33 3D .cube LUT for any Director Theme Pack")
+    lut_p.add_argument("--theme", default="obsidian_amber_sanctuary")
+    lut_p.add_argument("--size", type=int, default=33)
+    lut_p.add_argument("--intensity", type=float, default=1.0)
+    lut_p.add_argument("--out", required=True)
+    lut_p.set_defaults(func=_cmd_export_theme_lut)
     return parser
 
 

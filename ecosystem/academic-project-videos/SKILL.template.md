@@ -19,9 +19,9 @@ Produce structured, pedagogically grounded **school and university project video
 | Mode ID | Use Case | Narrative Arc | Default Fonts (`<= 2` Arabic Families) |
 |---|---|---|---|
 | `school_presentation` | K-12 & high-school lessons / class projects | `setting -> challenge -> discovery -> application -> retrieval_quiz` (`4–6s` thinking interval) | `Cairo` + `Amiri` |
-| `graduation_capstone` | University senior design & capstone defenses | `Hook & Problem -> System Architecture -> Implementation & Live Metrics -> Impact -> References` | `IBM Plex Sans Arabic` + `Cairo` |
-| `research_explainer` | Journal papers, theses & lab explainers | `Research Question -> Hypothesis & Methodology -> Empirical Findings & Charts -> Limitations & Takeaway` | `Cairo` + `IBM Plex Sans Arabic` |
-| `stem_formula_walkthrough` | Math, physics, CS & engineering derivations | `Intuition -> Variables & Units -> Deterministic Derivation -> Worked Check -> Retrieval Quiz` | `Readex Pro` + `Cairo` (+ monospace LTR) |
+| `graduation_capstone` | University senior design & capstone defenses | `Hook & Problem -> System Architecture -> Implementation & Live Metrics -> Impact -> References` | `Noto Naskh Arabic` + `IBM Plex Sans Arabic` (+ `Space Grotesk` / `JetBrains Mono`) |
+| `research_explainer` | Journal papers, theses & lab explainers | `Research Question -> Hypothesis & Methodology -> Empirical Findings & Charts -> Limitations & Takeaway` | `Noto Naskh Arabic` + `Markazi Text` |
+| `stem_formula_walkthrough` | Math, physics, CS & engineering derivations | `Intuition -> Variables & Units -> Deterministic Derivation -> Worked Check -> Retrieval Quiz` | `Readex Pro` + `Cairo` (+ `JetBrains Mono` LTR) |
 
 ---
 
@@ -45,9 +45,9 @@ Produce structured, pedagogically grounded **school and university project video
 1. **Segmenting:** Break concepts into `15–30s` chapters (proportionally scaled for short demos) with `0.3–0.6s` clean transitions.
 2. **Redundancy & Modality:** On-screen visual cards hold concise labels/keywords (`<= 8` words/card); explanatory prose lives in voiceover and synced captions.
 3. **Spatial & Temporal Contiguity:** Place labels adjacent to nodes/bars and highlight variables synchronously with narration timestamps.
-4. **Coherence & Signaling:** Strip visual clutter; enforce `>= 4.5:1` WCAG contrast, `<= 2` Arabic font families (`Cairo`, `IBM Plex Sans Arabic`, `Amiri`, `Readex Pro`), and persistent chapter breadcrumbs.
-5. **RTL / BiDi Equation Isolation:** Wrap formulas (`E = mc^2`, `O(n log n)`), p-values (`p < 0.05`), units (`98.4%`, `-14.2 LUFS`), and DOIs/URLs in `<bdi dir="ltr">...</bdi>` (HTML) or Unicode `LRI..PDI` (`\u2066..\u2069`) inside outer `RLE..PDF` (`\u202B..\u202C`) in ASS/SRT. Keep `letter-spacing: 0` and never split Arabic strings by character (`SplitText chars`).
-6. **Deterministic STEM Rendering:** Render equations, charts, and architecture graphs via vector code (`Manim`, `Mermaid`, `D3`, `SVG`, `Canvas2D`, `libass`), never via image-diffusion text generation.
+4. **Coherence & Signaling:** Strip visual clutter; enforce `>= 4.5:1` WCAG contrast, `<= 2` Arabic font families (`Noto Naskh Arabic`, `Markazi Text`, `Cairo`, `IBM Plex Sans Arabic`, `Amiri`, `Readex Pro`), and persistent chapter breadcrumbs.
+5. **RTL / BiDi Equation Isolation:** Wrap formulas (`E = mc^2`, `O(n log n)`), p-values (`p < 0.05`), units (`98.4%`, `-20.0 LUFS`), and DOIs/URLs in `<bdi dir="ltr">...</bdi>` (HTML) or Unicode `LRI..PDI` (`\u2066..\u2069`) inside outer `RLE..PDF` (`\u202B..\u202C`) in ASS/SRT. Keep `letter-spacing: 0` and never split Arabic strings by character (`SplitText chars`).
+6. **Deterministic STEM & RGBA Glassmorphism Rendering:** Render equations, charts, and architecture graphs via vector code (`Manim`, `Mermaid`, `D3`, `SVG`, `Canvas2D`, Chromium transparent RGBA `swiss_editorial_card` / `frosted_glass_pill`), never via image-diffusion text generation or crude opaque `libass` boxes.
 
 ---
 
@@ -69,7 +69,7 @@ Produce structured, pedagogically grounded **school and university project video
 # 1. Generate a validated academic storyboard plan JSON (0 credits)
 python scripts/academic_video_engine.py plan --mode graduation_capstone --format 16:9 --lang ar --title "مشروع التخرج" --duration 24 --out "<SCRATCH>/academic_plan.json"
 
-# 2. Render a 0-credit procedural 16:9 or 9:16 MP4 demo with libass RTL subtitles & EBU R128 audio
+# 2. Render a 0-credit procedural 16:9 or 9:16 MP4 demo with Chromium RGBA Glassmorphism / Swiss Editorial cards & EBU R128 audio
 python scripts/academic_video_engine.py render-demo --mode research_explainer --format 9:16 --lang ar --duration 15 --out "<SCRATCH>/academic_demo_9x16"
 
 # 3. Compute GATE 2 credit estimate if optional paid AI video clips are requested (0 credits spent)
@@ -77,4 +77,4 @@ python scripts/academic_video_engine.py estimate-gate2 --mode graduation_capston
 ```
 
 - **Cost Governance (`GATE 2`):** All planning, HTML5 preview generation, ASS/SRT generation, and procedural `FFmpeg` rendering run at **0 credits**. Any paid AI video (`Omni 1.2 Flash`) or paid TTS request stops at `estimate-gate2` (`requires_explicit_user_approval: true`).
-- **Media QA Gates:** Verify every rendered MP4 with `ffprobe` (`h264`, `yuv420p`, `30fps`, `aac 48000 Hz stereo`), `ebur128` loudness (`-14.0` to `-14.4 LUFS ± 0.5 LU`, `TP <= -1.5 dBTP`), full-resolution keyframe inspection (`read_file`), and **`0.65x` (`atempo=0.65`)** Arabic phoneme slicing on any generated speech track.
+- **Media QA Gates:** Verify every rendered MP4 with `ffprobe` (`h264`, `yuv420p`, `30fps`, `aac 48000 Hz stereo`), `ebur128` loudness (`-20.0 LUFS ± 1.2 LU` for spoken academic narration or `-14.0 LUFS ± 1.2 LU` for synthetic non-speech demos, `TP <= -1.5 dBTP`), full-resolution keyframe inspection (`read_file`), and **`0.65x` (`atempo=0.65`)** Arabic phoneme slicing on any generated speech track.

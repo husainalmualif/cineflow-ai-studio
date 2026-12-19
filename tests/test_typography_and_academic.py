@@ -9,10 +9,14 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import math
+import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import unittest
+import wave
 from pathlib import Path
 from typing import Any, List, Set, Tuple
 from unittest import mock
@@ -22,6 +26,7 @@ SCRIPTS_DIR: Path = ROOT_DIR / "scripts"
 MCP_DIR: Path = ROOT_DIR / "mcp"
 RESOURCES_FONTS_DIR: Path = ROOT_DIR / "resources" / "arabic-studio"
 ACADEMIC_ROOT: Path = ROOT_DIR / "ecosystem" / "academic-project-videos"
+AUDIO_DIRECTOR_ROOT: Path = ROOT_DIR / "ecosystem" / "audio-to-video-director"
 PSYCH_ROOT: Path = ROOT_DIR / "ecosystem" / "psychological-metaphor-reels"
 
 for _p in (str(SCRIPTS_DIR), str(MCP_DIR)):
@@ -30,6 +35,9 @@ for _p in (str(SCRIPTS_DIR), str(MCP_DIR)):
 
 import arabic_helpers  # noqa: E402
 import craft_stdio_server  # noqa: E402
+import ecosystem_audio_hub  # noqa: E402
+import governance_and_omni  # noqa: E402
+import studio_config  # noqa: E402
 import sync_ecosystem_skills  # noqa: E402
 import typography_engine as te  # noqa: E402
 import verify_skill_references  # noqa: E402
@@ -406,10 +414,10 @@ class TestArabicHelpersAndFontVault(unittest.TestCase):
         self.assertIn("KASHIDA_PROTECTED_WORD", {i["rule_id"] for i in sacred["issues"]})
 
     def test_resources_arabic_studio_29_ofl_and_v3_registry(self) -> None:
-        """Verify the 29 bundled OFL fonts, v3.0.0 registry, CSS, and privacy cleanliness."""
+        """Verify the 54 bundled OFL fonts, 68-entry v3.0.0 registry, CSS, and privacy cleanliness."""
         ttf_files = sorted(p.name for p in RESOURCES_FONTS_DIR.glob("*.ttf"))
         otf_files = sorted(p.name for p in RESOURCES_FONTS_DIR.glob("*.otf"))
-        self.assertEqual(len(ttf_files), 29)
+        self.assertEqual(len(ttf_files), 54)
         self.assertEqual(len(otf_files), 0)
 
         forbidden_commercial = {
@@ -425,9 +433,29 @@ class TestArabicHelpersAndFontVault(unittest.TestCase):
         }
         self.assertEqual(set(ttf_files) & forbidden_commercial, set())
 
+        for expected_new in (
+            "ScheherazadeNew-Bold.ttf",
+            "MarkaziText-Bold.ttf",
+            "NotoNaskhArabic-Bold.ttf",
+            "Harmattan-Bold.ttf",
+            "Mada-Bold.ttf",
+            "Rakkas-Regular.ttf",
+            "Kufam-Bold.ttf",
+            "Gulzar-Regular.ttf",
+            "PlayfairDisplay-Bold.ttf",
+            "SpaceGrotesk-Bold.ttf",
+            "JetBrainsMono-Bold.ttf",
+            "InstrumentSerif-Regular.ttf",
+            "BebasNeue-Regular.ttf",
+        ):
+            self.assertIn(expected_new, ttf_files)
+
         reg = json.loads((RESOURCES_FONTS_DIR / "font_registry.json").read_text(encoding="utf-8"))
         self.assertEqual(reg["version"], "3.0.0")
-        self.assertEqual(len(reg["fonts"]), 43)
+        self.assertEqual(len(reg["fonts"]), 68)
+        self.assertEqual(reg["total_font_files"], len(reg["fonts"]))
+        self.assertEqual(reg["open_ofl_font_files"], 54)
+        self.assertEqual(reg["local_optional_font_files"], 14)
 
         local_optional = [f for f in reg["fonts"] if f.get("distribution_tier") == "local_licensed_optional"]
         self.assertEqual(len(local_optional), 14)
@@ -447,8 +475,8 @@ class TestArabicHelpersAndFontVault(unittest.TestCase):
         """Verify psychological-metaphor-reels remaps commercial fonts to bundled OFL fallbacks."""
         dc = _load_module_isolated("test_m5_domain_catalog", PSYCH_ROOT / "scripts" / "domain_catalog.py")
         reg = dc.load_font_registry(RESOURCES_FONTS_DIR)
-        self.assertEqual(reg["disk_font_count"], 29)
-        self.assertEqual(reg["registry_count"], 43)
+        self.assertEqual(reg["disk_font_count"], 54)
+        self.assertEqual(reg["registry_count"], 68)
 
         resolved = dc.resolve_font_asset(
             {"fontfile": "LyonArabic-DisplayBold.ttf", "family": "Lyon Arabic Display"},
@@ -511,8 +539,8 @@ class TestEcosystemAcademicSyncAndInterfaces(unittest.TestCase):
             dry = sync_ecosystem_skills.sync_ecosystem(tmpdir, dry_run=True, repo_root=ROOT_DIR)
             self.assertTrue(dry["valid"], dry)
             self.assertTrue(dry["dry_run"])
-            self.assertEqual(dry["synced_open_ofl_fonts_count"], 29)
-            self.assertEqual(len(dry["synced_skills"]), 2)
+            self.assertEqual(dry["synced_open_ofl_fonts_count"], 54)
+            self.assertEqual(len(dry["synced_skills"]), 3)
             self.assertFalse((Path(tmpdir) / "skills").exists())
 
             # Plant a dummy local commercial font to verify it is preserved, not deleted
@@ -522,12 +550,18 @@ class TestEcosystemAcademicSyncAndInterfaces(unittest.TestCase):
 
             mat = sync_ecosystem_skills.sync_ecosystem(tmpdir, dry_run=False, repo_root=ROOT_DIR)
             self.assertTrue(mat["valid"], mat)
-            self.assertEqual(mat["synced_open_ofl_fonts_count"], 29)
+            self.assertEqual(mat["synced_open_ofl_fonts_count"], 54)
             self.assertIn("LyonArabic-DisplayBold.ttf", mat["preserved_local_commercial_fonts"])
             self.assertTrue((Path(tmpdir) / "skills" / "academic-project-videos" / "SKILL.md").is_file())
+            self.assertTrue((Path(tmpdir) / "skills" / "audio-to-video-director" / "SKILL.md").is_file())
             self.assertTrue((Path(tmpdir) / "skills" / "psychological-metaphor-reels" / "SKILL.md").is_file())
+            self.assertFalse((Path(tmpdir) / "skills" / "cineflow-ai-studio" / "SKILL.md").exists())
+            self.assertTrue((Path(tmpdir) / "skills" / "cineflow-ai-studio" / "mcp" / "craft_stdio_server.py").is_file())
             self.assertTrue((local_fonts / "Cairo-Bold.ttf").is_file())
+            self.assertTrue((local_fonts / "ScheherazadeNew-Bold.ttf").is_file())
             self.assertTrue((local_fonts / "LyonArabic-DisplayBold.ttf").is_file())
+            merged_reg = json.loads((local_fonts / "font_registry.json").read_text(encoding="utf-8"))
+            self.assertEqual(merged_reg["total_font_files"], len(merged_reg["fonts"]))
 
     def test_lint_package_cli_subcommands(self) -> None:
         """Verify `lint_package.py` CLI subcommands return expected exit codes and JSON."""
@@ -588,7 +622,7 @@ class TestEcosystemAcademicSyncAndInterfaces(unittest.TestCase):
 
     def test_craft_stdio_server_21_tools_and_calls(self) -> None:
         """Verify Craft MCP stdio server exposes 21 tools and dispatches core calls."""
-        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 21)
+        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 24)
 
         res_lint = craft_stdio_server.dispatch_tool_call(
             "cineflow_typo_lint",
@@ -612,6 +646,95 @@ class TestEcosystemAcademicSyncAndInterfaces(unittest.TestCase):
         )
         self.assertEqual(res_acad["skill"], "academic-project-videos")
         self.assertEqual(res_acad["credits_spent"], 0)
+
+    def test_audio_to_video_director_repo_integration_and_precedence(self) -> None:
+        """Verify route_18, existing-audio routing precedence, byte-identical evals, and CLI subcommands."""
+        self.assertEqual(studio_config.STUDIO_VERSION, "12.0.0")
+        self.assertEqual(len(studio_config.AUTONOMOUS_17_PIPELINES), 17)
+        self.assertEqual(len(studio_config.AUTONOMOUS_18_PIPELINES), 18)
+        self.assertEqual(studio_config.AUTONOMOUS_18_PIPELINES[-1], "route_18_audio_to_video_director")
+        self.assertIn("audio-to-video-director", studio_config.STANDALONE_ECOSYSTEM_SKILLS_MAP)
+
+        for intent in ("audio_to_video", "audio_montage", "audio_study", "latmiya", "nasheed", "khutbah", "route_18"):
+            self.assertEqual(
+                governance_and_omni.select_pipeline_route(
+                    "Entertainment Videos", "Live-Action", "Montage Sequence", specialized_intent=intent
+                ),
+                "route_18_audio_to_video_director",
+            )
+
+        # Existing-audio briefs route to audio-to-video-director without falsely enabling Flow Music or AI Studio TTS
+        for brief in (
+            "Convert this lecture_clip.mp3 audio to video in 9:16",
+            "ملف صوتي لطمية حسينية صامتة مع كابشن عربي",
+            "تحليل صوت أنشودة track.wav وإنتاج مونتاج 16:9",
+            "خطبة جمعة من ملف صوتي جاهز بدون تسريع الصوت",
+        ):
+            routed = ecosystem_audio_hub.route_to_installed_plugin(brief)
+            eco_names = [s["skill"] for s in routed["ecosystem_skills"]]
+            self.assertIn("audio-to-video-director", eco_names, f"Missing skill for: {brief}")
+            self.assertTrue(routed["audio_to_video_provider"]["enabled"], brief)
+            self.assertEqual(routed["audio_to_video_provider"]["pipeline_route"], "route_18_audio_to_video_director")
+            self.assertFalse(routed["music_and_song_provider"]["enabled"], f"False Flow Music trigger for: {brief}")
+            self.assertFalse(routed["voiceover_and_media_provider"]["enabled"], f"False AI Studio TTS trigger for: {brief}")
+            plugin_ids = {p["plugin"] for p in routed["delegated_plugins"]}
+            self.assertNotIn("beat-sync-suite", plugin_ids)
+            self.assertNotIn("video-ad-editor", plugin_ids)
+
+        # Explicit music generation request alongside an audio brief still enables Flow Music
+        routed_explicit_music = ecosystem_audio_hub.route_to_installed_plugin(
+            "Use this audio file and also generate music via flowmusic"
+        )
+        self.assertTrue(routed_explicit_music["audio_to_video_provider"]["enabled"])
+        self.assertTrue(routed_explicit_music["music_and_song_provider"]["enabled"])
+
+        # evals/evals.json and resources/evals.json must remain byte-identical
+        self.assertEqual(
+            (ROOT_DIR / "evals" / "evals.json").read_bytes(),
+            (ROOT_DIR / "resources" / "evals.json").read_bytes(),
+        )
+
+        # CLI smoke test for lint_package.py audio-study and audio-to-video (0-credit + GATE 2 lock)
+        if shutil.which("ffmpeg") and shutil.which("ffprobe"):
+            lint_script = str(SCRIPTS_DIR / "lint_package.py")
+            with tempfile.TemporaryDirectory() as tmpdir:
+                tmp = Path(tmpdir)
+                wav_path = tmp / "smoke_tone.wav"
+                with wave.open(str(wav_path), "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(48000)
+                    frames = bytearray()
+                    for idx in range(48000 * 2):
+                        val = int(12000 * math.sin(2.0 * math.pi * 440.0 * idx / 48000.0))
+                        frames.extend(struct.pack("<h", val))
+                    wf.writeframes(bytes(frames))
+
+                study_json = tmp / "study.json"
+                proc_study = subprocess.run(
+                    [sys.executable, lint_script, "audio-study", str(wav_path), "--out", str(study_json)],
+                    capture_output=True, text=True, encoding="utf-8", check=False, timeout=60,
+                )
+                self.assertEqual(proc_study.returncode, 0, proc_study.stderr or proc_study.stdout)
+                self.assertTrue(study_json.is_file())
+
+                out_dir = tmp / "render_out"
+                proc_render = subprocess.run(
+                    [sys.executable, lint_script, "audio-to-video", str(wav_path), "--formats", "9:16", "--out-dir", str(out_dir)],
+                    capture_output=True, text=True, encoding="utf-8", check=False, timeout=120,
+                )
+                self.assertEqual(proc_render.returncode, 0, proc_render.stderr or proc_render.stdout)
+                manifest = json.loads(proc_render.stdout)
+                self.assertEqual(manifest["credits_spent"], 0)
+                self.assertTrue((out_dir / "video_9x16.mp4").is_file())
+
+                proc_blocked = subprocess.run(
+                    [sys.executable, lint_script, "audio-to-video", str(wav_path), "--ai-clips", "1", "--out-dir", str(out_dir)],
+                    capture_output=True, text=True, encoding="utf-8", check=False, timeout=60,
+                )
+                self.assertEqual(proc_blocked.returncode, 1)
+                blocked_json = json.loads(proc_blocked.stdout)
+                self.assertEqual(blocked_json["gate_status"], "BLOCKED_PENDING_GATE_2_APPROVAL")
 
     def test_verify_skill_references_clean(self) -> None:
         """Verify all repository skill references resolve without errors."""

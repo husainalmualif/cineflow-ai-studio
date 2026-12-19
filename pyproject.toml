@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cineflow-ai-studio"
-version = "11.0.0"
-description = "Master Autonomous Video Production Showrunner (v11.0.0): 12-Rule Arabic Typography Linter, 50 Design Schools, 4-Layer Cognitive Director, Academic Project Videos (16:9 & 9:16, route_17), 43-Font (29 SIL OFL 1.1) Vault, Google Flow v3.9.0, Lyria 4 (48kHz 307s), and 21-Tool Craft MCP."
+version = "12.0.0"
+description = "Master Autonomous Video Production Showrunner (v12.0.0): Universal Art Direction Studio (33^3 3D .cube LUTs, 3-Tier Transitions, 32-bit RGBA Arabic Kinetic Typography, True Glassmorphism, 48kHz Spatial Sound), 12-Rule Arabic Typography Linter, 50 Design Schools, 4-Layer Cognitive Director, Academic Project Videos, 68-Entry (54 SIL OFL 1.1) Font Vault, Google Flow v3.9.0, Lyria 4 (48kHz 307s), and 24-Tool Craft MCP."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"
@@ -21,6 +21,8 @@ ignore-paths = ["^references/remotion_skills_official/.*$"]
 
 [tool.pylint."messages control"]
 disable = [
+    "C0115",  # missing-class-docstring
+    "C0116",  # missing-function-docstring
     "C0301",  # line-too-long
     "C0412",  # ungrouped-imports (guarded fallback imports)
     "C0413",  # wrong-import-position (sys.path adjustments in CLI scripts/tests)
@@ -33,7 +35,8 @@ disable = [
     "R0914",  # too-many-locals
     "R0915",  # too-many-statements
     "R0917",  # too-many-positional-arguments
+    "W0718",  # broad-exception-caught (guarded browser/subprocess fallbacks)
 ]
 
 [tool.pylint.format]
-max-module-lines = 3000
+max-module-lines = 4500

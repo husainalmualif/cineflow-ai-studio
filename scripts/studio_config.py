@@ -65,8 +65,8 @@ VIDEO_LAYOUT_MAX_FOCAL_POINTS_PER_SCENE: int = 1
 
 # Gemini Omni Flash Stateful Interactions API & FastMCP Agent (`omni-skill-agy`)
 # Single Source of Truth for Model IDs and Verification Metadata
-STUDIO_VERSION: str = "11.0.0"
-MODEL_REGISTRY_LAST_VERIFIED: str = "2026-12-17"
+STUDIO_VERSION: str = "12.0.0"
+MODEL_REGISTRY_LAST_VERIFIED: str = "2026-12-19"
 OMNI_FLASH_MODEL_DEFAULT: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_STABLE_MODEL: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_LEGACY_MODEL: str = "gemini-omni-1.1-flash"
@@ -813,6 +813,11 @@ AUTONOMOUS_17_PIPELINES: Tuple[str, ...] = (
     "route_17_academic_project_video",
 )
 
+AUTONOMOUS_18_PIPELINES: Tuple[str, ...] = (
+    *AUTONOMOUS_17_PIPELINES,
+    "route_18_audio_to_video_director",
+)
+
 ARABIC_STUDIO_OPEN_OFL_COUNT: int = 29
 ARABIC_STUDIO_TOTAL_FONTS: int = 43
 
@@ -856,6 +861,20 @@ STANDALONE_ECOSYSTEM_SKILLS_MAP: Dict[str, Dict[str, Any]] = {
             "slideshow",
             "hyperframes",
         ),
+    },
+    "audio-to-video-director": {
+        "display_name": "Audio-to-Video Director (FFmpeg/Python DSP Study, 7-Genre Classification & 0-Credit 16:9/9:16 Montage)",
+        "genres": (
+            "latmiya_hussainiya",
+            "islamic_nasheed",
+            "song_vocal",
+            "instrumental_music",
+            "lecture_khutbah",
+            "podcast_dialogue",
+            "spoken_word_or_general",
+        ),
+        "formats": ("16:9", "9:16"),
+        "pipeline_route": "route_18_audio_to_video_director",
     },
     "psychological-metaphor-reels": {
         "display_name": "Flagship Multi-Domain Arabic 9:16 Reels Studio (9 Domains, 43-Font / 29-OFL Fallback)",
@@ -1042,3 +1061,34 @@ INSTALLED_PLUGIN_ECOSYSTEM_MAP: Dict[str, Dict[str, Any]] = {
         ),
     },
 }
+
+# ---------------------------------------------------------------------------
+# CineFlow AI Studio v12.0.0 — Universal Art Direction, Themes & 3-Tier Transitions
+# ---------------------------------------------------------------------------
+VIDEO_ARCHETYPES_8: Tuple[str, ...] = (
+    "short_film_narrative",
+    "poetic_elegy_nasheed",
+    "commercial_tvc",
+    "short_form_reel",
+    "documentary_essay",
+    "academic_explainer",
+    "podcast_talking_head",
+    "tech_product_launch",
+)
+
+DIRECTOR_THEME_PACKS_IDS: Tuple[str, ...] = (
+    "obsidian_amber_sanctuary",
+    "crimson_storm_anamorphic",
+    "silver_rain_melancholy",
+    "golden_desert_epic",
+    "commercial_luxury_specular",
+    "documentary_archival_film",
+    "academic_swiss_clarity",
+    "kinetic_reel_neon_punch",
+)
+
+TRANSITION_3TIER_IDS: Tuple[str, ...] = (
+    "tier1_velocity_lens",
+    "tier2_glsl_luma_burn",
+    "tier3_continuity_optical",
+)

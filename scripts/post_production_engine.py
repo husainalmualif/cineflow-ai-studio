@@ -31,7 +31,40 @@ import subprocess
 import sys
 import wave
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+
+HUMAN_SPEECH_LUFS_GENRES: Tuple[str, ...] = (
+    "latmiya_hussainiya",
+    "islamic_nasheed",
+    "quran_recitation",
+    "poetic_elegy_nasheed",
+    "lecture_khutbah",
+    "spoken_word_or_general",
+    "podcast_dialogue",
+    "podcast_talking_head",
+    "documentary_essay",
+    "academic_explainer",
+    "short_film_narrative",
+)
+
+COMMERCIAL_LOUDNESS_GENRES: Tuple[str, ...] = (
+    "commercial_tvc",
+    "commercial_promo",
+    "short_form_reel",
+    "tech_product_launch",
+    "high_energy_rhythm",
+    "epic_cinematic",
+    "calm_ambient_or_instrumental",
+    "song_vocal",
+    "instrumental_music",
+)
+
+VFX_MOTION_BOUNDS: Dict[str, Tuple[float, float]] = {
+    "none": (0.0, 0.0),
+    "subtle": (0.008, 2.0),
+    "cinematic": (0.016, 4.0),
+    "intense": (0.025, 6.0),
+}
 
 # Known Whisper hallucination phrases in Arabic & English silence tails
 WHISPER_HALLUCINATION_PHRASES: Tuple[str, ...] = (
@@ -724,7 +757,7 @@ def compute_dual_loudness_and_zero_loss_plan(
         tp_ceiling = -1.5
         applied_gain_db = round(min(target_lufs - float(measured_i_lufs), tp_ceiling - float(measured_tp_dbtp)), 2)
         ffmpeg_af = (
-            f"alimiter=limit={10 ** (tp_ceiling / 20.0):.4f}:attack=5:release=50,"
+            f"alimiter=limit={10 ** (tp_ceiling / 20.0):.4f}:attack=5:release=50:level=false,"
             f"loudnorm=I={target_lufs}:TP={tp_ceiling}:LRA=11:measured_I={measured_i_lufs}:"
             f"measured_TP={measured_tp_dbtp}:measured_LRA=9:measured_thresh=-28:linear=true"
         )
@@ -739,6 +772,391 @@ def compute_dual_loudness_and_zero_loss_plan(
         "sidechain_music_duck_db": -9.5,
         "ffmpeg_audio_filter": ffmpeg_af,
         "dynamic_compressor_on_voice": False,
+    }
+
+
+def compute_broadcast_loudness_target(
+    genre: str = "spoken_word_or_general",
+    *,
+    archetype: str = "",
+) -> Dict[str, Any]:
+    """
+    Resolve CineFlow v12.0+ genre-aware broadcast loudness target:
+    - Human vocal / speech / religious / documentary / academic -> `-20.0 LUFS`, `<= -1.5 dBTP`
+    - Commercial / fast reel / tech / music -> `-14.0 LUFS`, `<= -1.0 dBTP`
+    """
+    g = str(genre or "").strip().lower()
+    a = str(archetype or "").strip().lower()
+    if g in COMMERCIAL_LOUDNESS_GENRES or a in COMMERCIAL_LOUDNESS_GENRES:
+        return {
+            "profile": "commercial_high_energy",
+            "genre": g,
+            "archetype": a,
+            "target_lufs": -14.0,
+            "true_peak_ceiling_dbtp": -1.0,
+            "tolerance_lufs": 1.0,
+        }
+    return {
+        "profile": "human_speech_and_reverent",
+        "genre": g,
+        "archetype": a,
+        "target_lufs": -20.0,
+        "true_peak_ceiling_dbtp": -1.5,
+        "tolerance_lufs": 1.0,
+    }
+
+
+def compute_genre_broadcast_loudness_plan(
+    genre: str = "spoken_word_or_general",
+    *,
+    archetype: str = "",
+    measured_i_lufs: float = -22.0,
+    measured_tp_dbtp: float = -3.0,
+    preserve_raw_gain: bool = False,
+) -> Dict[str, Any]:
+    """
+    Compute linear fixed-gain loudness normalization (zero dynamic compression on speech/vocals)
+    honoring `-20.0 LUFS` (`<= -1.5 dBTP`) for speech/religious/academic/documentary vs
+    `-14.0 LUFS` (`<= -1.0 dBTP`) for commercial/reel/tech/music.
+    """
+    tgt = compute_broadcast_loudness_target(genre, archetype=archetype)
+    target_lufs = float(tgt["target_lufs"])
+    tp_ceiling = float(tgt["true_peak_ceiling_dbtp"])
+    in_lufs = float(measured_i_lufs)
+    in_tp = float(measured_tp_dbtp)
+
+    if preserve_raw_gain:
+        applied_gain_db = 0.0
+        ffmpeg_af = "anull"
+        mode = "preserve_raw_gain_0db"
+    else:
+        desired_gain = target_lufs - in_lufs
+        max_safe_gain = tp_ceiling - in_tp
+        applied_gain_db = round(min(desired_gain, max_safe_gain), 3)
+        mode = "linear_fixed_gain_with_tp_guard"
+        if abs(applied_gain_db) < 0.05:
+            applied_gain_db = 0.0
+            ffmpeg_af = "anull"
+        else:
+            limit_lin = 10.0 ** (tp_ceiling / 20.0)
+            ffmpeg_af = f"volume={applied_gain_db:.3f}dB,alimiter=limit={limit_lin:.4f}:attack=5:release=50:level=false"
+
+    return {
+        **tgt,
+        "mode": mode,
+        "preserve_raw_gain": bool(preserve_raw_gain),
+        "measured_i_lufs": round(in_lufs, 3),
+        "measured_tp_dbtp": round(in_tp, 3),
+        "applied_linear_gain_db": applied_gain_db,
+        "expected_output_lufs": round(in_lufs + applied_gain_db, 3),
+        "expected_output_tp_dbtp": round(min(tp_ceiling, in_tp + applied_gain_db), 3),
+        "dynamic_compressor_on_voice": False,
+        "ffmpeg_audio_filter": ffmpeg_af,
+    }
+
+
+def analyze_clip_luma_chroma(
+    clip_path: Union[str, Path],
+    *,
+    sample_frames: int = 16,
+    sample_fps: float = 2.0,
+) -> Dict[str, Any]:
+    """
+    Analyze clip exposure and white balance via FFmpeg `signalstats` (`YAVG`, `YMIN`, `YMAX`,
+    `UAVG`, `VAVG`, `SATAVG`) using pure Python stdlib + FFmpeg.
+    """
+    p = Path(clip_path)
+    neutral = {
+        "path": str(clip_path),
+        "available": False,
+        "method": "ffmpeg_signalstats",
+        "frames_sampled": 0,
+        "y_avg": 116.0,
+        "y_min": 16.0,
+        "y_max": 235.0,
+        "u_avg": 128.0,
+        "v_avg": 128.0,
+        "sat_avg": 32.0,
+        "exposure_offset_ev": 0.0,
+        "wb_u_shift": 0.0,
+        "wb_v_shift": 0.0,
+        "needs_unification": False,
+    }
+    ffmpeg_bin = shutil.which("ffmpeg")
+    if not ffmpeg_bin or not p.is_file():
+        return neutral
+
+    n_frames = max(1, min(60, int(sample_frames)))
+    fps_val = max(0.25, float(sample_fps))
+    ext = p.suffix.lower()
+    is_image = ext in (".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff")
+    vf = "signalstats,metadata=mode=print:file=-" if is_image else f"fps={fps_val:.2f},signalstats,metadata=mode=print:file=-"
+    cmd = [
+        ffmpeg_bin,
+        "-v",
+        "error",
+        "-i",
+        str(p),
+        "-vf",
+        vf,
+        "-frames:v",
+        "1" if is_image else str(n_frames),
+        "-f",
+        "null",
+        "-",
+    ]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=25, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return neutral
+    if proc.returncode != 0:
+        return neutral
+
+    raw_text = (proc.stdout or "") + "\n" + (proc.stderr or "")
+    buckets: Dict[str, List[float]] = {k: [] for k in ("YAVG", "YMIN", "YMAX", "UAVG", "VAVG", "SATAVG")}
+    for line in raw_text.splitlines():
+        m = re.search(r"lavfi\.signalstats\.(YAVG|YMIN|YMAX|UAVG|VAVG|SATAVG)=([-+]?\d*\.?\d+)", line)
+        if m:
+            buckets[m.group(1)].append(float(m.group(2)))
+
+    if not buckets["YAVG"]:
+        return neutral
+
+    def _mean(vals: List[float], fallback: float) -> float:
+        return sum(vals) / float(len(vals)) if vals else fallback
+
+    y_avg = _mean(buckets["YAVG"], 116.0)
+    y_min = _mean(buckets["YMIN"], 16.0)
+    y_max = _mean(buckets["YMAX"], 235.0)
+    u_avg = _mean(buckets["UAVG"], 128.0)
+    v_avg = _mean(buckets["VAVG"], 128.0)
+    sat_avg = _mean(buckets["SATAVG"], 32.0)
+
+    ev_offset = math.log2(max(8.0, y_avg) / 116.0)
+    wb_u = (u_avg - 128.0) / 128.0
+    wb_v = (v_avg - 128.0) / 128.0
+    needs_uni = (abs(y_avg - 116.0) > 8.0) or (abs(u_avg - 128.0) > 4.5) or (abs(v_avg - 128.0) > 4.5)
+
+    return {
+        "path": str(p.resolve()),
+        "available": True,
+        "method": "ffmpeg_signalstats",
+        "frames_sampled": len(buckets["YAVG"]),
+        "y_avg": round(y_avg, 3),
+        "y_min": round(y_min, 3),
+        "y_max": round(y_max, 3),
+        "u_avg": round(u_avg, 3),
+        "v_avg": round(v_avg, 3),
+        "sat_avg": round(sat_avg, 3),
+        "exposure_offset_ev": round(ev_offset, 4),
+        "wb_u_shift": round(wb_u, 4),
+        "wb_v_shift": round(wb_v, 4),
+        "needs_unification": needs_uni,
+    }
+
+
+def build_shot_unification_filter(
+    clip_stats: Dict[str, Any],
+    *,
+    target_y: float = 116.0,
+    strength: float = 0.75,
+    post_grade_recipe: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Build a per-shot FFmpeg exposure & white-balance normalization filter (`eq` + `colorbalance`)
+    to unify mismatched shots prior to applying a master 3D `.cube` LUT + Halation/Bloom.
+    """
+    recipe = dict(post_grade_recipe or {})
+    stren = max(0.0, min(1.0, float(strength)))
+    y_avg = float(clip_stats.get("y_avg", target_y))
+    y_min = float(clip_stats.get("y_min", 16.0))
+    y_max = float(clip_stats.get("y_max", 235.0))
+    u_avg = float(clip_stats.get("u_avg", 128.0))
+    v_avg = float(clip_stats.get("v_avg", 128.0))
+
+    # Exposure & gamma correction bounded cleanly to avoid clipping or crushing
+    y_delta_norm = ((float(target_y) - y_avg) / 219.0) * stren
+    ev_bias = float(recipe.get("exposure_ev_bias", 0.0))
+    brightness = max(-0.12, min(0.12, y_delta_norm * 0.65 + ev_bias))
+    gamma_raw = 1.0 + ((float(target_y) - y_avg) / 240.0) * stren * 0.45
+    gamma = max(0.85, min(1.18, gamma_raw))
+
+    spread = max(20.0, y_max - y_min)
+    contrast_raw = 1.0 + ((175.0 - spread) / 400.0) * stren * 0.5
+    contrast = max(0.92, min(1.10, contrast_raw))
+
+    # White balance neutralization via colorbalance (V=red-cyan axis, U=blue-yellow axis)
+    wb_rm = max(-0.08, min(0.08, -((v_avg - 128.0) / 128.0) * 0.35 * stren))
+    wb_bm = max(-0.08, min(0.08, -((u_avg - 128.0) / 128.0) * 0.35 * stren))
+    wb_rs = round(wb_rm * 0.6, 4)
+    wb_bs = round(wb_bm * 0.6, 4)
+    sat = max(0.80, min(1.25, float(recipe.get("saturation", 1.0))))
+
+    needs_corr = (
+        abs(brightness) >= 0.008
+        or abs(gamma - 1.0) >= 0.015
+        or abs(contrast - 1.0) >= 0.015
+        or abs(wb_rm) >= 0.008
+        or abs(wb_bm) >= 0.008
+    )
+
+    parts: List[str] = []
+    if abs(brightness) >= 0.004 or abs(contrast - 1.0) >= 0.008 or abs(gamma - 1.0) >= 0.008 or abs(sat - 1.0) >= 0.01:
+        parts.append(
+            f"eq=brightness={brightness:.4f}:contrast={contrast:.4f}:gamma={gamma:.4f}:saturation={sat:.4f}"
+        )
+    if abs(wb_rm) >= 0.004 or abs(wb_bm) >= 0.004:
+        parts.append(f"colorbalance=rs={wb_rs:.4f}:bs={wb_bs:.4f}:rm={wb_rm:.4f}:bm={wb_bm:.4f}")
+
+    return {
+        "vf_filter": ",".join(parts) if parts else "null",
+        "needs_correction": needs_corr,
+        "brightness": round(brightness, 4),
+        "contrast": round(contrast, 4),
+        "gamma": round(gamma, 4),
+        "saturation": round(sat, 4),
+        "wb_rs": wb_rs,
+        "wb_bs": wb_bs,
+        "wb_rm": round(wb_rm, 4),
+        "wb_bm": round(wb_bm, 4),
+    }
+
+
+def build_halation_bloom_filter(
+    *,
+    halation_opacity: float = 0.20,
+    bloom_sigma_h: float = 24.0,
+    bloom_sigma_v: float = 14.0,
+    threshold: float = 0.62,
+    input_label: str = "0:v",
+    output_label: str = "b_hal",
+    post_grade_recipe: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
+    """
+    Build an FFmpeg highlight Halation & Anamorphic Bloom filtergraph (`gbrp` bright-pass
+    `curves` -> `gblur` -> `blend=all_mode=screen`) calibrated from theme/act `post_grade_recipe`.
+    """
+    recipe = dict(post_grade_recipe or {})
+    op = max(0.0, min(0.45, float(recipe.get("halation_opacity", halation_opacity))))
+    sig_h = max(2.0, min(64.0, float(recipe.get("bloom_sigma_h", bloom_sigma_h))))
+    sig_v = max(2.0, min(64.0, float(recipe.get("bloom_sigma_v", bloom_sigma_v))))
+    thresh = max(0.35, min(0.90, float(threshold)))
+    in_lbl = str(input_label).strip("[]")
+    out_lbl = str(output_label).strip("[]")
+
+    if op < 0.03:
+        steps = [f"[{in_lbl}]format=gbrp[{out_lbl}]"]
+        return {
+            "enabled": False,
+            "halation_opacity": round(op, 4),
+            "bloom_sigma_h": round(sig_h, 2),
+            "bloom_sigma_v": round(sig_v, 2),
+            "output_label": f"[{out_lbl}]",
+            "filter_complex_steps": steps,
+        }
+
+    mid_pt = min(0.95, thresh + 0.22)
+    steps = [
+        f"[{in_lbl}]format=gbrp,split=2[{out_lbl}_main][{out_lbl}_hi]",
+        f"[{out_lbl}_hi]curves=all='0/0 {thresh:.2f}/0 {mid_pt:.2f}/0.55 1/1',gblur=sigma={sig_h:.1f}:sigmaV={sig_v:.1f},format=gbrp[{out_lbl}_bloom]",
+        f"[{out_lbl}_main][{out_lbl}_bloom]blend=all_mode=screen:all_opacity={op:.3f}[{out_lbl}]",
+    ]
+    return {
+        "enabled": True,
+        "halation_opacity": round(op, 4),
+        "bloom_sigma_h": round(sig_h, 2),
+        "bloom_sigma_v": round(sig_v, 2),
+        "output_label": f"[{out_lbl}]",
+        "filter_complex_steps": steps,
+    }
+
+
+def build_audio_reactive_motion_filter(
+    peak_times_s: Sequence[float],
+    *,
+    vfx_intensity: str = "cinematic",
+    width: int = 1080,
+    height: int = 1920,
+    fps: int = 30,
+    respectful_reverence_lock: bool = False,
+    archetype: str = "",
+    window_s: float = 0.22,
+) -> Dict[str, Any]:
+    """
+    Generate an FFmpeg-verified audio-peak Micro-Shake & Zoom Pulse filter (`scale eval=frame` +
+    clamped `crop`) governed by `vfx_intensity` (`none` | `subtle` | `cinematic` | `intense`):
+    - Strictly bounded to `<= 2.5%` zoom (`0.025`) and `<= 6px` displacement on `intense`.
+    - When `respectful_reverence_lock=True` or `archetype == 'poetic_elegy_nasheed'`, shake is
+      disabled (`0px`) and zoom pulse is disabled or gentle breath `<= 0.5%` (`0.004`).
+    """
+    mode = str(vfx_intensity or "cinematic").strip().lower()
+    if mode not in VFX_MOTION_BOUNDS:
+        mode = "cinematic"
+
+    arch = str(archetype or "").strip().lower()
+    reverent = bool(respectful_reverence_lock) or (arch == "poetic_elegy_nasheed")
+    peaks = sorted(max(0.0, float(t)) for t in (peak_times_s or []))[:6]
+    w_px = max(64, int(width))
+    h_px = max(64, int(height))
+    win = max(0.08, min(0.45, float(window_s)))
+
+    base_zoom, base_shift = VFX_MOTION_BOUNDS[mode]
+    if mode == "none" or not peaks:
+        return {
+            "enabled": False,
+            "vfx_intensity": mode,
+            "respectful_reverence_lock": reverent,
+            "max_zoom_pct": 0.0,
+            "max_shift_px": 0.0,
+            "peak_count": len(peaks),
+            "fps": int(fps),
+            "vf_filter": "",
+            "brightness_pulse_filter": "",
+        }
+
+    if reverent:
+        max_zoom = 0.004 if mode in ("cinematic", "intense") else 0.0025
+        max_shift = 0.0
+    else:
+        max_zoom = min(0.025, base_zoom)
+        max_shift = min(6.0, base_shift)
+
+    # Smooth triangular peak envelope clamped to [0, 1] across dramatic audio hits
+    terms = [f"max(0\\,1-abs(t-{pt:.3f})/{win:.3f})" for pt in peaks]
+    env_expr = f"min(1\\,{'+'.join(terms)})"
+    zoom_expr = f"1+{max_zoom:.4f}*{env_expr}"
+    scale_w = f"trunc(iw*({zoom_expr})/2)*2"
+    scale_h = f"trunc(ih*({zoom_expr})/2)*2"
+
+    if max_shift > 0.05:
+        x_raw = f"(iw-ow)/2+{max_shift:.2f}*sin(38*t)*{env_expr}"
+        y_raw = f"(ih-oh)/2+{max_shift * 0.7:.2f}*cos(31*t)*{env_expr}"
+    else:
+        x_raw = "(iw-ow)/2"
+        y_raw = "(ih-oh)/2"
+
+    x_expr = f"max(0\\,min(iw-ow\\,{x_raw}))"
+    y_expr = f"max(0\\,min(ih-oh\\,{y_raw}))"
+
+    vf_motion = (
+        f"scale=w='{scale_w}':h='{scale_h}':eval=frame:flags=lanczos,"
+        f"crop=w={w_px}:h={h_px}:x='{x_expr}':y='{y_expr}'"
+    )
+    bright_amp = 0.018 if reverent else (0.032 * (max_zoom / 0.016))
+    bright_amp = min(0.055, bright_amp)
+    vf_bright = f"eq=brightness='{bright_amp:.4f}*{env_expr}':eval=frame"
+
+    return {
+        "enabled": True,
+        "vfx_intensity": mode,
+        "respectful_reverence_lock": reverent,
+        "max_zoom_pct": round(max_zoom * 100.0, 3),
+        "max_zoom_fraction": round(max_zoom, 5),
+        "max_shift_px": round(max_shift, 2),
+        "peak_count": len(peaks),
+        "fps": int(fps),
+        "vf_filter": vf_motion,
+        "brightness_pulse_filter": vf_bright,
     }
 
 
@@ -1105,6 +1523,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_pre.add_argument("--duration", type=float, default=45.0, help="Video duration in seconds")
     p_pre.add_argument("--max-mb", type=float, default=29.0, help="Delivery size cap in MB (default: 29.0)")
 
+    p_ana = sub.add_parser("analyze-clip", help="Analyze clip exposure & WB via FFmpeg signalstats + unification filter")
+    p_ana.add_argument("--clip", required=True, help="Input video/image clip path")
+    p_ana.add_argument("--target-y", type=float, default=116.0)
+
+    p_mot = sub.add_parser("motion-filter", help="Generate bounded audio-reactive micro-shake & zoom pulse FFmpeg filter")
+    p_mot.add_argument("--peaks", default="2.5,6.0", help="Comma-separated dramatic peak timestamps in seconds")
+    p_mot.add_argument("--vfx-intensity", default="cinematic", choices=["none", "subtle", "cinematic", "intense"])
+    p_mot.add_argument("--width", type=int, default=1080)
+    p_mot.add_argument("--height", type=int, default=1920)
+    p_mot.add_argument("--reverent", action="store_true")
+
+    p_bl = sub.add_parser("broadcast-loudness", help="Compute -20.0/-14.0 LUFS broadcast loudness plan by genre")
+    p_bl.add_argument("--genre", default="spoken_word_or_general")
+    p_bl.add_argument("--archetype", default="")
+    p_bl.add_argument("--measured-lufs", type=float, default=-22.0)
+    p_bl.add_argument("--measured-tp", type=float, default=-3.0)
+    p_bl.add_argument("--preserve-raw-gain", action="store_true")
+
     args = parser.parse_args(argv)
     if args.command == "probe":
         print(json.dumps(probe_environment_and_media(args.media), ensure_ascii=False, indent=2))
@@ -1135,6 +1571,42 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         }
         print(json.dumps(combined, ensure_ascii=False, indent=2))
         return 0 if combined["valid"] else 1
+    if args.command == "analyze-clip":
+        stats = analyze_clip_luma_chroma(args.clip)
+        uni = build_shot_unification_filter(stats, target_y=args.target_y)
+        print(json.dumps({"stats": stats, "unification": uni}, ensure_ascii=False, indent=2))
+        return 0
+    if args.command == "motion-filter":
+        pks = [float(x.strip()) for x in str(args.peaks).split(",") if x.strip()]
+        print(
+            json.dumps(
+                build_audio_reactive_motion_filter(
+                    pks,
+                    vfx_intensity=args.vfx_intensity,
+                    width=args.width,
+                    height=args.height,
+                    respectful_reverence_lock=bool(args.reverent),
+                ),
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+    if args.command == "broadcast-loudness":
+        print(
+            json.dumps(
+                compute_genre_broadcast_loudness_plan(
+                    args.genre,
+                    archetype=args.archetype,
+                    measured_i_lufs=args.measured_lufs,
+                    measured_tp_dbtp=args.measured_tp,
+                    preserve_raw_gain=bool(args.preserve_raw_gain),
+                ),
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
     return 1
 
 

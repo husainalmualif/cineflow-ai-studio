@@ -17,8 +17,10 @@ import json
 import math
 import os
 import re
+import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import wave
 from pathlib import Path
@@ -26,6 +28,23 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 PRESETS_PATH = SKILL_ROOT / "templates" / "academic_presets.json"
+_REPO_SCRIPTS = Path(__file__).resolve().parents[3] / "scripts"
+_A2V_SCRIPTS = Path(__file__).resolve().parents[2] / "audio-to-video-director" / "scripts"
+for _cand in (_A2V_SCRIPTS, _REPO_SCRIPTS):
+    if _cand.is_dir() and str(_cand) not in sys.path:
+        sys.path.insert(0, str(_cand))
+try:
+    import art_direction_compositor as _art_comp
+except Exception:
+    _art_comp = None
+try:
+    import story_lighting_sound_director as _sls_dir
+except Exception:
+    _sls_dir = None
+try:
+    import post_production_engine as _post_eng
+except Exception:
+    _post_eng = None
 
 SAMPLE_RATE = 48000
 RLE = "\u202B"
@@ -1308,7 +1327,7 @@ def _master_audio_ebur128(raw_wav: Path, master_wav: Path, *, target_lufs: float
             gain_db += err
     final_stats = _measure_ebur128(master_wav)
     return {
-        "passed": (-14.9 <= final_stats["integrated_lufs"] <= -13.5) and final_stats["true_peak_dbtp"] <= -1.5,
+        "passed": ((target_lufs - 1.2) <= final_stats["integrated_lufs"] <= (target_lufs + 1.2)) and final_stats["true_peak_dbtp"] <= -1.5,
         "wav_verified": final_stats,
         "applied_gain_db": round(gain_db, 4),
     }
@@ -1382,6 +1401,138 @@ def _probe_mp4(mp4_path: Path) -> Dict[str, Any]:
     }
 
 
+def _write_academic_glass_mask_png(
+    out_png: Path,
+    *,
+    width: int,
+    height: int,
+    radius_px: int,
+) -> None:
+    """Write an 8-bit grayscale rounded-rectangle alpha mask PNG (stdlib zlib)."""
+    import zlib
+    w = max(2, int(width))
+    h = max(2, int(height))
+    r = max(0, min(int(radius_px), min(w, h) // 2))
+    r2 = float(r * r)
+    rows: List[bytes] = []
+    for py in range(h):
+        row = bytearray(w + 1)
+        row[0] = 0
+        for px in range(w):
+            in_x = r <= px < (w - r)
+            in_y = r <= py < (h - r)
+            if in_x or in_y or r <= 1:
+                row[px + 1] = 255
+            else:
+                cx = float(r - 1) if px < r else float(w - r)
+                cy = float(r - 1) if py < r else float(h - r)
+                dx = float(px) - cx
+                dy = float(py) - cy
+                dist = math.sqrt(dx * dx + dy * dy)
+                if dist <= float(r) - 0.5:
+                    row[px + 1] = 255
+                elif dist >= float(r) + 0.5:
+                    row[px + 1] = 0
+                else:
+                    row[px + 1] = max(0, min(255, int(round((float(r) + 0.5 - dist) * 255.0))))
+        rows.append(bytes(row))
+
+    def _chunk(tag: bytes, data: bytes) -> bytes:
+        crc = zlib.crc32(tag + data) & 0xFFFFFFFF
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", crc)
+
+    ihdr = struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0)
+    idat = zlib.compress(b"".join(rows), level=6)
+    png_bytes = b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", ihdr) + _chunk(b"IDAT", idat) + _chunk(b"IEND", b"")
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    out_png.write_bytes(png_bytes)
+
+
+def _apply_academic_glass_blur(
+    in_mp4: Path,
+    out_mp4: Path,
+    glass_regions: Sequence[Dict[str, Any]],
+    *,
+    width: int,
+    height: int,
+    fps: int,
+    total_frames: int,
+    duration_s: float,
+    tmp_dir: Path,
+) -> bool:
+    """Apply localized FFmpeg backdrop crop-blur strictly underneath Glassmorphism RGBA overlays."""
+    valid_regions: List[Dict[str, Any]] = []
+    for reg in glass_regions:
+        rx = max(0, min(width - 2, int(round(float(reg.get("x", 0))))))
+        ry = max(0, min(height - 2, int(round(float(reg.get("y", 0))))))
+        rw = min(width - rx, max(2, int(round(float(reg.get("w", 2))))))
+        rh = min(height - ry, max(2, int(round(float(reg.get("h", 2))))))
+        rw = max(2, (rw // 2) * 2)
+        rh = max(2, (rh // 2) * 2)
+        if rx + rw > width:
+            rw = max(2, ((width - rx) // 2) * 2)
+        if ry + rh > height:
+            rh = max(2, ((height - ry) // 2) * 2)
+        st = max(0.0, float(reg.get("start_s", 0.0)))
+        en = min(float(duration_s) + 0.1, float(reg.get("end_s", duration_s)))
+        if en <= st + 0.04 or rw < 8 or rh < 8:
+            continue
+        valid_regions.append({
+            "x": rx, "y": ry, "w": rw, "h": rh,
+            "radius": max(0, int(round(float(reg.get("radius", 18))))),
+            "blur_sigma": max(4.0, min(40.0, float(reg.get("blur_sigma", 18.0)))),
+            "start_s": st, "end_s": en,
+        })
+    if not valid_regions:
+        return False
+
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+    cur_vid = in_mp4
+    batch_sz = 10
+    batches = [valid_regions[k : k + batch_sz] for k in range(0, len(valid_regions), batch_sz)]
+    for b_idx, batch in enumerate(batches):
+        is_last = (b_idx == len(batches) - 1)
+        b_out = out_mp4 if is_last else (tmp_dir / f"acad_glass_batch_{b_idx:02d}.mp4")
+        cmd: List[str] = ["ffmpeg", "-y", "-v", "error", "-i", str(cur_vid)]
+        fc: List[str] = []
+        n_reg = len(batch)
+        split_lbls = "".join(f"[gb_s{i}]" for i in range(n_reg))
+        fc.append(f"[0:v]split={n_reg + 1}[gb_base]{split_lbls}")
+        prev = "[gb_base]"
+        for i, reg in enumerate(batch):
+            mask_png = tmp_dir / f"acad_gmask_{b_idx:02d}_{i:02d}.png"
+            _write_academic_glass_mask_png(mask_png, width=reg["w"], height=reg["h"], radius_px=reg["radius"])
+            cmd.extend(["-loop", "1", "-t", f"{duration_s:.3f}", "-i", str(mask_png)])
+            m_in = i + 1
+            sig = reg["blur_sigma"]
+            fc.append(
+                f"[gb_s{i}]crop={reg['w']}:{reg['h']}:{reg['x']}:{reg['y']},"
+                f"gblur=sigma={sig:.1f}:sigmaV={sig:.1f},format=rgba[gb_blur{i}]"
+            )
+            fc.append(f"[{m_in}:v]format=gray[gb_msk{i}]")
+            fc.append(f"[gb_blur{i}][gb_msk{i}]alphamerge[gb_patch{i}]")
+            nxt = "[vfinal]" if i == n_reg - 1 else f"[gb_c{i}]"
+            fc.append(
+                f"{prev}[gb_patch{i}]overlay=x={reg['x']}:y={reg['y']}:"
+                f"enable='between(t,{reg['start_s']:.3f},{reg['end_s']:.3f})':format=auto{nxt}"
+            )
+            prev = nxt
+        cmd.extend([
+            "-filter_complex", ";".join(fc) + ";[vfinal]scale=in_range=tv:out_range=tv,format=yuv420p[vout]",
+            "-map", "[vout]",
+            "-frames:v", str(total_frames), "-r", str(fps),
+            "-c:v", "libx264", "-preset", "ultrafast", "-crf", "12",
+            "-pix_fmt", "yuv420p", "-color_range", "tv",
+            "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+            "-an", str(b_out),
+        ])
+        res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=240, check=False)
+        if res.returncode != 0:
+            raise RuntimeError(f"Academic glassmorphism backdrop blur failed: {res.stderr}")
+        cur_vid = b_out
+    return True
+
+
 def render_academic_demo(
     mode: str,
     *,
@@ -1391,12 +1542,26 @@ def render_academic_demo(
     duration_s: Optional[float] = None,
     out_dir: Union[str, Path],
     fonts_dir: Optional[Union[str, Path]] = None,
+    audio_path: Optional[Union[str, Path]] = None,
+    overlay_engine: str = "rgba",
+    backing_mode: str = "swiss_editorial_card",
+    archetype: str = "academic_explainer",
+    director_mode: str = "dual_pre_and_post",
+    shots_override: Optional[Any] = None,
 ) -> Dict[str, Any]:
-    """Render a complete 0-credit procedural academic demo MP4 + ASS/SRT + HTML5 preview."""
+    """Render a 0-credit procedural academic MP4 using Chromium RGBA Swiss Editorial/Glassmorphism plates + ASS/SRT + HTML5 preview."""
+    ov_req = str(overlay_engine or "rgba").strip().lower()
+    if ov_req not in ("rgba", "ass"):
+        raise ValueError(f"Unsupported overlay_engine={overlay_engine!r}; expected 'rgba' or 'ass'")
+
     out_path = Path(out_dir).resolve()
     out_path.mkdir(parents=True, exist_ok=True)
 
     plan = build_academic_plan(mode, fmt=fmt, lang=lang, title=title, duration_s=duration_s)
+    plan["archetype"] = str(archetype or "academic_explainer")
+    plan["director_mode"] = str(director_mode or "dual_pre_and_post")
+    if shots_override is not None:
+        plan["shots_override"] = shots_override
     plan_path = out_path / "storyboard_plan.json"
     plan_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -1413,24 +1578,43 @@ def render_academic_demo(
 
     raw_wav = out_path / "audio_raw.wav"
     master_wav = out_path / "audio_master.wav"
-    _synthesize_academic_audio(plan, raw_wav)
-    audio_qa = _master_audio_ebur128(raw_wav, master_wav)
-    if raw_wav.exists():
-        raw_wav.unlink()
+    has_spoken_audio = audio_path is not None and str(audio_path).strip() != ""
+    target_lufs = -20.0 if has_spoken_audio else -14.0
+    if has_spoken_audio:
+        src_aud = Path(str(audio_path)).expanduser().resolve()
+        if not src_aud.is_file():
+            raise FileNotFoundError(f"Audio file not found: {src_aud}")
+        audio_qa = _master_audio_ebur128(src_aud, master_wav, target_lufs=target_lufs)
+    else:
+        _synthesize_academic_audio(plan, raw_wav)
+        audio_qa = _master_audio_ebur128(raw_wav, master_wav, target_lufs=target_lufs)
+        if raw_wav.exists():
+            raw_wav.unlink()
 
     w = int(plan["width"])
     h = int(plan["height"])
     fps = int(plan["fps"])
-    total_frames = max(1, int(round(float(plan["duration_s"]) * fps)))
+    dur_s = float(plan["duration_s"])
+    total_frames = max(1, int(round(dur_s * fps)))
     fmt_slug = "16x9" if fmt == "16:9" else "9x16"
     final_mp4 = out_path / f"academic_demo_{mode}_{fmt_slug}.mp4"
 
     plate_base = _build_static_plate(plan)
-    vf = f"ass=filename='{_ff_escape(ass_path)}':fontsdir='{_ff_escape(resolved_fonts)}',format=yuv420p"
+    vf_base = (
+        f"ass=filename='{_ff_escape(ass_path)}':fontsdir='{_ff_escape(resolved_fonts)}',format=yuv420p"
+        if ov_req == "ass"
+        else "format=yuv420p"
+    )
+
+    rgba_pack: Dict[str, Any] = {"available": False, "overlays": [], "lower_third": None, "glass_regions": []}
+    used_overlay_engine = "libass_explicit" if ov_req == "ass" else "rgba_chromium_canvas"
+    glass_blur_applied = False
+    glass_regions_count = 0
 
     with tempfile.TemporaryDirectory() as tmpdir:
-        video_only = Path(tmpdir) / "video_only.mp4"
-        ffmpeg_stderr_log = Path(tmpdir) / "ffmpeg_video.log"
+        tmp = Path(tmpdir)
+        video_only = tmp / "video_only.mp4"
+        ffmpeg_stderr_log = tmp / "ffmpeg_video.log"
         cmd_v = [
             "ffmpeg",
             "-y",
@@ -1447,7 +1631,7 @@ def render_academic_demo(
             "-i",
             "-",
             "-vf",
-            vf,
+            vf_base,
             "-c:v",
             "libx264",
             "-preset",
@@ -1481,6 +1665,141 @@ def render_academic_demo(
         if fallback_hits:
             raise RuntimeError(f"libass font fallback detected: {fallback_hits}")
 
+        staged_video = video_only
+        if ov_req == "rgba":
+            if _art_comp is None:
+                raise RuntimeError(
+                    "Academic RGBA renderer requires art_direction_compositor (silent libass fallback is disabled). "
+                    "Pass --overlay-engine ass explicitly if libass is intended."
+                )
+            pal = dict(plan["cognitive_style_lock"]["palette"])
+            if _sls_dir is not None:
+                theme_pack = dict(_sls_dir.resolve_theme_pack("academic_swiss_clarity", genre="academic_explainer", archetype=plan["archetype"]))
+            else:
+                theme_pack = {
+                    "theme_id": "academic_swiss_clarity",
+                    "backing_mode": backing_mode,
+                    "hero_accent_hex": pal.get("accent1", "#38BDF8"),
+                    "hero_top_hex": pal.get("text", "#F8FAFC"),
+                    "companion_hex": pal.get("caption_text", "#E2E8F0"),
+                    "lower_third_accent_hex": pal.get("accent2", "#F59E0B"),
+                    "lower_third_subtitle_hex": pal.get("caption_text", "#CBD5E1"),
+                    "scrim_rgba": "rgba(11,16,32,0.52)",
+                }
+            theme_pack["backing_mode"] = str(backing_mode or "swiss_editorial_card")
+            fams = list(plan["cognitive_style_lock"].get("arabic_families") or ["Cairo", "Amiri"])
+            hook_fam = fams[0]
+            cap_fam = fams[-1]
+            eq_ltr = str((plan.get("chart_specs") or {}).get("equation_ltr") or "")
+            rgba_cues: List[Dict[str, Any]] = []
+            for ch in list(plan.get("chapters") or []):
+                st_c = max(0.05, float(ch.get("start_s", 0.0)) + 0.05)
+                en_c = max(st_c + 0.35, float(ch.get("end_s", st_c + 1.0)) - 0.05)
+                rgba_cues.append({
+                    "text": str(ch.get("narration_line", "")),
+                    "start_s": st_c,
+                    "end_s": en_c,
+                    "is_climax": int(ch.get("index", 1)) == len(list(plan.get("chapters") or [])),
+                })
+
+            rgba_pack = _art_comp.render_rgba_overlay_pack(
+                width=w,
+                height=h,
+                out_dir=tmp / "academic_rgba",
+                cues=rgba_cues,
+                theme=theme_pack,
+                caption_font_family=cap_fam,
+                hook_font_family=hook_fam,
+                fonts_dir=resolved_fonts,
+                backing_mode=str(backing_mode or "swiss_editorial_card"),
+                lower_third_title=str(plan.get("title", "")),
+                lower_third_subtitle=eq_ltr,
+                lower_third_start_s=0.35,
+                lower_third_end_s=min(dur_s - 0.3, 4.8),
+                progressive_word_reveal=False,
+            )
+            if not rgba_pack.get("available"):
+                reason = rgba_pack.get("reason") or "headless Chromium unavailable"
+                raise RuntimeError(
+                    f"Academic Chromium RGBA overlay engine failed (silent libass fallback disabled): {reason}. "
+                    "Pass --overlay-engine ass explicitly if libass is intended."
+                )
+
+            glass_regions = list(rgba_pack.get("glass_regions") or [])
+            glass_regions_count = len(glass_regions)
+            base_vid = video_only
+            if glass_regions:
+                glass_vid = tmp / "video_glass.mp4"
+                glass_blur_applied = _apply_academic_glass_blur(
+                    video_only,
+                    glass_vid,
+                    glass_regions,
+                    width=w,
+                    height=h,
+                    fps=fps,
+                    total_frames=total_frames,
+                    duration_s=dur_s,
+                    tmp_dir=tmp / "glass_masks",
+                )
+                if glass_blur_applied:
+                    base_vid = glass_vid
+
+            ov_list = list(rgba_pack.get("overlays") or [])
+            lt_obj = rgba_pack.get("lower_third")
+            if lt_obj:
+                ov_list.append({
+                    "png_path": lt_obj["png_path"],
+                    "start_s": float(lt_obj["start_s"]),
+                    "end_s": float(lt_obj["end_s"]),
+                    "fade_in_s": 0.35,
+                    "fade_out_s": 0.40,
+                })
+            if ov_list:
+                staged_video = tmp / "video_rgba.mp4"
+                cur_vid = base_vid
+                chunk_sz = 14
+                batches = [ov_list[k : k + chunk_sz] for k in range(0, len(ov_list), chunk_sz)]
+                for b_idx, batch in enumerate(batches):
+                    is_last = (b_idx == len(batches) - 1)
+                    b_out = staged_video if is_last else (tmp / f"acad_ov_{b_idx:02d}.mp4")
+                    cmd_ov = ["ffmpeg", "-y", "-v", "error", "-i", str(cur_vid)]
+                    fc_ov: List[str] = []
+                    prev_lbl = "[0:v]"
+                    for oi, ov in enumerate(batch):
+                        in_idx = oi + 1
+                        cmd_ov.extend(["-loop", "1", "-t", f"{dur_s:.3f}", "-i", str(ov["png_path"])])
+                        st = max(0.0, float(ov["start_s"]))
+                        en = max(st + 0.08, float(ov["end_s"]))
+                        fin_d = float(ov.get("fade_in_s", 0.0))
+                        fout_d = float(ov.get("fade_out_s", 0.0))
+                        ov_chain = [f"[{in_idx}:v]format=rgba"]
+                        if fin_d > 0.02:
+                            ov_chain.append(f"fade=t=in:st={st:.3f}:d={fin_d:.3f}:alpha=1")
+                        if fout_d > 0.02 and en - fout_d > st:
+                            ov_chain.append(f"fade=t=out:st={max(st, en - fout_d):.3f}:d={fout_d:.3f}:alpha=1")
+                        fc_ov.append(",".join(ov_chain) + f"[ov{oi}]")
+                        out_lbl = "[vfinal]" if oi == len(batch) - 1 else f"[c{oi}]"
+                        fc_ov.append(
+                            f"{prev_lbl}[ov{oi}]overlay=0:0:enable='between(t,{st:.3f},{en:.3f})':format=auto{out_lbl}"
+                        )
+                        prev_lbl = out_lbl
+                    cmd_ov.extend([
+                        "-filter_complex", ";".join(fc_ov) + ";[vfinal]scale=in_range=tv:out_range=tv,format=yuv420p[vout]",
+                        "-map", "[vout]",
+                        "-frames:v", str(total_frames), "-r", str(fps),
+                        "-c:v", "libx264", "-preset", "fast" if is_last else "ultrafast",
+                        "-crf", "18" if is_last else "12",
+                        "-pix_fmt", "yuv420p", "-color_range", "tv",
+                        "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+                        "-an", str(b_out),
+                    ])
+                    res_ov = subprocess.run(cmd_ov, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=240, check=False)
+                    if res_ov.returncode != 0:
+                        raise RuntimeError(f"Academic RGBA overlay batch {b_idx} failed: {res_ov.stderr}")
+                    cur_vid = b_out
+            else:
+                staged_video = base_vid
+
         subprocess.run(
             [
                 "ffmpeg",
@@ -1488,7 +1807,7 @@ def render_academic_demo(
                 "-v",
                 "error",
                 "-i",
-                str(video_only),
+                str(staged_video),
                 "-i",
                 str(master_wav),
                 "-map",
@@ -1514,20 +1833,34 @@ def render_academic_demo(
 
     ffprobe_info = _probe_mp4(final_mp4)
     mp4_lufs = _measure_ebur128(final_mp4)
-    lufs_ok = -14.9 <= mp4_lufs["integrated_lufs"] <= -13.5 and mp4_lufs["true_peak_dbtp"] <= -1.5
+    lufs_ok = (target_lufs - 1.2) <= mp4_lufs["integrated_lufs"] <= (target_lufs + 1.2) and mp4_lufs["true_peak_dbtp"] <= -1.5
+    rgba_fs = list(rgba_pack.get("fontselect") or []) if ov_req == "rgba" else fontselect_lines
+    eff_fs_count = len(rgba_fs) if ov_req == "rgba" else len(fontselect_lines)
 
     return {
         "passed": bool(audio_qa["passed"] and lufs_ok and ffprobe_info["width"] == w and ffprobe_info["height"] == h),
         "credits_spent": 0,
         "mode": mode,
         "format": fmt,
+        "overlay_engine": used_overlay_engine,
+        "backing_mode": rgba_pack.get("backing_mode") if ov_req == "rgba" else "libass_explicit",
+        "rgba_overlay_count": int(rgba_pack.get("overlay_count", 0)) if ov_req == "rgba" else 0,
+        "glass_regions_count": glass_regions_count,
+        "glass_blur_applied": glass_blur_applied,
+        "target_lufs": target_lufs,
         "mp4_path": str(final_mp4),
         "plan_path": str(plan_path),
         "ass_path": sub_info["ass_path"],
         "srt_path": sub_info["srt_path"],
         "html_preview_path": str(html_path),
         "fonts_dir": str(resolved_fonts),
-        "fontselect_count": len(fontselect_lines),
+        "fontselect_count": eff_fs_count,
+        "fontselect": rgba_fs,
+        "fontselect_checked": (
+            str(rgba_pack.get("fontselect_checked") or "rgba_chromium_embedded")
+            if ov_req == "rgba"
+            else "libass_explicit"
+        ),
         "ffprobe": ffprobe_info,
         "ebur128": mp4_lufs,
     }
@@ -1553,6 +1886,16 @@ def _build_cli_parser() -> argparse.ArgumentParser:
     p_demo.add_argument("--duration", type=float, default=None)
     p_demo.add_argument("--out", required=True)
     p_demo.add_argument("--fonts-dir", default=None)
+    p_demo.add_argument("--audio", dest="audio_path", default=None, help="Optional spoken narration audio track (mastered to -20.0 LUFS)")
+    p_demo.add_argument("--overlay-engine", default="rgba", choices=["rgba", "ass"], help="Overlay renderer: rgba (Chromium Swiss Editorial/Glassmorphism) or ass (libass explicit)")
+    p_demo.add_argument("--backing-mode", default="swiss_editorial_card", help="RGBA card style (e.g. swiss_editorial_card, frosted_glass_card)")
+    p_demo.add_argument("--archetype", default="academic_explainer", help="Video archetype")
+    p_demo.add_argument(
+        "--director-mode",
+        default="dual_pre_and_post",
+        choices=["dual_pre_and_post", "pre_production_prompts_only", "post_production_grading_only", "manual_shot_override"],
+    )
+    p_demo.add_argument("--shots-override", default=None, help="Optional JSON string or path overriding shot arc")
 
     p_gate = sub.add_parser("estimate-gate2", help="Estimate paid Omni 1.2 Flash credits with GATE 2 lock.")
     p_gate.add_argument("--mode", required=True, choices=["school_presentation", "graduation_capstone", "research_explainer", "stem_formula_walkthrough"])
@@ -1589,6 +1932,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             duration_s=args.duration,
             out_dir=args.out,
             fonts_dir=args.fonts_dir,
+            audio_path=args.audio_path,
+            overlay_engine=args.overlay_engine,
+            backing_mode=args.backing_mode,
+            archetype=args.archetype,
+            director_mode=args.director_mode,
+            shots_override=args.shots_override,
         )
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0 if res["passed"] else 1

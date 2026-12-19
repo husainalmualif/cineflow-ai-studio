@@ -1,7 +1,7 @@
 {
   "version": "3.0.0",
   "vault_dir": "${ARABIC_STUDIO_FONTS_DIR:-~/.gemini/config/fonts/arabic-studio}",
-  "total_font_files": 43,
+  "total_font_files": 68,
   "pairing_presets": {
     "viral_hook_reel": {
       "headline": "TS Zunburk VF",
@@ -1526,9 +1526,840 @@
         "k12_friendly_title",
         "school_story_hook"
       ]
+    },
+    {
+      "src": "ScheherazadeNew-Regular.ttf",
+      "slug": "ScheherazadeNew-Regular.ttf",
+      "family": "Scheherazade New",
+      "css_family": "Scheherazade New",
+      "weight": 400,
+      "style": "normal",
+      "category": "classical_naskh_calligraphy",
+      "best_for": [
+        "المتون الكلاسيكية المشكولة بالحركات الكاملة",
+        "المراثي والقصائد والأناشيد",
+        "الاقتباسات الدينية والأدبية"
+      ],
+      "win_reg_name": "Scheherazade New (TrueType)",
+      "internal_family": "Scheherazade New",
+      "subfamily": "Regular",
+      "full_name": "Scheherazade New",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://github.com/google/fonts/raw/main/ofl/scheherazadenew/ScheherazadeNew-Regular.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "editorial_magazine",
+        "art_nouveau",
+        "minimalism"
+      ],
+      "academic_roles": [
+        "classical_citation",
+        "arabic_literature_verse"
+      ],
+      "video_archetypes": [
+        "poetic_elegy_nasheed",
+        "short_film_narrative",
+        "documentary_essay"
+      ]
+    },
+    {
+      "src": "ScheherazadeNew-Bold.ttf",
+      "slug": "ScheherazadeNew-Bold.ttf",
+      "family": "Scheherazade New",
+      "css_family": "Scheherazade New",
+      "weight": 700,
+      "style": "normal",
+      "category": "classical_naskh_calligraphy",
+      "best_for": [
+        "عناوين المراثي والقصائد",
+        "هوك الأناشيد والنصوص الكلاسيكية المشكولة"
+      ],
+      "win_reg_name": "Scheherazade New Bold (TrueType)",
+      "internal_family": "Scheherazade New",
+      "subfamily": "Bold",
+      "full_name": "Scheherazade New Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://github.com/google/fonts/raw/main/ofl/scheherazadenew/ScheherazadeNew-Bold.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "editorial_magazine",
+        "art_nouveau",
+        "minimalism"
+      ],
+      "academic_roles": [
+        "classical_citation",
+        "arabic_literature_verse"
+      ],
+      "video_archetypes": [
+        "poetic_elegy_nasheed",
+        "short_film_narrative",
+        "documentary_essay"
+      ]
+    },
+    {
+      "src": "MarkaziText-Regular.ttf",
+      "slug": "MarkaziText-Regular.ttf",
+      "family": "Markazi Text",
+      "css_family": "Markazi Text",
+      "weight": 400,
+      "style": "normal",
+      "category": "modern_editorial_naskh",
+      "best_for": [
+        "متون الأفلام الوثائقية",
+        "نصوص الحوارات الهادئة والبودكاست"
+      ],
+      "win_reg_name": "Markazi Text Regular (TrueType)",
+      "internal_family": "Markazi Text",
+      "subfamily": "Regular",
+      "full_name": "Markazi Text Regular",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/markazitext/v28/sykh-ydym6AtQaiEtX7yhqb_rV1k_81ZVYYZtfSQT4M.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "editorial_magazine",
+        "scrollytelling",
+        "minimalism"
+      ],
+      "academic_roles": [
+        "humanities_quote",
+        "documentary_body"
+      ],
+      "video_archetypes": [
+        "documentary_essay",
+        "academic_explainer",
+        "podcast_talking_head"
+      ]
+    },
+    {
+      "src": "MarkaziText-SemiBold.ttf",
+      "slug": "MarkaziText-SemiBold.ttf",
+      "family": "Markazi Text",
+      "css_family": "Markazi Text",
+      "weight": 600,
+      "style": "normal",
+      "category": "modern_editorial_naskh",
+      "best_for": [
+        "عناوين فرعية وثائقية",
+        "بطاقات المصادر والاقتباسات التحريرية"
+      ],
+      "win_reg_name": "Markazi Text SemiBold (TrueType)",
+      "internal_family": "Markazi Text SemiBold",
+      "subfamily": "Regular",
+      "full_name": "Markazi Text SemiBold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/markazitext/v28/sykh-ydym6AtQaiEtX7yhqb_rV1k_81ZVYYZtSqXT4M.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "editorial_magazine",
+        "scrollytelling",
+        "minimalism"
+      ],
+      "academic_roles": [
+        "humanities_quote",
+        "documentary_body"
+      ],
+      "video_archetypes": [
+        "documentary_essay",
+        "academic_explainer",
+        "podcast_talking_head"
+      ]
+    },
+    {
+      "src": "MarkaziText-Bold.ttf",
+      "slug": "MarkaziText-Bold.ttf",
+      "family": "Markazi Text",
+      "css_family": "Markazi Text",
+      "weight": 700,
+      "style": "normal",
+      "category": "modern_editorial_naskh",
+      "best_for": [
+        "عناوين الوثائقيات والمجلات الثقافية",
+        "أطروحات العلوم الإنسانية"
+      ],
+      "win_reg_name": "Markazi Text Bold (TrueType)",
+      "internal_family": "Markazi Text",
+      "subfamily": "Bold",
+      "full_name": "Markazi Text Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/markazitext/v28/sykh-ydym6AtQaiEtX7yhqb_rV1k_81ZVYYZtROXT4M.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "editorial_magazine",
+        "scrollytelling",
+        "minimalism"
+      ],
+      "academic_roles": [
+        "humanities_quote",
+        "documentary_body"
+      ],
+      "video_archetypes": [
+        "documentary_essay",
+        "academic_explainer",
+        "podcast_talking_head"
+      ]
+    },
+    {
+      "src": "NotoNaskhArabic-Regular.ttf",
+      "slug": "NotoNaskhArabic-Regular.ttf",
+      "family": "Noto Naskh Arabic",
+      "css_family": "Noto Naskh Arabic",
+      "weight": 400,
+      "style": "normal",
+      "category": "authoritative_academic_naskh",
+      "best_for": [
+        "الشروحات الأكاديمية والبحثية",
+        "النصوص الموثوقة عالية المقروئية"
+      ],
+      "win_reg_name": "Noto Naskh Arabic Regular (TrueType)",
+      "internal_family": "Noto Naskh Arabic",
+      "subfamily": "Regular",
+      "full_name": "Noto Naskh Arabic Regular",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/notonaskharabic/v44/RrQ5bpV-9Dd1b1OAGA6M9PkyDuVBePeKNaxcsss0Y7bwvc5krA.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "swiss_style",
+        "editorial_magazine",
+        "material_design"
+      ],
+      "academic_roles": [
+        "academic_body",
+        "research_citation"
+      ],
+      "video_archetypes": [
+        "academic_explainer",
+        "documentary_essay"
+      ]
+    },
+    {
+      "src": "NotoNaskhArabic-Bold.ttf",
+      "slug": "NotoNaskhArabic-Bold.ttf",
+      "family": "Noto Naskh Arabic",
+      "css_family": "Noto Naskh Arabic",
+      "weight": 700,
+      "style": "normal",
+      "category": "authoritative_academic_naskh",
+      "best_for": [
+        "عناوين الفصول العلمية",
+        "بطاقات المفاهيم والنتائج البحثية"
+      ],
+      "win_reg_name": "Noto Naskh Arabic Bold (TrueType)",
+      "internal_family": "Noto Naskh Arabic",
+      "subfamily": "Bold",
+      "full_name": "Noto Naskh Arabic Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/notonaskharabic/v44/RrQ5bpV-9Dd1b1OAGA6M9PkyDuVBePeKNaxcsss0Y7bwWslkrA.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "swiss_style",
+        "editorial_magazine",
+        "material_design"
+      ],
+      "academic_roles": [
+        "academic_body",
+        "research_citation"
+      ],
+      "video_archetypes": [
+        "academic_explainer",
+        "documentary_essay"
+      ]
+    },
+    {
+      "src": "Harmattan-Regular.ttf",
+      "slug": "Harmattan-Regular.ttf",
+      "family": "Harmattan",
+      "css_family": "Harmattan",
+      "weight": 400,
+      "style": "normal",
+      "category": "warm_clean_naskh",
+      "best_for": [
+        "كابشن الأفلام القصيرة الدافئ",
+        "السرد الشاعري الهادئ"
+      ],
+      "win_reg_name": "Harmattan (TrueType)",
+      "internal_family": "Harmattan",
+      "subfamily": "Regular",
+      "full_name": "Harmattan",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://github.com/google/fonts/raw/main/ofl/harmattan/Harmattan-Regular.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "minimalism",
+        "mid_century_modern",
+        "scrollytelling"
+      ],
+      "academic_roles": [
+        "storytelling_caption",
+        "humanities_body"
+      ],
+      "video_archetypes": [
+        "short_film_narrative",
+        "poetic_elegy_nasheed"
+      ]
+    },
+    {
+      "src": "Harmattan-Bold.ttf",
+      "slug": "Harmattan-Bold.ttf",
+      "family": "Harmattan",
+      "css_family": "Harmattan",
+      "weight": 700,
+      "style": "normal",
+      "category": "warm_clean_naskh",
+      "best_for": [
+        "إبراز الكلمات الدافئة في السرد",
+        "عناوين الأفلام المستقلة"
+      ],
+      "win_reg_name": "Harmattan Bold (TrueType)",
+      "internal_family": "Harmattan",
+      "subfamily": "Bold",
+      "full_name": "Harmattan Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://github.com/google/fonts/raw/main/ofl/harmattan/Harmattan-Bold.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "minimalism",
+        "mid_century_modern",
+        "scrollytelling"
+      ],
+      "academic_roles": [
+        "storytelling_caption",
+        "humanities_body"
+      ],
+      "video_archetypes": [
+        "short_film_narrative",
+        "poetic_elegy_nasheed"
+      ]
+    },
+    {
+      "src": "Mada-Regular.ttf",
+      "slug": "Mada-Regular.ttf",
+      "family": "Mada",
+      "css_family": "Mada",
+      "weight": 400,
+      "style": "normal",
+      "category": "swiss_geometric_sans",
+      "best_for": [
+        "بطاقات المواصفات والواجهات السويسرية",
+        "شروح المنتجات التقنية"
+      ],
+      "win_reg_name": "Mada Regular (TrueType)",
+      "internal_family": "Mada",
+      "subfamily": "Regular",
+      "full_name": "Mada Regular",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/mada/v21/7Aulp_0qnzeSVz7u3PJLcUMYOFnOkHkw.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "swiss_style",
+        "bento_grid",
+        "glassmorphism",
+        "flat_design"
+      ],
+      "academic_roles": [
+        "ui_card_body",
+        "tech_spec_label"
+      ],
+      "video_archetypes": [
+        "tech_product_launch",
+        "commercial_tvc"
+      ]
+    },
+    {
+      "src": "Mada-SemiBold.ttf",
+      "slug": "Mada-SemiBold.ttf",
+      "family": "Mada",
+      "css_family": "Mada",
+      "weight": 600,
+      "style": "normal",
+      "category": "swiss_geometric_sans",
+      "best_for": [
+        "بطاقات المزايا والأزرار الزجاجية",
+        "إحصاءات الإطلاق التقني"
+      ],
+      "win_reg_name": "Mada SemiBold (TrueType)",
+      "internal_family": "Mada SemiBold",
+      "subfamily": "Regular",
+      "full_name": "Mada SemiBold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/mada/v21/7Aulp_0qnzeSVz7u3PJLcUMYOFkQl3kw.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "swiss_style",
+        "bento_grid",
+        "glassmorphism",
+        "flat_design"
+      ],
+      "academic_roles": [
+        "ui_card_body",
+        "tech_spec_label"
+      ],
+      "video_archetypes": [
+        "tech_product_launch",
+        "commercial_tvc"
+      ]
+    },
+    {
+      "src": "Mada-Bold.ttf",
+      "slug": "Mada-Bold.ttf",
+      "family": "Mada",
+      "css_family": "Mada",
+      "weight": 700,
+      "style": "normal",
+      "category": "swiss_geometric_sans",
+      "best_for": [
+        "عناوين المنتجات السويسرية النظيفة",
+        "بطاقات المواصفات التجارية"
+      ],
+      "win_reg_name": "Mada Bold (TrueType)",
+      "internal_family": "Mada",
+      "subfamily": "Bold",
+      "full_name": "Mada Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/mada/v21/7Aulp_0qnzeSVz7u3PJLcUMYOFkpl3kw.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "swiss_style",
+        "bento_grid",
+        "glassmorphism",
+        "flat_design"
+      ],
+      "academic_roles": [
+        "ui_card_body",
+        "tech_spec_label"
+      ],
+      "video_archetypes": [
+        "tech_product_launch",
+        "commercial_tvc"
+      ]
+    },
+    {
+      "src": "Rakkas-Regular.ttf",
+      "slug": "Rakkas-Regular.ttf",
+      "family": "Rakkas",
+      "css_family": "Rakkas",
+      "weight": 400,
+      "style": "normal",
+      "category": "expressive_ruqah_display",
+      "best_for": [
+        "هوكات الريلز عالية الجذب",
+        "العناوين الإعلانية الجريئة بالرقعة"
+      ],
+      "win_reg_name": "Rakkas Regular (TrueType)",
+      "internal_family": "Rakkas",
+      "subfamily": "Regular",
+      "full_name": "Rakkas Regular",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://github.com/google/fonts/raw/main/ofl/rakkas/Rakkas-Regular.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "neo_brutalism",
+        "maximalism",
+        "kinetic_typography"
+      ],
+      "academic_roles": [
+        "9x16_attention_hook",
+        "display_accent"
+      ],
+      "video_archetypes": [
+        "short_form_reel",
+        "commercial_tvc"
+      ]
+    },
+    {
+      "src": "Kufam-Regular.ttf",
+      "slug": "Kufam-Regular.ttf",
+      "family": "Kufam",
+      "css_family": "Kufam",
+      "weight": 400,
+      "style": "normal",
+      "category": "architectural_neo_kufi",
+      "best_for": [
+        "العناوين المعمارية والتقنية",
+        "اللوحات المعرفية الهندسية"
+      ],
+      "win_reg_name": "Kufam Regular (TrueType)",
+      "internal_family": "Kufam",
+      "subfamily": "Regular",
+      "full_name": "Kufam Regular",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/kufam/v26/C8c-4cY7pG7w_oSJDszBXsKCcBH3lqk7qQ.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "bauhaus_style",
+        "swiss_style",
+        "hud_fui",
+        "isometric_design"
+      ],
+      "academic_roles": [
+        "architecture_heading",
+        "tech_hero"
+      ],
+      "video_archetypes": [
+        "tech_product_launch",
+        "documentary_essay"
+      ]
+    },
+    {
+      "src": "Kufam-Bold.ttf",
+      "slug": "Kufam-Bold.ttf",
+      "family": "Kufam",
+      "css_family": "Kufam",
+      "weight": 700,
+      "style": "normal",
+      "category": "architectural_neo_kufi",
+      "best_for": [
+        "عناوين إطلاق المنتجات التقنية",
+        "شارات الوثائقيات المعمارية"
+      ],
+      "win_reg_name": "Kufam Bold (TrueType)",
+      "internal_family": "Kufam",
+      "subfamily": "Bold",
+      "full_name": "Kufam Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/kufam/v26/C8c-4cY7pG7w_oSJDszBXsKCcBH3ca47qQ.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "bauhaus_style",
+        "swiss_style",
+        "hud_fui",
+        "isometric_design"
+      ],
+      "academic_roles": [
+        "architecture_heading",
+        "tech_hero"
+      ],
+      "video_archetypes": [
+        "tech_product_launch",
+        "documentary_essay"
+      ]
+    },
+    {
+      "src": "Gulzar-Regular.ttf",
+      "slug": "Gulzar-Regular.ttf",
+      "family": "Gulzar",
+      "css_family": "Gulzar",
+      "weight": 400,
+      "style": "normal",
+      "category": "nastaliq_literary_poetic",
+      "best_for": [
+        "الكلمات المفتاحية الشعرية (Hero Word)",
+        "العناوين الأدبية والنستعليق الروحاني"
+      ],
+      "win_reg_name": "Gulzar Regular (TrueType)",
+      "internal_family": "Gulzar",
+      "subfamily": "Regular",
+      "full_name": "Gulzar Regular",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://github.com/google/fonts/raw/main/ofl/gulzar/Gulzar-Regular.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "art_nouveau",
+        "editorial_magazine"
+      ],
+      "academic_roles": [
+        "poetic_hero_word",
+        "calligraphy_callout"
+      ],
+      "video_archetypes": [
+        "poetic_elegy_nasheed"
+      ]
+    },
+    {
+      "src": "PlayfairDisplay-Regular.ttf",
+      "slug": "PlayfairDisplay-Regular.ttf",
+      "family": "Playfair Display",
+      "css_family": "Playfair Display",
+      "weight": 400,
+      "style": "normal",
+      "category": "latin_cinema_editorial_serif",
+      "best_for": [
+        "عناوين الأفلام القصيرة اللاتينية",
+        "الاقتباسات الفاخرة والوثائقيات"
+      ],
+      "win_reg_name": "Playfair Display Regular (TrueType)",
+      "internal_family": "Playfair Display",
+      "subfamily": "Regular",
+      "full_name": "Playfair Display Regular",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKdFvUDQ.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "editorial_magazine",
+        "art_deco",
+        "minimalism"
+      ],
+      "academic_roles": [
+        "latin_editorial_title"
+      ],
+      "video_archetypes": [
+        "short_film_narrative",
+        "documentary_essay"
+      ]
+    },
+    {
+      "src": "PlayfairDisplay-Bold.ttf",
+      "slug": "PlayfairDisplay-Bold.ttf",
+      "family": "Playfair Display",
+      "css_family": "Playfair Display",
+      "weight": 700,
+      "style": "normal",
+      "category": "latin_cinema_editorial_serif",
+      "best_for": [
+        "شعارات الأفلام والعناوين الرئيسية الفاخرة"
+      ],
+      "win_reg_name": "Playfair Display Bold (TrueType)",
+      "internal_family": "Playfair Display",
+      "subfamily": "Bold",
+      "full_name": "Playfair Display Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/playfairdisplay/v40/nuFvD-vYSZviVYUb_rj3ij__anPXJzDwcbmjWBN2PKeiukDQ.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "editorial_magazine",
+        "art_deco",
+        "minimalism"
+      ],
+      "academic_roles": [
+        "latin_editorial_title"
+      ],
+      "video_archetypes": [
+        "short_film_narrative",
+        "documentary_essay"
+      ]
+    },
+    {
+      "src": "SpaceGrotesk-Regular.ttf",
+      "slug": "SpaceGrotesk-Regular.ttf",
+      "family": "Space Grotesk",
+      "css_family": "Space Grotesk",
+      "weight": 400,
+      "style": "normal",
+      "category": "latin_swiss_tech_grotesk",
+      "best_for": [
+        "عناوين فرعية تقنية ومواصفات HUD",
+        "بيانات المنتجات التجارية"
+      ],
+      "win_reg_name": "Space Grotesk Regular (TrueType)",
+      "internal_family": "Space Grotesk",
+      "subfamily": "Regular",
+      "full_name": "Space Grotesk Regular",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/spacegrotesk/v22/V8mQoQDjQSkFtoMM3T6r8E7mF71Q-gOoraIAEj7oUUsj.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "swiss_style",
+        "bento_grid",
+        "hud_fui",
+        "glassmorphism"
+      ],
+      "academic_roles": [
+        "latin_hud_subhead",
+        "stem_metric_label"
+      ],
+      "video_archetypes": [
+        "tech_product_launch",
+        "commercial_tvc",
+        "academic_explainer"
+      ]
+    },
+    {
+      "src": "SpaceGrotesk-Medium.ttf",
+      "slug": "SpaceGrotesk-Medium.ttf",
+      "family": "Space Grotesk",
+      "css_family": "Space Grotesk",
+      "weight": 500,
+      "style": "normal",
+      "category": "latin_swiss_tech_grotesk",
+      "best_for": [
+        "تسميات المحاور واللوحات التقنية متوسطة الوزن"
+      ],
+      "win_reg_name": "Space Grotesk Medium (TrueType)",
+      "internal_family": "Space Grotesk Medium",
+      "subfamily": "Regular",
+      "full_name": "Space Grotesk Medium",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/spacegrotesk/v22/V8mQoQDjQSkFtoMM3T6r8E7mF71Q-gOoraIAEj7aUUsj.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "swiss_style",
+        "bento_grid",
+        "hud_fui",
+        "glassmorphism"
+      ],
+      "academic_roles": [
+        "latin_hud_subhead",
+        "stem_metric_label"
+      ],
+      "video_archetypes": [
+        "tech_product_launch",
+        "commercial_tvc",
+        "academic_explainer"
+      ]
+    },
+    {
+      "src": "SpaceGrotesk-Bold.ttf",
+      "slug": "SpaceGrotesk-Bold.ttf",
+      "family": "Space Grotesk",
+      "css_family": "Space Grotesk",
+      "weight": 700,
+      "style": "normal",
+      "category": "latin_swiss_tech_grotesk",
+      "best_for": [
+        "عناوين المنتجات والأرقام التقنية البارزة"
+      ],
+      "win_reg_name": "Space Grotesk Bold (TrueType)",
+      "internal_family": "Space Grotesk",
+      "subfamily": "Bold",
+      "full_name": "Space Grotesk Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/spacegrotesk/v22/V8mQoQDjQSkFtoMM3T6r8E7mF71Q-gOoraIAEj4PVksj.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "swiss_style",
+        "bento_grid",
+        "hud_fui",
+        "glassmorphism"
+      ],
+      "academic_roles": [
+        "latin_hud_subhead",
+        "stem_metric_label"
+      ],
+      "video_archetypes": [
+        "tech_product_launch",
+        "commercial_tvc",
+        "academic_explainer"
+      ]
+    },
+    {
+      "src": "JetBrainsMono-Regular.ttf",
+      "slug": "JetBrainsMono-Regular.ttf",
+      "family": "JetBrains Mono",
+      "css_family": "JetBrains Mono",
+      "weight": 400,
+      "style": "normal",
+      "category": "latin_stem_telemetry_mono",
+      "best_for": [
+        "المعادلات العلمية وكتل الكود",
+        "الأختام الزمنية والقياسات المخبرية <bdi dir='ltr'>"
+      ],
+      "win_reg_name": "JetBrains Mono Regular (TrueType)",
+      "internal_family": "JetBrains Mono",
+      "subfamily": "Regular",
+      "full_name": "JetBrains Mono Regular",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKxjPQ.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "hud_fui",
+        "swiss_style",
+        "dark_mode_oled"
+      ],
+      "academic_roles": [
+        "stem_equation_bdi",
+        "telemetry_timestamp"
+      ],
+      "video_archetypes": [
+        "academic_explainer",
+        "tech_product_launch"
+      ]
+    },
+    {
+      "src": "JetBrainsMono-Bold.ttf",
+      "slug": "JetBrainsMono-Bold.ttf",
+      "family": "JetBrains Mono",
+      "css_family": "JetBrains Mono",
+      "weight": 700,
+      "style": "normal",
+      "category": "latin_stem_telemetry_mono",
+      "best_for": [
+        "مؤشرات الأداء والنتائج العلمية <bdi dir='ltr'>"
+      ],
+      "win_reg_name": "JetBrains Mono Bold (TrueType)",
+      "internal_family": "JetBrains Mono",
+      "subfamily": "Bold",
+      "full_name": "JetBrains Mono Bold",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8L6tjPQ.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "hud_fui",
+        "swiss_style",
+        "dark_mode_oled"
+      ],
+      "academic_roles": [
+        "stem_equation_bdi",
+        "telemetry_timestamp"
+      ],
+      "video_archetypes": [
+        "academic_explainer",
+        "tech_product_launch"
+      ]
+    },
+    {
+      "src": "InstrumentSerif-Regular.ttf",
+      "slug": "InstrumentSerif-Regular.ttf",
+      "family": "Instrument Serif",
+      "css_family": "Instrument Serif",
+      "weight": 400,
+      "style": "normal",
+      "category": "latin_festival_cinema_serif",
+      "best_for": [
+        "عناوين المهرجانات السينمائية البسيطة",
+        "الفواصل الشعرية ثنائية اللغة"
+      ],
+      "win_reg_name": "Instrument Serif Regular (TrueType)",
+      "internal_family": "Instrument Serif",
+      "subfamily": "Regular",
+      "full_name": "Instrument Serif Regular",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://github.com/google/fonts/raw/main/ofl/instrumentserif/InstrumentSerif-Regular.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "minimalism",
+        "editorial_magazine"
+      ],
+      "academic_roles": [
+        "latin_poetry_title"
+      ],
+      "video_archetypes": [
+        "short_film_narrative",
+        "poetic_elegy_nasheed"
+      ]
+    },
+    {
+      "src": "BebasNeue-Regular.ttf",
+      "slug": "BebasNeue-Regular.ttf",
+      "family": "Bebas Neue",
+      "css_family": "Bebas Neue",
+      "weight": 400,
+      "style": "normal",
+      "category": "latin_vertical_punch_display",
+      "best_for": [
+        "شارات الأرقام والخصومات في الريلز العمودية",
+        "عناوين الإعلانات السريعة"
+      ],
+      "win_reg_name": "Bebas Neue Regular (TrueType)",
+      "internal_family": "Bebas Neue",
+      "subfamily": "Regular",
+      "full_name": "Bebas Neue Regular",
+      "license": "SIL OFL 1.1",
+      "source_url": "https://github.com/google/fonts/raw/main/ofl/bebasneue/BebasNeue-Regular.ttf",
+      "distribution_tier": "open_ofl",
+      "design_schools": [
+        "neo_brutalism",
+        "kinetic_typography",
+        "bento_grid"
+      ],
+      "academic_roles": [
+        "latin_punch_badge"
+      ],
+      "video_archetypes": [
+        "short_form_reel",
+        "commercial_tvc"
+      ]
     }
   ],
-  "open_ofl_font_files": 29,
+  "open_ofl_font_files": 54,
   "local_optional_font_files": 14,
   "academic_presets": {
     "academic_whiteboard_16x9": {
@@ -1551,6 +2382,54 @@
       "note_accent": "Aref Ruqaa",
       "design_school": "bento_grid",
       "notes": "9:16 mobile educational Reels/Shorts respecting safe-zone stack X in [105, 915]"
+    }
+  },
+  "archetype_presets": {
+    "short_film_narrative": {
+      "arabic_headline": "Scheherazade New",
+      "arabic_caption": "Harmattan",
+      "latin_accent": "Playfair Display",
+      "latin_alt": "Instrument Serif"
+    },
+    "poetic_elegy_nasheed": {
+      "arabic_headline": "Scheherazade New",
+      "arabic_hero_word": "Gulzar",
+      "arabic_caption": "Harmattan",
+      "latin_accent": "Instrument Serif"
+    },
+    "commercial_tvc": {
+      "arabic_headline": "Rakkas",
+      "arabic_caption": "Mada",
+      "latin_accent": "Bebas Neue",
+      "latin_subhead": "Space Grotesk"
+    },
+    "short_form_reel": {
+      "arabic_headline": "Rakkas",
+      "arabic_caption": "Cairo",
+      "latin_accent": "Bebas Neue"
+    },
+    "documentary_essay": {
+      "arabic_headline": "Kufam",
+      "arabic_caption": "Markazi Text",
+      "arabic_body": "Noto Naskh Arabic",
+      "latin_accent": "Playfair Display"
+    },
+    "academic_explainer": {
+      "arabic_headline": "Noto Naskh Arabic",
+      "arabic_caption": "Markazi Text",
+      "latin_subhead": "Space Grotesk",
+      "latin_mono": "JetBrains Mono"
+    },
+    "podcast_talking_head": {
+      "arabic_headline": "Markazi Text",
+      "arabic_caption": "Cairo",
+      "latin_accent": "Space Grotesk"
+    },
+    "tech_product_launch": {
+      "arabic_headline": "Kufam",
+      "arabic_caption": "Mada",
+      "latin_subhead": "Space Grotesk",
+      "latin_mono": "JetBrains Mono"
     }
   }
 }

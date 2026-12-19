@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v11.0.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v12.0.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
-Exposes CineFlow's 21 deterministic tools: Editing Craft, Beat-Sync EDL, Speech-Ducking,
-43-Font Arabic Typography Vault (29 SIL OFL 1.1 + 14 Optional Local), Shaping-Aware RTL
+Exposes CineFlow's 24 deterministic tools: Editing Craft, Beat-Sync EDL, Speech-Ducking,
+68-Font Arabic & Latin Typography Vault (54 SIL OFL 1.1 + 14 Optional Local), Shaping-Aware RTL
 Typography Linter, 4-Layer Cognitive Director + 50 Design Schools, Academic Project Video
 Planner (16:9 & 9:16), Depth-Composited Reels (3D Orbit / Behind-the-Person / Trial Reels),
-Song2MV, Huashu Energy Curve, Flow Music, Google AI Studio TTS, Multi-Plugin Router,
-and CapCut/Multi-NLE Exporters over the Model Context Protocol (JSON-RPC 2.0 over stdio)
-using 100% Python standard library.
+Story/Camera/Lighting Arc Engine (8 archetypes / 4 modes), 8 Unified Director Theme Packs +
+3-Tier Transitions + VFX, 48kHz Spatial Sound Designer, Song2MV, Huashu Energy Curve,
+Flow Music, Google AI Studio TTS, Multi-Plugin Router, and CapCut/Multi-NLE Exporters over
+the Model Context Protocol (JSON-RPC 2.0 over stdio) using 100% Python standard library.
 """
 
 from __future__ import annotations
@@ -47,6 +48,20 @@ from standalone_craft_engines import (  # noqa: E402  # pylint: disable=wrong-im
     select_arabic_font_pairing,
 )
 from studio_config import STUDIO_VERSION  # noqa: E402  # pylint: disable=wrong-import-position
+from story_lighting_sound_director import (  # noqa: E402  # pylint: disable=wrong-import-position
+    ARC_OPERATING_MODES,
+    DIRECTOR_THEME_PACKS,
+    VALID_BACKING_MODES,
+    VFX_INTENSITY_SCALES,
+    VIDEO_ARCHETYPES,
+    compile_story_camera_lighting_arc,
+    generate_theme_3d_cube_lut,
+    plan_3tier_cinematic_transitions,
+    plan_spatial_sound_design,
+    resolve_backing_mode,
+    resolve_theme_pack,
+    synthesize_choreographed_sfx_track_wav,
+)
 from typography_engine import (  # noqa: E402  # pylint: disable=wrong-import-position
     lint_arabic_typography_code,
     route_4layer_cognitive_director,
@@ -138,7 +153,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_font_pairing",
-        "description": "Recommend an Arabic + Latin typography pairing from the 43-font Arabic Studio Vault (29 SIL OFL 1.1 + 14 optional local with open fallback) with @font-face & FFmpeg paths.",
+        "description": "Recommend an Arabic + Latin typography pairing from the 68-font Arabic & Latin Studio Vault (54 SIL OFL 1.1 + 14 optional local with open fallback) with @font-face & FFmpeg paths.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -420,6 +435,12 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                 },
                 "dialect": {"type": "string", "default": "Gulf Arabic"},
                 "is_cohesive_story": {"type": "boolean", "default": True},
+                "archetype": {"type": "string", "enum": list(VIDEO_ARCHETYPES)},
+                "director_mode": {"type": "string", "enum": list(ARC_OPERATING_MODES)},
+                "shots_override": {"type": "array", "items": {"type": "object"}},
+                "backing_mode": {"type": "string"},
+                "vfx_intensity": {"type": "string", "enum": ["none", "subtle", "cinematic", "intense"]},
+                "lut": {"type": "string", "description": "Optional theme_id or .cube LUT identifier."},
             },
             "required": ["project_title"],
         },
@@ -497,6 +518,85 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                 "lang": {"type": "string", "enum": ["ar", "en"], "default": "ar"},
                 "title": {"type": "string"},
                 "duration_s": {"type": "number"},
+                "backing_mode": {"type": "string"},
+                "vfx_intensity": {"type": "string", "enum": ["none", "subtle", "cinematic", "intense"]},
+                "lut": {"type": "string"},
+            },
+        },
+    },
+    {
+        "name": "cineflow_story_lighting_arc",
+        "description": "Compile a Story, Camera & Lighting Arc (Color & Tension Script) across all 8 universal video archetypes and 4 operating modes (dual_pre_and_post, pre_production_prompts_only, post_production_grading_only, manual_shot_override).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "archetype": {"type": "string", "enum": list(VIDEO_ARCHETYPES), "default": "short_film_narrative"},
+                "duration_s": {"type": "number", "default": 36.0},
+                "shot_count": {"type": "integer"},
+                "mode": {
+                    "type": "string",
+                    "enum": list(ARC_OPERATING_MODES),
+                    "default": "dual_pre_and_post",
+                },
+                "director_mode": {
+                    "type": "string",
+                    "enum": list(ARC_OPERATING_MODES),
+                    "description": "Optional alias for mode.",
+                },
+                "shots_override": {"type": "array", "items": {"type": "object"}},
+                "theme_id": {"type": "string", "default": "auto"},
+                "lut": {"type": "string", "description": "Optional theme_id / LUT override."},
+                "backing_mode": {"type": "string"},
+                "vfx_intensity": {"type": "string", "enum": ["none", "subtle", "cinematic", "intense"], "default": "cinematic"},
+                "respectful_reverence_lock": {"type": "boolean"},
+                "dramatic_peaks_s": {"type": "array", "items": {"type": "number"}},
+                "brief": {"type": "string", "default": ""},
+            },
+        },
+    },
+    {
+        "name": "cineflow_theme_vfx_transition_plan",
+        "description": "Resolve a Unified Director Theme Pack (LUT, halation, VFX particles, RGBA backing mode, hero accent) and plan varied 3-Tier Cinematic Transitions (Velocity/Lens, Organic FBM Luma/Ember/Bokeh Burn, Continuity J/L/Match Cuts).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "theme_id": {"type": "string", "default": "auto"},
+                "lut": {"type": "string", "description": "Optional theme_id or LUT preset override."},
+                "lut_out_path": {"type": "string", "description": "Optional output path to materialize 33x33x33 .cube LUT."},
+                "lut_size": {"type": "integer", "default": 33},
+                "lut_intensity": {"type": "number", "default": 0.95},
+                "genre": {"type": "string", "default": ""},
+                "archetype": {"type": "string", "default": ""},
+                "director_mode": {"type": "string", "enum": list(ARC_OPERATING_MODES)},
+                "shots_override": {"type": "array", "items": {"type": "object"}},
+                "vfx_intensity": {"type": "string", "enum": ["none", "subtle", "cinematic", "intense"], "default": "cinematic"},
+                "backing_mode": {"type": "string", "description": "Optional RGBA backing mode (boxless_feathered_scrim, frosted_glass_pill, active_word_pill, swiss_editorial_card, or aliases)."},
+                "cut_count": {"type": "integer", "default": 8},
+                "transition_tier": {"type": "string", "enum": ["auto", "tier1", "tier2", "tier3"], "default": "auto"},
+                "transition_duration_scale": {"type": "number", "default": 1.0},
+                "energies": {"type": "array", "items": {"type": "integer"}},
+            },
+        },
+    },
+    {
+        "name": "cineflow_spatial_sound_design",
+        "description": "Build a 48kHz 3-layer Spatial Sound Design plan with immutable vocal spine, transition-synced Pre-Cut Riser (-0.35s) / +1f Impact / Spatial Tail (+0.45s) + J/L-cut bridges, automatic sacred non-musical lock, and 1–3.5 kHz Vocal-Presence Pocket EQ.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "genre": {"type": "string", "default": "spoken_word_or_general"},
+                "archetype": {"type": "string", "default": ""},
+                "duration_s": {"type": "number", "default": 36.0},
+                "seam_times_s": {"type": "array", "items": {"type": "number"}},
+                "transitions": {"type": "array", "items": {"type": "object"}},
+                "dramatic_peaks_s": {"type": "array", "items": {"type": "number"}},
+                "respectful_reverence_lock": {"type": "boolean"},
+                "target_lufs": {"type": "number"},
+                "true_peak_ceiling_dbtp": {"type": "number"},
+                "pre_cut_riser_s": {"type": "number", "default": 0.35},
+                "spatial_tail_s": {"type": "number", "default": 0.45},
+                "jl_cut_bridge_s": {"type": "number"},
+                "sfx_out_wav": {"type": "string", "description": "Optional output path to synthesize 48kHz stereo WAV."},
             },
         },
     },
@@ -603,27 +703,7 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             maqam=str(a.get("maqam", "Nahawand")),
             dialect=str(a.get("dialect", "Gulf Arabic")),
         ),
-        "cineflow_director_blueprint": lambda a: compile_flow_director_blueprint(
-            str(a.get("project_title", "CineFlow Director Scene")),
-            list(a.get("characters") or []),
-            a.get("shots_spec"),
-            location_lock=str(
-                a.get(
-                    "location_lock",
-                    "Sunlit artisan horology workshop: precision brass mechanism & calibration bench anchored on screen-left, warm oak drafting counter anchored on screen-right",
-                )
-            ),
-            lighting_lock=str(
-                a.get(
-                    "lighting_lock",
-                    "Motivated warm directional key light from screen-left skylight + soft overhead workshop fill light with cool subtle rim separation",
-                )
-            ),
-            aspect_ratio=str(a.get("aspect_ratio", "9:16")),
-            camera_profile=str(a.get("camera_profile", "drama_anamorphic_warm")),
-            dialect=str(a.get("dialect", "Gulf Arabic")),
-            is_cohesive_story=bool(a.get("is_cohesive_story", True)),
-        ),
+        "cineflow_director_blueprint": lambda a: _handle_director_blueprint(a),
         "cineflow_prompt_check": lambda a: lint_flow_credit_waste_7_causes(
             str(a.get("prompt", "")),
             duration_s=float(a.get("duration_s", 8.0)),
@@ -651,11 +731,153 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             design_school=a.get("design_school"),
             allow_conflict_override=bool(a.get("allow_conflict_override", False)),
         ),
-        "cineflow_academic_video_plan": _call_academic_plan,
+        "cineflow_academic_video_plan": _handle_academic_plan,
+        "cineflow_story_lighting_arc": lambda a: compile_story_camera_lighting_arc(
+            archetype=str(a.get("archetype", "short_film_narrative")),
+            duration_s=float(a.get("duration_s", 36.0)),
+            shot_count=int(a["shot_count"]) if a.get("shot_count") is not None else None,
+            mode=str(a.get("director_mode") or a.get("mode", "dual_pre_and_post")),
+            theme_id=str(a.get("lut") or a.get("theme_id", "auto")),
+            dramatic_peaks_s=a.get("dramatic_peaks_s"),
+            brief=str(a.get("brief", "")),
+            shots_override=a.get("shots_override"),
+            backing_mode=a.get("backing_mode"),
+            respectful_reverence_lock=a.get("respectful_reverence_lock"),
+        ),
+        "cineflow_theme_vfx_transition_plan": _handle_theme_vfx_transition_plan,
+        "cineflow_spatial_sound_design": _handle_spatial_sound_design,
     }
     if name not in handlers:
         raise KeyError(f"Unknown MCP tool: {name}")
     return handlers[name](args)
+
+
+def _handle_director_blueprint(a: Dict[str, Any]) -> Dict[str, Any]:
+    res = compile_flow_director_blueprint(
+        str(a.get("project_title", "CineFlow Director Scene")),
+        list(a.get("characters") or []),
+        a.get("shots_spec") or a.get("shots_override"),
+        location_lock=str(
+            a.get(
+                "location_lock",
+                "Sunlit artisan horology workshop: precision brass mechanism & calibration bench anchored on screen-left, warm oak drafting counter anchored on screen-right",
+            )
+        ),
+        lighting_lock=str(
+            a.get(
+                "lighting_lock",
+                "Motivated warm directional key light from screen-left skylight + soft overhead workshop fill light with cool subtle rim separation",
+            )
+        ),
+        aspect_ratio=str(a.get("aspect_ratio", "9:16")),
+        camera_profile=str(a.get("camera_profile", "drama_anamorphic_warm")),
+        dialect=str(a.get("dialect", "Gulf Arabic")),
+        is_cohesive_story=bool(a.get("is_cohesive_story", True)),
+    )
+    if any(k in a for k in ("archetype", "director_mode", "backing_mode", "vfx_intensity", "lut")):
+        arch = str(a.get("archetype") or "short_film_narrative")
+        res["art_direction_passthrough"] = {
+            "archetype": arch,
+            "director_mode": str(a.get("director_mode") or "dual_pre_and_post"),
+            "backing_mode": resolve_backing_mode(a.get("backing_mode"), archetype=arch),
+            "vfx_intensity": str(a.get("vfx_intensity") or "cinematic"),
+            "lut": str(a.get("lut") or "auto"),
+        }
+    return res
+
+
+def _handle_academic_plan(a: Dict[str, Any]) -> Dict[str, Any]:
+    res = _call_academic_plan(a)
+    if any(k in a for k in ("backing_mode", "vfx_intensity", "lut")):
+        res["art_direction_options"] = {
+            "backing_mode": resolve_backing_mode(a.get("backing_mode"), archetype="academic_explainer", default="swiss_editorial_card"),
+            "vfx_intensity": str(a.get("vfx_intensity") or "subtle"),
+            "lut": str(a.get("lut") or "academic_swiss_clarity"),
+        }
+    return res
+
+
+def _handle_theme_vfx_transition_plan(a: Dict[str, Any]) -> Dict[str, Any]:
+    req_theme = str(a.get("lut") or a.get("theme_id", "auto"))
+    genre = str(a.get("genre", ""))
+    archetype = str(a.get("archetype", ""))
+    backing_req = a.get("backing_mode")
+    pack = resolve_theme_pack(req_theme, genre=genre, archetype=archetype, backing_mode=backing_req)
+
+    vfx_int = str(a.get("vfx_intensity", "cinematic")).strip().lower()
+    if vfx_int not in VFX_INTENSITY_SCALES:
+        vfx_int = "cinematic"
+    vfx_scale = VFX_INTENSITY_SCALES[vfx_int]
+    eff_vfx_op = round(min(0.75, float(pack.get("vfx_opacity_default", 0.40)) * vfx_scale), 3)
+
+    transitions = plan_3tier_cinematic_transitions(
+        int(a.get("cut_count", 8)),
+        theme_id=pack["theme_id"],
+        transition_tier=str(a.get("transition_tier", "auto")),
+        energies=a.get("energies"),
+        transition_duration_scale=float(a.get("transition_duration_scale", 1.0)),
+    )
+
+    out: Dict[str, Any] = {
+        "engine_version": STUDIO_VERSION,
+        "theme_pack": pack,
+        "backing_mode": pack["backing_mode"],
+        "valid_backing_modes": list(VALID_BACKING_MODES),
+        "vfx_intensity": vfx_int,
+        "vfx_scale": vfx_scale,
+        "effective_vfx_opacity": eff_vfx_op,
+        "available_themes": sorted(DIRECTOR_THEME_PACKS.keys()),
+        "transitions": transitions,
+        "lut_recipe": {
+            "theme_id": pack["theme_id"],
+            "lut_size": int(a.get("lut_size", 33)),
+            "lut_intensity": float(a.get("lut_intensity", 0.95)),
+            "contrast": pack["lut_contrast"],
+            "halation_opacity": pack["halation_opacity"],
+        },
+    }
+    if a.get("lut_out_path"):
+        out["lut_file"] = generate_theme_3d_cube_lut(
+            pack["theme_id"],
+            str(a["lut_out_path"]),
+            size=int(a.get("lut_size", 33)),
+            intensity=float(a.get("lut_intensity", 0.95)),
+        )
+    if a.get("director_mode") or a.get("shots_override"):
+        out["director_arc"] = compile_story_camera_lighting_arc(
+            archetype=archetype or "short_film_narrative",
+            mode=str(a.get("director_mode") or "dual_pre_and_post"),
+            theme_id=pack["theme_id"],
+            shots_override=a.get("shots_override"),
+            backing_mode=pack["backing_mode"],
+        )
+    return out
+
+
+def _handle_spatial_sound_design(a: Dict[str, Any]) -> Dict[str, Any]:
+    dur_s = float(a.get("duration_s", 36.0))
+    plan = plan_spatial_sound_design(
+        genre=str(a.get("genre", "spoken_word_or_general")),
+        archetype=str(a.get("archetype", "")),
+        duration_s=dur_s,
+        seam_times_s=a.get("seam_times_s"),
+        transitions=a.get("transitions"),
+        dramatic_peaks_s=a.get("dramatic_peaks_s"),
+        respectful_reverence_lock=a.get("respectful_reverence_lock"),
+        target_lufs=float(a["target_lufs"]) if a.get("target_lufs") is not None else None,
+        true_peak_ceiling_dbtp=float(a["true_peak_ceiling_dbtp"]) if a.get("true_peak_ceiling_dbtp") is not None else None,
+        pre_cut_riser_s=float(a.get("pre_cut_riser_s", 0.35)),
+        spatial_tail_s=float(a.get("spatial_tail_s", 0.45)),
+        jl_cut_bridge_s=float(a["jl_cut_bridge_s"]) if a.get("jl_cut_bridge_s") is not None else None,
+    )
+    if a.get("sfx_out_wav"):
+        plan["sfx_wav_info"] = synthesize_choreographed_sfx_track_wav(
+            str(a["sfx_out_wav"]),
+            duration_s=dur_s,
+            sound_plan=plan,
+            sample_rate=48000,
+        )
+    return plan
 
 
 def _handle_capcut_export(args: Dict[str, Any]) -> Dict[str, Any]:
