@@ -1409,7 +1409,8 @@ def _balance_two_lines(words: List[str], font_size_px: int, max_width_px: int) -
     """If `words` fit cleanly onto 2 lines, return the split minimizing visual width imbalance."""
     if len(words) < 2:
         return None
-    best: Optional[Tuple[float, List[str]]] = None
+    best_score: float = float("inf")
+    best_lines: Optional[List[str]] = None
     for split_i in range(1, len(words)):
         ln1 = " ".join(words[:split_i])
         ln2 = " ".join(words[split_i:])
@@ -1417,9 +1418,10 @@ def _balance_two_lines(words: List[str], font_size_px: int, max_width_px: int) -
         w2 = _estimate_line_width_px(ln2, font_size_px)
         if w1 <= max_width_px and w2 <= max_width_px:
             score = abs(w1 - w2) + (40.0 if len(words[:split_i]) == 1 and len(words) >= 4 else 0.0) + (40.0 if len(words[split_i:]) == 1 and len(words) >= 4 else 0.0)
-            if best is None or score < best[0]:
-                best = (score, [ln1, ln2])
-    return best[1] if best is not None else None
+            if best_lines is None or score < best_score:
+                best_score = score
+                best_lines = [ln1, ln2]
+    return best_lines
 
 
 def partition_safe_lines(
