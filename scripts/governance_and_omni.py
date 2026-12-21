@@ -128,9 +128,21 @@ def select_pipeline_route(
     style_variant: str,
     specialized_intent: Optional[str] = None,
 ) -> str:
-    """Map validated production parameters to one of the 18 autonomous CineFlow execution pipelines."""
+    """Map validated production parameters to one of the 19 autonomous CineFlow execution pipelines."""
     validate_taxonomy_inputs(purpose, video_format, style_variant)
     intent = str(specialized_intent or '').strip().lower()
+    if intent in (
+        'omni_footage_montage',
+        'footage_montage',
+        'raw_footage',
+        'event_recap',
+        'street_interview',
+        'vlog_creator',
+        'talking_head_pro',
+        'story_cinema',
+        'route_19',
+    ):
+        return 'route_19_omni_footage_montage'
     if intent in ('product_review', 'review_reel', 'route_13'):
         return 'route_13_product_review_reel'
     if intent in ('machine_explainer', 'isometric_machine', 'route_14'):

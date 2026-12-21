@@ -622,7 +622,7 @@ class TestEcosystemAcademicSyncAndInterfaces(unittest.TestCase):
 
     def test_craft_stdio_server_21_tools_and_calls(self) -> None:
         """Verify Craft MCP stdio server exposes 21 tools and dispatches core calls."""
-        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 24)
+        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 30)
 
         res_lint = craft_stdio_server.dispatch_tool_call(
             "cineflow_typo_lint",
@@ -649,7 +649,7 @@ class TestEcosystemAcademicSyncAndInterfaces(unittest.TestCase):
 
     def test_audio_to_video_director_repo_integration_and_precedence(self) -> None:
         """Verify route_18, existing-audio routing precedence, byte-identical evals, and CLI subcommands."""
-        self.assertEqual(studio_config.STUDIO_VERSION, "12.0.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "14.0.0")
         self.assertEqual(len(studio_config.AUTONOMOUS_17_PIPELINES), 17)
         self.assertEqual(len(studio_config.AUTONOMOUS_18_PIPELINES), 18)
         self.assertEqual(studio_config.AUTONOMOUS_18_PIPELINES[-1], "route_18_audio_to_video_director")

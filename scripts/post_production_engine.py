@@ -96,6 +96,18 @@ SUPPORTED_PROCEDURAL_SFX: Tuple[str, ...] = (
     "glitch",
     "heartbeat",
     "phone_top_pluck",
+    "camera_flash",
+    "tape_stop",
+    "vinyl_rewind",
+    "bass_hit_808",
+    "cinematic_braam",
+    "ui_sticker_pop",
+    "notification_chime",
+    "crowd_cheer_swell",
+    "mic_on_click",
+    "keyboard_type_burst",
+    "whip_pan_fast",
+    "heartbeat_double",
 )
 
 _AR_DIACRITICS_AND_TATWEEL_RE = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u0640]")
@@ -694,6 +706,89 @@ def synthesize_procedural_sfx_wav(
             decay = 8.0 if norm_kind != "phone_top_pluck" else 22.0
             env = (1.0 - math.exp(-t * 600.0)) * math.exp(-t * decay)
             samples[i] = env * sum(math.sin(2.0 * math.pi * f * t) / (idx + 1) for idx, f in enumerate(freqs))
+        elif norm_kind == "camera_flash":
+            noise = _rand_bipolar()
+            lp_state = lp_state + 0.28 * (noise - lp_state)
+            shutter_env = (1.0 - math.exp(-t * 1400.0)) * math.exp(-t * 65.0)
+            bloom_env = (1.0 - math.exp(-t * 140.0)) * math.exp(-t * 10.5)
+            phase += 2.0 * math.pi * (1480.0 * math.exp(-t * 18.0) + 420.0) / sample_rate
+            samples[i] = 0.65 * shutter_env * math.sin(phase) + 0.55 * bloom_env * lp_state
+        elif norm_kind == "tape_stop":
+            f_inst = max(42.0, 420.0 * ((1.0 - prog) ** 2.2) + 42.0)
+            phase += 2.0 * math.pi * f_inst / sample_rate
+            env = (1.0 - math.exp(-t * 220.0)) * (1.0 - 0.85 * (prog ** 2.4))
+            samples[i] = env * (0.72 * math.sin(phase) + 0.28 * math.sin(2.0 * phase))
+        elif norm_kind == "vinyl_rewind":
+            f_inst = 180.0 + 1650.0 * (prog ** 1.7)
+            phase += 2.0 * math.pi * f_inst / sample_rate
+            crackle = _rand_bipolar() * (0.28 if (i % 137) < 5 else 0.06)
+            env = math.sin(math.pi * prog) ** 0.85
+            samples[i] = env * (0.68 * math.sin(phase) + crackle)
+        elif norm_kind == "bass_hit_808":
+            f_inst = 55.0 + 95.0 * math.exp(-t * 24.0)
+            phase += 2.0 * math.pi * f_inst / sample_rate
+            env = (1.0 - math.exp(-t * 500.0)) * math.exp(-t * 5.2)
+            raw_sig = math.sin(phase) + 0.25 * math.sin(2.0 * phase)
+            samples[i] = env * math.tanh(1.65 * raw_sig)
+        elif norm_kind == "cinematic_braam":
+            env = (1.0 - math.exp(-t * 18.0)) * math.exp(-t * 2.2)
+            v1 = math.sin(2.0 * math.pi * 65.41 * t)
+            v2 = math.sin(2.0 * math.pi * 65.85 * t + 0.4)
+            v3 = 0.55 * math.sin(2.0 * math.pi * 130.81 * t)
+            v4 = 0.25 * math.sin(2.0 * math.pi * 196.22 * t)
+            samples[i] = 0.52 * env * math.tanh(1.5 * (v1 + v2 + v3 + v4))
+        elif norm_kind == "ui_sticker_pop":
+            f_inst = 320.0 + 460.0 * min(1.0, t / 0.065)
+            phase += 2.0 * math.pi * f_inst / sample_rate
+            env = (1.0 - math.exp(-t * 950.0)) * math.exp(-t * 36.0)
+            samples[i] = env * (0.82 * math.sin(phase) + 0.18 * math.sin(2.0 * phase))
+        elif norm_kind == "notification_chime":
+            split_t = min(0.11, duration_s * 0.32)
+            e1 = (1.0 - math.exp(-t * 700.0)) * math.exp(-t * 11.0)
+            sig = e1 * (0.75 * math.sin(2.0 * math.pi * 587.33 * t) + 0.25 * math.sin(2.0 * math.pi * 1174.66 * t))
+            if t >= split_t:
+                t2 = t - split_t
+                e2 = (1.0 - math.exp(-t2 * 700.0)) * math.exp(-t2 * 9.5)
+                sig += e2 * (0.78 * math.sin(2.0 * math.pi * 880.0 * t2) + 0.22 * math.sin(2.0 * math.pi * 1760.0 * t2))
+            samples[i] = 0.65 * sig
+        elif norm_kind == "crowd_cheer_swell":
+            noise = _rand_bipolar()
+            lp_state = lp_state + 0.14 * (noise - lp_state)
+            mod = 0.80 + 0.20 * math.sin(2.0 * math.pi * 5.2 * t)
+            env = (math.sin(math.pi * prog) ** 1.15) * mod
+            warm = 0.18 * math.sin(2.0 * math.pi * 240.0 * t)
+            samples[i] = env * (0.90 * lp_state + warm)
+        elif norm_kind == "mic_on_click":
+            env_click = (1.0 - math.exp(-t * 2000.0)) * math.exp(-t * 110.0)
+            env_thump = (1.0 - math.exp(-t * 450.0)) * math.exp(-t * 32.0)
+            sig_c = env_click * (0.65 * math.sin(2.0 * math.pi * 1450.0 * t) + 0.35 * _rand_bipolar())
+            sig_t = 0.55 * env_thump * math.sin(2.0 * math.pi * 115.0 * t)
+            samples[i] = sig_c + sig_t
+        elif norm_kind == "keyboard_type_burst":
+            sig = 0.0
+            for k_t in (0.0, 0.075, 0.145):
+                if t >= k_t:
+                    tk = t - k_t
+                    ek = (1.0 - math.exp(-tk * 2400.0)) * math.exp(-tk * 120.0)
+                    sig += ek * (0.55 * math.sin(2.0 * math.pi * (1650.0 + k_t * 900.0) * tk) + 0.45 * _rand_bipolar())
+            samples[i] = 0.72 * sig
+        elif norm_kind == "whip_pan_fast":
+            noise = _rand_bipolar()
+            cutoff_hz = 250.0 + 2150.0 * (math.sin(math.pi * prog) ** 1.3)
+            rc = 1.0 / (2.0 * math.pi * max(120.0, cutoff_hz))
+            dt = 1.0 / sample_rate
+            alpha = dt / (rc + dt)
+            lp_state = lp_state + alpha * (noise - lp_state)
+            env = math.sin(math.pi * prog) ** 1.1
+            samples[i] = env * lp_state
+        elif norm_kind == "heartbeat_double":
+            e1 = (1.0 - math.exp(-t * 380.0)) * math.exp(-t * 14.0)
+            sig = e1 * math.sin(2.0 * math.pi * (48.0 + 26.0 * math.exp(-t * 18.0)) * t)
+            if t >= 0.17:
+                t2 = t - 0.17
+                e2 = 0.85 * (1.0 - math.exp(-t2 * 380.0)) * math.exp(-t2 * 16.0)
+                sig += e2 * math.sin(2.0 * math.pi * (62.0 + 28.0 * math.exp(-t2 * 18.0)) * t2)
+            samples[i] = sig
         else:  # glitch
             step_t = math.floor(t * 90.0) / 90.0
             freq = 320.0 + 880.0 * ((int(step_t * 1000) * 37) % 7) / 7.0
@@ -1494,6 +1589,166 @@ def validate_cover_thumbnail_and_delivery_size(
     }
 
 
+def detect_media_silences_ffmpeg(
+    media_path: str,
+    *,
+    noise_db: float = -32.0,
+    min_silence_s: float = 0.35,
+) -> Tuple[List[Tuple[float, float]], float]:
+    """Run FFprobe duration + FFmpeg `silencedetect` on an audio/video file, returning `(silences, duration_s)`."""
+    p = Path(media_path).expanduser().resolve()
+    if not p.is_file():
+        raise FileNotFoundError(f"Media file not found: {p}")
+
+    ffprobe_bin = shutil.which("ffprobe") or "ffprobe"
+    ffmpeg_bin = shutil.which("ffmpeg") or "ffmpeg"
+    dur = 0.0
+    pr = subprocess.run(
+        [ffprobe_bin, "-v", "error", "-show_entries", "format=duration", "-of", "default=nk=1:nw=1", str(p)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20, check=False,
+    )
+    if pr.returncode == 0 and pr.stdout.strip():
+        try:
+            dur = max(0.0, float(pr.stdout.strip().splitlines()[0]))
+        except ValueError:
+            dur = 0.0
+
+    sd = subprocess.run(
+        [
+            ffmpeg_bin, "-hide_banner", "-i", str(p), "-vn", "-sn", "-dn",
+            "-af", f"silencedetect=noise={float(noise_db):.1f}dB:d={float(min_silence_s):.2f}",
+            "-f", "null", "-",
+        ],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90, check=False,
+    )
+    log = (sd.stderr or "") + "\n" + (sd.stdout or "")
+    silences: List[Tuple[float, float]] = []
+    cur_start: Optional[float] = None
+    for line in log.splitlines():
+        ms = re.search(r"silence_start:\s*([-0-9.]+)", line)
+        if ms:
+            try:
+                cur_start = max(0.0, float(ms.group(1)))
+            except ValueError:
+                cur_start = None
+            continue
+        me = re.search(r"silence_end:\s*([-0-9.]+)", line)
+        if me:
+            try:
+                end_v = max(0.0, float(me.group(1)))
+                start_v = cur_start if cur_start is not None else max(0.0, end_v - float(min_silence_s))
+                if end_v > start_v:
+                    silences.append((start_v, end_v))
+                cur_start = None
+            except ValueError:
+                cur_start = None
+    if cur_start is not None and dur > cur_start:
+        silences.append((cur_start, dur))
+    if dur <= 0.0 and silences:
+        dur = max(e for _, e in silences)
+    return silences, max(0.1, dur)
+
+
+def render_silence_trimmed_clip(
+    input_path: str,
+    output_path: str,
+    *,
+    mode: str = "remove",
+    noise_db: float = -32.0,
+    min_silence_s: float = 0.35,
+    speed_factor: float = 4.0,
+    fps: int = 30,
+) -> Dict[str, Any]:
+    """Detect silences, compute breath-padded cuts, and render a frame-accurate CFR H.264/AAC trimmed clip."""
+    silences, dur = detect_media_silences_ffmpeg(input_path, noise_db=noise_db, min_silence_s=min_silence_s)
+    plan = plan_adaptive_silence_cuts(
+        silences, dur, mode=mode, speed_factor=speed_factor, input_path=str(input_path),
+    )
+    out_p = Path(output_path).expanduser().resolve()
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    if mode == "mark":
+        return {"plan": plan, "rendered": False, "output_path": None}
+
+    segs = list(plan.get("timeline_segments") or [])
+    if not segs:
+        return {"plan": plan, "rendered": False, "output_path": None}
+
+    ffprobe_bin = shutil.which("ffprobe") or "ffprobe"
+    has_video = False
+    vp = subprocess.run(
+        [ffprobe_bin, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_type", "-of", "csv=p=0", str(input_path)],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15, check=False,
+    )
+    if vp.returncode == 0 and "video" in (vp.stdout or "").lower():
+        has_video = True
+
+    v_parts: List[str] = []
+    a_parts: List[str] = []
+    for idx, seg in enumerate(segs):
+        s0 = float(seg["start_s"])
+        s1 = float(seg["end_s"])
+        spd = float(seg.get("speed", 1.0))
+        out_d = max(0.04, (s1 - s0) / max(0.25, spd))
+        if has_video:
+            pts_expr = f"(PTS-STARTPTS)/{spd:.4f}" if abs(spd - 1.0) > 1e-3 else "PTS-STARTPTS"
+            v_parts.append(f"[0:v]trim=start={s0:.4f}:end={s1:.4f},setpts={pts_expr},fps={int(fps)},format=yuv420p[v{idx}]")
+        atempo_str = f",{seg['atempo_filter']}" if seg.get("atempo_filter") else ""
+        fade_out_st = max(0.0, out_d - 0.02)
+        a_parts.append(
+            f"[0:a]atrim=start={s0:.4f}:end={s1:.4f},asetpts=PTS-STARTPTS{atempo_str},"
+            f"aresample=48000,afade=t=in:st=0:d=0.015,afade=t=out:st={fade_out_st:.4f}:d=0.02[a{idx}]"
+        )
+
+    fc_list: List[str] = []
+    cmd: List[str] = [shutil.which("ffmpeg") or "ffmpeg", "-y", "-v", "error", "-i", str(input_path)]
+    if has_video:
+        fc_list.extend(v_parts)
+        fc_list.append("".join(f"[v{i}]" for i in range(len(segs))) + f"concat=n={len(segs)}:v=1:a=0[vout]")
+    fc_list.extend(a_parts)
+    fc_list.append("".join(f"[a{i}]" for i in range(len(segs))) + f"concat=n={len(segs)}:v=0:a=1[aout]")
+    cmd.extend(["-filter_complex", ";".join(fc_list)])
+    if has_video:
+        cmd.extend([
+            "-map", "[vout]", "-map", "[aout]",
+            "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
+            "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv",
+            "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart", str(out_p),
+        ])
+    else:
+        cmd.extend(["-map", "[aout]", "-c:a", "pcm_s16le", "-ar", "48000", "-ac", "2", str(out_p)])
+
+    res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=240, check=False)
+    if res.returncode != 0:
+        raise RuntimeError(f"render_silence_trimmed_clip failed: {res.stderr}")
+    return {"plan": plan, "rendered": True, "has_video": has_video, "output_path": str(out_p)}
+
+
+def _parse_srt_to_sentences(srt_text: str) -> List[Dict[str, Any]]:
+    """Parse standard `.srt` cues into `{index, start_s, end_s, text}` dicts."""
+    blocks = re.split(r"\r?\n\r?\n+", str(srt_text or "").strip())
+    out: List[Dict[str, Any]] = []
+    ts_re = re.compile(r"(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})[,.](\d{3})")
+    for blk in blocks:
+        lines = [ln.strip() for ln in blk.splitlines() if ln.strip()]
+        if len(lines) < 2:
+            continue
+        m = None
+        text_start = 1
+        for i, ln in enumerate(lines[:2]):
+            m = ts_re.search(ln)
+            if m:
+                text_start = i + 1
+                break
+        if not m:
+            continue
+        s0 = int(m.group(1)) * 3600 + int(m.group(2)) * 60 + int(m.group(3)) + int(m.group(4)) / 1000.0
+        s1 = int(m.group(5)) * 3600 + int(m.group(6)) * 60 + int(m.group(7)) + int(m.group(8)) / 1000.0
+        txt = " ".join(lines[text_start:]).strip()
+        if txt:
+            out.append({"index": len(out), "start_s": round(s0, 3), "end_s": round(s1, 3), "text": txt})
+    return out
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entry point for `post_production_engine.py`."""
     parser = argparse.ArgumentParser(
@@ -1540,6 +1795,18 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_bl.add_argument("--measured-lufs", type=float, default=-22.0)
     p_bl.add_argument("--measured-tp", type=float, default=-3.0)
     p_bl.add_argument("--preserve-raw-gain", action="store_true")
+
+    p_sc = sub.add_parser("silence-cut", help="Detect dead silences on a real video/audio clip and optionally render trimmed output")
+    p_sc.add_argument("input", help="Input video or audio file path")
+    p_sc.add_argument("--mode", default="remove", choices=["remove", "speed_up", "mark"])
+    p_sc.add_argument("--noise-db", type=float, default=-32.0)
+    p_sc.add_argument("--min-silence", type=float, default=0.35)
+    p_sc.add_argument("--speed-factor", type=float, default=4.0)
+    p_sc.add_argument("--render-out", default=None, help="Optional output .mp4/.wav path to execute frame-accurate trim")
+
+    p_ra = sub.add_parser("retake-audit", help="Detect Arabic/English retakes and Whisper hallucination loops from JSON or SRT")
+    p_ra.add_argument("transcript", help="Path to transcript .json or .srt file")
+    p_ra.add_argument("--similarity", type=float, default=0.60)
 
     args = parser.parse_args(argv)
     if args.command == "probe":
@@ -1602,6 +1869,45 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                     measured_tp_dbtp=args.measured_tp,
                     preserve_raw_gain=bool(args.preserve_raw_gain),
                 ),
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return 0
+    if args.command == "silence-cut":
+        if args.render_out:
+            res = render_silence_trimmed_clip(
+                args.input,
+                args.render_out,
+                mode=args.mode,
+                noise_db=args.noise_db,
+                min_silence_s=args.min_silence,
+                speed_factor=args.speed_factor,
+            )
+        else:
+            sils, dur = detect_media_silences_ffmpeg(
+                args.input, noise_db=args.noise_db, min_silence_s=args.min_silence,
+            )
+            res = {
+                "silences_detected": [{"start_s": round(a, 3), "end_s": round(b, 3)} for a, b in sils],
+                "plan": plan_adaptive_silence_cuts(
+                    sils, dur, mode=args.mode, speed_factor=args.speed_factor, input_path=args.input,
+                ),
+                "rendered": False,
+            }
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0
+    if args.command == "retake-audit":
+        tp = Path(args.transcript).expanduser().resolve()
+        raw = tp.read_text(encoding="utf-8")
+        if tp.suffix.lower() == ".srt":
+            sents = _parse_srt_to_sentences(raw)
+        else:
+            loaded = json.loads(raw)
+            sents = loaded if isinstance(loaded, list) else list(loaded.get("sentences") or loaded.get("segments") or [])
+        print(
+            json.dumps(
+                detect_retakes_and_whisper_hallucinations(sents, similarity_threshold=args.similarity),
                 ensure_ascii=False,
                 indent=2,
             )

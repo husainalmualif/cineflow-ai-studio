@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Ecosystem Skill, Core Runtime & Arabic Studio Open-OFL Font Synchronizer (`cineflow-ai-studio` v12.0.0).
+"""Ecosystem Skill, Core Runtime & Arabic Studio Open-OFL Font Synchronizer (`cineflow-ai-studio` v13.0.0).
 
 Materializes `ecosystem/<skill>/SKILL.template.md` -> `<target_config>/skills/<skill>/SKILL.md`
-(preserving zero-collision repo invariants), mirrors shared `v12.0.0` pure-stdlib engines
-(`story_lighting_sound_director.py`, `art_direction_compositor.py`) into `audio-to-video-director`,
+(preserving zero-collision repo invariants), mirrors shared `v13.0.0` pure-stdlib engines
+(`story_lighting_sound_director.py`, `art_direction_compositor.py`, `footage_montage_director.py`)
+into `audio-to-video-director`,
 syncs core `cineflow-ai-studio` runtime (`scripts/`, `mcp/`, `references/`, `templates/`, `resources/`)
 without creating a colliding `SKILL.md` (preserving `GUIDE.md` and `references/filmmaker-pack/`),
 updates `creative-production-studio` sub-mirrors when present (preserving top-level `SKILL.md`),
@@ -36,6 +37,8 @@ ECOSYSTEM_SKILL_NAMES: Tuple[str, ...] = (
 SHARED_DIRECTOR_SCRIPTS: Tuple[str, ...] = (
     "story_lighting_sound_director.py",
     "art_direction_compositor.py",
+    "footage_montage_director.py",
+    "arsenal_400_catalog.py",
 )
 
 CORE_RUNTIME_DIRS: Tuple[str, ...] = (
@@ -191,7 +194,7 @@ def sync_ecosystem(
     mirrored_shared_scripts: List[str] = []
     errors: List[str] = []
 
-    # 1. Mirror canonical v12.0.0 shared scripts from root scripts/ -> ecosystem/audio-to-video-director/scripts/
+    # 1. Mirror canonical v13.0.0 shared scripts from root scripts/ -> ecosystem/audio-to-video-director/scripts/
     a2v_scripts_dir = eco_dir / "audio-to-video-director" / "scripts"
     if eco_dir.is_dir() and (eco_dir / "audio-to-video-director").is_dir():
         for script_name in SHARED_DIRECTOR_SCRIPTS:

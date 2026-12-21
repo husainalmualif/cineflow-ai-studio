@@ -189,7 +189,7 @@ def main() -> int:
         src = ROOT_DIR / "resources" / "evals.json"
         dst = ROOT_DIR / "evals" / "evals.json"
         if src.is_file():
-            dst.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
+            dst.write_bytes(src.read_bytes())
 
     errors = verify_repository_references(ROOT_DIR)
     if errors:

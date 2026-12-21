@@ -396,6 +396,32 @@
         "silent_video_audio_streams_zero_error": "ValueError",
         "zero_collisions": true
       }
+    },
+    {
+      "id": "EVAL_POS_23",
+      "category": "positive_trigger",
+      "route": "route_19_omni_footage_montage",
+      "prompt": "لدي مجلد مقاطع فيديو لمقابلة شارع وتغطية فعالية أريد مونتاجاً متكاملاً يختار أفضل اللقطات ويقص الصمت ويضيف هوك قوي وستيكرات وإيقاعات ويجهّز النواقص لـ flow.google.com و flowmusic.app و aistudio.google.com",
+      "should_trigger": true,
+      "expected": {
+        "pipeline_type": "route_19_omni_footage_montage",
+        "engine": "scripts/footage_montage_director.py",
+        "mcp_tools_count": 28,
+        "credits_spent": 0
+      }
+    },
+    {
+      "id": "EVAL_POS_24",
+      "category": "positive_trigger",
+      "route": "route_19_omni_footage_montage",
+      "prompt": "لدي قصة وكلام مكتوب فقط بدون مقاطع فيديو وأريد تحويلها إلى فيديو 16:9 كامل مع إخراج بصري وتايبوجرافي زجاجي ومؤثرات صوتية وخطة توليد اللقطات والتعليق الصوتي والموسيقى",
+      "should_trigger": true,
+      "expected": {
+        "pipeline_type": "route_19_omni_footage_montage",
+        "profile": "story_cinema",
+        "zero_credit_playable_now": true,
+        "credits_spent": 0
+      }
     }
   ]
 }

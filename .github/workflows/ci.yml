@@ -1,4 +1,4 @@
-name: CineFlow AI Studio CI v12.0.0 (Universal Art Direction Studio, 3D LUTs, 3-Tier Transitions, RGBA Typography, Glassmorphism, 54-OFL Vault, 48kHz Spatial Sound & 24-Tool MCP)
+name: CineFlow AI Studio CI v14.0.0 (400-Tool Encyclopedia & 300-Template Studio OS, Human-Editor Omni-Footage Montage, 12 RGBA Stickers, 30-SFX & Grooves, Universal Art Direction, 3D LUTs, 3-Tier Transitions, RGBA Typography, Glassmorphism, 54-OFL Vault & 30-Tool MCP)
 
 on:
   push:
@@ -12,7 +12,7 @@ env:
 
 jobs:
   validate-skill-and-compiler:
-    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v12.0.0 CLI/MCP
+    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v14.0.0 CLI/MCP
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -50,11 +50,11 @@ jobs:
 
       - name: Lint All Scripts, Ecosystem Engines, MCP Servers & Unit Tests with Pylint (via pyproject.toml)
         run: |
-          pylint scripts/studio_config.py scripts/arabic_helpers.py scripts/typography_engine.py scripts/sync_ecosystem_skills.py scripts/governance_and_omni.py scripts/ecosystem_audio_hub.py scripts/standalone_craft_engines.py scripts/story_lighting_sound_director.py scripts/art_direction_compositor.py scripts/beat_grid.py scripts/cineflow_compiler.py scripts/multi_agent_orchestrator.py scripts/validate_package.py scripts/estimate_cost.py scripts/make_srt.py scripts/verify_skill_references.py scripts/sync_remotion_skills.py scripts/lint_package.py scripts/post_production_engine.py scripts/nle_project_exporters.py scripts/on_demand_tool_synthesizer.py mcp/server.py mcp/craft_stdio_server.py ecosystem/academic-project-videos/scripts/academic_video_engine.py ecosystem/audio-to-video-director/scripts/audio_study.py ecosystem/audio-to-video-director/scripts/genre_director.py ecosystem/audio-to-video-director/scripts/procedural_renderer.py ecosystem/audio-to-video-director/scripts/cinematic_montage_engine.py ecosystem/audio-to-video-director/scripts/audio_to_video_engine.py ecosystem/psychological-metaphor-reels/scripts/audit_reel.py ecosystem/psychological-metaphor-reels/scripts/domain_catalog.py ecosystem/psychological-metaphor-reels/scripts/motion_layers.py ecosystem/psychological-metaphor-reels/scripts/reel_engine.py ecosystem/psychological-metaphor-reels/scripts/safe_zone_ass.py ecosystem/psychological-metaphor-reels/scripts/sfx_and_audio_master.py tests/test_cineflow_compiler.py tests/test_montage.py tests/test_omni_agent.py tests/test_lint_package.py tests/test_post_and_tool_factory.py tests/test_typography_and_academic.py tests/test_v12_art_direction_studio.py ecosystem/academic-project-videos/tests/test_academic_videos.py ecosystem/audio-to-video-director/tests/test_audio_to_video_director.py ecosystem/psychological-metaphor-reels/tests/test_acceptance.py ecosystem/psychological-metaphor-reels/tests/test_reel_studio.py ecosystem/psychological-metaphor-reels/tests/test_regressions.py
+          pylint scripts/studio_config.py scripts/arabic_helpers.py scripts/typography_engine.py scripts/sync_ecosystem_skills.py scripts/governance_and_omni.py scripts/ecosystem_audio_hub.py scripts/standalone_craft_engines.py scripts/story_lighting_sound_director.py scripts/art_direction_compositor.py scripts/footage_montage_director.py scripts/arsenal_400_catalog.py scripts/beat_grid.py scripts/cineflow_compiler.py scripts/multi_agent_orchestrator.py scripts/validate_package.py scripts/estimate_cost.py scripts/make_srt.py scripts/verify_skill_references.py scripts/sync_remotion_skills.py scripts/lint_package.py scripts/post_production_engine.py scripts/nle_project_exporters.py scripts/on_demand_tool_synthesizer.py mcp/server.py mcp/craft_stdio_server.py ecosystem/academic-project-videos/scripts/academic_video_engine.py ecosystem/audio-to-video-director/scripts/audio_study.py ecosystem/audio-to-video-director/scripts/genre_director.py ecosystem/audio-to-video-director/scripts/procedural_renderer.py ecosystem/audio-to-video-director/scripts/cinematic_montage_engine.py ecosystem/audio-to-video-director/scripts/audio_to_video_engine.py ecosystem/psychological-metaphor-reels/scripts/audit_reel.py ecosystem/psychological-metaphor-reels/scripts/domain_catalog.py ecosystem/psychological-metaphor-reels/scripts/motion_layers.py ecosystem/psychological-metaphor-reels/scripts/reel_engine.py ecosystem/psychological-metaphor-reels/scripts/safe_zone_ass.py ecosystem/psychological-metaphor-reels/scripts/sfx_and_audio_master.py tests/test_cineflow_compiler.py tests/test_montage.py tests/test_omni_agent.py tests/test_lint_package.py tests/test_post_and_tool_factory.py tests/test_typography_and_academic.py tests/test_v12_art_direction_studio.py tests/test_v13_omni_footage_montage.py tests/test_v14_400_arsenal_and_templates.py ecosystem/academic-project-videos/tests/test_academic_videos.py ecosystem/audio-to-video-director/tests/test_audio_to_video_director.py ecosystem/psychological-metaphor-reels/tests/test_acceptance.py ecosystem/psychological-metaphor-reels/tests/test_reel_studio.py ecosystem/psychological-metaphor-reels/tests/test_regressions.py
 
       - name: Run All Automated Unit, Integration, Typography, Academic, Audio-to-Video & Metaphor Reel Suites with Pytest
         run: |
-          pytest -v tests/test_cineflow_compiler.py tests/test_montage.py tests/test_omni_agent.py tests/test_lint_package.py tests/test_post_and_tool_factory.py tests/test_typography_and_academic.py tests/test_v12_art_direction_studio.py ecosystem/academic-project-videos/tests/test_academic_videos.py ecosystem/audio-to-video-director/tests/test_audio_to_video_director.py ecosystem/psychological-metaphor-reels/tests/test_acceptance.py ecosystem/psychological-metaphor-reels/tests/test_reel_studio.py ecosystem/psychological-metaphor-reels/tests/test_regressions.py
+          pytest -v tests/test_cineflow_compiler.py tests/test_montage.py tests/test_omni_agent.py tests/test_lint_package.py tests/test_post_and_tool_factory.py tests/test_typography_and_academic.py tests/test_v12_art_direction_studio.py tests/test_v13_omni_footage_montage.py tests/test_v14_400_arsenal_and_templates.py ecosystem/academic-project-videos/tests/test_academic_videos.py ecosystem/audio-to-video-director/tests/test_audio_to_video_director.py ecosystem/psychological-metaphor-reels/tests/test_acceptance.py ecosystem/psychological-metaphor-reels/tests/test_reel_studio.py ecosystem/psychological-metaphor-reels/tests/test_regressions.py
 
       - name: Test End-to-End Beat Grid -> Compiler -> Orchestrator -> Validator -> Cost -> SRT Interoperability
         run: |
@@ -153,3 +153,15 @@ jobs:
           test -s /tmp/test_v12_theme.json
           python scripts/lint_package.py spatial-sound-plan --genre poetic_elegy_nasheed --duration 36 --seams 6 12 18 > /tmp/test_v12_sound.json
           test -s /tmp/test_v12_sound.json
+          python scripts/post_production_engine.py sfx ui_sticker_pop --output /tmp/test_v13_pop.wav
+          test -s /tmp/test_v13_pop.wav
+          python scripts/lint_package.py footage-scan --story-text "قصة نجاح إبداعية تبدأ بفكرة بسيطة وتتحول إلى مشروع ملهم." --format 16:9 > /tmp/test_v13_scan.json
+          test -s /tmp/test_v13_scan.json
+          python scripts/lint_package.py omni-montage-plan --story-text "قصة نجاح إبداعية تبدأ بفكرة بسيطة وتتحول إلى مشروع ملهم." --profile story_cinema --format 16:9 > /tmp/test_v13_plan.json
+          test -s /tmp/test_v13_plan.json
+          python scripts/lint_package.py arsenal-query --domain transitions --top-15 > /tmp/test_v14_top15.json
+          test -s /tmp/test_v14_top15.json
+          python scripts/lint_package.py arsenal-15s-blueprint --genre reels_promo --bpm 120 > /tmp/test_v14_bp15.json
+          test -s /tmp/test_v14_bp15.json
+          python scripts/lint_package.py scaffold-workspace --out-dir /tmp/test_v14_ws --genre commercial_tvc > /tmp/test_v14_ws.json
+          test -s /tmp/test_v14_ws/workspace_manifest.json

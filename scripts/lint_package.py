@@ -912,6 +912,124 @@ def _cmd_export_theme_lut(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_footage_scan(args: argparse.Namespace) -> int:
+    from footage_montage_director import ingest_and_analyze_raw_materials
+    res = ingest_and_analyze_raw_materials(
+        inputs=args.inputs,
+        input_dir=args.input_dir,
+        story_text=args.story_text,
+        brief=args.brief,
+        transcript_path=args.transcript,
+        target_format=args.format,
+    )
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    if args.out:
+        Path(args.out).expanduser().resolve().write_text(txt, encoding="utf-8")
+    print(txt)
+    return 0
+
+
+def _cmd_omni_montage_plan(args: argparse.Namespace) -> int:
+    from footage_montage_director import compile_omni_footage_montage_plan
+    res = compile_omni_footage_montage_plan(
+        inputs=args.inputs,
+        input_dir=args.input_dir,
+        profile=args.profile,
+        target_format=args.format,
+        target_duration_s=args.target_duration,
+        story_text=args.story_text,
+        brief=args.brief,
+        transcript_path=args.transcript,
+        video_theme=args.theme,
+    )
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    if args.out:
+        Path(args.out).expanduser().resolve().write_text(txt, encoding="utf-8")
+    print(txt)
+    return 0
+
+
+def _cmd_omni_montage_render(args: argparse.Namespace) -> int:
+    from footage_montage_director import render_omni_footage_montage
+    res = render_omni_footage_montage(
+        out_dir=args.out_dir,
+        inputs=args.inputs,
+        input_dir=args.input_dir,
+        profile=args.profile,
+        target_format=args.format,
+        target_duration_s=args.target_duration,
+        story_text=args.story_text,
+        brief=args.brief,
+        transcript_path=args.transcript,
+        voiceover_path=args.voiceover,
+        music_path=args.music,
+        auto_music=not bool(args.no_auto_music),
+        video_theme=args.theme,
+        vfx_intensity=args.vfx_intensity,
+        export_nle=bool(args.export_nle),
+        extract_keyframes=bool(args.keyframes),
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_render_stickers(args: argparse.Namespace) -> int:
+    import art_direction_compositor as art_comp
+    from footage_montage_director import _resolve_fonts_dir, _resolve_format_dims  # pylint: disable=protected-access
+    raw_arg = str(args.stickers_json).strip()
+    cand_p = Path(raw_arg)
+    ev_list = json.loads(cand_p.read_text(encoding="utf-8")) if cand_p.is_file() else json.loads(raw_arg)
+    w, h = _resolve_format_dims(args.format)
+    res = art_comp.render_rgba_stickers_batch(ev_list, args.out_dir, width=w, height=h, fonts_dir=_resolve_fonts_dir())
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_arsenal_query(args: argparse.Namespace) -> int:
+    from arsenal_400_catalog import query_400_arsenal
+    res = query_400_arsenal(
+        domain=args.domain,
+        category=args.category,
+        stage=args.stage,
+        keyword=args.keyword,
+        stack_slot=args.stack_slot,
+        top_15_only=bool(args.top_15),
+        limit=args.limit,
+    )
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    if args.out:
+        Path(args.out).expanduser().resolve().write_text(txt, encoding="utf-8")
+    print(txt)
+    return 0
+
+
+def _cmd_arsenal_15s_blueprint(args: argparse.Namespace) -> int:
+    from arsenal_400_catalog import build_15s_beat_timeline_blueprint
+    res = build_15s_beat_timeline_blueprint(
+        genre=args.genre,
+        bpm=args.bpm,
+        duration_s=args.duration,
+        aspect_ratio=args.format,
+    )
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    if args.out:
+        Path(args.out).expanduser().resolve().write_text(txt, encoding="utf-8")
+    print(txt)
+    return 0
+
+
+def _cmd_scaffold_workspace(args: argparse.Namespace) -> int:
+    from arsenal_400_catalog import scaffold_four_pillar_workspace
+    res = scaffold_four_pillar_workspace(
+        args.out_dir,
+        project_name=args.project_name,
+        genre=args.genre,
+        bpm=args.bpm,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -1341,6 +1459,80 @@ def build_parser() -> argparse.ArgumentParser:
     lut_p.add_argument("--intensity", type=float, default=1.0)
     lut_p.add_argument("--out", required=True)
     lut_p.set_defaults(func=_cmd_export_theme_lut)
+
+    fs_p = sub.add_parser("footage-scan", help="scan and 6-signal score a folder/list of raw videos, photos, audio, and story notes")
+    fs_p.add_argument("--input-dir", default=None)
+    fs_p.add_argument("--inputs", nargs="*", default=None)
+    fs_p.add_argument("--format", default="9:16", choices=["9:16", "16:9", "1:1"])
+    fs_p.add_argument("--story-text", default="")
+    fs_p.add_argument("--brief", default="")
+    fs_p.add_argument("--transcript", default=None)
+    fs_p.add_argument("--out", default=None)
+    fs_p.set_defaults(func=_cmd_footage_scan)
+
+    omp_p = sub.add_parser("omni-montage-plan", help="compile human-editor concept, hook, A/B-roll J/L-cut EDL, stickers & Trinity gap bundle")
+    omp_p.add_argument("--input-dir", default=None)
+    omp_p.add_argument("--inputs", nargs="*", default=None)
+    omp_p.add_argument("--profile", default="auto", choices=["auto", "event_recap", "street_interview", "marketing_promo", "vlog_creator", "talking_head_pro", "story_cinema"])
+    omp_p.add_argument("--format", default="9:16", choices=["9:16", "16:9", "1:1"])
+    omp_p.add_argument("--target-duration", type=float, default=None)
+    omp_p.add_argument("--story-text", default="")
+    omp_p.add_argument("--brief", default="")
+    omp_p.add_argument("--transcript", default=None)
+    omp_p.add_argument("--theme", default="auto")
+    omp_p.add_argument("--out", default=None)
+    omp_p.set_defaults(func=_cmd_omni_montage_plan)
+
+    omr_p = sub.add_parser("omni-montage-render", help="render end-to-end mastered MP4 + SRT + Creative Trinity Gap Bundle from raw footage/story (0 credits)")
+    omr_p.add_argument("--input-dir", default=None)
+    omr_p.add_argument("--inputs", nargs="*", default=None)
+    omr_p.add_argument("--profile", default="auto", choices=["auto", "event_recap", "street_interview", "marketing_promo", "vlog_creator", "talking_head_pro", "story_cinema"])
+    omr_p.add_argument("--format", default="9:16", choices=["9:16", "16:9", "1:1"])
+    omr_p.add_argument("--target-duration", type=float, default=None)
+    omr_p.add_argument("--story-text", default="")
+    omr_p.add_argument("--brief", default="")
+    omr_p.add_argument("--transcript", default=None)
+    omr_p.add_argument("--voiceover", default=None)
+    omr_p.add_argument("--music", default=None)
+    omr_p.add_argument("--no-auto-music", action="store_true")
+    omr_p.add_argument("--theme", default="auto")
+    omr_p.add_argument("--vfx-intensity", default="subtle", choices=["none", "subtle", "cinematic", "intense"])
+    omr_p.add_argument("--export-nle", action="store_true")
+    omr_p.add_argument("--keyframes", action="store_true")
+    omr_p.add_argument("--out-dir", required=True)
+    omr_p.set_defaults(func=_cmd_omni_montage_render)
+
+    rst_p = sub.add_parser("render-stickers", help="batch-render 32-bit RGBA vector stickers, callouts & dual-speaker tags")
+    rst_p.add_argument("--stickers-json", required=True)
+    rst_p.add_argument("--format", default="9:16", choices=["9:16", "16:9", "1:1"])
+    rst_p.add_argument("--out-dir", required=True)
+    rst_p.set_defaults(func=_cmd_render_stickers)
+
+    aq_p = sub.add_parser("arsenal-query", help="query the 400-tool programmatic encyclopedia (100 text boxes, 100 VFX, 100 beat-sync, 100 transitions) and compose a 3-layer stack")
+    aq_p.add_argument("--domain", default="all", choices=["all", "text_boxes", "vfx_filters", "beat_sync_fx", "transitions"])
+    aq_p.add_argument("--category", default="")
+    aq_p.add_argument("--stage", default="")
+    aq_p.add_argument("--keyword", default="")
+    aq_p.add_argument("--stack-slot", default="")
+    aq_p.add_argument("--top-15", action="store_true")
+    aq_p.add_argument("--limit", type=int, default=20)
+    aq_p.add_argument("--out", default=None)
+    aq_p.set_defaults(func=_cmd_arsenal_query)
+
+    abp_p = sub.add_parser("arsenal-15s-blueprint", help="generate a frame-accurate 15s beat-synced timeline blueprint (80%+ clean cuts, 3-stage beat arc, 3-layer VFX stack)")
+    abp_p.add_argument("--genre", default="reels_promo", choices=["reels_promo", "commercial_tvc", "explainer_vox", "vlog_travel", "street_interview", "gaming_edm_amv"])
+    abp_p.add_argument("--bpm", type=int, default=None)
+    abp_p.add_argument("--duration", type=float, default=15.0)
+    abp_p.add_argument("--format", default="9:16", choices=["9:16", "16:9", "1:1"])
+    abp_p.add_argument("--out", default=None)
+    abp_p.set_defaults(func=_cmd_arsenal_15s_blueprint)
+
+    sw_p = sub.add_parser("scaffold-workspace", help="scaffold the 4-pillar pre-edit project workspace folders and starter 15s beat blueprint")
+    sw_p.add_argument("--out-dir", required=True)
+    sw_p.add_argument("--project-name", default="video_edit_project")
+    sw_p.add_argument("--genre", default="reels_promo", choices=["reels_promo", "commercial_tvc", "explainer_vox", "vlog_travel", "street_interview", "gaming_edm_amv"])
+    sw_p.add_argument("--bpm", type=int, default=120)
+    sw_p.set_defaults(func=_cmd_scaffold_workspace)
     return parser
 
 

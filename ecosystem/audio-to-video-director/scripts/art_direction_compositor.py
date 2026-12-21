@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v12.0.0 — Art-Direction RGBA Typography, Lower-Third & VFX Compositor
+CineFlow AI Studio v13.0.0 — Art-Direction RGBA Typography, Lower-Third, Vector Stickers & VFX Compositor
 (`art_direction_compositor.py`).
 
 100% Pure Python 3.9+ standard library + local Headless Edge/Chrome + FFmpeg (`Apache-2.0`).
@@ -36,6 +36,7 @@ import shutil
 import struct
 import subprocess
 import tempfile
+import zlib
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
@@ -805,7 +806,7 @@ function renderCaptionCard(item) {{
   let glassRect = null;
 
   // 1. Adaptive Theme Backing (ZERO crude libass boxes! True transparent glass <= 0.18 alpha)
-  if (backing === "boxless_feathered_scrim") {{
+  if (backing === "boxless_feathered_scrim" || backing === "active_word_pill") {{
     ctx.save();
     const rx = Math.max(210, visSpanW * 0.72 + 120);
     const ry = Math.max(105, blockH * 0.85 + 72);
@@ -898,6 +899,10 @@ function renderCaptionCard(item) {{
   }}
 
   // 2. Render Whole Words in Rock-Steady RTL Coordinates + Whole-Word Physics (ZERO mid-letter slicing!)
+  const newWordCount = measuredLines.reduce(
+    (acc, l) => acc + l.words.filter((w) => w.visible && w.isNew).length,
+    0
+  );
   for (let li = 0; li < measuredLines.length; li++) {{
     const line = measuredLines[li];
     const lineY = Math.round(cy - (blockH / 2) + lineHeight * (li + 0.5));
@@ -918,8 +923,9 @@ function renderCaptionCard(item) {{
         ctx.scale(wordScale, wordScale);
         ctx.translate(-wxCenter, -lineY);
 
-        // Active-word capsule mode (for kinetic reels)
-        if (backing === "active_word_pill" && wm.isNew) {{
+        // Active-word capsule mode (highlight strictly ONE active new word or hero word, never all words!)
+        const showActivePill = (backing === "active_word_pill") && ((wm.isNew && newWordCount <= 1) || (newWordCount > 1 && wm.isHero));
+        if (showActivePill) {{
           ctx.save();
           const px = 14, py = 8;
           drawRoundRect(
@@ -2195,6 +2201,10 @@ def render_organic_luma_transition_mp4(
         pr.stdin.close()
         pm.wait(timeout=45)
         pr.wait(timeout=45)
+        if pm.stderr:
+            pm.stderr.close()
+        if pr.stderr:
+            pr.stderr.close()
 
         # Composite A, B via grayscale matte (`alphamerge` + `overlay`) and screen-add glowing rim
         fc = (
@@ -2230,3 +2240,596 @@ def render_organic_luma_transition_mp4(
         return int(frames)
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
+# ---------------------------------------------------------------------------
+# 6. 32-Bit RGBA Vector Stickers, Social Callouts & Dual-Speaker Tags (v13.0.0)
+# ---------------------------------------------------------------------------
+
+STICKER_ARCHETYPES: Dict[str, Dict[str, Any]] = {
+    "live_event_pill": {
+        "default_label": "تغطية خاصة • LIVE",
+        "accent_hex": "#EF4444",
+        "bg_tint": "rgba(18,12,16,0.68)",
+        "border_hex": "rgba(239,68,68,0.72)",
+        "default_anchor": "top_right",
+        "default_sfx": "notification_chime",
+        "icon_kind": "live_dot",
+    },
+    "street_mic_question": {
+        "default_label": "سؤال الشارع",
+        "accent_hex": "#F59E0B",
+        "bg_tint": "rgba(14,18,28,0.66)",
+        "border_hex": "rgba(245,158,11,0.72)",
+        "default_anchor": "top_right",
+        "default_sfx": "mic_on_click",
+        "icon_kind": "mic",
+    },
+    "speaker_tag_dual": {
+        "default_label": "المتحدث",
+        "accent_hex": "#38BDF8",
+        "bg_tint": "rgba(12,18,30,0.64)",
+        "border_hex": "rgba(56,189,248,0.66)",
+        "default_anchor": "top_left",
+        "default_sfx": "ui_sticker_pop",
+        "icon_kind": "user",
+    },
+    "viral_hook_badge": {
+        "default_label": "النقطة الأهم",
+        "accent_hex": "#FB923C",
+        "bg_tint": "rgba(24,14,10,0.68)",
+        "border_hex": "rgba(251,146,60,0.76)",
+        "default_anchor": "upper_badge",
+        "default_sfx": "whip_pan_fast",
+        "icon_kind": "spark",
+    },
+    "idea_spotlight": {
+        "default_label": "فكرة محورية",
+        "accent_hex": "#FACC15",
+        "bg_tint": "rgba(18,20,28,0.62)",
+        "border_hex": "rgba(250,204,21,0.68)",
+        "default_anchor": "top_right",
+        "default_sfx": "ding",
+        "icon_kind": "bulb",
+    },
+    "stat_metric_counter": {
+        "default_label": "+340%",
+        "accent_hex": "#10B981",
+        "bg_tint": "rgba(10,24,20,0.68)",
+        "border_hex": "rgba(16,185,129,0.75)",
+        "default_anchor": "top_left",
+        "default_sfx": "ui_sticker_pop",
+        "icon_kind": "trend",
+    },
+    "location_pin_tag": {
+        "default_label": "موقع التغطية",
+        "accent_hex": "#60A5FA",
+        "bg_tint": "rgba(12,18,32,0.64)",
+        "border_hex": "rgba(96,165,250,0.68)",
+        "default_anchor": "top_left",
+        "default_sfx": "tap",
+        "icon_kind": "pin",
+    },
+    "cta_action_pill": {
+        "default_label": "احفظ المقطع وتابع للمزيد",
+        "accent_hex": "#F59E0B",
+        "bg_tint": "rgba(16,14,22,0.72)",
+        "border_hex": "rgba(245,158,11,0.82)",
+        "default_anchor": "lower_cta",
+        "default_sfx": "notification_chime",
+        "icon_kind": "arrow_up",
+    },
+    "quote_highlight_mark": {
+        "default_label": "اقتباس مميّز",
+        "accent_hex": "#E2B659",
+        "bg_tint": "rgba(16,14,18,0.58)",
+        "border_hex": "rgba(226,182,89,0.65)",
+        "default_anchor": "upper_badge",
+        "default_sfx": "shimmer",
+        "icon_kind": "quote",
+    },
+    "verified_check_badge": {
+        "default_label": "خطوة معتمدة",
+        "accent_hex": "#22C55E",
+        "bg_tint": "rgba(10,24,16,0.66)",
+        "border_hex": "rgba(34,197,94,0.72)",
+        "default_anchor": "top_right",
+        "default_sfx": "ding",
+        "icon_kind": "check",
+    },
+    "warning_alert_tag": {
+        "default_label": "انتبه لهذه الغلطة",
+        "accent_hex": "#F43F5E",
+        "bg_tint": "rgba(30,10,16,0.72)",
+        "border_hex": "rgba(244,63,94,0.78)",
+        "default_anchor": "upper_badge",
+        "default_sfx": "impact",
+        "icon_kind": "alert",
+    },
+    "arrow_pointer_callout": {
+        "default_label": "ركّز هنا",
+        "accent_hex": "#38BDF8",
+        "bg_tint": "rgba(12,20,34,0.66)",
+        "border_hex": "rgba(56,189,248,0.74)",
+        "default_anchor": "mid_callout",
+        "default_sfx": "whoosh_up",
+        "icon_kind": "pointer",
+    },
+}
+
+
+def compute_sticker_safe_rect(
+    anchor: str,
+    width: int,
+    height: int,
+    *,
+    avoid_hook_zone: bool = False,
+) -> Dict[str, int]:
+    """Compute non-colliding, safe-zone-compliant, even-dimension sticker bounding box."""
+    w = max(320, int(width))
+    h = max(320, int(height))
+    is_portrait = h > w
+    anc = str(anchor or "top_right").strip().lower()
+
+    if is_portrait:
+        pill_w = min(int(w * 0.54), 560)
+        pill_h = 96
+        if anc == "top_left":
+            x, y = 76, 188
+        elif anc == "upper_badge":
+            pill_w = min(int(w * 0.68), 700)
+            pill_h = 104
+            x = (w - pill_w) // 2
+            y = 188 if avoid_hook_zone else 352
+        elif anc == "lower_cta":
+            pill_w = min(int(w * 0.72), 740)
+            pill_h = 104
+            x = (w - pill_w) // 2
+            y = min(h - 320, 1516)
+        elif anc == "mid_callout":
+            pill_w = min(int(w * 0.56), 580)
+            pill_h = 96
+            x = 84
+            y = 660
+        else:  # top_right
+            x, y = w - pill_w - 86, 188
+    else:
+        pill_w = min(int(w * 0.34), 600)
+        pill_h = 84
+        if anc == "top_left":
+            x, y = 76, 68
+        elif anc == "upper_badge":
+            pill_w = min(int(w * 0.42), 720)
+            x = (w - pill_w) // 2
+            y = 68
+        elif anc == "lower_cta":
+            pill_w = min(int(w * 0.44), 760)
+            x = (w - pill_w) // 2
+            y = 68
+        elif anc == "mid_callout":
+            x, y = 96, int(h * 0.36)
+        else:  # top_right
+            x, y = w - pill_w - 76, 68
+
+    # Clamp & enforce strictly even integers for FFmpeg glassmorphism crop alignment
+    x = max(0, min(w - 2, x - (x % 2)))
+    y = max(0, min(h - 2, y - (y % 2)))
+    pill_w = max(2, min(w - x, pill_w - (pill_w % 2)))
+    pill_h = max(2, min(h - y, pill_h - (pill_h % 2)))
+    return {"x": int(x), "y": int(y), "w": int(pill_w), "h": int(pill_h)}
+
+
+def _parse_hex_rgba(hex_str: str, default_rgb: Tuple[int, int, int] = (245, 158, 11)) -> Tuple[int, int, int]:
+    s = str(hex_str or "").strip().lstrip("#")
+    if len(s) == 6:
+        try:
+            return (int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16))
+        except ValueError:
+            pass
+    return default_rgb
+
+
+def _write_fallback_rgba_sticker_png(
+    out_png: Path,
+    width: int,
+    height: int,
+    rect: Dict[str, int],
+    accent_hex: str,
+) -> None:
+    """Pure-stdlib 32-bit RGBA rounded glass sticker PNG fallback for headless-free CI environments."""
+    w, h = int(width), int(height)
+    rx, ry, rw, rh = rect["x"], rect["y"], rect["w"], rect["h"]
+    rad = min(24, rw // 4, rh // 2)
+    ar, ag, ab = _parse_hex_rgba(accent_hex)
+    row_stride = w * 4 + 1
+    buf = bytearray(row_stride * h)
+    for y_i in range(max(0, ry), min(h, ry + rh)):
+        dy = y_i - ry
+        row_off = y_i * row_stride + 1
+        for x_i in range(max(0, rx), min(w, rx + rw)):
+            dx = x_i - rx
+            # Rounded rectangle SDF check
+            inside = True
+            if dx < rad and dy < rad:
+                inside = ((rad - dx) ** 2 + (rad - dy) ** 2) <= (rad * rad)
+            elif dx >= rw - rad and dy < rad:
+                inside = ((dx - (rw - rad - 1)) ** 2 + (rad - dy) ** 2) <= (rad * rad)
+            elif dx < rad and dy >= rh - rad:
+                inside = ((rad - dx) ** 2 + (dy - (rh - rad - 1)) ** 2) <= (rad * rad)
+            elif dx >= rw - rad and dy >= rh - rad:
+                inside = ((dx - (rw - rad - 1)) ** 2 + (dy - (rh - rad - 1)) ** 2) <= (rad * rad)
+            if not inside:
+                continue
+            p = row_off + x_i * 4
+            on_border = dx < 3 or dx >= rw - 3 or dy < 3 or dy >= rh - 3
+            on_accent_dot = (dx >= rw - 42 and dx <= rw - 16 and abs(dy - rh // 2) <= 13)
+            if on_accent_dot or on_border:
+                buf[p] = ar
+                buf[p + 1] = ag
+                buf[p + 2] = ab
+                buf[p + 3] = 225 if on_accent_dot else 195
+            else:
+                buf[p] = 16
+                buf[p + 1] = 20
+                buf[p + 2] = 30
+                buf[p + 3] = 152
+
+    def _png_chunk(tag: bytes, payload: bytes) -> bytes:
+        crc = zlib.crc32(tag + payload) & 0xFFFFFFFF
+        return struct.pack(">I", len(payload)) + tag + payload + struct.pack(">I", crc)
+
+    ihdr = struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)
+    out_png.parent.mkdir(parents=True, exist_ok=True)
+    out_png.write_bytes(
+        b"\x89PNG\r\n\x1a\n"
+        + _png_chunk(b"IHDR", ihdr)
+        + _png_chunk(b"IDAT", zlib.compress(bytes(buf), level=4))
+        + _png_chunk(b"IEND", b"")
+    )
+
+
+def _build_stickers_batch_html(
+    *,
+    width: int,
+    height: int,
+    font_face_css: str,
+    ar_font: str,
+    latin_font: str,
+    items: Sequence[Dict[str, Any]],
+) -> str:
+    """Build self-contained HTML5/Canvas2D batch page rendering 32-bit RGBA vector stickers & callouts."""
+    items_json = json.dumps(list(items), ensure_ascii=False)
+    ar_esc = json.dumps(ar_font)
+    lat_esc = json.dumps(latin_font)
+    return f"""<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<style>
+{font_face_css}
+html, body {{ margin: 0; padding: 0; background: transparent; overflow: hidden; }}
+</style>
+</head>
+<body>
+<canvas id="c" width="{width}" height="{height}"></canvas>
+<script id="rgba_manifest" type="application/json">{{}}</script>
+<script>
+const W = {width}, H = {height};
+const AR_FONT = {ar_esc};
+const LAT_FONT = {lat_esc};
+const ITEMS = {items_json};
+
+function roundRectPath(ctx, x, y, w, h, r) {{
+  const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.arcTo(x + w, y, x + w, y + h, rr);
+  ctx.arcTo(x + w, y + h, x, y + h, rr);
+  ctx.arcTo(x, y + h, x, y, rr);
+  ctx.arcTo(x, y, x + w, y, rr);
+  ctx.closePath();
+}}
+
+function drawVectorIcon(ctx, kind, cx, cy, r, color) {{
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = 3.2;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  if (kind === "live_dot") {{
+    ctx.globalAlpha = 0.28;
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.92, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1.0;
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.50, 0, Math.PI * 2); ctx.fill();
+  }} else if (kind === "mic") {{
+    roundRectPath(ctx, cx - r * 0.28, cy - r * 0.72, r * 0.56, r * 0.92, r * 0.28);
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy - r * 0.08, r * 0.52, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy + r * 0.44); ctx.lineTo(cx, cy + r * 0.76); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r * 0.32, cy + r * 0.76); ctx.lineTo(cx + r * 0.32, cy + r * 0.76); ctx.stroke();
+  }} else if (kind === "bulb") {{
+    ctx.beginPath(); ctx.arc(cx, cy - r * 0.18, r * 0.48, Math.PI * 0.75, Math.PI * 2.25); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r * 0.24, cy + r * 0.38); ctx.lineTo(cx + r * 0.24, cy + r * 0.38); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r * 0.18, cy + r * 0.62); ctx.lineTo(cx + r * 0.18, cy + r * 0.62); ctx.stroke();
+  }} else if (kind === "trend") {{
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.68, cy + r * 0.45);
+    ctx.lineTo(cx - r * 0.15, cy - r * 0.05);
+    ctx.lineTo(cx + r * 0.15, cy + r * 0.20);
+    ctx.lineTo(cx + r * 0.68, cy - r * 0.48);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx + r * 0.34, cy - r * 0.48);
+    ctx.lineTo(cx + r * 0.68, cy - r * 0.48);
+    ctx.lineTo(cx + r * 0.68, cy - r * 0.12);
+    ctx.stroke();
+  }} else if (kind === "pin") {{
+    ctx.beginPath(); ctx.arc(cx, cy - r * 0.18, r * 0.46, Math.PI, 0);
+    ctx.lineTo(cx, cy + r * 0.72); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy - r * 0.18, r * 0.16, 0, Math.PI * 2); ctx.fill();
+  }} else if (kind === "check") {{
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.76, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r * 0.34, cy + r * 0.04); ctx.lineTo(cx - r * 0.06, cy + r * 0.32); ctx.lineTo(cx + r * 0.40, cy - r * 0.26); ctx.stroke();
+  }} else if (kind === "alert") {{
+    ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.72); ctx.lineTo(cx + r * 0.72, cy + r * 0.58); ctx.lineTo(cx - r * 0.72, cy + r * 0.58); ctx.closePath(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.24); ctx.lineTo(cx, cy + r * 0.16); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy + r * 0.38, 2.6, 0, Math.PI * 2); ctx.fill();
+  }} else if (kind === "quote") {{
+    ctx.font = `800 ${{Math.round(r * 1.9)}}px "${{LAT_FONT}}", serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("❝", cx, cy + 4);
+  }} else if (kind === "user") {{
+    ctx.beginPath(); ctx.arc(cx, cy - r * 0.26, r * 0.30, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy + r * 0.66, r * 0.54, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  }} else if (kind === "arrow_up" || kind === "pointer") {{
+    ctx.beginPath(); ctx.moveTo(cx, cy + r * 0.55); ctx.lineTo(cx, cy - r * 0.55); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx - r * 0.42, cy - r * 0.12); ctx.lineTo(cx, cy - r * 0.55); ctx.lineTo(cx + r * 0.42, cy - r * 0.12); ctx.stroke();
+  }} else {{
+    // spark
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - r * 0.74); ctx.quadraticCurveTo(cx, cy, cx + r * 0.74, cy);
+    ctx.quadraticCurveTo(cx, cy, cx, cy + r * 0.74);
+    ctx.quadraticCurveTo(cx, cy, cx - r * 0.74, cy);
+    ctx.quadraticCurveTo(cx, cy, cx, cy - r * 0.74);
+    ctx.fill();
+  }}
+  ctx.restore();
+}}
+
+async function run() {{
+  try {{ await document.fonts.ready; }} catch (e) {{}}
+  const canvas = document.getElementById("c");
+  const ctx = canvas.getContext("2d");
+  const out = {{}};
+
+  for (const item of ITEMS) {{
+    ctx.clearRect(0, 0, W, H);
+    const label = String(item.label || "");
+    const sub = String(item.subtitle || "");
+    const hasSub = sub.length > 0;
+    const isPortrait = H > W;
+    const titlePx = isPortrait ? 38 : 34;
+    const subPx = isPortrait ? 24 : 22;
+    const accent = item.accent_hex || "#F59E0B";
+
+    ctx.font = `800 ${{titlePx}}px "${{AR_FONT}}", "${{LAT_FONT}}", sans-serif`;
+    const titleW = ctx.measureText(label).width;
+    let subW = 0;
+    if (hasSub) {{
+      ctx.font = `600 ${{subPx}}px "${{AR_FONT}}", "${{LAT_FONT}}", sans-serif`;
+      subW = ctx.measureText(sub).width;
+    }}
+
+    const iconBox = isPortrait ? 64 : 56;
+    const padX = 28;
+    const padY = hasSub ? 18 : 16;
+    const textColW = Math.max(titleW, subW);
+    const maxW = Math.round(W * (isPortrait ? 0.80 : 0.48));
+    const cardW = Math.min(maxW, Math.max(item.rect.w * 0.55, Math.round(textColW + iconBox + padX * 2 + 22)));
+    const cardH = Math.round((hasSub ? (titlePx + subPx + 14) : (titlePx + 14)) + padY * 2);
+
+    // Position relative to safe-zone anchor
+    let bx = item.rect.x;
+    const anc = String(item.anchor || "top_right");
+    if (anc === "top_right") bx = Math.round(item.rect.x + item.rect.w - cardW);
+    else if (anc === "upper_badge" || anc === "lower_cta") bx = Math.round((W - cardW) / 2);
+    bx = Math.max(48, Math.min(W - cardW - 48, bx));
+    const by = Math.max(40, Math.min(H - cardH - 40, item.rect.y));
+    const rad = Math.min(26, Math.round(cardH * 0.34));
+
+    // Frosted dark glass pill (subtle translucent alpha so live FFmpeg blurred video shows cleanly)
+    ctx.save();
+    roundRectPath(ctx, bx, by, cardW, cardH, rad);
+    ctx.fillStyle = item.bg_tint || "rgba(14,18,28,0.62)";
+    ctx.fill();
+    ctx.lineWidth = 2.0;
+    ctx.strokeStyle = item.border_hex || "rgba(255,255,255,0.32)";
+    ctx.stroke();
+
+    // Specular top sheen
+    const sheen = ctx.createLinearGradient(bx + rad, by + 1.5, bx + cardW - rad, by + 1.5);
+    sheen.addColorStop(0, "rgba(255,255,255,0.0)");
+    sheen.addColorStop(0.5, "rgba(255,255,255,0.48)");
+    sheen.addColorStop(1, "rgba(255,255,255,0.0)");
+    ctx.strokeStyle = sheen;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(bx + rad, by + 1.5); ctx.lineTo(bx + cardW - rad, by + 1.5); ctx.stroke();
+
+    // Right icon badge circle
+    const iconCx = bx + cardW - padX - iconBox * 0.45;
+    const iconCy = by + cardH * 0.5;
+    ctx.beginPath();
+    ctx.arc(iconCx, iconCy, iconBox * 0.46, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.09)";
+    ctx.fill();
+    drawVectorIcon(ctx, item.icon_kind || "spark", iconCx, iconCy, iconBox * 0.34, accent);
+
+    // BiDi-safe text inside pill (preserves exact LTR order for signed metrics like +340%)
+    const textRightX = iconCx - iconBox * 0.62;
+    const isPureLtrLabel = /^[+\\-~$€£¥0-9.,%xX×/: ]+$/.test(label.trim());
+    const safeLabel = isPureLtrLabel ? label : label.replace(/([+\\-]\\d+(?:[.,]\\d+)?%?)/g, "\u2066$1\u2069");
+    ctx.direction = isPureLtrLabel ? "ltr" : "rtl";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.font = `800 ${{titlePx}}px "${{AR_FONT}}", "${{LAT_FONT}}", sans-serif`;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.shadowColor = "rgba(0,0,0,0.55)";
+    ctx.shadowBlur = 8;
+    const ty = hasSub ? (by + padY + titlePx * 0.52) : (by + cardH * 0.5);
+    ctx.fillText(safeLabel, textRightX, ty, cardW - iconBox - padX * 2 - 18);
+
+    if (hasSub) {{
+      const isPureLtrSub = /^[+\\-~$€£¥0-9.,%xX×/: ]+$/.test(sub.trim());
+      const safeSub = isPureLtrSub ? sub : sub.replace(/([+\\-]\\d+(?:[.,]\\d+)?%?)/g, "\u2066$1\u2069");
+      ctx.direction = isPureLtrSub ? "ltr" : "rtl";
+      ctx.font = `600 ${{subPx}}px "${{AR_FONT}}", "${{LAT_FONT}}", sans-serif`;
+      ctx.fillStyle = accent;
+      ctx.fillText(safeSub, textRightX, by + padY + titlePx + 10 + subPx * 0.52, cardW - iconBox - padX * 2 - 18);
+    }}
+    ctx.restore();
+
+    out[item.id] = canvas.toDataURL("image/png");
+    out[item.id + "__rect"] = JSON.stringify({{ x: bx, y: by, w: cardW, h: cardH, radius: rad, blur_sigma: 14.0 }});
+  }}
+  document.getElementById("rgba_manifest").textContent = JSON.stringify(out);
+}}
+run();
+</script>
+</body>
+</html>"""
+
+
+def render_rgba_stickers_batch(
+    sticker_events: Sequence[Dict[str, Any]],
+    out_dir: Union[str, Path],
+    *,
+    width: int = 1080,
+    height: int = 1920,
+    fonts_dir: Optional[Union[str, Path]] = None,
+    theme_pack: Optional[Dict[str, Any]] = None,
+    avoid_hook_zone: bool = False,
+) -> Dict[str, Any]:
+    """
+    Render a batch of crisp 32-bit `RGBA` vector stickers, social badges, and dual-speaker tags
+    using Headless Chromium Canvas2D (with pure-stdlib 32-bit RGBA PNG fallback for CI).
+    """
+    out_p = Path(out_dir).expanduser().resolve()
+    out_p.mkdir(parents=True, exist_ok=True)
+    if not sticker_events:
+        return {"available": True, "engine": "empty", "stickers": [], "glass_regions": []}
+
+    theme = dict(theme_pack or {})
+    prepared: List[Dict[str, Any]] = []
+    for idx, ev in enumerate(sticker_events):
+        kind = str(ev.get("kind") or ev.get("archetype") or "viral_hook_badge").strip().lower()
+        spec = STICKER_ARCHETYPES.get(kind, STICKER_ARCHETYPES["viral_hook_badge"])
+        anchor = str(ev.get("anchor") or spec["default_anchor"]).strip().lower()
+        rect = compute_sticker_safe_rect(anchor, width, height, avoid_hook_zone=avoid_hook_zone)
+        st = max(0.0, float(ev.get("start_s", 0.0)))
+        en = max(st + 0.35, float(ev.get("end_s", st + 2.4)))
+        label = sanitize_metadata_subtitle(str(ev.get("label") or ev.get("text") or spec["default_label"]))
+        subtitle = sanitize_metadata_subtitle(str(ev.get("subtitle") or ""))
+        prepared.append({
+            "id": f"stk_{idx:03d}_{kind}",
+            "kind": kind,
+            "label": label or spec["default_label"],
+            "subtitle": subtitle,
+            "anchor": anchor,
+            "rect": rect,
+            "accent_hex": str(ev.get("accent_hex") or spec["accent_hex"] or theme.get("hero_accent_hex", "#F59E0B")),
+            "bg_tint": str(ev.get("bg_tint") or spec["bg_tint"]),
+            "border_hex": str(ev.get("border_hex") or spec["border_hex"]),
+            "icon_kind": str(spec["icon_kind"]),
+            "sfx": str(ev.get("sfx") or spec["default_sfx"]),
+            "start_s": round(st, 4),
+            "end_s": round(en, 4),
+        })
+
+    browser_exe = find_headless_browser()
+    rendered_stickers: List[Dict[str, Any]] = []
+    glass_regions: List[Dict[str, Any]] = []
+    engine_used = "stdlib_rgba_fallback"
+
+    if browser_exe:
+        ar_fam = "Cairo"
+        lat_fam = "Space Grotesk"
+        font_specs: List[Dict[str, Any]] = []
+        for fam in (ar_fam, lat_fam):
+            for wt, fp in _find_font_variants(fonts_dir, fam, preferred_weight=700):
+                font_specs.append({"family": fam, "file": str(fp), "weight": wt})
+        font_css = _encode_font_face_css(fonts_dir or ".", font_specs)
+        html_doc = _build_stickers_batch_html(
+            width=width,
+            height=height,
+            font_face_css=font_css,
+            ar_font=ar_fam,
+            latin_font=lat_fam,
+            items=prepared,
+        )
+        try:
+            dom_out = _run_browser_dom_batch(browser_exe, html_doc, timeout_s=35)
+            engine_used = "rgba_chromium_vector"
+            for item in prepared:
+                data_url = dom_out.get(item["id"], "")
+                if not data_url.startswith("data:image/png;base64,"):
+                    raise RuntimeError(f"Missing sticker PNG data URL for {item['id']}")
+                png_p = out_p / f"{item['id']}.png"
+                png_p.write_bytes(base64.b64decode(data_url.split(",", 1)[1]))
+                meta = verify_png_is_rgba(png_p)
+                if not meta["is_rgba"]:
+                    raise RuntimeError(f"Sticker PNG is not 32-bit RGBA: {png_p}")
+                rect_raw = dom_out.get(item["id"] + "__rect")
+                rect_final = json.loads(rect_raw) if rect_raw else item["rect"]
+                g_reg = _clamp_even_glass_region(
+                    rect_final, width=width, height=height, start_s=item["start_s"], end_s=item["end_s"]
+                )
+                glass_regions.append(g_reg)
+                rendered_stickers.append({
+                    "id": item["id"],
+                    "kind": item["kind"],
+                    "label": item["label"],
+                    "subtitle": item["subtitle"],
+                    "anchor": item["anchor"],
+                    "sfx": item["sfx"],
+                    "start_s": item["start_s"],
+                    "end_s": item["end_s"],
+                    "png_path": str(png_p),
+                    "rgba_verified": True,
+                    "rect": g_reg,
+                })
+        except (RuntimeError, ValueError, OSError, subprocess.SubprocessError):
+            rendered_stickers = []
+            glass_regions = []
+            engine_used = "stdlib_rgba_fallback"
+
+    if not rendered_stickers:
+        for item in prepared:
+            png_p = out_p / f"{item['id']}.png"
+            _write_fallback_rgba_sticker_png(png_p, width, height, item["rect"], item["accent_hex"])
+            meta = verify_png_is_rgba(png_p)
+            g_reg = _clamp_even_glass_region(
+                item["rect"], width=width, height=height, start_s=item["start_s"], end_s=item["end_s"]
+            )
+            glass_regions.append(g_reg)
+            rendered_stickers.append({
+                "id": item["id"],
+                "kind": item["kind"],
+                "label": item["label"],
+                "subtitle": item["subtitle"],
+                "anchor": item["anchor"],
+                "sfx": item["sfx"],
+                "start_s": item["start_s"],
+                "end_s": item["end_s"],
+                "png_path": str(png_p),
+                "rgba_verified": bool(meta["is_rgba"]),
+                "rect": g_reg,
+            })
+
+    return {
+        "available": True,
+        "engine": engine_used,
+        "count": len(rendered_stickers),
+        "stickers": rendered_stickers,
+        "glass_regions": glass_regions,
+    }

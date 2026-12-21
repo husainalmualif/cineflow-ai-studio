@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v12.0.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v14.0.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
-Exposes CineFlow's 24 deterministic tools: Editing Craft, Beat-Sync EDL, Speech-Ducking,
-68-Font Arabic & Latin Typography Vault (54 SIL OFL 1.1 + 14 Optional Local), Shaping-Aware RTL
-Typography Linter, 4-Layer Cognitive Director + 50 Design Schools, Academic Project Video
-Planner (16:9 & 9:16), Depth-Composited Reels (3D Orbit / Behind-the-Person / Trial Reels),
-Story/Camera/Lighting Arc Engine (8 archetypes / 4 modes), 8 Unified Director Theme Packs +
-3-Tier Transitions + VFX, 48kHz Spatial Sound Designer, Song2MV, Huashu Energy Curve,
-Flow Music, Google AI Studio TTS, Multi-Plugin Router, and CapCut/Multi-NLE Exporters over
-the Model Context Protocol (JSON-RPC 2.0 over stdio) using 100% Python standard library.
+Exposes CineFlow's 30 deterministic tools: 400-Tool Programmatic Encyclopedia & 300-Template
+Studio OS (`query_400_arsenal`, `15s beat blueprint & 4-pillar workspace scaffolder`), Editing Craft,
+Omni-Input & Raw-Footage Montage Director (`ingest/score`, `plan`, `render`, `32-bit RGBA vector stickers`), Beat-Sync EDL,
+Speech-Ducking, 68-Font Arabic & Latin Typography Vault (54 SIL OFL 1.1 + 14 Optional Local),
+Shaping-Aware RTL Typography Linter, 4-Layer Cognitive Director + 50 Design Schools, Academic
+Project Video Planner (16:9 & 9:16), Depth-Composited Reels, Story/Camera/Lighting Arc Engine
+(8 archetypes / 4 modes), 8 Unified Director Theme Packs + 3-Tier Transitions + VFX, 48kHz
+Spatial Sound & Procedural Groove Designer, Song2MV, Huashu Energy Curve, Flow Music, Google
+AI Studio TTS, Multi-Plugin Router, and CapCut/Multi-NLE Exporters over the Model Context
+Protocol (JSON-RPC 2.0 over stdio) using 100% Python standard library.
 """
 
 from __future__ import annotations
@@ -65,6 +67,20 @@ from story_lighting_sound_director import (  # noqa: E402  # pylint: disable=wro
 from typography_engine import (  # noqa: E402  # pylint: disable=wrong-import-position
     lint_arabic_typography_code,
     route_4layer_cognitive_director,
+)
+import art_direction_compositor as art_comp  # noqa: E402  # pylint: disable=wrong-import-position
+from footage_montage_director import (  # noqa: E402  # pylint: disable=wrong-import-position
+    VALID_MONTAGE_PROFILES,
+    _resolve_fonts_dir,
+    _resolve_format_dims,
+    compile_omni_footage_montage_plan,
+    ingest_and_analyze_raw_materials,
+    render_omni_footage_montage,
+)
+from arsenal_400_catalog import (  # noqa: E402  # pylint: disable=wrong-import-position
+    build_15s_beat_timeline_blueprint,
+    query_400_arsenal,
+    scaffold_four_pillar_workspace,
 )
 
 
@@ -600,6 +616,110 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "cineflow_ingest_and_score_footage",
+        "description": "Scan a folder or list of raw video clips, photos, audio, transcripts, and story notes; compute 6-signal physical quality/hook scores, reject black/dead takes, classify A-Roll vs B-Roll, and detect retakes.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "input_dir": {"type": "string", "description": "Folder containing raw footage/photos/audio/story files."},
+                "inputs": {"type": "array", "items": {"type": "string"}, "description": "Explicit list of media/story paths."},
+                "target_format": {"type": "string", "enum": ["9:16", "16:9", "1:1"], "default": "9:16"},
+                "story_text": {"type": "string", "default": ""},
+                "brief": {"type": "string", "default": ""},
+                "transcript_path": {"type": "string"},
+            },
+        },
+    },
+    {
+        "name": "cineflow_omni_montage_plan",
+        "description": "Compile a complete human-editor creative concept, 0-3s viral hook, 4-act A/B-roll J/L-cut + 1.08x punch-in EDL, 32-bit RGBA stickers, rhythm bed, and automated Flow/FlowMusic/AI Studio gap-fill bundle.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "input_dir": {"type": "string"},
+                "inputs": {"type": "array", "items": {"type": "string"}},
+                "profile": {"type": "string", "enum": list(VALID_MONTAGE_PROFILES), "default": "auto"},
+                "target_format": {"type": "string", "enum": ["9:16", "16:9", "1:1"], "default": "9:16"},
+                "target_duration_s": {"type": "number"},
+                "story_text": {"type": "string", "default": ""},
+                "brief": {"type": "string", "default": ""},
+                "transcript_path": {"type": "string"},
+                "video_theme": {"type": "string", "default": "auto"},
+            },
+        },
+    },
+    {
+        "name": "cineflow_omni_montage_render",
+        "description": "Render an end-to-end 0-credit mastered MP4 + SRT + montage_plan.json + gap_fill_trinity_bundle.json (Flow/FlowMusic/AI Studio) from raw video clips, photos, audio, or written story.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "out_dir": {"type": "string", "description": "Output directory for mastered MP4, SRT, plan, and gap bundle."},
+                "input_dir": {"type": "string"},
+                "inputs": {"type": "array", "items": {"type": "string"}},
+                "profile": {"type": "string", "enum": list(VALID_MONTAGE_PROFILES), "default": "auto"},
+                "target_format": {"type": "string", "enum": ["9:16", "16:9", "1:1"], "default": "9:16"},
+                "target_duration_s": {"type": "number"},
+                "story_text": {"type": "string", "default": ""},
+                "brief": {"type": "string", "default": ""},
+                "transcript_path": {"type": "string"},
+                "voiceover_path": {"type": "string"},
+                "music_path": {"type": "string"},
+                "auto_music": {"type": "boolean", "default": True},
+                "video_theme": {"type": "string", "default": "auto"},
+                "vfx_intensity": {"type": "string", "enum": ["none", "subtle", "cinematic", "intense"], "default": "subtle"},
+                "export_nle": {"type": "boolean", "default": False},
+                "extract_keyframes": {"type": "boolean", "default": False},
+            },
+            "required": ["out_dir"],
+        },
+    },
+    {
+        "name": "cineflow_rgba_sticker_pack",
+        "description": "Batch-render 32-bit transparent RGBA vector stickers, social callouts, metric counters, and dual-speaker tags with safe-zone glassmorphism regions.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "sticker_events": {"type": "array", "items": {"type": "object"}},
+                "out_dir": {"type": "string"},
+                "target_format": {"type": "string", "enum": ["9:16", "16:9", "1:1"], "default": "9:16"},
+                "avoid_hook_zone": {"type": "boolean", "default": True},
+            },
+            "required": ["sticker_events", "out_dir"],
+        },
+    },
+    {
+        "name": "cineflow_query_400_arsenal",
+        "description": "Query the 400-tool programmatic encyclopedia (100 Text Boxes, 100 VFX/Filters, 100 Beat-Sync FX, 100 Rhythmic Transitions + Top-15 Reels/TVC Presets) and return a conflict-free 3-Layer VFX Stack + Transition Fusion bundle.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "domain": {"type": "string", "enum": ["all", "text_boxes", "vfx_filters", "beat_sync_fx", "transitions"], "default": "all"},
+                "category": {"type": "string", "default": ""},
+                "stage": {"type": "string", "default": ""},
+                "keyword": {"type": "string", "default": ""},
+                "stack_slot": {"type": "string", "default": ""},
+                "top_15_only": {"type": "boolean", "default": False},
+                "limit": {"type": "integer", "default": 20},
+            },
+        },
+    },
+    {
+        "name": "cineflow_build_15s_beat_blueprint_and_folders",
+        "description": "Generate a frame-accurate 15s (or custom runtime) beat-synced timeline blueprint (80%+ clean Hard/J/L cuts, 3-stage beat arc, 3-layer VFX stack) and optionally scaffold the 4-pillar pre-edit project workspace folders.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "genre": {"type": "string", "enum": ["reels_promo", "commercial_tvc", "explainer_vox", "vlog_travel", "street_interview", "gaming_edm_amv"], "default": "reels_promo"},
+                "bpm": {"type": "integer"},
+                "duration_s": {"type": "number", "default": 15.0},
+                "aspect_ratio": {"type": "string", "enum": ["9:16", "16:9", "1:1"], "default": "9:16"},
+                "scaffold_out_dir": {"type": "string"},
+                "project_name": {"type": "string", "default": "video_edit_project"},
+            },
+        },
+    },
 ]
 
 
@@ -746,6 +866,61 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         ),
         "cineflow_theme_vfx_transition_plan": _handle_theme_vfx_transition_plan,
         "cineflow_spatial_sound_design": _handle_spatial_sound_design,
+        "cineflow_ingest_and_score_footage": lambda a: ingest_and_analyze_raw_materials(
+            inputs=a.get("inputs"),
+            input_dir=a.get("input_dir"),
+            story_text=str(a.get("story_text", "")),
+            brief=str(a.get("brief", "")),
+            transcript_path=a.get("transcript_path"),
+            target_format=str(a.get("target_format", "9:16")),
+        ),
+        "cineflow_omni_montage_plan": lambda a: compile_omni_footage_montage_plan(
+            inputs=a.get("inputs"),
+            input_dir=a.get("input_dir"),
+            profile=str(a.get("profile", "auto")),
+            target_format=str(a.get("target_format", "9:16")),
+            target_duration_s=float(a["target_duration_s"]) if a.get("target_duration_s") is not None else None,
+            story_text=str(a.get("story_text", "")),
+            brief=str(a.get("brief", "")),
+            transcript_path=a.get("transcript_path"),
+            video_theme=str(a.get("video_theme", "auto")),
+        ),
+        "cineflow_omni_montage_render": lambda a: render_omni_footage_montage(
+            out_dir=str(a["out_dir"]),
+            inputs=a.get("inputs"),
+            input_dir=a.get("input_dir"),
+            profile=str(a.get("profile", "auto")),
+            target_format=str(a.get("target_format", "9:16")),
+            target_duration_s=float(a["target_duration_s"]) if a.get("target_duration_s") is not None else None,
+            story_text=str(a.get("story_text", "")),
+            brief=str(a.get("brief", "")),
+            transcript_path=a.get("transcript_path"),
+            voiceover_path=a.get("voiceover_path"),
+            music_path=a.get("music_path"),
+            auto_music=bool(a.get("auto_music", True)),
+            video_theme=str(a.get("video_theme", "auto")),
+            vfx_intensity=str(a.get("vfx_intensity", "subtle")),
+            export_nle=bool(a.get("export_nle", False)),
+            extract_keyframes=bool(a.get("extract_keyframes", False)),
+        ),
+        "cineflow_rgba_sticker_pack": lambda a: art_comp.render_rgba_stickers_batch(
+            list(a.get("sticker_events") or []),
+            str(a["out_dir"]),
+            width=_resolve_format_dims(str(a.get("target_format", "9:16")))[0],
+            height=_resolve_format_dims(str(a.get("target_format", "9:16")))[1],
+            fonts_dir=_resolve_fonts_dir(),
+            avoid_hook_zone=bool(a.get("avoid_hook_zone", True)),
+        ),
+        "cineflow_query_400_arsenal": lambda a: query_400_arsenal(
+            domain=str(a.get("domain", "all")),
+            category=str(a.get("category", "")),
+            stage=str(a.get("stage", "")),
+            keyword=str(a.get("keyword", "")),
+            stack_slot=str(a.get("stack_slot", "")),
+            top_15_only=bool(a.get("top_15_only", False)),
+            limit=int(a.get("limit", 20)),
+        ),
+        "cineflow_build_15s_beat_blueprint_and_folders": _handle_15s_blueprint_and_folders,
     }
     if name not in handlers:
         raise KeyError(f"Unknown MCP tool: {name}")
@@ -887,6 +1062,25 @@ def _handle_capcut_export(args: Dict[str, Any]) -> Dict[str, Any]:
         raise ValueError("output_dir is required for cineflow_export_capcut_draft.")
     font_fam = str(args.get("font_family") or "Lyon Arabic Display")
     return export_capcut_project(pkg, out_dir, font_family=font_fam)
+
+
+def _handle_15s_blueprint_and_folders(a: Dict[str, Any]) -> Dict[str, Any]:
+    genre = str(a.get("genre", "reels_promo"))
+    bpm_val = int(a["bpm"]) if a.get("bpm") is not None else None
+    bp = build_15s_beat_timeline_blueprint(
+        genre=genre,
+        bpm=bpm_val,
+        duration_s=float(a.get("duration_s", 15.0)),
+        aspect_ratio=str(a.get("aspect_ratio", "9:16")),
+    )
+    if a.get("scaffold_out_dir"):
+        bp["workspace_scaffold"] = scaffold_four_pillar_workspace(
+            str(a["scaffold_out_dir"]),
+            project_name=str(a.get("project_name", "video_edit_project")),
+            genre=genre,
+            bpm=int(bp["bpm"]),
+        )
+    return bp
 
 
 def handle_jsonrpc_message(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:

@@ -526,6 +526,34 @@ def route_to_installed_plugin(
     # 0. Academic, School, University, Graduation/Capstone, Thesis, Research, Whiteboard & STEM Formula Explainers
     ecosystem_skills: List[Dict[str, Any]] = []
 
+    # 00. Omni-Input & Raw-Footage Human-Editor Montage Director (route_19_omni_footage_montage)
+    footage_intent_phrases = (
+        "raw footage",
+        "footage folder",
+        "street interview",
+        "event recap",
+        "event coverage",
+        "random clips",
+        "omni montage",
+        "مقابلة شارع",
+        "تغطية فعالية",
+        "فعالية",
+        "مقاطع عشوائية",
+        "مقاطع عشاوئيه",
+        "مقاطع فيديو",
+        "فلوجر",
+        "فلوج",
+        "مونتاج متكامل",
+        "ستيكرات",
+        "قصة وكلام مكتوب",
+    )
+    if any(k in text for k in footage_intent_phrases):
+        _add_native(
+            "footage_montage_director",
+            "python scripts/lint_package.py omni-montage-render --input-dir <raw_folder> --profile auto --format 9:16 --out-dir <out>",
+            "references/23-omni-footage-montage-stickers-rhythm-and-trinity-gap-director.md",
+        )
+
     # 0a. Existing-Audio-to-Video Director (route_18_audio_to_video_director) — precedes music-gen / song2mv / podcast-video
     audio_ext_hit = bool(re.search(r"\.(?:wav|mp3|m4a|flac)\b", text))
     audio_intent_phrases = (
