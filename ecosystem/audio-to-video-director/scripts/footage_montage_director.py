@@ -2367,7 +2367,7 @@ def render_omni_footage_montage(
         ext_vo_src: Optional[Path] = None
         if has_ext_vo and voiceover_path:
             ext_vo_src = Path(voiceover_path).expanduser().resolve()
-        elif not speech_windows and (plan["source_scan"].get("audio_assets") or []):
+        elif not speech_windows and plan["source_scan"].get("audio_assets"):
             ext_vo_src = Path(plan["source_scan"]["audio_assets"][0]["path"]).expanduser().resolve()
 
         if ext_vo_src and ext_vo_src.is_file():
