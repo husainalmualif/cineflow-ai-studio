@@ -349,8 +349,13 @@ def optimize_arabic_lip_sync(raw_dialogue: str, duration_seconds: int) -> str:
 def auto_vocalize_arabic_for_tts(text: str) -> str:
     """
     Deterministically vocalizes an Arabic dialogue string for broadcast TTS (`dialogue_tts_ar`)
-    so that >= 80% of Arabic base letters carry explicit harakat, pause-final `ة` becomes `هْ`,
-    and superscript dagger alif (`\\u0670`) is replaced with standard fatha.
+    while strictly respecting author-supplied grammatical Arabic Tashkeel:
+    - If >= 35% of Arabic base letters already carry explicit harakat, preserve every author
+      vowel/shadda intact (never injecting heuristic Fathas onto long-vowel madd letters `ا/و/ي`
+      or silent consonants) and soften `ة -> هْ` strictly at clause/sentence pause boundaries so
+      Construct-State Idafa (`مَدِينَةِ الْفُنُونْ`) stays grammatically intact.
+    - If < 35% (unvocalized raw text), apply deterministic fallback vocalization (`>= 80%`
+      marked base letters) with pause-final `ة -> هْ` and dagger alif (`\\u0670`) normalization.
     """
     clean = str(text or "").replace("\u0670", "\u064e").strip()
     if not clean or clean.startswith("["):
@@ -358,9 +363,20 @@ def auto_vocalize_arabic_for_tts(text: str) -> str:
 
     clean = clean.replace("|| [SHOT_SPLIT] ||", " ، ").replace("[0.3s breath pause]", "").replace("..", "،")
     tokens = [t for t in clean.split() if t]
-    vocalized_tokens: List[str] = []
 
-    for tok in tokens:
+    base_cnt = 0
+    marked_cnt = 0
+    clean_chars = list(clean)
+    for idx_c, ch_c in enumerate(clean_chars):
+        if ARABIC_BASE_RE.match(ch_c):
+            base_cnt += 1
+            nxt_c = clean_chars[idx_c + 1] if idx_c + 1 < len(clean_chars) else ""
+            if nxt_c in HARAKAT_CHARS:
+                marked_cnt += 1
+    already_grammatically_vocalized = bool(base_cnt > 0 and (marked_cnt / float(base_cnt)) >= 0.35)
+
+    vocalized_tokens: List[str] = []
+    for tok_idx, tok in enumerate(tokens):
         if re.fullmatch(r"[،.؛!؟…\"'()\[\]:-]+", tok):
             vocalized_tokens.append(tok)
             continue
@@ -368,6 +384,13 @@ def auto_vocalize_arabic_for_tts(text: str) -> str:
         m_punc = re.match(r"^(.*?)([،.؛!؟…\"')\]»]*)$", tok)
         core = m_punc.group(1) if m_punc else tok
         trail = m_punc.group(2) if m_punc else ""
+
+        if already_grammatically_vocalized:
+            is_pause = bool(re.search(r"[،.؛!؟…]", trail)) or (tok_idx == len(tokens) - 1)
+            if is_pause:
+                core = re.sub(r"ة[\u064B-\u0652\u0651]*$", "هْ", core)
+            vocalized_tokens.append(core + trail)
+            continue
 
         core = re.sub(r"ة[\u064B-\u0652\u0651]*$", "هْ", core)
 

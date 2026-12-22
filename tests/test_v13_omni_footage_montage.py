@@ -394,6 +394,21 @@ class TestV13OmniFootageMontage(unittest.TestCase):
         self.assertTrue(plan["editorial_concept"]["requires_grammatical_tashkeel_review"])
         self.assertIsNotNone(tts_wf["tashkeel_governance_note"])
 
+        # Verify author-supplied grammatical Arabic Tashkeel is preserved intact without Fatha stuffing
+        from arabic_helpers import auto_vocalize_arabic_for_tts  # pylint: disable=import-outside-toplevel
+
+        grammatical_sample = "أَجْوَاءٌ لَا تُفَوَّتُ فِي مَدِينَةِ الْفُنُونْ! أَجْنِحَةٌ مُضِيئَةٌ، وَحَلَوِيَّاتٌ مُبْتَكَرَة."
+        voc_out = auto_vocalize_arabic_for_tts(grammatical_sample)
+        self.assertNotIn("أَجَوَاَءٌ", voc_out)
+        self.assertNotIn("فَيْ", voc_out)
+        self.assertIn("أَجْوَاءٌ", voc_out)
+        self.assertIn("مَدِينَةِ الْفُنُونْ!", voc_out)
+        self.assertIn("مُضِيئَهْ،", voc_out)
+        self.assertIn("مُبْتَكَرَهْ.", voc_out)
+        gram_wf = eco_hub.build_aistudio_workflow("tts_single", voc_out, language="ar", dialect="Gulf Arabic")
+        self.assertGreaterEqual(gram_wf["arabic_diacritic_ratio"], 0.75)
+        self.assertIsNone(gram_wf["vocalization_warning"])
+
 
 if __name__ == "__main__":
     unittest.main()

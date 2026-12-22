@@ -1072,6 +1072,7 @@ def detect_and_compile_trinity_gaps(
             "zero_credit_fallback_active": True,
         })
         tts_wf = build_aistudio_workflow("tts_single", vo_voc, language="ar", dialect="Gulf Arabic")
+        tts_wf["display_text"] = re.sub(r"[\u064B-\u0652\u0670]", "", vo_raw)
         tts_wf["raw_unvocalized_script_ar"] = vo_raw
         tts_wf["requires_grammatical_tashkeel_review"] = needs_tashkeel_review
         tts_wf["tashkeel_governance_note"] = (
@@ -2383,7 +2384,25 @@ def render_omni_footage_montage(
                 capture_output=True, text=True, timeout=120, check=True,
             )
             dialogue_wav_p = mixed_vo
-            speech_windows.append({"start_s": 0.0, "end_s": round(exact_total_s, 3)})
+            vo_detected: List[Dict[str, float]] = []
+            try:
+                vo_sils, vo_dur = post_eng.detect_media_silences_ffmpeg(
+                    str(ext_vo_src), noise_db=-34.0, min_silence_s=0.35,
+                )
+                vo_plan = post_eng.plan_adaptive_silence_cuts(
+                    vo_sils, max(0.1, float(vo_dur or exact_total_s)), mode="remove",
+                )
+                for seg_s in vo_plan.get("kept_speech_segments") or []:
+                    s0 = max(0.0, min(exact_total_s, float(seg_s.get("start_s", 0.0))))
+                    s1 = max(0.0, min(exact_total_s, float(seg_s.get("end_s", exact_total_s))))
+                    if s1 > s0 + 0.08:
+                        vo_detected.append({"start_s": round(s0, 3), "end_s": round(s1, 3)})
+            except (RuntimeError, OSError, ValueError):
+                vo_detected = []
+            if vo_detected:
+                speech_windows.extend(vo_detected)
+            else:
+                speech_windows.append({"start_s": 0.0, "end_s": round(exact_total_s, 3)})
 
         # 3. Apply 33x33x33 3D .cube LUT (gentle daylight-safe intensity on HDR10 sources) + subtle vignette + optional VFX
         any_hdr = any(bool(s.get("needs_hdr_to_sdr")) for s in plan["edl_segments"])

@@ -84,9 +84,10 @@ _ARABIC_DIACRITIC_SET = set("\u064B\u064C\u064D\u064E\u064F\u0650\u0651\u0652\u0
 
 
 def _compute_diacritic_ratio(text: str) -> float:
-    """Return fraction of Arabic base letters followed by at least one haraka/diacritic."""
+    """Return fraction of Arabic base letters phonetically vocalized (explicit harakat + natural madd/AL when vocalized)."""
     base_count = 0
-    marked_count = 0
+    explicit_marked = 0
+    natural_unmarked = 0
     text_len = len(text)
     for idx, char in enumerate(text):
         if _ARABIC_BASE_LETTER_RE.match(char):
@@ -97,8 +98,32 @@ def _compute_diacritic_ratio(text: str) -> float:
                 has_mark = True
                 next_idx += 1
             if has_mark:
-                marked_count += 1
-    return (marked_count / base_count) if base_count else 1.0
+                explicit_marked += 1
+            else:
+                prev_ch = text[idx - 1] if idx > 0 else ""
+                is_madd = (
+                    (char in ("ا", "ى") and prev_ch == "\u064E")
+                    or (char == "و" and prev_ch == "\u064F")
+                    or (char in ("ي", "ى") and prev_ch == "\u0650")
+                )
+                is_al_wasl = (
+                    char == "ا"
+                    and (idx + 1) < text_len
+                    and text[idx + 1] == "ل"
+                    and (
+                        idx == 0
+                        or prev_ch.isspace()
+                        or prev_ch in ("\u064E", "\u0650")
+                        and idx >= 2
+                        and text[idx - 2] in ("ب", "ل", "ف", "و", "ك")
+                    )
+                )
+                if is_madd or is_al_wasl:
+                    natural_unmarked += 1
+    if not base_count:
+        return 1.0
+    accounted = (explicit_marked + natural_unmarked) if explicit_marked > 0 else 0
+    return min(1.0, accounted / float(base_count))
 
 
 def _prepare_pause_safe_arabic_tts(text: str) -> str:
