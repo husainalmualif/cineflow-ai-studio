@@ -357,7 +357,7 @@ def _dijkstra_rtl_order(skeleton_grid: List[List[int]]) -> List[Dict[str, Any]]:
                         parent_map[nxt] = cur
                         heapq.heappush(pq, (nd, nxt))
 
-        farthest = max(dist_map.keys(), key=lambda p: dist_map[p])
+        farthest = max(dist_map.items(), key=lambda item: item[1])[0]
         path_pts: List[Tuple[int, int]] = []
         cursor: Optional[Tuple[int, int]] = farthest
         while cursor is not None:

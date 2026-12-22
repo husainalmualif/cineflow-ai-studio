@@ -272,7 +272,10 @@ class TestV17CreativeMasteryCouncil(unittest.TestCase):
             {"start_s": 0.0, "end_s": 4.0, "text": "السلام عليكم أهلاً بكم في حلقة جديدة اليوم"},
             {"start_s": 18.0, "end_s": 21.5, "text": "فجأة توقفت الكاميرا قبل 3 ثوان من العرض وشاهدنا السر الحقيقي!"},
         ])
-        self.assertEqual(cold["top_cold_open"]["start_s"], 18.0)
+        top_co = cold["top_cold_open"]
+        self.assertIsNotNone(top_co)
+        assert isinstance(top_co, dict)
+        self.assertEqual(top_co["start_s"], 18.0)
 
         hook = story_eng.score_hook_bilingual("ليش 80% من المقاطع تفقد المشاهد في أول 3 ثوان؟ شوف السر بعينك")
         self.assertTrue(hook["passed"])

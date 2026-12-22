@@ -1251,4 +1251,3 @@ def scan_arabic_mojibake(text: str) -> Dict[str, Any]:
         "issue_count": len(matches),
         "matches": matches,
     }
-
