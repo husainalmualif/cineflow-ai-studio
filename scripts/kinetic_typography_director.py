@@ -26,9 +26,9 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
-ENGINE_VERSION: str = "15.0.0"
+ENGINE_VERSION: str = "17.0.0"
 EASE_OUT_BEZIER: str = "cubic-bezier(0.16, 1, 0.3, 1)"
 
 ARABIC_TYPE_SEMIOTICS_MATRIX: Dict[str, Dict[str, Any]] = {
@@ -812,6 +812,99 @@ def audit_typography_anti_slab(
             "hero_scale": float(track["hero_scale"]),
             "action_steps": action_steps,
         },
+    }
+
+
+def build_rtl_motion_physics_spec(
+    word_count: int = 4,
+    *,
+    fps: int = 30,
+    exit_speed_ratio: float = 0.6,
+) -> Dict[str, Any]:
+    """Compile v17.0.0 Arabic RTL motion physics, diacritic-safe clip-path, reading dwell, and Land-and-Hold rules."""
+    words = max(1, int(word_count))
+    eff_fps = max(24, int(fps))
+    enter_frames = max(8, round(0.35 * eff_fps))
+    ratio = max(0.4, min(0.85, float(exit_speed_ratio)))
+    exit_frames = max(6, round(enter_frames * ratio))
+    min_hold_s = round(0.6 + 0.4 * words, 2)
+    return {
+        "engine_version": ENGINE_VERSION,
+        "direction": "rtl",
+        "enter_from_x_px": 48,
+        "settle_x_px": 0,
+        "exit_to_x_px": -48,
+        "enter_frames": enter_frames,
+        "exit_frames": exit_frames,
+        "exit_speed_ratio": round(ratio, 2),
+        "easing_curve": EASE_OUT_BEZIER,
+        "progress_bar_transform_origin": "right center",
+        "clip_path_template": "inset(-0.3em 0 -0.3em {pct}%)",
+        "clip_path_vertical_bleed_em": 0.3,
+        "min_hold_s": min_hold_s,
+        "reading_dwell_formula": "0.6 + 0.4 * words",
+        "land_and_hold_enforced": True,
+        "forbidden_idle_animations": ["pulse", "bounce", "wiggle", "infinite-scale"],
+    }
+
+
+def audit_rtl_land_and_hold(
+    cues_or_css: Union[str, Sequence[Dict[str, Any]]],
+    *,
+    rtl: bool = True,
+) -> Dict[str, Any]:
+    """Audit CSS snippets or subtitle cue dicts for Land-and-Hold violations, tight clip masks, and short reading dwells."""
+    violations: List[Dict[str, Any]] = []
+    if isinstance(cues_or_css, str):
+        css = cues_or_css
+        if re.search(r"(?:animation|@keyframes)[^\n;{}]*(?:pulse|bounce|wiggle)|infinite[^\n;{}]*scale", css, re.IGNORECASE):
+            violations.append({
+                "code": "LAND_AND_HOLD_IDLE_PULSE",
+                "severity": "error",
+                "message": "Landed titles must stay dead-still; remove idle pulse/infinite scale loops.",
+            })
+        if rtl and re.search(r"clip-path\s*:\s*inset\(\s*0(?:px|em|%)?\s+", css, re.IGNORECASE):
+            violations.append({
+                "code": "DIACRITIC_CLIP_MASK_TIGHT",
+                "severity": "error",
+                "message": "Arabic clip-path masks must use vertical bleed `inset(-0.3em 0 -0.3em p%)` to avoid clipping diacritics and dots.",
+            })
+        if rtl and re.search(r"transform-origin\s*:\s*left\b", css, re.IGNORECASE):
+            violations.append({
+                "code": "RTL_PROGRESS_ORIGIN_WRONG",
+                "severity": "error",
+                "message": "RTL progress bars and wipes must anchor `transform-origin: right center`.",
+            })
+    else:
+        for idx, cue in enumerate(cues_or_css or []):
+            if not isinstance(cue, dict):
+                continue
+            anim = str(cue.get("idle_animation") or cue.get("animation") or "").lower()
+            if any(bad in anim for bad in ("pulse", "bounce", "wiggle", "infinite")):
+                violations.append({
+                    "code": "LAND_AND_HOLD_IDLE_PULSE",
+                    "severity": "error",
+                    "cue_index": idx,
+                    "message": f"Cue #{idx} uses forbidden idle animation '{anim}' after landing.",
+                })
+            text = str(cue.get("text") or cue.get("text_ar") or "").strip()
+            words = [w for w in text.split() if w]
+            if words and cue.get("start_s") is not None and cue.get("end_s") is not None:
+                dur = float(cue["end_s"]) - float(cue["start_s"])
+                min_hold = round(0.6 + 0.4 * len(words), 2)
+                if dur < min_hold:
+                    violations.append({
+                        "code": "READING_DWELL_TOO_SHORT",
+                        "severity": "warning",
+                        "cue_index": idx,
+                        "message": f"Cue #{idx} duration {dur:.2f}s is below Arabic reading floor {min_hold:.2f}s for {len(words)} word(s).",
+                    })
+    error_count = sum(1 for v in violations if v["severity"] == "error")
+    return {
+        "passed": error_count == 0,
+        "error_count": error_count,
+        "warning_count": len(violations) - error_count,
+        "violations": violations,
     }
 
 

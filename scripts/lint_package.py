@@ -1261,6 +1261,186 @@ def _cmd_design_sheet_qc(args: argparse.Namespace) -> int:
     return 0 if res.get("passed") else 1
 
 
+def _write_optional_out(out_arg: Optional[str], text: str) -> None:
+    if out_arg:
+        out_p = Path(out_arg).expanduser().resolve()
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(text, encoding="utf-8")
+
+
+def _cmd_reverse_style(args: argparse.Namespace) -> int:
+    from reference_style_and_editor_apprentice import compile_reference_style_bible
+    res = compile_reference_style_bible(
+        args.video,
+        target_format=args.target_format,
+        brief=args.brief,
+        out_path=args.out,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_learn_editor_style(args: argparse.Namespace) -> int:
+    from reference_style_and_editor_apprentice import learn_editor_taste_profile
+    existing: Optional[Dict[str, Any]] = None
+    if args.profile and Path(args.profile).is_file():
+        existing = _load_json(args.profile)
+    draft_src: Any = args.ours or [{"clip_id": "c1", "source_in_s": 0.0, "source_out_s": 3.0, "scale": 1.0}]
+    final_src: Any = args.final or [{"clip_id": "c1", "source_in_s": 0.25, "source_out_s": 2.6, "scale": 1.08}]
+    out_target = args.out or args.profile
+    res = learn_editor_taste_profile(
+        draft_src,
+        final_src,
+        existing_profile=existing,
+        out_path=out_target,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def _cmd_logo_animate_plan(args: argparse.Namespace) -> int:
+    from logo_skeleton_and_art_styles_engine import plan_logo_animation_17styles
+    res = plan_logo_animation_17styles(
+        args.svg or "",
+        style_id=args.style,
+        alpha_stinger=bool(args.alpha),
+        target_format=args.target_format,
+        fps=int(args.fps),
+    )
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0
+
+
+def _cmd_art_style_route(args: argparse.Namespace) -> int:
+    from logo_skeleton_and_art_styles_engine import route_18_visual_art_styles
+    captures = _load_json(args.ui_captures_json) if args.ui_captures_json else None
+    res = route_18_visual_art_styles(
+        args.brief,
+        art_style_id=args.art_style,
+        target_format=args.target_format,
+        real_ui_captures=captures if isinstance(captures, list) else None,
+    )
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0
+
+
+def _cmd_human_story_audit(args: argparse.Namespace) -> int:
+    from human_storytelling_hookscore_engine import (
+        discover_invisible_threads,
+        evaluate_sucks_framework,
+        lint_ai_tells_bilingual,
+        score_and_plan_sticky_sentences,
+    )
+    raw_script = str(args.script or "").strip()
+    if raw_script and Path(raw_script).is_file():
+        raw_script = Path(raw_script).read_text(encoding="utf-8", errors="replace")
+    ai_tells = lint_ai_tells_bilingual(raw_script, language=args.language)
+    sucks = evaluate_sucks_framework(raw_script)
+    sticky = score_and_plan_sticky_sentences(raw_script)
+    threads: Optional[Dict[str, Any]] = None
+    if args.threads_dir and Path(args.threads_dir).is_dir():
+        docs: List[Dict[str, str]] = []
+        for fp in sorted(Path(args.threads_dir).glob("*.txt")) + sorted(Path(args.threads_dir).glob("*.md")):
+            docs.append({"source_id": fp.stem, "text": fp.read_text(encoding="utf-8", errors="replace")})
+        threads = discover_invisible_threads(docs)
+    res: Dict[str, Any] = {
+        "ai_tells": ai_tells,
+        "sucks_framework": sucks,
+        "sticky_sentences": sticky,
+        "invisible_threads": threads,
+    }
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0
+
+
+def _cmd_retention_hook_audit(args: argparse.Namespace) -> int:
+    from human_storytelling_hookscore_engine import (
+        audit_retention_curve,
+        mine_cold_open_candidates,
+        score_arabic_title_thumbnail_pair,
+        score_hook_bilingual,
+    )
+    res: Dict[str, Any] = {}
+    if args.hook:
+        res["hook_score"] = score_hook_bilingual(args.hook, target_format=args.target_format)
+    if args.transcript:
+        tr_path = Path(args.transcript)
+        segs: List[Dict[str, Any]] = []
+        if tr_path.is_file():
+            content = tr_path.read_text(encoding="utf-8", errors="replace")
+            if content.lstrip().startswith(("[", "{")):
+                parsed = json.loads(content)
+                segs = parsed if isinstance(parsed, list) else list(parsed.get("segments") or [])
+            else:
+                blocks = [b.strip() for b in re.split(r"\r?\n\r?\n+", content) if b.strip()]
+                for idx, blk in enumerate(blocks):
+                    lines = [ln.strip() for ln in blk.splitlines() if ln.strip()]
+                    text_ln = " ".join(lines[2:]) if len(lines) >= 3 else lines[-1]
+                    segs.append({"start_s": idx * 3.0, "end_s": idx * 3.0 + 3.0, "text": text_ln})
+        else:
+            segs = [{"start_s": 0.0, "end_s": 3.5, "text": args.transcript}]
+        res["cold_open"] = mine_cold_open_candidates(segs)
+    if args.title and args.thumb_text:
+        res["packaging_pair"] = score_arabic_title_thumbnail_pair(args.title, args.thumb_text)
+    beat_events = [{"time_s": round(args.duration * f, 2)} for f in (0.12, 0.25, 0.38, 0.50, 0.63, 0.75, 0.88)]
+    res["retention_curve"] = audit_retention_curve(float(args.duration), beat_events)
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0
+
+
+def _cmd_foley_and_choreography(args: argparse.Namespace) -> int:
+    from motion_grammar_corpus_and_foley_engine import (
+        compile_motion_grammar_contract,
+        compile_peak_aligned_foley_cues,
+    )
+    motion_plan = compile_motion_grammar_contract(
+        args.choreography,
+        template_id=args.template,
+        target_format=args.target_format,
+        fps=int(args.fps),
+        rtl=True,
+    )
+    events = _load_json(args.events_json) if args.events_json else [
+        {"time_s": 0.5, "foley_id": "whoosh_rtl_silk", "priority": 4},
+        {"time_s": 2.4, "foley_id": "ui_crisp_pop", "priority": 3},
+        {"time_s": 4.8, "foley_id": "sub_lock_thud", "priority": 5},
+    ]
+    foley_plan = compile_peak_aligned_foley_cues(
+        events if isinstance(events, list) else [],
+        density_profile=args.density,
+        fps=int(args.fps),
+        sacred_mode=bool(args.sacred),
+        rtl=True,
+    )
+    res = {"motion_grammar": motion_plan, "peak_aligned_foley": foley_plan}
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0
+
+
+def _cmd_motion_craft_audit(args: argparse.Namespace) -> int:
+    from motion_grammar_corpus_and_foley_engine import audit_rendered_motion_and_craft
+    plan_obj = _load_json(args.plan) if args.plan else None
+    res = audit_rendered_motion_and_craft(
+        args.video,
+        plan=plan_obj if isinstance(plan_obj, dict) else None,
+        fps=int(args.fps),
+    )
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0 if res.get("passed") else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -1863,6 +2043,74 @@ def build_parser() -> argparse.ArgumentParser:
     dsq_p.add_argument("--broadcast", action="store_true")
     dsq_p.add_argument("--out", default=None)
     dsq_p.set_defaults(func=_cmd_design_sheet_qc)
+
+    rs_p = sub.add_parser("reverse-style", help="reverse-engineer a reference video into style_bible.json + Stage-3 reference_style_dna")
+    rs_p.add_argument("--video", default=None, help="optional reference video path")
+    rs_p.add_argument("--format", dest="target_format", default="9:16", choices=["9:16", "16:9", "4:5", "1:1"])
+    rs_p.add_argument("--brief", default="")
+    rs_p.add_argument("--out", default=None)
+    rs_p.set_defaults(func=_cmd_reverse_style)
+
+    les_p = sub.add_parser("learn-editor-style", help="learn persistent editor_taste_profile.json from draft vs final NLE/XML/OTIO/CapCut handoffs")
+    les_p.add_argument("--mode", default="diff-handoff", choices=["diff-handoff", "checkpoint"])
+    les_p.add_argument("--ours", default=None, help="draft timeline path (FCP7 XML, FCPXML, OTIO, CapCut JSON, or .prproj)")
+    les_p.add_argument("--final", default=None, help="final editor timeline path")
+    les_p.add_argument("--profile", default=None, help="existing or output editor_taste_profile.json path")
+    les_p.add_argument("--out", default=None)
+    les_p.set_defaults(func=_cmd_learn_editor_style)
+
+    lap_p = sub.add_parser("logo-animate-plan", help="extract Arabic/SVG logo skeleton (Zhang-Suen + RTL Dijkstra) & plan L01-L17 + 6 NB3 mockups")
+    lap_p.add_argument("--svg", default=None, help="SVG file path or raw SVG markup")
+    lap_p.add_argument("--style", default="L02_arabic_calligraphic_handwriting")
+    lap_p.add_argument("--alpha", action="store_true", help="include ProRes 4444 / VP9 transparent alpha stinger specs")
+    lap_p.add_argument("--format", dest="target_format", default="16:9", choices=["9:16", "16:9", "4:5", "1:1"])
+    lap_p.add_argument("--fps", type=int, default=60)
+    lap_p.add_argument("--out", default=None)
+    lap_p.set_defaults(func=_cmd_logo_animate_plan)
+
+    asr_p = sub.add_parser("art-style-route", help="route brief across 18 visual/editorial cloud art styles and activate route_20 real-UI demo director")
+    asr_p.add_argument("--brief", default="", help="creative brief")
+    asr_p.add_argument("--art-style", default="auto")
+    asr_p.add_argument("--format", dest="target_format", default="9:16", choices=["9:16", "16:9", "4:5", "1:1"])
+    asr_p.add_argument("--ui-captures-json", default=None)
+    asr_p.add_argument("--out", default=None)
+    asr_p.set_defaults(func=_cmd_art_style_route)
+
+    hsa_p = sub.add_parser("human-story-audit", help="run 7-detector bilingual Anti-AI-Tells, SUCKS (0-100), Sticky Sentences & Invisible Threads")
+    hsa_p.add_argument("--script", required=True, help="script text or UTF-8 text file path")
+    hsa_p.add_argument("--language", default="auto")
+    hsa_p.add_argument("--dialect", default="AUTO")
+    hsa_p.add_argument("--threads-dir", default=None, help="optional directory of .txt/.md source notes for Invisible Threads")
+    hsa_p.add_argument("--out", default=None)
+    hsa_p.set_defaults(func=_cmd_human_story_audit)
+
+    rha_p = sub.add_parser("retention-hook-audit", help="mine Gold-Marker Cold-Open, score Arabic HookScore, retention curve & 20-pt Title+Thumbnail pair")
+    rha_p.add_argument("--transcript", default=None, help="optional SRT/JSON transcript file or raw text")
+    rha_p.add_argument("--hook", default="")
+    rha_p.add_argument("--title", default="")
+    rha_p.add_argument("--thumb-text", default="")
+    rha_p.add_argument("--duration", type=float, default=45.0)
+    rha_p.add_argument("--format", dest="target_format", default="9:16", choices=["9:16", "16:9", "4:5", "1:1"])
+    rha_p.add_argument("--out", default=None)
+    rha_p.set_defaults(func=_cmd_retention_hook_audit)
+
+    fac_p = sub.add_parser("foley-and-choreography", help="compile 12-corpus choreography, 22-template contract & 42-event peak_ms-aligned tactile foley")
+    fac_p.add_argument("--template", default="cf_explainer_reel")
+    fac_p.add_argument("--choreography", default="whole_word_arabic_kinetic")
+    fac_p.add_argument("--density", default="balanced", choices=["none", "minimal", "balanced", "editorial", "punchy"])
+    fac_p.add_argument("--format", dest="target_format", default="9:16", choices=["9:16", "16:9", "4:5", "1:1"])
+    fac_p.add_argument("--fps", type=int, default=30)
+    fac_p.add_argument("--events-json", default=None)
+    fac_p.add_argument("--sacred", action="store_true")
+    fac_p.add_argument("--out", default=None)
+    fac_p.set_defaults(func=_cmd_foley_and_choreography)
+
+    mca_p = sub.add_parser("motion-craft-audit", help="run post-render MP4 motion_audit, PCM clip verifier, RULE #3 anti-fallback & P0/P1/P2 craft_gate")
+    mca_p.add_argument("--video", default=None, help="optional master MP4 path")
+    mca_p.add_argument("--plan", default=None, help="optional montage/package JSON path")
+    mca_p.add_argument("--fps", type=int, default=30)
+    mca_p.add_argument("--out", default=None)
+    mca_p.set_defaults(func=_cmd_motion_craft_audit)
     return parser
 
 

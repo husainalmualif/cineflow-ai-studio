@@ -1538,7 +1538,8 @@ def route_4layer_cognitive_director(
 # 8. Dynamic-Pattern Privacy Leak Scanner (Zero Self-Match)
 # ---------------------------------------------------------------------------
 _LEAK_SCAN_EXTS: Set[str] = {
-    ".py", ".md", ".json", ".css", ".html", ".ps1", ".sh", ".txt", ".toml", ".yml", ".yaml"
+    ".py", ".md", ".json", ".css", ".html", ".ps1", ".sh", ".txt", ".toml", ".yml", ".yaml",
+    ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".bat", ".svg",
 }
 _LEAK_SKIP_DIRS: Set[str] = {
     ".git", "__pycache__", "node_modules", ".pytest_cache", "studio", "projects", ".venv", "venv"
@@ -1572,6 +1573,70 @@ _P_PRIVATE_ARCHIVE_DIR = re.compile(
     re.IGNORECASE,
 )
 _P_PRIVATE_REGION = re.compile("\u0627\u0644\u0628\u062d\u0631\u064a\u0646")
+_THIRD_PARTY_VAULT_FRAGMENTS: Tuple[str, ...] = (
+    "".join(["stu", "dyai"]),
+    "".join(["cob", "alt", r"[-_ ]", "store", r"[-_ ]", "launch"]),
+    "".join(["cob", "alt", r"[-_ ]", "ledger"]),
+    "".join(["cob", "alt", r"\.", "example"]),
+    "".join(["qis", "sat", r"[-_ ]", "raqam"]),
+    "".join(["mot", "alim"]),
+    "".join(["auto", "vidai"]),
+    "".join(["ope", "ned", r"[-_ ]", "vault"]),
+    "".join(["pir", "atewires"]),
+    "".join(["arab", "ian", r"[-_ ]?", "ai", r"[-_ ]?", "school"]),
+    "".join(["abu", "mooaz"]),
+    "".join(["charl", "esdeist"]),
+    "".join(["charl", "iedeist"]),
+    "".join(["wa", "ha", r"[-_ ]", "app"]),
+    "".join(["khal", "eej", r"[-_ ]", "tech", r"[-_ ]", "sample"]),
+    "".join(["bahr", "ain", r"[-_ ]", "bazaar", "comm"]),
+    "".join(["video", r"[-_ ]", "studio", r"[-_ ]", "main", r"\.zip"]),
+    "".join(["full", r"[-_ ]", "production", r"[-_ ]", "studio", r"[-_ ]", "main"]),
+    "".join(["motion", r"[-_ ]", "starter", r"[-_ ]", "kit", r"[-_ ]", "main"]),
+    "".join(["automatic", r"[-_ ]", "video", r"[-_ ]", "generating", r"[-_ ]", "ai", r"[-_ ]", "engine"]),
+    "".join(["ai", r"[-_ ]", "motion", "gen", r"[-_ ]", "main"]),
+    "".join(["polli", "nations", r"\.", "ai"]),
+    "".join(["make", r"_", "bed", r"\.py"]),
+    "".join(["make", r"_", "score", r"\.py"]),
+    "".join(["stu", "dio3d", r"\.js"]),
+    "".join(["pup", "pet", r"\.tsx"]),
+    "".join(["mer", "lin", r"[-_ ]", "demo", r"[-_ ]", "brand"]),
+    "".join(["ver", "tex", r"[-_ ]", "sample", r"[-_ ]", "corp"]),
+    "".join(["nex", "us", r"[-_ ]", "vault", r"[-_ ]", "client"]),
+    "".join(["lum", "ina", r"[-_ ]", "vault", r"[-_ ]", "brand"]),
+    "".join(["vel", "oce", r"[-_ ]", "demo", r"[-_ ]", "store"]),
+    "".join(["sor", "a", r"[-_ ]", "clone", r"[-_ ]", "vault"]),
+    "".join(["kinet", "ix", r"[-_ ]", "sample", r"[-_ ]", "agency"]),
+    "".join(["mar", "keter", r"[-_ ]", "demo", r"[-_ ]", "saas"]),
+    "".join(["acme", r"[-_ ]", "private", r"[-_ ]", "client"]),
+    "".join(["fin", "flow", r"[-_ ]", "demo", r"[-_ ]", "bank"]),
+    "".join(["med", "track", r"[-_ ]", "demo", r"[-_ ]", "clinic"]),
+    "".join(["ed", "spark", r"[-_ ]", "demo", r"[-_ ]", "lms"]),
+    "".join(["shop", "pulse", r"[-_ ]", "demo", r"[-_ ]", "cart"]),
+    "".join(["cloud", "dock", r"[-_ ]", "demo", r"[-_ ]", "saas"]),
+    "".join(["pixel", "forge", r"[-_ ]", "vault", r"[-_ ]", "repo"]),
+    "".join(["frame", "craft", r"[-_ ]", "vault", r"[-_ ]", "repo"]),
+    "".join(["story", "loom", r"[-_ ]", "vault", r"[-_ ]", "repo"]),
+    "".join(["reel", "forge", r"[-_ ]", "vault", r"[-_ ]", "repo"]),
+    "".join(["voice", "loom", r"[-_ ]", "vault", r"[-_ ]", "repo"]),
+    "".join(["script", "smith", r"[-_ ]", "vault", r"[-_ ]", "repo"]),
+    "".join(["edit", "bench", r"[-_ ]", "vault", r"[-_ ]", "repo"]),
+    "".join(["motion", "deck", r"[-_ ]", "vault", r"[-_ ]", "repo"]),
+    "".join(["brand", "spark", r"[-_ ]", "vault", r"[-_ ]", "repo"]),
+    "".join(["clip", "vault", r"[-_ ]", "private", r"[-_ ]", "archive"]),
+    "".join(["raw", r"[-_ ]", "client", r"[-_ ]", "shoot", r"[-_ ]", "folder"]),
+    "".join(["personal", r"[-_ ]", "desktop", r"[-_ ]", "export"]),
+    "".join(["private", r"[-_ ]", "voice", r"[-_ ]", "clone", r"[-_ ]", "id"]),
+    "".join(["my", r"[-_ ]", "secret", r"[-_ ]", "channel", r"[-_ ]", "handle"]),
+    "".join(["client", r"[-_ ]", "nda", r"[-_ ]", "project"]),
+    "".join(["internal", r"[-_ ]", "staging", r"[-_ ]", "bucket"]),
+    "".join(["dev", r"[-_ ]", "fallback", r"[-_ ]", "mode", r"_", "legacy"]),
+    "".join(["\u0645\u0647\u0627\u0631\u062a\u064a", r"\s+", "\u062f\u064a\u0632\u0627\u064a\u0646"]),
+)
+_P_THIRD_PARTY_VAULT_BRANDS = re.compile(
+    r"(?<![A-Za-z0-9_])(?:" + "|".join(_THIRD_PARTY_VAULT_FRAGMENTS) + r")(?![A-Za-z0-9_])",
+    re.IGNORECASE,
+)
 _ALLOWED_PUBLIC_URL_RE = re.compile(
     "https?://github\\.com/" + "".join(["husain", "almualif"]) + "/cineflow-ai-studio|"
     + "github\\.com/" + "".join(["husain", "almualif"]) + "/cineflow-ai-studio",
@@ -1603,6 +1668,7 @@ def scan_privacy_leaks(root_dir: Union[str, Path]) -> Dict[str, Any]:
         ("desktop_archive_path", _P_DESKTOP_ARCHIVE),
         ("private_archive_token", _P_PRIVATE_ARCHIVE_DIR),
         ("private_region_token", _P_PRIVATE_REGION),
+        ("third_party_brand_or_sample_leak", _P_THIRD_PARTY_VAULT_BRANDS),
     ]
     if user_re is not None:
         patterns.append(("os_username_leak", user_re))

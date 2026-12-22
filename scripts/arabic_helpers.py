@@ -1165,3 +1165,90 @@ def validate_kashida_string(text: str) -> Dict[str, Any]:
         "kashida_count": kashida_count,
         "issues": issues,
     }
+
+
+_LTR_RUN_TOKEN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.+:/_%#@&-]*$")
+_ARABIC_INDIC_MAP: Dict[str, str] = {
+    "0": "\u0660", "1": "\u0661", "2": "\u0662", "3": "\u0663", "4": "\u0664",
+    "5": "\u0665", "6": "\u0666", "7": "\u0667", "8": "\u0668", "9": "\u0669",
+}
+_WESTERN_DIGIT_MAP: Dict[str, str] = {v: k for k, v in _ARABIC_INDIC_MAP.items()}
+_WESTERN_DIGIT_MAP.update({
+    "\u06f0": "0", "\u06f1": "1", "\u06f2": "2", "\u06f3": "3", "\u06f4": "4",
+    "\u06f5": "5", "\u06f6": "6", "\u06f7": "7", "\u06f8": "8", "\u06f9": "9",
+})
+_MOJIBAKE_PATTERNS: Tuple[Tuple[str, Any], ...] = (
+    ("replacement_char", re.compile(r"\ufffd")),
+    ("cp1256_utf8_mojibake", re.compile(r"(?:[\u00d8\u00d9][\u0080-\u00bf\u00a0-\u00ff]){2,}")),
+    ("latin1_utf8_mojibake", re.compile(r"(?:\u00c3[\u0080-\u00bf]|\u00e2\u20ac[\u2018-\u203a\u0153\u009d\u009c\u0094\u0093])")),
+    ("isolated_presentation_forms", re.compile(r"[\ufb50-\ufdff\ufe70-\ufeff]{3,}")),
+)
+
+
+def tokenize_rtl_kinetic_words(text: str) -> List[Dict[str, Any]]:
+    """Split an RTL sentence into kinetic word units, merging adjacent Latin/numeric runs into one `<bdi>` token."""
+    raw_words = [w for w in str(text or "").strip().split() if w]
+    if not raw_words:
+        return []
+    merged: List[Dict[str, Any]] = []
+    idx = 0
+    while idx < len(raw_words):
+        tok = raw_words[idx]
+        if _LTR_RUN_TOKEN_RE.match(tok) and not _RTL_WORD_RE.search(tok):
+            run = [tok]
+            while (idx + 1) < len(raw_words):
+                nxt = raw_words[idx + 1]
+                if _LTR_RUN_TOKEN_RE.match(nxt) and not _RTL_WORD_RE.search(nxt):
+                    run.append(nxt)
+                    idx += 1
+                else:
+                    break
+            joined = " ".join(run)
+            merged.append({
+                "index": len(merged),
+                "text": joined,
+                "is_ltr_island": True,
+                "word_span": len(run),
+                "html": f'<bdi dir="ltr">{joined}</bdi>',
+                "unicode_isolated": f"\u2066{joined}\u2069",
+            })
+        else:
+            merged.append({
+                "index": len(merged),
+                "text": tok,
+                "is_ltr_island": False,
+                "word_span": 1,
+                "html": tok,
+                "unicode_isolated": tok,
+            })
+        idx += 1
+    return merged
+
+
+def normalize_arabic_numerals(text: str, policy: str = "western") -> str:
+    """Normalize mixed Arabic-Indic / Eastern / Western numerals to a single consistent policy."""
+    raw = str(text or "")
+    mode = str(policy or "western").strip().lower()
+    if mode in ("arabic_indic", "arabic-indic", "hindi", "eastern"):
+        westernized = "".join(_WESTERN_DIGIT_MAP.get(ch, ch) for ch in raw)
+        return "".join(_ARABIC_INDIC_MAP.get(ch, ch) for ch in westernized)
+    return "".join(_WESTERN_DIGIT_MAP.get(ch, ch) for ch in raw)
+
+
+def scan_arabic_mojibake(text: str) -> Dict[str, Any]:
+    """Detect encoding corruption (U+FFFD, UTF-8/cp1256/Latin-1 mojibake, raw presentation forms) in Arabic text."""
+    raw = str(text or "")
+    matches: List[Dict[str, Any]] = []
+    for kind, rx in _MOJIBAKE_PATTERNS:
+        for found in rx.finditer(raw):
+            matches.append({
+                "kind": kind,
+                "span": [found.start(), found.end()],
+                "sample": found.group(0)[:24],
+            })
+    return {
+        "passed": len(matches) == 0,
+        "issue_count": len(matches),
+        "matches": matches,
+    }
+

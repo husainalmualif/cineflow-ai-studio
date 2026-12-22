@@ -121,30 +121,54 @@ def extract_validated_cues(raw_data: Any) -> List[Tuple[float, float, str]]:
     return cues
 
 
-def build_srt_string(raw_data: Any) -> str:
-    """Builds the formatted SRT file content from package data."""
+def build_srt_string(
+    raw_data: Any,
+    *,
+    prepend_rlm: bool = False,
+    sanitize_bidi: bool = False,
+) -> str:
+    """Builds the formatted SRT file content from package data, with optional RTL RLM prefixing."""
     cues = extract_validated_cues(raw_data)
     out_blocks: List[str] = []
     for idx, (st, en, txt) in enumerate(cues, start=1):
-        out_blocks.append(f"{idx}\n{fmt_srt_time(st)} --> {fmt_srt_time(en)}\n{txt}\n")
+        rendered_txt = txt
+        if sanitize_bidi:
+            rendered_txt = rendered_txt.replace("\u202a", "").replace("\u202b", "").replace("\u202c", "")
+        if prepend_rlm and any("\u0600" <= ch <= "\u06ff" for ch in rendered_txt) and not rendered_txt.startswith("\u200f"):
+            rendered_txt = f"\u200f{rendered_txt}"
+        out_blocks.append(f"{idx}\n{fmt_srt_time(st)} --> {fmt_srt_time(en)}\n{rendered_txt}\n")
     return "\n".join(out_blocks)
 
 
 def main() -> None:
-    """CLI entry point for generating an SRT file."""
-    if len(sys.argv) != 3 or sys.argv[1] in ("-h", "--help"):
+    """CLI entry point for generating an SRT file (supports optional --rlm and --utf8-bom flags)."""
+    argv = sys.argv[1:]
+    if not argv or any(flag in ("-h", "--help") for flag in argv):
         print(__doc__)
         sys.exit(0)
+    prepend_rlm = "--rlm" in argv
+    utf8_bom = "--utf8-bom" in argv
+    sanitize_bidi = "--sanitize-bidi" in argv
+    positionals = [a for a in argv if not a.startswith("--")]
+    if len(positionals) != 2:
+        print(__doc__)
+        sys.exit(0)
+    in_path, out_path = positionals[0], positionals[1]
     try:
-        with open(sys.argv[1], encoding="utf-8") as f:
+        with open(in_path, encoding="utf-8") as f:
             raw_data = json.load(f)
-        srt_content = build_srt_string(raw_data)
-        with open(sys.argv[2], "w", encoding="utf-8") as out:
+        srt_content = build_srt_string(
+            raw_data,
+            prepend_rlm=prepend_rlm,
+            sanitize_bidi=sanitize_bidi,
+        )
+        out_encoding = "utf-8-sig" if utf8_bom else "utf-8"
+        with open(out_path, "w", encoding=out_encoding) as out:
             out.write(srt_content)
     except (OSError, ValueError, TypeError, KeyError) as exc:
         print(f"ERROR: {exc}")
         sys.exit(1)
-    print(f"wrote {sys.argv[2]}")
+    print(f"wrote {out_path}")
 
 
 if __name__ == "__main__":

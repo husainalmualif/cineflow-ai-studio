@@ -927,7 +927,7 @@ def compile_story_camera_lighting_arc(
         else bool(arch_cfg["sacred_default"])
     )
     return {
-        "engine_version": "16.0.0",
+        "engine_version": "17.0.0",
         "archetype": arch,
         "operating_mode": op_mode,
         "duration_s": round(dur, 3),
@@ -1289,7 +1289,7 @@ def plan_spatial_sound_design(
         })
 
     return {
-        "engine_version": "16.0.0",
+        "engine_version": "17.0.0",
         "sample_rate_hz": 48000,
         "channels": 2,
         "immutable_primary_spine": True,
@@ -1672,4 +1672,9 @@ def synthesize_procedural_music_groove_wav(
         "beat_times_s": beat_times,
         "vocal_pocket_safe": True,
         "credits_spent": 0,
+        "deprecated_for_production": True,
+        "rule3_production_mandate": (
+            "Use Flow Music Lyria 4 (48kHz 4-Way Stems) for all real productions; "
+            "procedural groove is reserved strictly for offline unit-test smoke checks."
+        ),
     }

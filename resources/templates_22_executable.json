@@ -1,0 +1,35 @@
+{
+  "schema_version": "17.0.0",
+  "license": "Apache-2.0",
+  "registry_id": "cineflow_templates_22_executable",
+  "total_templates": 22,
+  "breakdown": {
+    "bar_grid_recipes": 15,
+    "format_starters": 2,
+    "modality_starters": 5
+  },
+  "templates": [
+    {"template_id": "bar_01_hook_kinetic_headline", "group": "bar_grid_recipe", "name_ar": "عنوان هوك حركي أول ثانيتين", "default_choreography": "whole_word_arabic_kinetic", "formats": ["9:16", "16:9", "4:5", "1:1"], "duration_s": 2.5},
+    {"template_id": "bar_02_stat_counter_impact", "group": "bar_grid_recipe", "name_ar": "إبراز رقم إحصائي ضخم", "default_choreography": "hero_stat_counter_slam", "formats": ["9:16", "16:9", "4:5", "1:1"], "duration_s": 3.0},
+    {"template_id": "bar_03_three_step_process", "group": "bar_grid_recipe", "name_ar": "مخطط ثلاث خطوات متسلسلة", "default_choreography": "three_step_timeline_cascade", "formats": ["9:16", "16:9", "4:5", "1:1"], "duration_s": 6.0},
+    {"template_id": "bar_04_split_vs_comparison", "group": "bar_grid_recipe", "name_ar": "مقارنة سريعة بين خيارين", "default_choreography": "split_comparison_wipe", "formats": ["9:16", "16:9", "4:5", "1:1"], "duration_s": 4.5},
+    {"template_id": "bar_05_editorial_quote_card", "group": "bar_grid_recipe", "name_ar": "بطاقة اقتباس تحريرية مضاءة", "default_choreography": "quote_spotlight_dimmer", "formats": ["9:16", "16:9", "4:5", "1:1"], "duration_s": 4.0},
+    {"template_id": "bar_06_bar_chart_ranking", "group": "bar_grid_recipe", "name_ar": "تصنيف أعمدة بيانية متصاعدة", "default_choreography": "chart_bar_race_highlight", "formats": ["9:16", "16:9", "4:5", "1:1"], "duration_s": 5.0},
+    {"template_id": "bar_07_chapter_divider_monolith", "group": "bar_grid_recipe", "name_ar": "فاصل فصول سينمائي نظيف", "default_choreography": "chapter_monolith_divider", "formats": ["9:16", "16:9", "4:5", "1:1"], "duration_s": 2.0},
+    {"template_id": "bar_08_before_after_grade", "group": "bar_grid_recipe", "name_ar": "مقارنة قبل وبعد بالمنزلق", "default_choreography": "before_after_slider_reveal", "formats": ["9:16", "16:9", "4:5", "1:1"], "duration_s": 4.0},
+    {"template_id": "bar_09_lower_third_guest_id", "group": "bar_grid_recipe", "name_ar": "تعريف ضيف تلفزيوني سفلي", "default_choreography": "whole_word_arabic_kinetic", "formats": ["9:16", "16:9", "4:5", "1:1"], "duration_s": 3.5},
+    {"template_id": "bar_10_device_feature_zoom", "group": "bar_grid_recipe", "name_ar": "تقريب ميزة داخل شاشة حقيقية", "default_choreography": "device_cursor_zoom_focus", "formats": ["9:16", "16:9", "4:5", "1:1"], "duration_s": 4.5},
+    {"template_id": "bar_11_social_proof_metrics", "group": "bar_grid_recipe", "name_ar": "شريط إثبات اجتماعي ومؤشرات", "default_choreography": "hero_stat_counter_slam", "formats": ["9:16", "16:9", "4:5", "1:1"], "duration_s": 3.5},
+    {"template_id": "bar_12_timeline_milestone_rtl", "group": "bar_grid_recipe", "name_ar": "خط زمني تاريخي من اليمين لليسار", "default_choreography": "three_step_timeline_cascade", "formats": ["9:16", "16:9", "4:5", "1:1"], "duration_s": 5.5},
+    {"template_id": "bar_13_podcast_audiogram_dual", "group": "bar_grid_recipe", "name_ar": "مقطع بودكاست بمتحدثين", "default_choreography": "dual_speaker_podcast_card", "formats": ["9:16", "16:9", "4:5", "1:1"], "duration_s": 8.0},
+    {"template_id": "bar_14_kinetic_trilock_caption", "group": "bar_grid_recipe", "name_ar": "كابشن قفل ثلاثي متزامن", "default_choreography": "broll_lower_pocket_caption", "formats": ["9:16", "16:9", "4:5", "1:1"], "duration_s": 15.0},
+    {"template_id": "bar_15_magnetic_cta_outro", "group": "bar_grid_recipe", "name_ar": "خاتمة دعوة للتفاعل والشعار", "default_choreography": "cta_endcard_magnetic_lock", "formats": ["9:16", "16:9", "4:5", "1:1"], "duration_s": 3.5},
+    {"template_id": "cf_vertical_9x16_starter", "group": "format_starter", "name_ar": "قالب انطلاق عمودي 9:16 شامل", "default_choreography": "broll_lower_pocket_caption", "formats": ["9:16"], "duration_s": 45.0},
+    {"template_id": "cf_widescreen_16x9_starter", "group": "format_starter", "name_ar": "قالب انطلاق عريض 16:9 يوتيوب وعروض", "default_choreography": "chapter_monolith_divider", "formats": ["16:9"], "duration_s": 90.0},
+    {"template_id": "cf_explainer_reel", "group": "modality_starter", "name_ar": "ريل شرح تعليمي سريع", "default_choreography": "whole_word_arabic_kinetic", "formats": ["9:16", "4:5", "1:1"], "duration_s": 45.0},
+    {"template_id": "cf_saas_real_ui_demo", "group": "modality_starter", "name_ar": "عرض تطبيق وواجهة حقيقية (route_20)", "default_choreography": "device_cursor_zoom_focus", "formats": ["16:9", "9:16", "1:1"], "duration_s": 60.0},
+    {"template_id": "cf_event_creator_recap", "group": "modality_starter", "name_ar": "تغطية فعالية إعلامية بروح صانع محتوى", "default_choreography": "broll_lower_pocket_caption", "formats": ["9:16", "4:5"], "duration_s": 50.0},
+    {"template_id": "cf_brand_logo_stinger", "group": "modality_starter", "name_ar": "مقدمة وخاتمة شعار وهوية بصرية", "default_choreography": "cta_endcard_magnetic_lock", "formats": ["16:9", "9:16", "1:1"], "duration_s": 4.0},
+    {"template_id": "cf_podcast_clip_trilock", "group": "modality_starter", "name_ar": "مقطع بودكاست ذكي بالقفل الثلاثي", "default_choreography": "dual_speaker_podcast_card", "formats": ["9:16", "16:9", "4:5"], "duration_s": 60.0}
+  ]
+}

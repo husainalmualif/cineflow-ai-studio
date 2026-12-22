@@ -47,9 +47,9 @@ class TestV16LivingDesignSheetAnd5StagePipeline(unittest.TestCase):
     """End-to-end verification of CineFlow AI Studio v16.0.0."""
 
     def test_version_and_37_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "16.0.0")
-        self.assertEqual(vds.ENGINE_VERSION, "16.0.0")
-        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 37)
+        self.assertEqual(studio_config.STUDIO_VERSION, "17.0.0")
+        self.assertEqual(vds.ENGINE_VERSION, "17.0.0")
+        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 45)
         names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}
         self.assertIn("cineflow_compile_video_design_sheet", names)
         self.assertIn("cineflow_track_5stage_pipeline", names)

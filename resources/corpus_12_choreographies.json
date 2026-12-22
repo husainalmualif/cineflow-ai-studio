@@ -1,0 +1,150 @@
+{
+  "schema_version": "17.0.0",
+  "license": "Apache-2.0",
+  "registry_id": "cineflow_corpus_12_choreographies",
+  "total_choreographies": 12,
+  "global_physics": {
+    "easing_families": {
+      "outExpo": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "outQuart": "cubic-bezier(0.25, 1, 0.5, 1)"
+    },
+    "handoff_preroll_frames": 8,
+    "handoff_overlap_frames": 10,
+    "camera_entry_kick_frames": 7,
+    "land_and_hold_required": true
+  },
+  "choreographies": [
+    {
+      "choreography_id": "whole_word_arabic_kinetic",
+      "name_ar": "تايبوجرافي عربي حركي بكلمات كاملة",
+      "easing_family": "outExpo",
+      "enter_frames": 10,
+      "exit_frames": 6,
+      "travel_axis": "rtl_x",
+      "channels": ["opacity", "translate_x_rtl", "scale_096_to_100", "clip_bleed_03em"],
+      "default_foley": ["typo_soft_tick", "whoosh_rtl_silk"],
+      "supported_formats": ["9:16", "16:9", "4:5", "1:1"]
+    },
+    {
+      "choreography_id": "hero_stat_counter_slam",
+      "name_ar": "عدّاد رقمي ضخم مع تثبيت حاسم",
+      "easing_family": "outExpo",
+      "enter_frames": 14,
+      "exit_frames": 8,
+      "travel_axis": "z_scale",
+      "channels": ["opacity", "scale_092_to_100", "counter_roll", "accent_underline_rtl"],
+      "default_foley": ["counter_tick_roll", "sub_lock_thud"],
+      "supported_formats": ["9:16", "16:9", "4:5", "1:1"]
+    },
+    {
+      "choreography_id": "split_comparison_wipe",
+      "name_ar": "مقارنة شاشة مقسومة بمسحة محورية",
+      "easing_family": "outQuart",
+      "enter_frames": 12,
+      "exit_frames": 7,
+      "travel_axis": "rtl_x",
+      "channels": ["clip_wipe_rtl", "divider_hairline", "label_fade", "micro_blur_clear"],
+      "default_foley": ["whoosh_rtl_crisp", "ui_snap_confirm"],
+      "supported_formats": ["9:16", "16:9", "4:5", "1:1"]
+    },
+    {
+      "choreography_id": "three_step_timeline_cascade",
+      "name_ar": "تسلسل خطوات زمني ثلاثي متدرج",
+      "easing_family": "outExpo",
+      "enter_frames": 11,
+      "exit_frames": 7,
+      "travel_axis": "rtl_x",
+      "channels": ["opacity", "translate_x_rtl", "progress_line_rtl", "step_badge_pop"],
+      "default_foley": ["step_cascade_tick", "ui_crisp_pop"],
+      "supported_formats": ["9:16", "16:9", "4:5", "1:1"]
+    },
+    {
+      "choreography_id": "quote_spotlight_dimmer",
+      "name_ar": "إضاءة اقتباس مع تعتيم الخلفية",
+      "easing_family": "outQuart",
+      "enter_frames": 14,
+      "exit_frames": 9,
+      "travel_axis": "y_gentle",
+      "channels": ["backdrop_dim", "opacity", "translate_y_16px", "quote_rule_rtl"],
+      "default_foley": ["paper_grain_settle", "ambient_air_swell"],
+      "supported_formats": ["9:16", "16:9", "4:5", "1:1"]
+    },
+    {
+      "choreography_id": "device_cursor_zoom_focus",
+      "name_ar": "تقريب تفاعلي على واجهة تطبيق حقيقية",
+      "easing_family": "outExpo",
+      "enter_frames": 12,
+      "exit_frames": 8,
+      "travel_axis": "action_zoom",
+      "channels": ["camera_zoom_135", "cursor_1to2_dwell", "press_target_096", "callout_ring"],
+      "default_foley": ["mouse_tap_crisp", "lens_aperture_glide"],
+      "supported_formats": ["9:16", "16:9", "4:5", "1:1"]
+    },
+    {
+      "choreography_id": "chart_bar_race_highlight",
+      "name_ar": "رسم بياني متصاعد مع إبراز الفائز",
+      "easing_family": "outQuart",
+      "enter_frames": 15,
+      "exit_frames": 8,
+      "travel_axis": "rtl_x",
+      "channels": ["bar_grow_rtl", "value_counter", "winner_10pct_accent", "grid_fade"],
+      "default_foley": ["chart_bar_riser", "ui_snap_confirm"],
+      "supported_formats": ["9:16", "16:9", "4:5", "1:1"]
+    },
+    {
+      "choreography_id": "chapter_monolith_divider",
+      "name_ar": "فاصل فصول معماري خاطف",
+      "easing_family": "outExpo",
+      "enter_frames": 10,
+      "exit_frames": 6,
+      "travel_axis": "rtl_x",
+      "channels": ["slab_wipe_rtl", "chapter_num_reveal", "headline_clip_03em", "camera_kick_7f"],
+      "default_foley": ["whoosh_rtl_heavy", "impact_stinger_hit"],
+      "supported_formats": ["9:16", "16:9", "4:5", "1:1"]
+    },
+    {
+      "choreography_id": "broll_lower_pocket_caption",
+      "name_ar": "كابشن الجيب السفلي المتزامن فوق اللقطات",
+      "easing_family": "outExpo",
+      "enter_frames": 8,
+      "exit_frames": 5,
+      "travel_axis": "y_micro",
+      "channels": ["opacity", "active_word_color_pop", "optical_stroke_halo", "zero_silence_clear"],
+      "default_foley": ["typo_micro_click"],
+      "supported_formats": ["9:16", "16:9", "4:5", "1:1"]
+    },
+    {
+      "choreography_id": "dual_speaker_podcast_card",
+      "name_ar": "بطاقة حوار ثنائي للبودكاست والمقابلات",
+      "easing_family": "outQuart",
+      "enter_frames": 11,
+      "exit_frames": 7,
+      "travel_axis": "rtl_x",
+      "channels": ["speaker_pill_rtl", "waveform_energy_bar", "active_speaker_ring", "opacity"],
+      "default_foley": ["mic_switch_soft", "ui_snap_confirm"],
+      "supported_formats": ["9:16", "16:9", "4:5", "1:1"]
+    },
+    {
+      "choreography_id": "before_after_slider_reveal",
+      "name_ar": "شريط كشف قبل وبعد التفاعلي",
+      "easing_family": "outQuart",
+      "enter_frames": 14,
+      "exit_frames": 8,
+      "travel_axis": "rtl_x",
+      "channels": ["clip_slider_rtl", "handle_knob_glide", "badge_before_after", "edge_glow"],
+      "default_foley": ["slider_glide_tick", "shutter_snap_clean"],
+      "supported_formats": ["9:16", "16:9", "4:5", "1:1"]
+    },
+    {
+      "choreography_id": "cta_endcard_magnetic_lock",
+      "name_ar": "خاتمة دعوة لاتخاذ إجراء بقفل مغناطيسي",
+      "easing_family": "outExpo",
+      "enter_frames": 12,
+      "exit_frames": 8,
+      "travel_axis": "z_scale",
+      "channels": ["logo_lockup", "cta_pill_rtl_enter", "accent_sheen_once", "land_and_hold"],
+      "default_foley": ["logo_settle_chime", "sub_lock_thud"],
+      "supported_formats": ["9:16", "16:9", "4:5", "1:1"]
+    }
+  ]
+}

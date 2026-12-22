@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v16.0.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v17.0.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
-Exposes CineFlow's 37 deterministic tools: Living Video Design Sheet & 5-Stage Production Lifecycle
+Exposes CineFlow's 45 deterministic tools: Reference Style Reverse-Engineering & Editor-Apprentice
+Taste Learning, 17-Style SVG/Arabic Logo Skeleton Engine (Zhang-Suen + RTL Dijkstra), 18 Cloud Art
+Styles & Real-UI `route_20_saas_app_demo`, Anti-AI-Tells / SUCKS / Sticky Sentences / Invisible
+Threads / Gold-Marker Cold-Open / Arabic HookScore & Packaging, RTL Motion Physics, 12 Corpus
+Choreographies, 22 Executable Templates, 42 Peak-Aligned Tactile Foley & Post-Render MP4
+`motion_audit` / `craft_gate`, Living Video Design Sheet & 5-Stage Production Lifecycle
 Gate (`design_sheet.json` + 4 PNG Style Frames + `60-30-10` WCAG AAA `>=7:1` + Creative Trinity
 `Google AI Studio / Flow / Flow Music Lyria 4 4-Way Stem Split` + 10-Point Forensic QC),
 Forced Audio-Caption-Visual Tri-Lock Sync Engine
@@ -115,6 +120,42 @@ from video_design_sheet_engine import (  # noqa: E402  # pylint: disable=wrong-i
     audit_design_sheet_10_point_qc,
     build_5stage_pipeline_tracker,
     compile_living_video_design_sheet,
+)
+from arabic_helpers import (  # noqa: E402  # pylint: disable=wrong-import-position
+    normalize_arabic_numerals,
+    scan_arabic_mojibake,
+    tokenize_rtl_kinetic_words,
+)
+from kinetic_typography_director import (  # noqa: E402  # pylint: disable=wrong-import-position
+    audit_rtl_land_and_hold,
+    build_rtl_motion_physics_spec,
+)
+from reference_style_and_editor_apprentice import (  # noqa: E402  # pylint: disable=wrong-import-position
+    compile_reference_style_bible,
+    learn_editor_taste_profile,
+    save_atomic_stage_checkpoint,
+)
+from logo_skeleton_and_art_styles_engine import (  # noqa: E402  # pylint: disable=wrong-import-position
+    plan_logo_animation_17styles,
+    route_18_visual_art_styles,
+)
+from human_storytelling_hookscore_engine import (  # noqa: E402  # pylint: disable=wrong-import-position
+    audit_retention_curve,
+    build_surgical_deadair_edl,
+    discover_invisible_threads,
+    evaluate_sucks_framework,
+    lint_ai_tells_bilingual,
+    mine_cold_open_candidates,
+    score_and_plan_sticky_sentences,
+    score_arabic_title_thumbnail_pair,
+    score_hook_bilingual,
+    validate_studio_department_handoff,
+)
+from motion_grammar_corpus_and_foley_engine import (  # noqa: E402  # pylint: disable=wrong-import-position
+    audit_rendered_motion_and_craft,
+    compile_motion_grammar_contract,
+    compile_peak_aligned_foley_cues,
+    verify_pre_microscope_asr_roundtrip,
 )
 
 
@@ -883,6 +924,136 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "cineflow_reverse_engineer_reference_style",
+        "description": "Reverse-engineer any reference video into a clean-room style_bible.json (0.1s 4x2 motion strips, k-means 60-30-10 palette, 6-event vocabulary, IP Do-Not-Copy firewall, and Stage-3 reference_style_dna).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "video_path": {"type": "string"},
+                "target_format": {"type": "string", "enum": ["9:16", "16:9", "4:5", "1:1"], "default": "9:16"},
+                "brief": {"type": "string", "default": ""},
+                "duration_s": {"type": "number", "default": 15.0},
+                "synthetic_cuts_s": {"type": "array", "items": {"type": "number"}},
+                "out_path": {"type": "string"},
+            },
+        },
+    },
+    {
+        "name": "cineflow_learn_editor_style",
+        "description": "Learn persistent editor_taste_profile.json rules and <= 5 targeted 'why?' apprentice questions from draft vs final NLE timelines (FCP7 XML, FCPXML, .prproj, OTIO, CapCut JSON, or clip lists), or save Stage-3-gated atomic stage_state.json checkpoints.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "draft_source": {},
+                "final_source": {},
+                "existing_profile": {"type": "object"},
+                "out_path": {"type": "string"},
+                "checkpoint_project_dir": {"type": "string"},
+                "checkpoint_stage": {"type": "string"},
+                "checkpoint_payload": {"type": "object"},
+                "design_sheet_locked": {"type": "boolean", "default": False},
+            },
+        },
+    },
+    {
+        "name": "cineflow_logo_skeleton_and_17styles",
+        "description": "Run Zhang-Suen centerline thinning + RTL rightmost-first Dijkstra stroke planning on an SVG/Arabic logo and compile L01-L17 reveal plans, ProRes 4444/VP9 alpha stingers, and 6 Nano Banana 3 2K brand mockup prompts.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "svg_text_or_path": {"type": "string", "default": ""},
+                "style_id": {"type": "string", "default": "L02_arabic_calligraphic_handwriting"},
+                "alpha_stinger": {"type": "boolean", "default": False},
+                "target_format": {"type": "string", "enum": ["16:9", "9:16", "1:1", "4:5"], "default": "16:9"},
+                "fps": {"type": "integer", "default": 60},
+                "include_nb3_mockups": {"type": "boolean", "default": True},
+            },
+        },
+    },
+    {
+        "name": "cineflow_route_18_art_styles_and_ui_demo",
+        "description": "Route a creative brief across 18 visual/editorial art styles via the Flagship Cloud Creative Trinity (Nano Banana 3 + Omni 1.2 / Veo 3.1) and activate route_20_saas_app_demo Real-UI Order of Truth (2x SHA-256 captures, PhonePro, 1:2 cursor, PressTarget, ACTION_ZOOM).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "brief": {"type": "string", "default": ""},
+                "art_style_id": {"type": "string", "default": "auto"},
+                "target_format": {"type": "string", "enum": ["9:16", "16:9", "4:5", "1:1"], "default": "9:16"},
+                "real_ui_captures": {"type": "array", "items": {"type": "object"}},
+            },
+        },
+    },
+    {
+        "name": "cineflow_human_story_ai_tells_and_threads",
+        "description": "Audit scripts with 7 bilingual Anti-AI-Tells detectors (rewrite-over-patch >= 45), SUCKS (0-100), 5 Sticky Sentence devices, cross-source Invisible Threads TF-IDF graph discovery, and 6-department studio handoff validation.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "script_text": {"type": "string", "default": ""},
+                "language": {"type": "string", "default": "auto"},
+                "documents": {"type": "array"},
+                "handoff_from": {"type": "string"},
+                "handoff_to": {"type": "string"},
+                "handoff_payload": {"type": "object"},
+            },
+        },
+    },
+    {
+        "name": "cineflow_cold_open_hookscore_and_retention",
+        "description": "Mine verbatim Gold-Marker cold-open candidates, score weakest-link Arabic/English HookScore, audit retention curves (25/50/75% re-hooks), and build middle-only surgical dead-air EDLs preserving natural breaths.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "hook_text": {"type": "string", "default": ""},
+                "transcript_segments": {"type": "array", "items": {"type": "object"}},
+                "word_timestamps": {"type": "array", "items": {"type": "object"}},
+                "beat_events": {"type": "array", "items": {"type": "object"}},
+                "duration_s": {"type": "number", "default": 45.0},
+                "mode": {"type": "string", "default": "reel_2_5s"},
+                "target_format": {"type": "string", "default": "9:16"},
+            },
+        },
+    },
+    {
+        "name": "cineflow_arabic_packaging_and_rtl_motion",
+        "description": "Score 20-point Arabic Title+Thumbnail packaging (168x94 phone test + BiDi edge guard), compile RTL motion physics (+X->-X, inset(-0.3em), Land-and-Hold), tokenize merged <bdi> Latin runs, normalize numerals, and scan Arabic mojibake.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "title_text": {"type": "string", "default": ""},
+                "thumbnail_text": {"type": "string", "default": ""},
+                "sample_text": {"type": "string", "default": ""},
+                "numeral_policy": {"type": "string", "enum": ["western", "arabic_indic"], "default": "western"},
+                "css_or_cues": {},
+                "word_count": {"type": "integer", "default": 4},
+                "fps": {"type": "integer", "default": 30},
+            },
+        },
+    },
+    {
+        "name": "cineflow_motion_audit_and_tactile_foley",
+        "description": "Compile 12-corpus choreography & 22-template motion grammar contracts, auto-bind 42 tactile foley cues by transient peak_ms (anti-flam MIN_GAP_FRAMES=3), run pre-microscope ASR round-trip, and run post-render MP4 motion_audit + PCM clip + RULE #3 craft_gate.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "choreography_id": {"type": "string", "default": "whole_word_arabic_kinetic"},
+                "template_id": {"type": "string", "default": "cf_explainer_reel"},
+                "target_format": {"type": "string", "default": "9:16"},
+                "fps": {"type": "integer", "default": 30},
+                "visual_events": {"type": "array", "items": {"type": "object"}},
+                "density_profile": {"type": "string", "default": "balanced"},
+                "sacred_mode": {"type": "boolean", "default": False},
+                "video_path": {"type": "string"},
+                "plan": {"type": "object"},
+                "frame_luma_diffs": {"type": "array", "items": {"type": "number"}},
+                "pcm_samples": {"type": "array", "items": {"type": "integer"}},
+                "ad_copy": {"type": "object"},
+                "expected_script": {"type": "string"},
+                "heard_transcript": {"type": "string"},
+            },
+        },
+    },
 ]
 
 
@@ -1091,6 +1262,14 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         "cineflow_align_audio_captions": _handle_align_audio_captions,
         "cineflow_compile_video_design_sheet": _handle_compile_video_design_sheet,
         "cineflow_track_5stage_pipeline": _handle_track_5stage_pipeline,
+        "cineflow_reverse_engineer_reference_style": _handle_reverse_engineer_reference_style,
+        "cineflow_learn_editor_style": _handle_learn_editor_style,
+        "cineflow_logo_skeleton_and_17styles": _handle_logo_skeleton_and_17styles,
+        "cineflow_route_18_art_styles_and_ui_demo": _handle_route_18_art_styles_and_ui_demo,
+        "cineflow_human_story_ai_tells_and_threads": _handle_human_story_ai_tells_and_threads,
+        "cineflow_cold_open_hookscore_and_retention": _handle_cold_open_hookscore_and_retention,
+        "cineflow_arabic_packaging_and_rtl_motion": _handle_arabic_packaging_and_rtl_motion,
+        "cineflow_motion_audit_and_tactile_foley": _handle_motion_audit_and_tactile_foley,
     }
     if name not in handlers:
         raise KeyError(f"Unknown MCP tool: {name}")
@@ -1380,6 +1559,142 @@ def _handle_track_5stage_pipeline(a: Dict[str, Any]) -> Dict[str, Any]:
             strict=False,
         )
     return base
+
+
+def _handle_reverse_engineer_reference_style(a: Dict[str, Any]) -> Dict[str, Any]:
+    return compile_reference_style_bible(
+        a.get("video_path"),
+        target_format=str(a.get("target_format", "9:16")),
+        brief=str(a.get("brief", "")),
+        out_path=a.get("out_path"),
+        duration_s=float(a.get("duration_s", 15.0)),
+        synthetic_cuts_s=a.get("synthetic_cuts_s"),
+    )
+
+
+def _handle_learn_editor_style(a: Dict[str, Any]) -> Dict[str, Any]:
+    if a.get("checkpoint_project_dir") and a.get("checkpoint_stage"):
+        return save_atomic_stage_checkpoint(
+            str(a["checkpoint_project_dir"]),
+            str(a["checkpoint_stage"]),
+            a.get("checkpoint_payload") if isinstance(a.get("checkpoint_payload"), dict) else {},
+            design_sheet_locked=bool(a.get("design_sheet_locked", False)),
+        )
+    return learn_editor_taste_profile(
+        a.get("draft_source") or [],
+        a.get("final_source") or [],
+        existing_profile=a.get("existing_profile") if isinstance(a.get("existing_profile"), dict) else None,
+        out_path=a.get("out_path"),
+    )
+
+
+def _handle_logo_skeleton_and_17styles(a: Dict[str, Any]) -> Dict[str, Any]:
+    return plan_logo_animation_17styles(
+        str(a.get("svg_text_or_path", "")),
+        style_id=str(a.get("style_id", "L02_arabic_calligraphic_handwriting")),
+        alpha_stinger=bool(a.get("alpha_stinger", False)),
+        target_format=str(a.get("target_format", "16:9")),
+        fps=int(a.get("fps", 60)),
+        include_nb3_mockups=bool(a.get("include_nb3_mockups", True)),
+    )
+
+
+def _handle_route_18_art_styles_and_ui_demo(a: Dict[str, Any]) -> Dict[str, Any]:
+    return route_18_visual_art_styles(
+        str(a.get("brief", "")),
+        art_style_id=str(a.get("art_style_id", "auto")),
+        target_format=str(a.get("target_format", "9:16")),
+        real_ui_captures=a.get("real_ui_captures"),
+    )
+
+
+def _handle_human_story_ai_tells_and_threads(a: Dict[str, Any]) -> Dict[str, Any]:
+    out: Dict[str, Any] = {}
+    script = str(a.get("script_text", ""))
+    if script:
+        out["ai_tells"] = lint_ai_tells_bilingual(script, language=str(a.get("language", "auto")))
+        out["sucks_framework"] = evaluate_sucks_framework(script)
+        out["sticky_sentences"] = score_and_plan_sticky_sentences(script)
+    if a.get("documents"):
+        out["invisible_threads"] = discover_invisible_threads(list(a["documents"]))
+    if a.get("handoff_from") and a.get("handoff_to"):
+        out["department_handoff"] = validate_studio_department_handoff(
+            str(a["handoff_from"]),
+            str(a["handoff_to"]),
+            a.get("handoff_payload") if isinstance(a.get("handoff_payload"), dict) else {},
+        )
+    return out
+
+
+def _handle_cold_open_hookscore_and_retention(a: Dict[str, Any]) -> Dict[str, Any]:
+    out: Dict[str, Any] = {}
+    if a.get("hook_text"):
+        out["hook_score"] = score_hook_bilingual(str(a["hook_text"]), target_format=str(a.get("target_format", "9:16")))
+    if a.get("transcript_segments"):
+        out["cold_open"] = mine_cold_open_candidates(list(a["transcript_segments"]), mode=str(a.get("mode", "reel_2_5s")))
+    if a.get("word_timestamps"):
+        out["deadair_edl"] = build_surgical_deadair_edl(list(a["word_timestamps"]))
+    if a.get("beat_events") is not None:
+        out["retention_curve"] = audit_retention_curve(float(a.get("duration_s", 45.0)), list(a.get("beat_events") or []))
+    return out
+
+
+def _handle_arabic_packaging_and_rtl_motion(a: Dict[str, Any]) -> Dict[str, Any]:
+    sample = str(a.get("sample_text") or a.get("title_text") or "")
+    out: Dict[str, Any] = {
+        "rtl_motion_physics": build_rtl_motion_physics_spec(
+            word_count=int(a.get("word_count", 4)),
+            fps=int(a.get("fps", 30)),
+        ),
+        "rtl_tokens": tokenize_rtl_kinetic_words(sample),
+        "normalized_numerals": normalize_arabic_numerals(sample, policy=str(a.get("numeral_policy", "western"))),
+        "mojibake_scan": scan_arabic_mojibake(sample),
+    }
+    if a.get("title_text") or a.get("thumbnail_text"):
+        out["packaging_pair"] = score_arabic_title_thumbnail_pair(
+            str(a.get("title_text", "")),
+            str(a.get("thumbnail_text", "")),
+        )
+    if a.get("css_or_cues") is not None:
+        out["land_and_hold_audit"] = audit_rtl_land_and_hold(a["css_or_cues"])
+    return out
+
+
+def _handle_motion_audit_and_tactile_foley(a: Dict[str, Any]) -> Dict[str, Any]:
+    motion_contract = compile_motion_grammar_contract(
+        str(a.get("choreography_id", "whole_word_arabic_kinetic")),
+        template_id=str(a.get("template_id", "cf_explainer_reel")),
+        target_format=str(a.get("target_format", "9:16")),
+        fps=int(a.get("fps", 30)),
+        rtl=True,
+    )
+    events = list(a.get("visual_events") or [])
+    foley = compile_peak_aligned_foley_cues(
+        events,
+        density_profile=str(a.get("density_profile", "balanced")),
+        fps=int(a.get("fps", 30)),
+        sacred_mode=bool(a.get("sacred_mode", False)),
+        rtl=True,
+    )
+    craft_audit = audit_rendered_motion_and_craft(
+        a.get("video_path"),
+        plan=a.get("plan") if isinstance(a.get("plan"), dict) else None,
+        frame_luma_diffs=a.get("frame_luma_diffs"),
+        pcm_samples=a.get("pcm_samples"),
+        ad_copy=a.get("ad_copy") if isinstance(a.get("ad_copy"), dict) else None,
+        fps=int(a.get("fps", 30)),
+    )
+    out: Dict[str, Any] = {
+        "motion_grammar": motion_contract,
+        "peak_aligned_foley": foley,
+        "craft_audit": craft_audit,
+    }
+    if a.get("expected_script") and a.get("heard_transcript"):
+        out["asr_roundtrip"] = verify_pre_microscope_asr_roundtrip(
+            str(a["expected_script"]),
+            str(a["heard_transcript"]),
+        )
+    return out
 
 
 def handle_jsonrpc_message(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:

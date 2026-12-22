@@ -45,6 +45,10 @@ SHARED_DIRECTOR_SCRIPTS: Tuple[str, ...] = (
     "open_source_video_tools_hub.py",
     "audio_caption_sync_engine.py",
     "video_design_sheet_engine.py",
+    "reference_style_and_editor_apprentice.py",
+    "logo_skeleton_and_art_styles_engine.py",
+    "human_storytelling_hookscore_engine.py",
+    "motion_grammar_corpus_and_foley_engine.py",
 )
 
 CORE_RUNTIME_DIRS: Tuple[str, ...] = (

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v16.0.0 — Living Video Design Sheet, 5-Stage Lifecycle & Creative Trinity Engine.
+"""CineFlow AI Studio v17.0.0 — Living Video Design Sheet, 5-Stage Lifecycle & Creative Trinity Engine.
 
 Pure-stdlib (Python 3.9+) autonomous Art Director & Post-Production Look-Development engine:
 - Enforces the sequential 5-Stage Production Lifecycle with a strict Stage-3 Look-Dev Lock
@@ -45,7 +45,7 @@ if _SCRIPTS_DIR not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "16.0.0"
+    STUDIO_VERSION = "17.0.0"
 
 ENGINE_VERSION: str = STUDIO_VERSION
 
@@ -1452,6 +1452,9 @@ def compile_living_video_design_sheet(
     body_font: Optional[str] = None,
     out_dir: Optional[Union[str, Path]] = None,
     render_style_frames: bool = True,
+    reference_style_dna: Optional[Dict[str, Any]] = None,
+    art_style_id: str = "auto",
+    editor_taste_profile: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Execute the 7-Step Autonomous Art Director engine to build & lock a Living Video Design Sheet v3.0."""
     fmt = target_format if target_format in FORMAT_DIMENSIONS else "9:16"
@@ -1653,6 +1656,25 @@ def compile_living_video_design_sheet(
         "doubt_ledger": doubt_ledger,
     }
 
+    if reference_style_dna or editor_taste_profile or str(art_style_id or "auto") != "auto":
+        design_sheet["v17_creative_craft_extensions"] = {
+            "reference_style_dna": dict(reference_style_dna) if isinstance(reference_style_dna, dict) else None,
+            "art_style_id": str(art_style_id or "auto"),
+            "rtl_motion_physics_lock": {
+                "enter_from_x_px": 48,
+                "exit_to_x_px": -48,
+                "progress_origin": "right center",
+                "clip_path_template": "inset(-0.3em 0 -0.3em {pct}%)",
+                "land_and_hold_enforced": True,
+            },
+            "editor_taste_profile_applied": bool(editor_taste_profile),
+            "editor_taste_rules": (
+                dict(editor_taste_profile.get("learned_rules") or {})
+                if isinstance(editor_taste_profile, dict)
+                else None
+            ),
+        }
+
     style_frames_res: Optional[Dict[str, Any]] = None
     artifacts_written: Dict[str, str] = {}
 
@@ -1715,7 +1737,7 @@ def compile_living_video_design_sheet(
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entry point for `video_design_sheet_engine.py` (`compile`, `tracker`, `qc`)."""
     parser = argparse.ArgumentParser(
-        description="CineFlow AI Studio v16.0.0 — Living Video Design Sheet & 5-Stage Production Lifecycle Engine."
+        description="CineFlow AI Studio v17.0.0 — Living Video Design Sheet & 5-Stage Production Lifecycle Engine."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

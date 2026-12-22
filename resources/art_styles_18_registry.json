@@ -1,0 +1,216 @@
+{
+  "schema_version": "17.0.0",
+  "license": "Apache-2.0",
+  "registry_id": "cineflow_art_styles_18_registry",
+  "total_styles": 18,
+  "breakdown": {
+    "motion_systems": 10,
+    "editorial_illustration_nb3": 8
+  },
+  "cloud_trinity_mandate": {
+    "still_and_style_frames": "Google Flow Nano Banana 3 (2K)",
+    "cinematic_motion_and_3d": "Google Flow Omni 1.2 Flash / Veo 3.1",
+    "music_and_stems": "Flow Music Lyria 4 (48kHz 4-Way Stems)",
+    "programmatic_scope_only": "Kinetic RTL typography, real-UI captures, data callouts, SVG skeletons, and compositing"
+  },
+  "styles": [
+    {
+      "style_id": "oled_keynote_precision",
+      "group": "motion_system",
+      "name_en": "OLED Keynote Precision",
+      "name_ar": "دقة عروض الأوليد السينمائية",
+      "design_school_id": "dark_mode_oled",
+      "keywords": ["keynote", "saas", "tech", "launch", "app", "product", "تقني", "إطلاق", "تطبيق"],
+      "palette_60_30_10": {"primary_60": "#05070B", "secondary_30": "#121826", "accent_10": "#38BDF8", "text": "#F8FAFC"},
+      "nb3_style_prompt": "Ultra-clean dark obsidian OLED studio backdrop with razor-sharp specular rim lighting, deep matte black surfaces, subtle cyan optical sheen, zero clutter, 2K commercial keynote aesthetic",
+      "omni_motion_rules": "Slow controlled push-in camera, crisp specular light sweep across matte hardware, zero frantic shake"
+    },
+    {
+      "style_id": "cartographic_expedition_map",
+      "group": "motion_system",
+      "name_en": "Cartographic Expedition Map",
+      "name_ar": "خرائط الاستكشاف الجغرافي التحريري",
+      "design_school_id": "mid_century_modern",
+      "keywords": ["map", "history", "travel", "route", "geo", "خريطة", "تاريخ", "رحلة", "جغرافيا"],
+      "palette_60_30_10": {"primary_60": "#1B1A17", "secondary_30": "#2E2A23", "accent_10": "#E5A93B", "text": "#F7F2E7"},
+      "nb3_style_prompt": "Tactile editorial expedition map on fine warm cotton vellum with contour lines, engraved compass markings, warm amber route highlights, raking museum table lighting, 2K documentary illustration",
+      "omni_motion_rules": "Smooth top-down orthographic glide following directional route markers with subtle paper parallax"
+    },
+    {
+      "style_id": "archival_newspaper_cutout",
+      "group": "motion_system",
+      "name_en": "Archival Newspaper Cutout Collage",
+      "name_ar": "قصاصات الصحف والأرشيف الوثائقي",
+      "design_school_id": "paper_cutout",
+      "keywords": ["newspaper", "documentary", "vox", "archive", "investigation", "أرشيف", "وثائقي", "صحافة", "تحقيق"],
+      "palette_60_30_10": {"primary_60": "#161513", "secondary_30": "#292622", "accent_10": "#F59E0B", "text": "#FAF6EE"},
+      "nb3_style_prompt": "Layered archival newsprint and matte halftone cutout collage resting on a warm studio desk with soft tactile drop shadows, warm highlighter accents, subtle film grain, 2K investigative journalism aesthetic",
+      "omni_motion_rules": "Crisp editorial paper layer reveals at 12fps-style tactile cadence paired with smooth 30fps camera drift"
+    },
+    {
+      "style_id": "kinetic_swiss_data_grid",
+      "group": "motion_system",
+      "name_en": "Kinetic Swiss Data Grid",
+      "name_ar": "شبكة البيانات السويسرية الحركية",
+      "design_school_id": "swiss_style",
+      "keywords": ["data", "finance", "economy", "swiss", "chart", "بيانات", "اقتصاد", "إحصاء", "تقرير"],
+      "palette_60_30_10": {"primary_60": "#0E1116", "secondary_30": "#1D2430", "accent_10": "#EF4444", "text": "#F8FAFC"},
+      "nb3_style_prompt": "International Swiss typographic studio stage with crisp mathematical hairline grid, high-contrast charcoal matte surface, bold vermilion focal accents, gallery lighting, 2K architectural graphic design",
+      "omni_motion_rules": "Orthogonal axis-locked transitions with outExpo deceleration and dead-still Land-and-Hold beats"
+    },
+    {
+      "style_id": "blueprint_schematic_hud",
+      "group": "motion_system",
+      "name_en": "Blueprint Schematic & Spatial HUD",
+      "name_ar": "المخطط الهندسي وواجهات القياس",
+      "design_school_id": "hud_fui",
+      "keywords": ["engineering", "blueprint", "stem", "architecture", "system", "هندسة", "مخطط", "تقنية", "معماري"],
+      "palette_60_30_10": {"primary_60": "#06101F", "secondary_30": "#0F223D", "accent_10": "#38BDF8", "text": "#F0F9FF"},
+      "nb3_style_prompt": "Precision cobalt engineering blueprint stage with luminous cyan architectural callout lines, fine coordinate tick marks, clean dark navy drafting field, 2K technical documentary lighting",
+      "omni_motion_rules": "Micro-parallax schematic flyover with crisp focal rack-focus onto highlighted structural joints"
+    },
+    {
+      "style_id": "warm_editorial_paper_desk",
+      "group": "motion_system",
+      "name_en": "Warm Editorial Paper Desk",
+      "name_ar": "طاولة التحرير الورقية الدافئة",
+      "design_school_id": "material_design",
+      "keywords": ["explainer", "education", "essay", "book", "story", "شرح", "تعليمي", "مقال", "كتاب"],
+      "palette_60_30_10": {"primary_60": "#1C1917", "secondary_30": "#2E2925", "accent_10": "#F59E0B", "text": "#FAF8F5"},
+      "nb3_style_prompt": "Warm architectural reading table lit by soft morning window light, fine cotton paper cards, brass desk accents, tactile natural paper fibers, 2K editorial video essay look",
+      "omni_motion_rules": "Gentle breathing camera motion, smooth card lifts, organic paper settle pacing"
+    },
+    {
+      "style_id": "luxury_chiaroscuro_monolith",
+      "group": "motion_system",
+      "name_en": "Luxury Chiaroscuro Monolith",
+      "name_ar": "فخامة الضوء والظل المعماري",
+      "design_school_id": "art_deco",
+      "keywords": ["luxury", "perfume", "watch", "heritage", "brand", "فخامة", "عطر", "تراث", "علامة"],
+      "palette_60_30_10": {"primary_60": "#090B10", "secondary_30": "#171C26", "accent_10": "#D4AF37", "text": "#FBF7EE"},
+      "nb3_style_prompt": "Dramatic chiaroscuro studio sculpture on honed dark basalt monolith, warm burnished gold rim lighting, velvet shadow falloff, 2K luxury commercial cinema look",
+      "omni_motion_rules": "Slow 24fps-feel orbital arc with luminous caustics drifting gently over metallic edges"
+    },
+    {
+      "style_id": "split_screen_triptych_pulse",
+      "group": "motion_system",
+      "name_en": "Split-Screen Triptych Pulse",
+      "name_ar": "إيقاع الشاشات المقسمة الحيوي",
+      "design_school_id": "bento_grid",
+      "keywords": ["event", "festival", "reel", "social", "vlog", "فعالية", "مهرجان", "تغطية", "ريل"],
+      "palette_60_30_10": {"primary_60": "#0F1218", "secondary_30": "#1F2633", "accent_10": "#FBBF24", "text": "#FFFFFF"},
+      "nb3_style_prompt": "High-energy modern bento split-frame visual composition with vibrant warm amber edge highlights, clean crisp frame borders, editorial lifestyle photography lighting, 2K social cinema look",
+      "omni_motion_rules": "Beat-locked clean hard cuts with directional 3-element momentum transitions strictly on act shifts"
+    },
+    {
+      "style_id": "glass_ui_spatial_stage",
+      "group": "motion_system",
+      "name_en": "Spatial Glass UI Product Stage",
+      "name_ar": "منصة عرض التطبيقات والزجاج البصري",
+      "design_school_id": "fluent_design",
+      "keywords": ["ui", "demo", "software", "dashboard", "mobile", "واجهة", "برمجيات", "لوحة", "تطبيق"],
+      "palette_60_30_10": {"primary_60": "#0B1120", "secondary_30": "#172033", "accent_10": "#22D3EE", "text": "#F8FAFC"},
+      "nb3_style_prompt": "Minimalist architectural studio desk with frosted optical glass depth plane, soft diffused daylight reflection, clean slate backdrop designed to frame authentic 2x real-UI captures, 2K product film look",
+      "omni_motion_rules": "Action-zoom camera framing aligned to authentic cursor arrival and tactile click beats"
+    },
+    {
+      "style_id": "dual_exposure_silhouette_vessel",
+      "group": "motion_system",
+      "name_en": "Dual-Exposure Mosaic Vessel",
+      "name_ar": "التعريض المزدوج والوعاء البصري",
+      "design_school_id": "duotone",
+      "keywords": ["psychology", "philosophy", "poetic", "metaphor", "mind", "نفس", "فلسفة", "استعارة", "تأمل"],
+      "palette_60_30_10": {"primary_60": "#0B101B", "secondary_30": "#1B263B", "accent_10": "#F43F5E", "text": "#F8FAFC"},
+      "nb3_style_prompt": "Poetic double-exposure fine-art cinema frame blending a clean human profile silhouette with luminous architectural corridors and atmospheric dust motes inside the contour, 2K gallery film grading",
+      "omni_motion_rules": "Slow hypnotic internal scene motion inside a locked silhouette vessel with seamless optical cross-dissolves"
+    },
+    {
+      "style_id": "editorial_risograph_infographic",
+      "group": "editorial_illustration_nb3",
+      "name_en": "Editorial Risograph Infographic",
+      "name_ar": "رسم ريزوجراف تحريري للمعلومات",
+      "design_school_id": "risograph_halftone",
+      "keywords": ["risograph", "halftone", "infographic", "editorial", "ريزوجراف", "طباعة", "إنفوجرافيك"],
+      "palette_60_30_10": {"primary_60": "#171C24", "secondary_30": "#26303D", "accent_10": "#FB7185", "text": "#FAF6EE"},
+      "nb3_style_prompt": "2K Risograph editorial print illustration on tactile archival cotton paper, soy-ink cobalt and warm coral overprint misregistration grain, bold geometric visual metaphor, museum poster quality, zero text clutter",
+      "omni_motion_rules": "Subtle analog print-grain micro-boil with layered parallax pan across illustrated focal zones"
+    },
+    {
+      "style_id": "linocut_woodcut_engraving",
+      "group": "editorial_illustration_nb3",
+      "name_en": "Linocut & Woodcut Engraving",
+      "name_ar": "الحفر الطباعي الخشبي واللينو",
+      "design_school_id": "grunge_style",
+      "keywords": ["woodcut", "linocut", "engraving", "myth", "folklore", "حفر", "تراثي", "أسطورة", "خشب"],
+      "palette_60_30_10": {"primary_60": "#141210", "secondary_30": "#27221E", "accent_10": "#EAB308", "text": "#F7F1E3"},
+      "nb3_style_prompt": "2K hand-carved linocut and woodblock engraving editorial artwork, dramatic stark ink carving strokes on warm parchment ground, selective ochre block-print accent, gallery printmaking texture",
+      "omni_motion_rules": "Measured stop-motion-feel lighting shift and slow parallax push revealing carved line textures"
+    },
+    {
+      "style_id": "sumi_ink_watercolor_wash",
+      "group": "editorial_illustration_nb3",
+      "name_en": "Sumi Ink & Watercolor Wash",
+      "name_ar": "الحبر الشرقي والألوان المائية",
+      "design_school_id": "art_nouveau",
+      "keywords": ["watercolor", "ink", "poetic", "spiritual", "nature", "مائي", "حبر", "شاعري", "روحاني"],
+      "palette_60_30_10": {"primary_60": "#12171D", "secondary_30": "#202A34", "accent_10": "#D97706", "text": "#F8F4EC"},
+      "nb3_style_prompt": "2K poetic sumi-e ink brush and translucent mineral watercolor wash on cold-press cotton paper, expressive wet-on-wet pigment blooms, serene negative space, warm amber lantern glow accents",
+      "omni_motion_rules": "Gentle organic ink diffusion and slow contemplative camera drift with serene breathing pauses"
+    },
+    {
+      "style_id": "isometric_architectural_cross_section",
+      "group": "editorial_illustration_nb3",
+      "name_en": "Isometric Architectural Cross-Section",
+      "name_ar": "مقطع معماري أيزومتري تفصيلي",
+      "design_school_id": "modular_design",
+      "keywords": ["isometric", "cutaway", "city", "infrastructure", "system", "أيزومتري", "معماري", "مقطع", "مدينة"],
+      "palette_60_30_10": {"primary_60": "#0E1726", "secondary_30": "#1D2C42", "accent_10": "#14B8A6", "text": "#F8FAFC"},
+      "nb3_style_prompt": "2K finely detailed 30-degree isometric architectural cutaway editorial illustration, crisp technical linework paired with warm tactile matte shading, miniature bustling interior cutaway story, museum diorama clarity",
+      "omni_motion_rules": "Smooth diagonal isometric dolly tracking along exposed mechanical and human workflow paths"
+    },
+    {
+      "style_id": "vintage_botanical_etching",
+      "group": "editorial_illustration_nb3",
+      "name_en": "Vintage Botanical & Science Etching",
+      "name_ar": "النقش العلمي والنباتي الكلاسيكي",
+      "design_school_id": "minimalism",
+      "keywords": ["botanical", "science", "biology", "medicine", "nature", "علوم", "أحياء", "نبات", "طب"],
+      "palette_60_30_10": {"primary_60": "#151916", "secondary_30": "#242C26", "accent_10": "#84CC16", "text": "#F6F4EC"},
+      "nb3_style_prompt": "2K 19th-century copperplate natural-history scientific plate illustration, exquisite stipple hatching and delicate botanical ink contours on aged museum rag paper, crisp modern focal emerald tint",
+      "omni_motion_rules": "Precision macro lens glide examining delicate specimen geometry with crisp analytical focus pulls"
+    },
+    {
+      "style_id": "chalkboard_academic_diagram",
+      "group": "editorial_illustration_nb3",
+      "name_en": "Chalkboard Academic Lecture Diagram",
+      "name_ar": "سبورة الشرح الأكاديمي والعلمي",
+      "design_school_id": "monochromatic",
+      "keywords": ["academic", "math", "physics", "lecture", "university", "أكاديمي", "جامعة", "رياضيات", "فيزياء"],
+      "palette_60_30_10": {"primary_60": "#0D1512", "secondary_30": "#192621", "accent_10": "#FACC15", "text": "#F8FAFC"},
+      "nb3_style_prompt": "2K authentic dark slate university lecture chalkboard lit by warm overhead studio spot, crisp white and warm yellow chalk geometric sketches, subtle erased chalk dust texture, clean academic clarity",
+      "omni_motion_rules": "Steady locked camera with clean stepwise reveal of visual derivations and isolated RTL math bands"
+    },
+    {
+      "style_id": "gouache_storybook_cinema",
+      "group": "editorial_illustration_nb3",
+      "name_en": "Gouache Storybook Cinema",
+      "name_ar": "رسوم الغواش القصصية السينمائية",
+      "design_school_id": "bauhaus_style",
+      "keywords": ["story", "biography", "culture", "human", "narrative", "قصة", "سيرة", "إنساني", "حكاية"],
+      "palette_60_30_10": {"primary_60": "#16141C", "secondary_30": "#292436", "accent_10": "#FB923C", "text": "#FDFBF7"},
+      "nb3_style_prompt": "2K rich matte gouache editorial cinema painting, tactile visible brushwork, expressive warm terracotta and indigo palette, dramatic golden-hour rim light, emotional human storytelling atmosphere",
+      "omni_motion_rules": "Gentle multi-plane 2.5D storybook parallax with atmospheric dust motes and warm light shifts"
+    },
+    {
+      "style_id": "high_contrast_noir_graphic",
+      "group": "editorial_illustration_nb3",
+      "name_en": "High-Contrast Graphic Noir",
+      "name_ar": "النوار الجرافيكي عالي التباين",
+      "design_school_id": "flat_design",
+      "keywords": ["mystery", "forensics", "crime", "thriller", "noir", "غموض", "جنائي", "تشويق", "لغز"],
+      "palette_60_30_10": {"primary_60": "#070709", "secondary_30": "#18181D", "accent_10": "#E11D48", "text": "#F8FAFC"},
+      "nb3_style_prompt": "2K stark high-contrast graphic novel noir frame, razor-sharp venetian-blind shadow geometry, deep ink blacks, bright silver highlights, single crimson focal accent, dramatic detective atmosphere",
+      "omni_motion_rules": "Deliberate slow push-in with stark shadow sweep and sharp sound-locked reveal cuts"
+    }
+  ]
+}

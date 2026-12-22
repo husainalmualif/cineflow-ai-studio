@@ -1,0 +1,258 @@
+{
+  "schema_version": "17.0.0",
+  "license": "Apache-2.0",
+  "registry_id": "cineflow_logo_17_styles_registry",
+  "total_styles": 17,
+  "total_nb3_mockups": 6,
+  "default_easing_family": "outExpo",
+  "styles": [
+    {
+      "style_id": "L01_line_draw",
+      "code": "L01",
+      "name_en": "Vector Stroke Line Draw",
+      "name_ar": "رسم الخطوط الهندسية",
+      "category": "vector_stroke",
+      "duration_range_s": [2.0, 3.5],
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "alpha_channel_capable": true,
+      "rtl_stroke_policy": "rightmost_dijkstra_first",
+      "paired_foley": ["pen_nib_glide", "logo_settle_chime"]
+    },
+    {
+      "style_id": "L02_arabic_calligraphic_handwriting",
+      "code": "L02",
+      "name_en": "Arabic Calligraphic Skeleton Handwriting",
+      "name_ar": "كتابة الخط العربي عبر الهيكل العظمي",
+      "category": "calligraphic_rtl",
+      "duration_range_s": [2.5, 4.5],
+      "easing": "cubic-bezier(0.25, 1, 0.5, 1)",
+      "alpha_channel_capable": true,
+      "rtl_stroke_policy": "zhang_suen_rightmost_diacritics_last",
+      "paired_foley": ["reed_qalam_stroke", "ink_dot_tap"]
+    },
+    {
+      "style_id": "L03_elastic_pop",
+      "code": "L03",
+      "name_en": "Controlled Elastic Pop & Hold",
+      "name_ar": "انبثاق مرن منضبط مع ثبات",
+      "category": "kinetic_scale",
+      "duration_range_s": [1.5, 2.5],
+      "easing": "cubic-bezier(0.34, 1.35, 0.64, 1)",
+      "alpha_channel_capable": true,
+      "rtl_stroke_policy": "unified_mark_then_wordmark",
+      "paired_foley": ["ui_crisp_pop", "sub_lock_thud"]
+    },
+    {
+      "style_id": "L04_mask_wipe_rtl",
+      "code": "L04",
+      "name_en": "Diacritic-Safe RTL Mask Wipe",
+      "name_ar": "كشف مقنّع من اليمين لليسار",
+      "category": "editorial_mask",
+      "duration_range_s": [1.8, 3.0],
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "alpha_channel_capable": true,
+      "rtl_stroke_policy": "inset_bleed_03em_rtl",
+      "paired_foley": ["whoosh_rtl_silk", "paper_settle_tick"]
+    },
+    {
+      "style_id": "L05_kinetic_lockup_split",
+      "code": "L05",
+      "name_en": "Icon-Wordmark Kinetic Lockup Split",
+      "name_ar": "انفصال الأيقونة والاسم الحركي",
+      "category": "brand_lockup",
+      "duration_range_s": [2.2, 3.6],
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "alpha_channel_capable": true,
+      "rtl_stroke_policy": "emblem_right_wordmark_left_reveal",
+      "paired_foley": ["magnetic_slide_rtl", "ui_snap_confirm"]
+    },
+    {
+      "style_id": "L06_3d_extrude_sheen",
+      "code": "L06",
+      "name_en": "3D Specular Extrude & Light Sweep",
+      "name_ar": "بروز ثلاثي الأبعاد مع مسحة ضوئية",
+      "category": "cloud_cinematic",
+      "duration_range_s": [3.0, 4.5],
+      "easing": "cubic-bezier(0.25, 1, 0.5, 1)",
+      "alpha_channel_capable": false,
+      "rtl_stroke_policy": "cloud_nb3_anchor_omni_sweep",
+      "paired_foley": ["specular_shimmer_sweep", "sub_cinema_hit"]
+    },
+    {
+      "style_id": "L07_particle_converge",
+      "code": "L07",
+      "name_en": "Luminous Particle Convergence",
+      "name_ar": "تجمّع الجزيئات الضوئية",
+      "category": "cloud_cinematic",
+      "duration_range_s": [2.8, 4.2],
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "alpha_channel_capable": true,
+      "rtl_stroke_policy": "right_to_left_swarm_lock",
+      "paired_foley": ["sand_shimmer_riser", "sub_lock_thud"]
+    },
+    {
+      "style_id": "L08_alpha_broadcast_stinger",
+      "code": "L08",
+      "name_en": "Transparent Broadcast Alpha Stinger",
+      "name_ar": "انتقال شعار شفاف للبث والمونتاج",
+      "category": "broadcast_alpha",
+      "duration_range_s": [1.0, 2.0],
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "alpha_channel_capable": true,
+      "rtl_stroke_policy": "full_frame_wipe_rtl_cut_peak",
+      "paired_foley": ["whoosh_rtl_heavy", "impact_stinger_hit"]
+    },
+    {
+      "style_id": "L09_liquid_ink_bleed",
+      "code": "L09",
+      "name_en": "Organic Liquid Ink Bleed Reveal",
+      "name_ar": "انتشار الحبر العضوي",
+      "category": "organic_calligraphy",
+      "duration_range_s": [2.5, 4.0],
+      "easing": "cubic-bezier(0.25, 1, 0.5, 1)",
+      "alpha_channel_capable": true,
+      "rtl_stroke_policy": "ink_origin_right_capillary_spread",
+      "paired_foley": ["ink_wash_bloom", "paper_grain_settle"]
+    },
+    {
+      "style_id": "L10_minimal_swiss_grid",
+      "code": "L10",
+      "name_en": "Minimal Swiss Grid Alignment",
+      "name_ar": "محاذاة الشبكة السويسرية الدقيقة",
+      "category": "editorial_precision",
+      "duration_range_s": [1.8, 2.8],
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "alpha_channel_capable": true,
+      "rtl_stroke_policy": "baseline_snap_rtl_hairline",
+      "paired_foley": ["swiss_micro_tick", "ui_snap_confirm"]
+    },
+    {
+      "style_id": "L11_glitch_tech_reveal",
+      "code": "L11",
+      "name_en": "RGB Chromatic Tech Sync Reveal",
+      "name_ar": "ظهور تقني متزامن للألوان",
+      "category": "tech_kinetic",
+      "duration_range_s": [1.5, 2.6],
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "alpha_channel_capable": true,
+      "rtl_stroke_policy": "rgb_channel_convergence_2f",
+      "paired_foley": ["digital_sync_blip", "sub_lock_thud"]
+    },
+    {
+      "style_id": "L12_metallic_foil_emboss",
+      "code": "L12",
+      "name_en": "Gold/Platinum Metallic Foil Emboss",
+      "name_ar": "ختم الرقائق المعدنية الفاخر",
+      "category": "cloud_cinematic",
+      "duration_range_s": [2.8, 4.2],
+      "easing": "cubic-bezier(0.25, 1, 0.5, 1)",
+      "alpha_channel_capable": false,
+      "rtl_stroke_policy": "cloud_nb3_macro_emboss_omni",
+      "paired_foley": ["foil_press_click", "specular_shimmer_sweep"]
+    },
+    {
+      "style_id": "L13_glassmorphic_refraction",
+      "code": "L13",
+      "name_en": "Optical Glassmorphic Refraction",
+      "name_ar": "انكسار زجاجي بصري شفاف",
+      "category": "modern_ui",
+      "duration_range_s": [2.2, 3.4],
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "alpha_channel_capable": true,
+      "rtl_stroke_policy": "caustic_sweep_right_to_left",
+      "paired_foley": ["glass_focus_chime", "whoosh_rtl_silk"]
+    },
+    {
+      "style_id": "L14_stamp_seal_impact",
+      "code": "L14",
+      "name_en": "Tactile Seal & Stamp Impact",
+      "name_ar": "ضربة الختم التوثيقي الحاسم",
+      "category": "editorial_impact",
+      "duration_range_s": [1.4, 2.4],
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "alpha_channel_capable": true,
+      "rtl_stroke_policy": "z_drop_impact_zero_bounce",
+      "paired_foley": ["wax_stamp_thump", "paper_settle_tick"]
+    },
+    {
+      "style_id": "L15_orbital_monogram",
+      "code": "L15",
+      "name_en": "Orbital Monogram Geometry Lock",
+      "name_ar": "دوران المونوغرام الهندسي المتناغم",
+      "category": "geometric_orbit",
+      "duration_range_s": [2.4, 3.8],
+      "easing": "cubic-bezier(0.25, 1, 0.5, 1)",
+      "alpha_channel_capable": true,
+      "rtl_stroke_policy": "concentric_arc_lock_rtl",
+      "paired_foley": ["lens_aperture_glide", "logo_settle_chime"]
+    },
+    {
+      "style_id": "L16_negative_space_invert",
+      "code": "L16",
+      "name_en": "High-Contrast Negative Space Invert",
+      "name_ar": "عكس الفراغ السلبي عالي التباين",
+      "category": "editorial_precision",
+      "duration_range_s": [1.6, 2.6],
+      "easing": "cubic-bezier(0.16, 1, 0.3, 1)",
+      "alpha_channel_capable": true,
+      "rtl_stroke_policy": "single_frame_polarity_flip",
+      "paired_foley": ["shutter_snap_clean", "sub_lock_thud"]
+    },
+    {
+      "style_id": "L17_living_brand_canvas",
+      "code": "L17",
+      "name_en": "Living Brand System Canvas",
+      "name_ar": "لوحة الهوية البصرية الحية",
+      "category": "brand_system",
+      "duration_range_s": [3.0, 5.0],
+      "easing": "cubic-bezier(0.25, 1, 0.5, 1)",
+      "alpha_channel_capable": true,
+      "rtl_stroke_policy": "grid_tiles_converge_to_lockup",
+      "paired_foley": ["ui_cascade_ticks", "logo_settle_chime"]
+    }
+  ],
+  "nb3_brand_mockups_6": [
+    {
+      "mockup_id": "phone_green_screen_key",
+      "label_ar": "هاتف ذكي بشاشة مفتاح كروما خضراء",
+      "surface": "modern matte titanium smartphone held on minimalist travertine desk",
+      "chroma_key_hex": "#00FF00",
+      "prompt_template": "2K editorial studio photograph of a sleek matte titanium smartphone resting at a subtle 15-degree angle on warm limestone, screen displaying a perfectly flat uniform #00FF00 chroma green surface with zero glare for clean compositing, soft directional window light, shallow depth of field, clean studio frame"
+    },
+    {
+      "mockup_id": "streetwear_hoodie_embroidery",
+      "label_ar": "هودي قطني ثقيل بتطريز الشعار",
+      "surface": "heavyweight 480gsm organic cotton hoodie",
+      "chroma_key_hex": null,
+      "prompt_template": "2K macro fashion lookbook photograph of a heavyweight charcoal cotton hoodie draped naturally on a studio bust, showcasing the attached brand emblem rendered as raised high-density matte tonal embroidery on the chest, soft architectural studio key light, authentic fabric weave texture"
+    },
+    {
+      "mockup_id": "textured_business_cards",
+      "label_ar": "بطاقات أعمال قطنية بملمس نافر",
+      "surface": "600gsm cotton duplex business cards",
+      "chroma_key_hex": null,
+      "prompt_template": "2K overhead studio still life of two stacked thick 600gsm textured cotton business cards resting on slate stone, the attached brand mark blind-debossed with subtle metallic edge tint, crisp raking sunlight casting gentle micro-shadows across paper fibers"
+    },
+    {
+      "mockup_id": "urban_wheatpaste_poster",
+      "label_ar": "ملصق حائطي معماري في الهواء الطلق",
+      "surface": "architectural concrete urban wall poster",
+      "chroma_key_hex": null,
+      "prompt_template": "2K architectural street photography of a bold vertical typographic poster pasted cleanly onto weathered warm concrete under late afternoon golden hour light, featuring the attached brand identity prominently with authentic paper texture and subtle environmental shadows"
+    },
+    {
+      "mockup_id": "blind_deboss_paper",
+      "label_ar": "ختم غائر فاخر على ورق قطني",
+      "surface": "archival cream cotton stationery",
+      "chroma_key_hex": null,
+      "prompt_template": "2K extreme macro tabletop photograph of the attached brand monogram deeply blind-debossed into heavy archival cream cotton paper, sculpted low-angle side lighting revealing crisp bevel depth and tactile grain, refined gallery aesthetic"
+    },
+    {
+      "mockup_id": "studio_desk_notebook",
+      "label_ar": "دفتر تصميم جلدي على مكتب إبداعي",
+      "surface": "linen-bound hardcover creative notebook",
+      "chroma_key_hex": null,
+      "prompt_template": "2K editorial workspace photograph of a linen-bound hardcover design notebook open beside a matte black fountain pen on natural walnut wood, the attached brand emblem foil-stamped cleanly on the cover corner, warm morning window light"
+    }
+  ]
+}
