@@ -1,11 +1,11 @@
 ---
 name: psychological-metaphor-reels
-description: "Use when producing high-retention Arabic vertical 9:16 reels across 9 domains (psychology, technology, history, society, stories, economics, science_cosmos, philosophy_models, mystery_forensics) with strict cross-platform safe zones, 104-156px 43-font Arabic typography, energetic 98-138 BPM audio + interactive SFX, 0-credit procedural motion graphics, and GATE 2-protected short video clips."
+description: "Use when producing high-retention Arabic vertical 9:16 reels across 9 domains (psychology, technology, history, society, stories, economics, science_cosmos, philosophy_models, mystery_forensics) with strict cross-platform safe zones, 104-156px Arabic studio typography, Flagship Cloud Creative Trinity visuals & Lyria 4 stems (autonomous execution; bulk-sweep >15-clip guard), interactive tactile SFX, and vector data HUD compositing."
 ---
 
-# Flagship Multi-Domain Arabic `9:16` Reels Studio (`v2.1.0`)
+# Flagship Multi-Domain Arabic `9:16` Reels Studio (`v2.2.0`)
 
-Produce cross-platform vertical **`9:16` (`1080×1920`, `30fps` kinetic / `24fps` narrative, `45s–65s`)** Arabic reels across **9 domains**, unifying **`>= 104px`** mobile-first Arabic typography (`43`-file static TTF vault in `<FONTS_DIR>` with automatic `29`-font SIL OFL 1.1 fallback remapping via `open_fallback_slug` on CI/fresh clones), **50-school / 4-layer `70/20/10` Cognitive Style Locks**, **strict cross-platform safe zones** (`X = 510`), **`98–138 BPM`** energetic audio + **12 interactive SFX** (`-14.4 LUFS`), **0-credit procedural motion HUDs**, and **`GATE 2`-protected** AI/local short clips.
+Produce cross-platform vertical **`9:16` (`1080×1920`, `30fps` kinetic / `24fps` narrative, `45s–65s`)** Arabic reels across **9 domains**, unifying **`>= 104px`** mobile-first Arabic typography (`43`-file static TTF vault in `<FONTS_DIR>` with automatic `29`-font SIL OFL 1.1 fallback remapping via `open_fallback_slug` on CI/fresh clones), **50-school / 4-layer `70/20/10` Cognitive Style Locks**, **strict cross-platform safe zones** (`X = 510`), **`Lyria 4` `48kHz` `98–138 BPM` stems + tactile SFX** (`-14.4 LUFS`), **vector data HUD overlays**, and **Flagship Cloud Creative Trinity (`Nano Banana 3` + `Omni 1.2 Flash` / `Veo 3.1`) or real `Track A` video clips** (autonomous execution; `GATE 2` reserved strictly for abnormal bulk sweeps `> 15` paid clips).
 
 ### Progressive Disclosure References
 - **Research, Safe-Zone Math, Vault & Architecture:** [`references/research-and-implementation-plan.md`](references/research-and-implementation-plan.md)
@@ -45,15 +45,15 @@ Produce cross-platform vertical **`9:16` (`1080×1920`, `30fps` kinetic / `24fps
 
 ---
 
-## 3. Energetic Audio, Hybrid Clips & `GATE 2` Credit Boundary
+## 3. Flagship Studio Audio, Cloud Visuals & Vector HUD Compositing
 
-1. **Energetic `98–138 BPM` + 12 Interactive SFX (`scripts/sfx_and_audio_master.py`):**
-   - Pure-stdlib 48 kHz stereo SFX (`whoosh_fast`, `whoosh_heavy`, `ui_tick`, `hud_lock`, `pop_bright`, `counter_tick_burst`, `riser_tension`, `sub_impact`, `paper_snap`, `shutter_click`, `chime_reveal`, `glitch_zap`) placed within `±1 frame` (`<= 33ms`) and mixed with `amix=normalize=0`.
+1. **Flagship `Lyria 4` `48kHz` Stems + Interactive Tactile SFX (`scripts/sfx_and_audio_master.py`):**
+   - Score real productions with **`Flow Music Lyria 4`** (`48 kHz` 4-way stem split: mute vocals, duck keys under speech) paired with peak-aligned tactile SFX placed within `±1 frame` (`<= 33ms`) and mixed with `amix=normalize=0` (reserve procedural groove synth strictly for offline CI tests).
    - Optional `--vo` branch carves `1.5–3.5 kHz` (`-3.0 dB`) + `-9.5 dB` speech ducking; instrumental mode skips ducking cleanly.
    - **Mandatory FFmpeg 9.0.2 Limit Guard:** `alimiter=limit=0.758:level=false:attack=3:release=50:asc=true` → **`-14.4 LUFS (±0.2 LU)`**, **`TP <= -1.5 dBTP`**, **`LRA 2.0–4.5 LU`**.
-2. **0-Credit Procedural Motion + Short Video Clips (`scripts/motion_layers.py`):**
-   - **Default Track (`0` Credits):** Fast dirty-rectangle `memoryview` procedural HUDs (`Y ∈ [570, 1110]`) + `Track A` local video clip normalization (`VFR→CFR`, HDR10→SDR `tonemap=hable`, `Scale-to-COVER`, `0.38` dark scrim) + `Nano Banana 3` stills.
-   - **Track B (`GATE 2` Required):** Paid `Omni 1.2 Flash` clips (`360p` `1 cr/s` `3..10s`, `720p` `3 cr/s` `3..10s`) MUST pass `GATE 1B` (`<= 2.0` dialect words/sec, `<= 2` prop actions, positive-token emitter guard) and pause at `estimate-gate2` until explicit user approval.
+2. **Flagship Cloud Visuals (`Google Flow`) + Vector Data HUD Compositing (`scripts/motion_layers.py`):**
+   - **Primary Studio Track (`Google Flow` + `Track A` Footage):** Execute cinematic scenes directly on **`Nano Banana 3` 2K + `Omni 1.2 Flash` / `Veo 3.1`** (passing `GATE 1B` phonetic/continuity verification first, then proceeding autonomously on standard single reels without stalling on `GATE 2`; reserve `estimate-gate2` confirmation strictly for abnormal bulk sweeps exceeding `15+` paid video clips) or normalize real local `Track A` clips (`VFR→CFR`, HDR10→SDR `tonemap=hable`, `Scale-to-COVER`, `0.38` dark scrim).
+   - **Programmatic Overlay Track (`motion_layers.py`):** Reserve vector HUDs (`Y ∈ [570, 1110]`), counters, and kinetic typography strictly for graphic overlays composited over real or flagship AI footage (never as a primitive substitute for cinema/3D).
 
 ---
 
@@ -63,10 +63,10 @@ Produce cross-platform vertical **`9:16` (`1080×1920`, `30fps` kinetic / `24fps
 # 1. Generate a 9-domain production plan JSON
 python scripts/reel_engine.py plan --domain economics --out "<SCRATCH>/plan_economics.json"
 
-# 2. Validate GATE 1B + compute exact Omni 1.2 Flash GATE 2 credit quote (0 credits spent)
+# 2. Validate GATE 1B + optional bulk-sweep (>15 paid clips) credit estimate
 python scripts/reel_engine.py estimate-gate2 --domain psychology --resolution 720p --out "<SCRATCH>/gate2_quote.json"
 
-# 3. Build a 0-credit procedural verification demo reel (optional --vo, --clips, --debug-safe-zone)
+# 3. Build an offline verification demo reel with HUD & safe-zone overlays (optional --vo, --clips, --debug-safe-zone)
 python scripts/reel_engine.py build-demo --domain technology --duration 24 --out "<SCRATCH>/demo_tech"
 
 # 4. Run full studio QA: leak scan, SFNT/libass check, RTL shaping check, pixel safe-zone + LUFS audit, 0.65x phoneme slicer

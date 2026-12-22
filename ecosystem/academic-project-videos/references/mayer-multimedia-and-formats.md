@@ -50,10 +50,10 @@
 
 ---
 
-## 5. Cost Governance (`0-Credit` Default & `GATE 2`) & Media QA
+## 5. Quality-First Cloud Creative Trinity (`RULE #3`) & Media QA
 
-- **Default Workflow (`0` Credits):** Planning (`plan`), HTML5 slides, ASS/SRT generation, procedural `FFmpeg` rendering (`render-demo`), and audio mastering spend **0 credits**.
-- **Paid AI Video Clips (`GATE 2` Lock):** Any optional `Omni 1.2 Flash` clip request must pass `estimate-gate2` (`360p` `1 cr/s`, `720p` `3 cr/s`) and wait for explicit user approval before spending credits.
+- **Deterministic Vector STEM + Cloud Trinity:** Use vector engines (`Manim`, `Mermaid`, `D3`, `Chromium RGBA`, `FFmpeg`) for mathematically exact equations, charts, and compositing, while executing cinematic visuals, voiceover, and music directly on the **Flagship Cloud Creative Trinity** (`Google Flow` + `Lyria 4` + `Google AI Studio`).
+- **Bulk-Only `GATE 2` Guard:** Proceed autonomously on standard single-project productions after passing `GATE 1B`; reserve explicit `estimate-gate2` user confirmation strictly for abnormal bulk sweeps exceeding `15+` paid video clips.
 - **Mandatory Media QA:**
   1. `ffprobe` stream check (`h264`, `yuv420p`, `30 fps`, exact `1920x1080` or `1080x1920`, `aac 48000 Hz stereo`).
   2. EBU R128 loudness check (`-14.0` to `-14.4 LUFS ± 0.5 LU`, `TP <= -1.5 dBTP`).

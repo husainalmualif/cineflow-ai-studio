@@ -92,7 +92,7 @@
 ## 4. تكامل الثالوث الإبداعي (`Google AI Studio + Google Flow + Google Flow Music / Lyria 4`)
 
 1. **`Google AI Studio` (`https://aistudio.google.com/welcome`):** مهندس الـ `JSON` والـ `Shot List`، بوابة جدوى اللقطات `GATE 1B` وتدقيق صوتيات اللهجات العربية الخليجية أو الإقليمية، التعليق الصوتي المرجعي `48 kHz`، وبوابة الفحص الجنائي العشري في المرحلة الخامسة.
-2. **`Google Flow` (`https://flow.google.com/`):** توليد الإطارات المرجعية الـ `4` الفعلية (`Nano Banana 3 2K` بصفر رصيد فيديو)، مع **قانون الفصل الذهبي**:
+2. **`Google Flow` (`https://flow.google.com/`):** توليد الإطارات المرجعية الـ `4` الفعلية (`Nano Banana 3 2K` مرجعية موحّدة)، مع **قانون الفصل الذهبي**:
    - **`Video -> Ingredients (@Character)`**: للقطات الحوارية والمتكررة مع ربط البصمة الصوتية (`<= 8%` انحراف حجم).
    - **`Video -> Frames (Start -> End)`**: لتثبيت معمارية الخلفية، انتقالات `Match Cut`، واللقطات التفصيلية الصامتة.
 3. **`Google Flow Music` (`Lyria 4`, `48 kHz`):** توليد **`Upfront Song Plan`** بـ `BPM` مضبوط، وتنفيذ **`4-Way Stem Split`** للمكساج الطيفي الذكي:

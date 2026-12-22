@@ -411,7 +411,7 @@ def build_aistudio_workflow(
                 "prompt": raw_text,
                 "steps": [
                     f"1. Open {GOOGLE_AI_STUDIO_URL} and select `{surface_map[norm_mode]}`.",
-                    "2. Run the prompt and inspect outputs before committing paid Google Flow credits (`GATE 2`).",
+                    "2. Run the prompt, verify visual/phonetic continuity, and proceed into Google Flow production (reserve GATE 2 prompts strictly for bulk sweeps > 15 paid clips).",
                     "3. Save approved assets into the project folder and validate via `lint_package.py`.",
                 ],
             }
@@ -446,7 +446,7 @@ def build_google_flow_generation_plan(
     is_image = norm_mode in {"flow-text-to-image", "flow-image-to-image"}
     effective_model = "nano-banana-3" if (is_image and not norm_model.startswith("nano-banana")) else norm_model
     deprecation_warning = (
-        "Nano Banana Pro is marked 'Leaving Dec 22' on flow.google.com; prefer 'nano-banana-3' (0 credits, 1K/2K + RGBA transparency)."
+        "Nano Banana Pro is marked 'Leaving Dec 22' on flow.google.com; prefer 'nano-banana-3' (1K/2K/4K + RGBA transparency)."
         if effective_model == "nano-banana-pro"
         else None
     )
@@ -612,7 +612,7 @@ def route_to_installed_plugin(
                 "genres": list(a2v_meta["genres"]),
                 "formats": list(a2v_meta["formats"]),
                 "cli_command": "python ecosystem/audio-to-video-director/scripts/audio_to_video_engine.py render",
-                "reason": "Existing audio (.wav/.mp3/.m4a/.flac) FFmpeg/Python DSP study, 7-genre classification & unwarped-audio 16:9/9:16 0-credit montage",
+                "reason": "Existing audio (.wav/.mp3/.m4a/.flac) FFmpeg/Python DSP study, 7-genre classification & unwarped-audio 16:9/9:16 cinematic montage",
             }
         )
         _add_native(
@@ -636,7 +636,7 @@ def route_to_installed_plugin(
                 "pipeline_route": "route_17_academic_project_video",
                 "delegated_skills": list(acad_meta["delegated_skills"]),
                 "cli_command": "python ecosystem/academic-project-videos/scripts/academic_video_engine.py plan",
-                "reason": "School/university presentations, graduation capstones, research explainers & STEM walkthroughs (16:9 & 9:16, 0-credit default)",
+                "reason": "School/university presentations, graduation capstones, research explainers & STEM walkthroughs (16:9 & 9:16, vector STEM + Cloud Trinity)",
             }
         )
         _add(

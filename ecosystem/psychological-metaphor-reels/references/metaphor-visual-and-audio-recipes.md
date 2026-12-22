@@ -4,7 +4,7 @@ All recipes below enforce the **v2.0.0 Cross-Platform Safe Zones** (`1080×1920`
 
 ---
 
-## 1. `Nano Banana 3` (`0-Credit`, `2K`, `9:16`) Safe-Zone Visual Plate Formula
+## 1. `Nano Banana 3` (`2K`, `9:16`) Safe-Zone Visual Plate Formula
 
 Use `Nano Banana 3` at `0` video credits to generate static domain backdrops or focal illustrations that leave clean contrast pockets for `118–156px` Hook titles (`Y: 276..560`) and `106–136px` Burst captions (`Y: 1130..1480`):
 
@@ -14,9 +14,9 @@ Vertical 9:16 full-bleed borderless editorial composition on [DOMAIN_SURFACE —
 
 ---
 
-## 2. `Omni 1.2 Flash` (`Track B` Short Clips — Strictly `GATE 1B` + `GATE 2` Gated)
+## 2. `Omni 1.2 Flash` (`Track B` Flagship Cloud Video Clips — `GATE 1B` Quality-Verified)
 
-**NEVER spend paid video credits automatically.** Always run `scripts/reel_engine.py estimate-gate2` first to validate `GATE 1B` and obtain explicit user approval (`GATE 2`).
+Always validate `GATE 1B` shot feasibility (`scripts/reel_engine.py estimate-gate2` for continuity & bulk budgeting) before rolling video, then proceed autonomously on standard single reels without stalling on `GATE 2` (reserve explicit user approval strictly for abnormal bulk sweeps exceeding `15+` paid video clips).
 
 ### 2.1 `GATE 1B` Shot-Feasibility Rules
 1. **Arabic Speech Rate:** `<= 2.0` dialect Arabic words/sec; `>= 5.0s` clip duration floor for `6–9` spoken words.
@@ -65,7 +65,7 @@ Instrumental only, no vocals, no lead melody soloists. [DOMAIN_GENRE — e.g., D
 
 ---
 
-## 4. `Track A` (`0-Credit`) Local Video Clip Normalization + Contrast Scrim
+## 4. `Track A` Local Video Clip Normalization + Contrast Scrim
 
 Normalize phone/stock `Track A` short clips (`1.4s–2.6s` ASL) to **`1080×1920`, CFR `30fps`, `bt709` SDR**, stripping or ducking `-20 dB` raw audio and adding a `0.38` dark contrast scrim so `>= 104px` Arabic typography reads cleanly:
 

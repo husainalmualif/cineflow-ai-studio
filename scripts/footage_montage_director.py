@@ -25,7 +25,7 @@ Core Capabilities:
    RGBA vector stickers, kinetic Arabic captions, and `48 kHz` rhythm/SFX choreography.
 3. `detect_and_compile_trinity_gaps`: Automatically detects missing B-roll, missing custom music,
    or missing voiceover/transcription and emits ready-to-run `https://flow.google.com/` (GATE 1B
-   verified + GATE 2 credit locked), `https://www.flowmusic.app/` (`Lyria 4`), and
+   verified; autonomous Creative Trinity ready, GATE 2 reserved for >15-clip bulk sweeps), `https://www.flowmusic.app/` (`Lyria 4`), and
    `https://aistudio.google.com/` (`Gemini 3.8 Flash TTS` / `Transcribe 1` / `Forensic QA`) bundles.
 4. `render_omni_footage_montage`: Renders the complete broadcast-ready H.264/AAC `.mp4` + `.srt` +
    `montage_plan.json` + `gap_fill_trinity_bundle.json` + optional Multi-NLE / CapCut export at `0`
@@ -993,7 +993,7 @@ def detect_and_compile_trinity_gaps(
 ) -> Dict[str, Any]:
     """
     Inspect the montage plan and automatically build ready-to-run gap-fill contracts for:
-    1. `https://flow.google.com/` (missing establishing/hero/metaphor B-roll shots, GATE 1B checked + GATE 2 locked)
+    1. `https://flow.google.com/` (missing establishing/hero/metaphor B-roll shots, GATE 1B checked; autonomous execution, GATE 2 reserved for >15-clip bulk sweeps)
     2. `https://www.flowmusic.app/` (`Lyria 4` 48kHz BPM-locked score)
     3. `https://aistudio.google.com/` (`Gemini 3.8 Flash TTS`, `Gemini Transcribe 1`, `Forensic Video QA`)
     """
@@ -1667,7 +1667,7 @@ def _render_editorial_cinema_plate(
     plate_index: int,
     theme_pack: Dict[str, Any],
 ) -> Path:
-    """Render a 0-credit atmospheric editorial plate (Headless Chromium HTML/SVG -> FFmpeg fallback)."""
+    """Render a clean atmospheric editorial backdrop plate (Headless Chromium HTML/SVG -> FFmpeg fallback)."""
     out_png.parent.mkdir(parents=True, exist_ok=True)
     accent = str(theme_pack.get("hero_accent_hex", "#F3C669"))
     browser_exe = art_comp.find_headless_browser()
@@ -2770,7 +2770,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_plan.add_argument("--theme", default="auto")
     p_plan.add_argument("--out", default=None)
 
-    p_ren = sub.add_parser("render", help="Render complete mastered MP4 + SRT + Creative Trinity Gap Bundle (0 credits)")
+    p_ren = sub.add_parser("render", help="Render complete mastered MP4 + SRT + Creative Trinity Gap Bundle")
     p_ren.add_argument("--input-dir", default=None)
     p_ren.add_argument("--inputs", nargs="*", default=None)
     p_ren.add_argument("--profile", default="auto", choices=list(VALID_MONTAGE_PROFILES))

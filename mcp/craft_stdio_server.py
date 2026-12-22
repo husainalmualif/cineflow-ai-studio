@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v17.0.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v17.1.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
 Exposes CineFlow's 45 deterministic tools: Reference Style Reverse-Engineering & Editor-Apprentice
 Taste Learning, 17-Style SVG/Arabic Logo Skeleton Engine (Zhang-Suen + RTL Dijkstra), 18 Cloud Art
@@ -281,7 +281,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_google_flow_plan",
-        "description": "Compile a borderless-sanitized video or 0-credit 2K image generation contract for https://flow.google.com/ & flow-connector MCP.",
+        "description": "Compile a borderless-sanitized Nano Banana 3 2K image or Omni 1.2 / Veo 3.1 video generation contract for https://flow.google.com/ & flow-connector MCP.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -431,7 +431,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_shot_feasibility_gate",
-        "description": "GATE 1B hard pre-flight check BEFORE spending Google Flow credits: flags dialogue >2.0 words/sec overload, >2 physical prop actions/shot, and unanchored hand-grip/flame-off physics requiring 0-credit Nano Banana 3 Start->End Frames.",
+        "description": "GATE 1B hard pre-flight check for quality and phonetic continuity BEFORE rolling Google Flow video: flags dialogue >2.0 words/sec overload, >2 physical prop actions/shot, and unanchored hand-grip/flame-off physics requiring Nano Banana 3 2K Start->End Frames.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -596,7 +596,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_academic_video_plan",
-        "description": "Generate a 0-credit Mayer-validated 16:9 or 9:16 school, university capstone, research explainer, or STEM formula walkthrough storyboard plan with BiDi equation isolation and 13-skill delegation.",
+        "description": "Generate a Mayer-validated 16:9 or 9:16 school, university capstone, research explainer, or STEM formula walkthrough storyboard plan with BiDi equation isolation and 13-skill delegation.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -726,7 +726,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_omni_montage_render",
-        "description": "Render an end-to-end 0-credit mastered MP4 + SRT + montage_plan.json + gap_fill_trinity_bundle.json (Flow/FlowMusic/AI Studio) from raw video clips, photos, audio, or written story.",
+        "description": "Render an end-to-end mastered MP4 + SRT + montage_plan.json + gap_fill_trinity_bundle.json (Flow/FlowMusic/AI Studio) from raw video clips, photos, audio, or written story.",
         "inputSchema": {
             "type": "object",
             "properties": {

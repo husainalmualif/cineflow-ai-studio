@@ -1,17 +1,17 @@
 ---
 name: audio-to-video-director
-description: "Use when starting from an existing audio file (.wav, .mp3, .m4a, .flac, .mp4 audio) to run deep FFmpeg/Python DSP audio analysis, extract 30s/60s/90s phrase-snapped highlight arcs, classify across 7 genres, compound 12 ecosystem filmmaking skills across 6 production stages and 6 editing styles, and render a 0-credit cinematic montage (2x-oversampled zoompan, 3D LUT + optical halation, visible VFX, 48kHz spatial sound, and safe-zone 32-bit RGBA Arabic/RTL typography with optional libass fallback)."
+description: "Use when starting from an existing audio file (.wav, .mp3, .m4a, .flac, .mp4 audio) to run deep FFmpeg/Python DSP audio analysis, extract 30s/60s/90s phrase-snapped highlight arcs, classify across 7 genres, compound 12 ecosystem filmmaking skills across 6 production stages and 6 editing styles, and render a studio-grade cinematic montage combining Flagship Cloud Creative Trinity plates (Nano Banana 3 + Omni 1.2 / Veo 3.1) or local Track A footage with 2x-oversampled motion, 3D LUT + optical halation, 48kHz spatial sound, and safe-zone 32-bit RGBA Arabic/RTL typography."
 ---
 
-# Audio-to-Video Director (`v2.0.0`)
+# Audio-to-Video Director (`v2.1.0`)
 
-Start from **any existing audio file** (`.wav`, `.mp3`, `.m4a`, `.flac`, or `.mp4` audio track) to run **pure-stdlib Python 3.9+ & FFmpeg DSP analysis**, optionally extract a **phrase-snapped `30s` / `60s` / `90s` highlight arc**, classify across **7 genres**, compile a **6-stage, 6-style cinematic montage plan** compounding **12 ecosystem skills**, and render a **broadcast-ready `16:9` (`1920×1080`) or `9:16` (`1080×1920`, optical center `X = 510`) MP4** with an **unwarped immutable audio spine** at **`0` credits** by default.
+Start from **any existing audio file** (`.wav`, `.mp3`, `.m4a`, `.flac`, or `.mp4` audio track) to run **pure-stdlib Python 3.9+ & FFmpeg DSP analysis**, optionally extract a **phrase-snapped `30s` / `60s` / `90s` highlight arc**, classify across **7 genres**, compile a **6-stage, 6-style cinematic montage plan** compounding **12 ecosystem skills**, and render a **broadcast-ready `16:9` (`1920×1080`) or `9:16` (`1080×1920`, optical center `X = 510`) MP4** combining **Flagship Cloud Creative Trinity visuals (`Nano Banana 3` + `Omni 1.2 Flash` / `Veo 3.1`)** or real `Track A` footage over an **unwarped immutable audio spine**.
 
 ### Progressive Disclosure References
 - **DSP, Highlight Arc Math, 6-Stage Workflow & Playbook:** [`references/audio-study-and-genre-playbook.md`](references/audio-study-and-genre-playbook.md)
 - **7-Genre, Sacred Calligraphy & 6 Editing Style Presets (`v2.0.0`):** [`templates/genre_presets.json`](templates/genre_presets.json)
 - **Unified Engine CLI:** [`scripts/audio_to_video_engine.py`](scripts/audio_to_video_engine.py)
-- **Default 0-Credit Cinematic Montage Renderer:** [`scripts/cinematic_montage_engine.py`](scripts/cinematic_montage_engine.py)
+- **Studio Cinematic Montage Compositor:** [`scripts/cinematic_montage_engine.py`](scripts/cinematic_montage_engine.py)
 
 ---
 
@@ -23,7 +23,7 @@ Start from **any existing audio file** (`.wav`, `.mp3`, `.m4a`, `.flac`, or `.mp
 | Production Stage | Compounded Ecosystem Skills | Role in `audio-to-video-director` |
 |---|---|---|
 | **1. Pre-Production** | `cineflow-ai-studio`, `psychological-metaphor-reels`, `hussaini-production-studio` | 2s hook window, dramatic arc, `select_best_audio_window`, continuity anchors |
-| **2. Visual Capture / Plates** | `image-generator` (`Nano Banana 3`), `hyperframes`, `openmotion-huashu`, `google-flow-studio` *(GATE 2)* | 0-credit Priority 1–3 visual plates, lens-separated positive prompts, `A/B-roll` ratio |
+| **2. Visual Capture / Plates** | `google-flow-studio` (`Nano Banana 3` + `Omni 1.2` / `Veo 3.1`), `hyperframes`, `openmotion-huashu` | Flagship Cloud Creative Trinity visual plates & real `Track A` footage first; lens-separated positive prompts, `A/B-roll` ratio |
 | **3. Editing & Color** | `beat-sync-suite`, `vidmoat-editing-craft`, `claude-editing-reels` | 6 editing styles, `24/30fps` CFR unification, `2x zoompan`, `xfade`, grade/grain/vignette |
 | **4. Audio Engineering** | `vidmoat-editing-craft`, `beat-sync-suite`, `hussaini-production-studio` | Unwarped primary spine + opt-in `-20dB..-25dB` auto-ducked atmospheric soundscape |
 | **5. Arabic Typography** | `arabic-creator-motion` | Safe-zone 32-bit RGBA & `libass` RTL/BiDi (`Scheherazade New`, `Markazi Text`, `Noto Naskh Arabic`, `Harmattan`, `Mada`, `Rakkas`, `Kufam`, `Gulzar`) |
@@ -60,10 +60,10 @@ Start from **any existing audio file** (`.wav`, `.mp3`, `.m4a`, `.flac`, or `.mp
 
 ## 4. Cinematic Montage Engine & CLI (`scripts/audio_to_video_engine.py`)
 
-Default `render` routes to **`cinematic_montage_engine.py`** (`0` credits):
-1. **Priority 1 (`--media-clips` / `--plates-dir`):** Local photos, `Nano Banana 3` stills, or B-roll clips.
-2. **Priority 2 (Auto-Enabled Headless HTML/SVG/Canvas Plates, `0` credits):** Rich architectural/chiaroscuro plates via local Edge/Chrome (`> 20 KB` verified, `15s` timeout, `--no-html-plates` opt-out).
-3. **Priority 3 (Offline/CI FFmpeg Cinema Plates, `0` credits):** `geq` chiaroscuro radial lighting, `gblur` bloom, organic `noise` texture.
+Default `render` routes to **`cinematic_montage_engine.py`** (Flagship Cloud Trinity & `Track A` compositing spine):
+1. **Priority 1 (`--media-clips` / `--plates-dir`, Studio Production Default):** Flagship `Google Flow` (`Nano Banana 3` 2K stills + `Omni 1.2 Flash` / `Veo 3.1` video clips) or real local `Track A` footage/photos.
+2. **Priority 2 (Editorial Typography & Graphic Backdrops):** Local headless HTML/SVG/Canvas typography/graphic layers (`> 20 KB` verified, `15s` timeout, `--no-html-plates` opt-out) — strictly for graphic/title/data scenes, never as a cheap substitute for real cinema or 3D.
+3. **Priority 3 (Offline/CI Diagnostic Fallback Only):** FFmpeg `geq` chiaroscuro radial lighting, `gblur` bloom, organic `noise` texture strictly for offline CI verification.
 - **Source Unification & Finishing:** HDR10/HLG -> BT.709 `hable`, single-frame `2x`-oversampled zero-jitter `zoompan` (`scale=2*W:2*H -> zoompan -> scale=W:H`), 3-tier zero-slide transitions, cohesive `.cube` LUT/halation/grain/vignette/scrim, and 32-bit RGBA Chromium Canvas2D Arabic burn-in (default, with explicit `--overlay-engine ass` fallback).
 - **Diagnostic Wireframe Demotion:** `procedural_renderer.py` pixel-bars are strictly demoted to **`--fallback-wireframe-only`** for CI diagnostics only—never use as a production deliverable.
 
@@ -71,16 +71,16 @@ Default `render` routes to **`cinematic_montage_engine.py`** (`0` credits):
 # 1. Extract a 60s phrase-snapped highlight window + 0.65x edge phoneme audit WAVs
 python scripts/audio_to_video_engine.py select-window "<AUDIO_PATH>" --target-duration 60 --extract-out "<SCRATCH>/win60.wav" --audit-065x-dir "<SCRATCH>/audit_065x"
 
-# 2. Plan 9:16 & 16:9 6-stage cinematic montage (0 credits)
+# 2. Plan 9:16 & 16:9 6-stage cinematic montage
 python scripts/audio_to_video_engine.py plan "<AUDIO_PATH>" --target-duration 60 --editing-style narrative_cinematic --formats 9:16 16:9 --out "<SCRATCH>/plan.json"
 
-# 3. Render 0-credit cinematic montage (Priority 1/2/3 plates + 2x zoompan + 32-bit RGBA Arabic + True Glassmorphism + 48kHz spatial sound)
+# 3. Render studio cinematic montage (Priority 1 Flagship Cloud / Track A media + 2x motion + 32-bit RGBA Arabic + True Glassmorphism + 48kHz spatial sound)
 python scripts/audio_to_video_engine.py render "<AUDIO_PATH>" --target-duration 60 --archetype poetic_elegy_nasheed --director-mode dual_pre_and_post --formats 9:16 16:9 --overlay-engine rgba --soundscape --ducking-db -22 --keyframes --out-dir "<SCRATCH>/out"
 
 # 4. Forensic post-render audit via manifest (resolves effective_audio_path automatically)
 python scripts/audio_to_video_engine.py audit "<SCRATCH>/out/video_9x16.mp4" --manifest "<SCRATCH>/out/render_manifest.json"
 ```
 
-- **Credit Lock (`GATE 1B` + `GATE 2`):** Paid AI video clips (`--ai-clips > 0`) are strictly blocked (`credits_spent: 0`) unless `GATE 1B` passes and both `--gate-1b-approved --gate-2-approved` are supplied.
+- **Quality Continuity (`GATE 1B`) & Bulk-Only `GATE 2` Guard (`RULE #3`):** Validate `GATE 1B` visual/phonetic continuity before rolling flagship `Google Flow` clips and proceed autonomously on standard projects; reserve explicit `GATE 2` user confirmation (`--gate-1b-approved --gate-2-approved` when invoking CLI `--ai-clips > 0`) strictly for abnormal bulk sweeps exceeding `15+` paid video clips.
 - **CineFlow `v12.0.0` Universal Art Direction Pipeline:** Default `render` supports `--archetype <id>` (`8` genres), `--director-mode <mode>`, `--shots-override <json>`, `--video-theme <id|auto>` (`8` unified theme packs with `33³` 3D `.cube` LUT + optical halation + `signalstats` shot exposure/WB unification), `--vfx-intensity {none,subtle,cinematic,intense}` (visible foreground embers/dust/rain/HUD + audio-peak micro-shake/zoom pulse), `--transition-tier {auto,tier1,tier2,tier3}` (Zero-Slide Velocity/Lens, Organic FBM/`bokeh_iris` Luma Burn, Continuity/J-L-Cuts), and `--overlay-engine {rgba,ass}` (default `rgba`: 32-bit transparent Chromium Canvas2D Arabic typography with `Hero Word` gold hierarchy, whole-word reveal, True Glassmorphism `frosted_glass_pill`, `swiss_editorial_card`, zero `libass \p1` boxes, and Broadcast RTL Lower Third).
 - **Safe Font-Vault Sync (`sync_ecosystem_skills.py`):** Additively merges `font_registry.json` (`total_font_files = len(fonts)`) and `fonts.css` while preserving all existing local font binaries (`47+` vaults) intact.

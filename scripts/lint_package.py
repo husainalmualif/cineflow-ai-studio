@@ -1726,7 +1726,7 @@ def build_parser() -> argparse.ArgumentParser:
     pc_p.add_argument("prompt", help="Google Flow / Omni 1.2 Flash prompt text")
     pc_p.add_argument("--duration", type=float, default=8.0)
     pc_p.add_argument("--spoken-words", type=int, default=None)
-    pc_p.add_argument("--no-still", action="store_true", help="flag when 0-credit keyframe stills are not yet checked")
+    pc_p.add_argument("--no-still", action="store_true", help="flag when Nano Banana 3 2K keyframe stills are not yet checked")
     pc_p.add_argument("--non-hero-shot", action="store_true", help="mark shot where primary hero character does NOT appear")
     pc_p.add_argument("--hero-sheet-attached", action="store_true", help="flag if hero sheet is attached")
     pc_p.set_defaults(func=_cmd_prompt_check)
@@ -1780,7 +1780,7 @@ def build_parser() -> argparse.ArgumentParser:
     ds_p.add_argument("--allow-conflict-override", action="store_true")
     ds_p.set_defaults(func=_cmd_director_style_route)
 
-    ac_p = sub.add_parser("academic-plan", help="generate a 0-credit Mayer-validated 16:9 or 9:16 school/university/research video plan")
+    ac_p = sub.add_parser("academic-plan", help="generate a Mayer-validated 16:9 or 9:16 school/university/research video plan")
     ac_p.add_argument(
         "--mode",
         default="graduation_capstone",
@@ -1808,7 +1808,7 @@ def build_parser() -> argparse.ArgumentParser:
     as_p.add_argument("--out", default=None, help="optional output JSON path")
     as_p.set_defaults(func=_cmd_audio_study)
 
-    a2v_p = sub.add_parser("audio-to-video", help="classify existing audio across 7 genres and render an unwarped-audio 16:9 / 9:16 montage (0-credit default)")
+    a2v_p = sub.add_parser("audio-to-video", help="classify existing audio across 7 genres and render an unwarped-audio 16:9 / 9:16 cinematic montage")
     a2v_p.add_argument("audio", help="input audio/video file (.wav, .mp3, .m4a, .flac, .mp4)")
     a2v_p.add_argument("--genre", default="auto", help="auto or explicit genre ID")
     a2v_p.add_argument("--formats", nargs="+", default=["9:16"], choices=["16:9", "9:16"])
@@ -1822,7 +1822,7 @@ def build_parser() -> argparse.ArgumentParser:
     a2v_p.add_argument("--ai-clips", type=int, default=0, help="optional paid AI clip count (default 0)")
     a2v_p.add_argument("--resolution", default="720p", choices=["360p", "720p"])
     a2v_p.add_argument("--gate-1b-approved", action="store_true", help="explicit GATE 1B approval")
-    a2v_p.add_argument("--gate-2-approved", action="store_true", help="explicit GATE 2 spending approval")
+    a2v_p.add_argument("--gate-2-approved", action="store_true", help="explicit GATE 2 bulk-sweep (>15 paid clips) spending approval")
     a2v_p.add_argument("--ai-prompt", default=None, help="optional custom generative AI prompt for GATE 1B lint")
     a2v_p.add_argument("--fps", type=int, default=30, help="target output frame rate (default 30)")
     a2v_p.add_argument("--keyframes", action="store_true", help="extract Start/Mid/Climax/End audit PNGs")
@@ -1894,7 +1894,7 @@ def build_parser() -> argparse.ArgumentParser:
     omp_p.add_argument("--out", default=None)
     omp_p.set_defaults(func=_cmd_omni_montage_plan)
 
-    omr_p = sub.add_parser("omni-montage-render", help="render end-to-end mastered MP4 + SRT + Creative Trinity Gap Bundle from raw footage/story (0 credits)")
+    omr_p = sub.add_parser("omni-montage-render", help="render end-to-end mastered MP4 + SRT + Creative Trinity Gap Bundle from raw footage/story")
     omr_p.add_argument("--input-dir", default=None)
     omr_p.add_argument("--inputs", nargs="*", default=None)
     omr_p.add_argument("--profile", default="auto", choices=["auto", "event_recap", "street_interview", "marketing_promo", "vlog_creator", "talking_head_pro", "story_cinema"])

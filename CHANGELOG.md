@@ -2,6 +2,17 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [17.1.0] — 2026-12-22
+### Changed & Fixed (Full `RULE #3` Flagship Creative Quality-First Propagation, Ecosystem Frontmatter Alignment, `cineflow-full-manual.md` Auto-Sync & Anti-Regression Gate)
+- **Upstream `SKILL.md` & Automatic `cineflow-full-manual.md` / `GUIDE.md` Sync (`SKILL.md`, `scripts/sync_ecosystem_skills.py`)**:
+  - Propagated `RULE #3` (`Flagship Creative Quality First — Cloud Creative Trinity by Default`) directly into upstream `SKILL.md`, removing conflicting `"0-credit default"` and single-project `"GATE 2 credit approval"` stalls (reserving `GATE 2` confirmation strictly for abnormal bulk sweeps exceeding `15+` paid video clips).
+  - Upgraded `sync_ecosystem_skills.py` to mirror `SKILL.md` into `cineflow-ai-studio/references/cineflow-full-manual.md` alongside `creative-production-studio/domains/video/cineflow-ai-studio/GUIDE.md` so future syncs never revert quality-first directives.
+- **Ecosystem Skill YAML Frontmatter & Body Alignment (`ecosystem/academic-project-videos/SKILL.template.md`, `ecosystem/audio-to-video-director/SKILL.template.md`, `ecosystem/psychological-metaphor-reels/SKILL.template.md` + `ecosystem/*/references/*.md`)**:
+  - Updated all 3 active ecosystem skill `description:` frontmatters and bodies to prioritize Flagship Cloud Creative Trinity execution (`Nano Banana 3` + `Omni 1.2 Flash` / `Veo 3.1` + `Lyria 4` + `Gemini 3.8 Flash TTS`) and reserve programmatic engines strictly for vector STEM/diagrams, kinetic RTL typography, data HUDs, and compositing.
+- **MCP Tool Descriptions, CLI Help, Engine Hints, Living References & Anti-Regression Test (`mcp/craft_stdio_server.py`, `scripts/lint_package.py`, `scripts/ecosystem_audio_hub.py`, `scripts/footage_montage_director.py`, `scripts/video_design_sheet_engine.py`, `references/04,20,21,23,27,28`, `tests/test_v17_creative_mastery_council.py`)**:
+  - Purged `"0-credit default"` / `"GATE 2 credit locked"` behavioral nudges across MCP/CLI/reference docs while preserving 100% backward-compatible JSON keys, CLI flags, and official Google Flow pricing tables.
+  - Added permanent automated anti-regression unit test `test_rule3_no_zero_credit_default_in_skill_manifests` blocking `"0-credit procedural"`, `"0-credit default"`, and single-project `"GATE 2 credit locks"` across all skill manifests.
+
 ## [17.0.0] — 2026-12-22
 ### Added & Upgraded (Creative Craft Mastery Council: Reference Style DNA & Editor-Apprentice Learning, 17-Style Arabic Logo Skeletons, 18 Cloud Art Styles & `route_20` Real-UI Director, Bilingual Anti-AI-Tells / `SUCKS` / Invisible Threads / `HookScore` & Arabic Packaging, Arabic RTL Motion Physics, `12` Choreographies, `22` Executable Templates, `42` Peak-Aligned Tactile Foley, Post-Render MP4 `motion_audit` / `PCM` Clip Gate & `45`-Tool Craft MCP)
 - **Reference Style Reverse-Engineering, Editor-Apprentice Learning & Atomic Stage Checkpoints (`scripts/reference_style_and_editor_apprentice.py`, [`references/29-reference-style-dna-and-editor-apprentice-learning.md`](references/29-reference-style-dna-and-editor-apprentice-learning.md))**:

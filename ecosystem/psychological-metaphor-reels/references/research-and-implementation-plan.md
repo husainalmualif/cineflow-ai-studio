@@ -17,7 +17,7 @@
 | **Safe Zones** | Optical center `X=540, Y=980` collided with TikTok/Reels right-hand UI (`X > 960`) and bottom metadata (`Y > 1532`) | Strict **Cross-Platform Intersection (`X ∈ [60, 960]`, `Y ∈ [252, 1532]`)**, `5%` inner text box (`X ∈ [105, 915]`), optical center **`X = 510`**, and non-overlapping 3-tier vertical zoning |
 | **Typography & Vault** | `72–102px` captions; `20` fonts lacking modern geometric/tabular Arabic weights | **`104–156px` mobile-first scale** (`>= 104px` floor, `118–156px` hooks, `116–136px` burst primaries) + **`43`-file static TTF vault** (zero variable `fvar` fallback bugs in `libass`) |
 | **Audio Energy & Mix** | `72–82 BPM` passive drone; basic `loudnorm` risk | **`98–138 BPM` energetic scores** + **12-SFX 48 kHz interactive toolkit** + EBU R128 calibration with explicit `alimiter=limit=0.758:level=false:asc=true` (`-14.4 LUFS ± 0.2`, `TP <= -1.5 dBTP`) |
-| **Motion & Video Clips** | Static stills or paid AI motion only | **0-Credit Dirty-Rect Procedural HUD Engine** (`< 15s` render for `20–30s` `30fps`) + **Track A local clip normalizer** (`VFR→CFR`, HDR10→SDR, `Scale-to-COVER`) + **`GATE 2`-locked Track B (`Omni 1.2 Flash`)** |
+| **Motion & Video Clips** | Static stills or paid AI motion only | **Flagship Cloud Creative Trinity (`Nano Banana 3` + `Omni 1.2 Flash` / `Veo 3.1`, autonomous after `GATE 1B`)** + **Track A local clip normalizer** (`VFR→CFR`, HDR10→SDR, `Scale-to-COVER`) + **Vector Data HUD overlay compositor** |
 
 ---
 
@@ -130,9 +130,9 @@ The vault preserves all **20 existing studio font files** + `OFL.txt` untouched 
 
 ---
 
-## 7. Hybrid Visual Engine: 0-Credit Procedural Motion + Short Video Clips (`GATE 2`)
+## 7. Hybrid Visual Engine: Flagship Cloud Clips + Vector HUD Compositing (`RULE #3`)
 
-### 7.1 0-Credit Procedural Motion Graphics (`motion_layers.py`)
+### 7.1 Vector Data HUD Overlay Engine (`motion_layers.py`)
 
 Pure-Python per-pixel loops over `1080×1920` (`6.22 MB/frame`) are too slow for 30fps iteration. `motion_layers.py` uses **two fast paths**:
 1. **Dirty-Rectangle / Scanline `memoryview` Compositing:** Pre-renders the static `1080×1920` domain backdrop (`plate_base` with subtle grid/vignette) once, then copies `plate_base` and updates **only active focal bounding rectangles** inside `Y ∈ [570, 1110], X ∈ [105, 915]` per frame before piping raw RGB frames directly to `ffmpeg` (`< 15s` render for a `20–30s` `30fps` demo reel).
@@ -140,10 +140,10 @@ Pure-Python per-pixel loops over `1080×1920` (`6.22 MB/frame`) are too slow for
 
 ### 7.2 Short Video Clips (`Track A` vs. `Track B`)
 
-- **Track A (`0-Credit` Local Clips / `Nano Banana 3` Stills):**
+- **Track A (Local Video Clips / `Nano Banana 3` 2K Stills):**
   - Local user video clips normalized via FFmpeg: `-r 30` / `-fps_mode cfr` (`VFR → CFR`), 10-bit HDR10/HLG `zscale + tonemap=hable` → `bt709` SDR, original audio stripped or ducked `-20 dB`, `Scale-to-COVER` (`1080×1920` or focal stage `Y ∈ [570, 1110]`), beat-trimmed to `1.4s–2.6s` ASL, plus a `0.35–0.45` dark contrast scrim behind text zones.
 - **Track B (Optional Paid AI Short Clips — `Omni 1.2 Flash` via `google-flow-studio`):**
-  - **Hard `GATE 2` Credit Boundary:** Zero paid credits are spent without explicit user approval.
+  - **Autonomous Standard Execution & Bulk-Only `GATE 2` Guard:** Proceed directly on `Google Flow` after passing `GATE 1B` for standard reels; reserve explicit `GATE 2` confirmation strictly for abnormal bulk sweeps exceeding `15+` paid video clips.
   - `scripts/reel_engine.py estimate-gate2` first validates **`GATE 1B` Shot Feasibility** (`<= 2.0` dialect Arabic words/sec, `>= 5.0s` floor for `6–9` words, `<= 2` prop actions/shot, positive-token emitter guard) and prints the exact **`Omni 1.2 Flash`** credit quote:
     - `360p`: `1 cr/s` (`3..10s`), `+2 cr/extra s` (`11..15s`)
     - `720p`: `3 cr/s` (`3..10s`), `+6 cr/extra s` (`11..15s`)

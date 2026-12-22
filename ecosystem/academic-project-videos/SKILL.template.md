@@ -1,11 +1,11 @@
 ---
 name: academic-project-videos
-description: "Use when producing school presentations, university graduation/capstone project videos, academic research explainers, or STEM formula walkthroughs in 16:9 (1920x1080) or 9:16 (1080x1920) with Mayer's 6 Multimedia Learning Principles, RTL/BiDi equation isolation, <=2 Arabic font families, 13-skill zero-collision delegation, 0-credit procedural rendering, GATE 2 credit locks, and 0.65x Arabic phoneme QA."
+description: "Use when producing school presentations, university graduation/capstone project videos, academic research explainers, or STEM formula walkthroughs in 16:9 (1920x1080) or 9:16 (1080x1920) with Mayer's 6 Multimedia Learning Principles, RTL/BiDi equation isolation, <=2 Arabic font families, 13-skill zero-collision delegation, deterministic vector STEM/diagram compositing + Flagship Cloud Creative Trinity visuals/TTS/music (autonomous execution; bulk-sweep >15-clip guard), and 0.65x Arabic phoneme QA."
 ---
 
-# Academic & University Project Videos Studio (`v1.0.0`)
+# Academic & University Project Videos Studio (`v1.1.0`)
 
-Produce structured, pedagogically grounded **school and university project videos** in both **`16:9` (`1920×1080`, `30fps`)** and **`9:16` (`1080×1920`, `30fps`)** formats—enforcing **Mayer's 6 Multimedia Learning Principles**, deterministic math/diagram rendering, RTL/BiDi equation isolation, **`<= 2` Arabic font families**, **`0-credit` default execution**, **`GATE 2` credit locks**, and **`0.65x` Arabic phoneme clarity QA**.
+Produce structured, pedagogically grounded **school and university project videos** in both **`16:9` (`1920×1080`, `30fps`)** and **`9:16` (`1080×1920`, `30fps`)** formats—enforcing **Mayer's 6 Multimedia Learning Principles**, deterministic vector math/diagram compositing, RTL/BiDi equation isolation, **`<= 2` Arabic font families**, **Flagship Cloud Creative Trinity integration (`Nano Banana 3` + `Omni 1.2 Flash` / `Veo 3.1` + `Lyria 4` + `Gemini 3.8 Flash TTS`) with autonomous execution (`GATE 2` reserved strictly for abnormal bulk sweeps `> 15` paid clips)**, and **`0.65x` Arabic phoneme clarity QA**.
 
 ### Reference & Templates
 - **Pedagogical & Geometry Specification:** [`references/mayer-multimedia-and-formats.md`](references/mayer-multimedia-and-formats.md)
@@ -63,18 +63,18 @@ Produce structured, pedagogically grounded **school and university project video
 
 ---
 
-## 5. CLI Usage, `0-Credit` Default & Forensic QA
+## 5. CLI Usage, Flagship Cloud Creative Trinity & Forensic QA
 
 ```bash
-# 1. Generate a validated academic storyboard plan JSON (0 credits)
+# 1. Generate a validated academic storyboard plan JSON
 python scripts/academic_video_engine.py plan --mode graduation_capstone --format 16:9 --lang ar --title "مشروع التخرج" --duration 24 --out "<SCRATCH>/academic_plan.json"
 
-# 2. Render a 0-credit procedural 16:9 or 9:16 MP4 demo with Chromium RGBA Glassmorphism / Swiss Editorial cards & EBU R128 audio
+# 2. Render a deterministic vector/diagram 16:9 or 9:16 MP4 with Chromium RGBA Glassmorphism / Swiss Editorial cards & EBU R128 audio
 python scripts/academic_video_engine.py render-demo --mode research_explainer --format 9:16 --lang ar --duration 15 --out "<SCRATCH>/academic_demo_9x16"
 
-# 3. Compute GATE 2 credit estimate if optional paid AI video clips are requested (0 credits spent)
+# 3. Optional bulk-sweep (>15 paid clips) credit estimator (GATE 2)
 python scripts/academic_video_engine.py estimate-gate2 --mode graduation_capstone --format 16:9 --ai-clips 2 --resolution 720p --out "<SCRATCH>/gate2_quote.json"
 ```
 
-- **Cost Governance (`GATE 2`):** All planning, HTML5 preview generation, ASS/SRT generation, and procedural `FFmpeg` rendering run at **0 credits**. Any paid AI video (`Omni 1.2 Flash`) or paid TTS request stops at `estimate-gate2` (`requires_explicit_user_approval: true`).
+- **Quality-First Execution (`RULE #3`):** Use vector engines (`Manim`, `Mermaid`, `D3`, `SVG`, `Chromium RGBA`) strictly for accurate STEM formulas, charts, and diagrams; execute cinematic B-roll, voiceover, and scores directly on the **Flagship Cloud Creative Trinity** (`Google Flow` + `Flow Music Lyria 4` + `Google AI Studio`) autonomously without stalling standard projects on `GATE 2` (reserve `estimate-gate2` confirmation strictly for abnormal bulk sweeps exceeding `15+` paid video clips).
 - **Media QA Gates:** Verify every rendered MP4 with `ffprobe` (`h264`, `yuv420p`, `30fps`, `aac 48000 Hz stereo`), `ebur128` loudness (`-20.0 LUFS ± 1.2 LU` for spoken academic narration or `-14.0 LUFS ± 1.2 LU` for synthetic non-speech demos, `TP <= -1.5 dBTP`), full-resolution keyframe inspection (`read_file`), and **`0.65x` (`atempo=0.65`)** Arabic phoneme slicing on any generated speech track.

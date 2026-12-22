@@ -23,8 +23,8 @@ Unified, pure-stdlib (`Python 3.9+` + `FFmpeg` + local Headless Edge/Chrome) sho
 - `post_production_engine.py` expands `SUPPORTED_PROCEDURAL_SFX` to `30` zero-sample broadcast sounds (`camera_flash`, `tape_stop`, `vinyl_rewind`, `bass_hit_808`, `cinematic_braam`, `ui_sticker_pop`, `notification_chime`, `crowd_cheer_swell`, `mic_on_click`, `keyboard_type_burst`, `whip_pan_fast`, `heartbeat_double`, plus the 18 baseline SFX) and exposes `silence-cut` and `retake-audit` directly on CLI.
 
 ## 5. Automated Gap Detector & Creative Trinity Bridge (`gap_fill_trinity_bundle.json`)
-- Every render emits `gap_fill_trinity_bundle.json` documenting exact missing production elements while keeping `credits_spent: 0`:
-  - **Missing Visuals/B-Roll -> `https://flow.google.com/`:** `0-credit` `Nano Banana 3` keyframe first + `GATE 1B`-linted `Omni 1.2 Flash` video plan (`GATE 2` approval locked).
+- Every render emits `gap_fill_trinity_bundle.json` documenting exact missing production elements for autonomous Creative Trinity execution:
+  - **Missing Visuals/B-Roll -> `https://flow.google.com/`:** `Nano Banana 3` 2K keyframe anchor + `GATE 1B`-verified `Omni 1.2 Flash` flagship video plan (autonomous execution; `GATE 2` reserved strictly for `> 15`-clip bulk sweeps).
   - **Missing Custom Score -> `https://www.flowmusic.app/`:** BPM-locked `Lyria 4` (`48 kHz`) prompt + `gemini-api music` CLI command.
   - **Missing Voiceover / Transcription / QA -> `https://aistudio.google.com/`:** Vocalized Arabic `Gemini 3.8 Flash TTS` script (`>= 0.75` diacritic floor), `Gemini Transcribe 1` SRT command, and `Forensic Video QA` rubric.
 

@@ -16,7 +16,7 @@ Score **`0–2` each** (`2 = Pass`, `1 = Minor Warning`, `0 = Fail`).
 10. **Audio map complete, no conflicts** (`-14.0 LUFS`, `<= -1.0 dBTP`, dialogue > music > SFX, sidechain ducking active)
 11. **Prompt concision (`<= 120 words/block`)** (data-dense 8-layer anatomy, zero conversational filler)
 12. **Platform specs match** (aspect ratio, resolution, FPS, runtime, cutdowns)
-13. **Credit estimate & re-roll risk stated** (`estimate_cost.py` output included before `GATE 2`)
+13. **Bulk-sweep credit guard (`> 15` paid clips only)**: Standard projects proceed autonomously after `GATE 1B` quality continuity checks; include `estimate_cost.py` + `GATE 2` confirmation strictly before abnormal bulk sweeps exceeding `15+` paid video clips.
 
 Output **`07_audit.md`**: full 13-row score table + exact constructive fixes (`"replace X with Y in block N"`).
 

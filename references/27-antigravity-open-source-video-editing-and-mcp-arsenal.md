@@ -9,7 +9,7 @@
 يعتمد **CineFlow AI Studio v15.0.0** مبدأً هندسياً حاسماً: **تخليص خط الإنتاج بالكامل من الاحتكار المدفوع (Vendor Lock-In)** عبر ربط الـ Blueprint الموحد (`06_package.json`) بمكتبة مفتوحة المصدر متكاملة:
 1. **توجيه ذكي تلقائي (`open_source_video_tools_hub.py route`)**: يحلل أي وصف مشروع بالعربية أو الإنجليزية ويختار أنسب حزمة من الأدوات الـ 22 المجانية مع أوامر التصدير الجاهزة.
 2. **معايير تبادل خطوط زمنية عالمية (10 Exporters)**: تصدير فوري ومباشر إلى `OpenTimelineIO (.otio)` و`FCP7 XML (<xmeml version="5">)` و`FCPXML v1.10` و`CapCut Draft` و`capcut-cli` و`ai-antigravity-video-skill` لفتح المشاريع مجاناً داخل **DaVinci Resolve Free** أو **CapCut Desktop Free** أو محركات الكود المحلية.
-3. **تنفيذ 100% محلي بتكلفة 0 رصيد (Zero-Credit Motion & Post)**: تنفيذ الموشن جرافيك عبر `HyperFrames` / `Remotion` / `explainer-video` / `Lemo Opuscar` / `CoAnimator`، والصوت والترجمة عبر `FFmpeg` / `faster-whisper` / `Kokoro TTS`، وتحليل الإيقاع المرجعي عبر `yt-dlp` + `FFprobe`.
+3. **التايبوجرافي والموشن البياني والدمج المحلي (`Local Programmatic Typography, Data Motion & Post-Production Compositing`)**: تنفيذ التايبوجرافي الحركي وموشن البيانات والدمج فوق لقطات حقيقية أو مولّدة بالثالوث السحابي عبر `HyperFrames` / `Remotion` / `explainer-video` / `Lemo Opuscar` / `CoAnimator`، والصوت والترجمة عبر `FFmpeg` / `faster-whisper`، وتحليل الإيقاع المرجعي عبر `yt-dlp` + `FFprobe` (مكمِّلاً للسينما السحابية وموسيقى `Lyria 4` وفق `RULE #3`).
 
 ---
 
@@ -112,7 +112,7 @@
    python scripts/nle_project_exporters.py capcut-cli 06_package.json --output out/capcut_cli_spec.json
    ```
 
-### المسار ج: الموشن جرافيك والفيديوهات الشارحة بالكود 100% محلياً (Zero-Credit)
+### المسار ج: التايبوجرافي الحركي وموشن البيانات والواجهات بالكود (`Programmatic Motion & Compositing`)
 - **مشاهد GSAP السريعة وبطاقات 60fps:** استخدم **HyperFrames** (`npx hyperframes render`) مع فحص `validate_hyperframes_vector_seams`.
 - **الفيديوهات البرمجية المعتمدة على البيانات والترجمة العربية RTL:** استخدم **Remotion** (`npx remotion render`).
 - **الفيديوهات التعليمية بأسلوب Vox / Kurzgesagt / 3Blue1Brown:** استخدم **explainer-video (doorlessai)** مع Three.js وCanvas، أو **Lemo Opuscar** / **CoAnimator (`coa-cli`)**.

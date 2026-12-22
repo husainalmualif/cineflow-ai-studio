@@ -31,7 +31,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple, Union
 
-ENGINE_VERSION: str = "17.0.0"
+ENGINE_VERSION: str = "17.1.0"
 RESOURCES_DIR: Path = Path(__file__).resolve().parent.parent / "resources"
 LOGO_17_REGISTRY_PATH: Path = RESOURCES_DIR / "logo_17_styles_registry.json"
 ART_18_REGISTRY_PATH: Path = RESOURCES_DIR / "art_styles_18_registry.json"

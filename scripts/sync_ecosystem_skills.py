@@ -268,6 +268,13 @@ def sync_ecosystem(
                 dry_run=dry_run,
                 skip_rel_names={"SKILL.md"},
             )
+    full_manual_src = root / "SKILL.md"
+    if full_manual_src.is_file():
+        full_manual_dst = core_dst / "references" / "cineflow-full-manual.md"
+        core_files_count += 1
+        if not dry_run:
+            full_manual_dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(full_manual_src, full_manual_dst)
 
     # 4. Sync creative-production-studio sub-mirrors (gated cleanly when <target_config>/skills/creative-production-studio exists)
     cps_root = cfg_root / "skills" / "creative-production-studio"

@@ -2,7 +2,7 @@
 
 ## 1. Overview & Anti-Collision Positioning
 
-`audio-to-video-director` (`route_18_audio_to_video_director`) starts from **any existing audio file** (`.wav`, `.mp3`, `.m4a`, `.flac`, or `.mp4` audio track) to run **pure-stdlib Python 3.9+ + FFmpeg/FFprobe DSP analysis**, classify across **7 distinct genres**, build a dual-geometry **`16:9` (`1920×1080`)** and **`9:16` (`1080×1920`, `X = 510` optical center)** montage direction plan, and render an **unwarped-audio synchronized MP4** at **`0 credits`** by default.
+`audio-to-video-director` (`route_18_audio_to_video_director`) starts from **any existing audio file** (`.wav`, `.mp3`, `.m4a`, `.flac`, or `.mp4` audio track) to run **pure-stdlib Python 3.9+ + FFmpeg/FFprobe DSP analysis**, classify across **7 distinct genres**, build a dual-geometry **`16:9` (`1920×1080`)** and **`9:16` (`1080×1920`, `X = 510` optical center)** montage direction plan, and render an **unwarped-audio synchronized MP4** combining **Flagship Cloud Creative Trinity plates (`Nano Banana 3` + `Omni 1.2 Flash` / `Veo 3.1`)** or real `Track A` media.
 
 - **Bundled Repo Mirror:** [`ecosystem/audio-to-video-director/SKILL.template.md`](../ecosystem/audio-to-video-director/SKILL.template.md) and [`ecosystem/audio-to-video-director/scripts/audio_to_video_engine.py`](../ecosystem/audio-to-video-director/scripts/audio_to_video_engine.py) (materialized to `~/.gemini/config/skills/audio-to-video-director/SKILL.md` via [`scripts/sync_ecosystem_skills.py`](../scripts/sync_ecosystem_skills.py) with zero skill-name collisions).
 - **Explicit Existing-Audio Precedence (`scripts/ecosystem_audio_hub.py`):** Briefs containing `.wav`/`.mp3`/`.m4a`/`.flac` or phrases like `"audio to video"`, `"from this audio"`, `"ملف صوتي"`, `"صوت إلى فيديو"`, `"تحليل صوت"`, `"لطمية"`, `"أنشودة"`, `"خطبة"`, `"تواشيح"`, `"نعي"` route directly to `audio-to-video-director` (`route_18_audio_to_video_director`) without falsely enabling `flowmusic.app` music generation or overriding with `song2mv`/`podcast-video` unless explicitly requested.
@@ -38,11 +38,11 @@
 - **`9:16` (`1080×1920`, `30fps`):** `optical_center_x = 510`, `MarginL = 105`, `MarginR = 165` (`X ∈ [105, 915]`), Hook `Y ∈ [276, 560]`, Stage `Y ∈ [570, 1110]`, Captions `Y ∈ [1130, 1480]` (`104–156px` bursts, `>= 68px` speech captions).
 - **`16:9` (`1920×1080`, `30fps`):** Header `Y ∈ [40, 140]` (`36–48px`), Stage `Y ∈ [165, 835]`, Lower-Third Captions `Y ∈ [860, 1020]` (`48–68px`).
 - **Font Vault & RTL Safety:** Resolves `ARABIC_STUDIO_FONTS_DIR` -> `~/.gemini/config/fonts/arabic-studio` -> `resources/arabic-studio/` (`v3.0.0`, `29` `SIL OFL 1.1` fonts + `open_fallback_slug` remapping), wrapping ASS/SRT lines with `RLE..PDF` and `LRI..PDI` without breaking cursive Arabic words.
-- **Credit Lock (`GATE 1B` + `GATE 2`):** Paid AI clip generation (`--ai-clips > 0`) runs `lint_flow_credit_waste_7_causes` + `audit_generative_shot_feasibility` and refuses execution (`BLOCKED_PENDING_GATE_2_APPROVAL` / `BLOCKED_GATE_1B_FAILED`) unless `--gate-1b-approved --gate-2-approved` are explicitly passed.
+- **Quality Continuity (`GATE 1B`) & Bulk-Only `GATE 2` Guard:** Run `lint_flow_credit_waste_7_causes` + `audit_generative_shot_feasibility` before generating flagship `Google Flow` clips and proceed autonomously on standard projects; reserve explicit `GATE 2` user confirmation (`--gate-1b-approved --gate-2-approved` for CLI `--ai-clips > 0`) strictly for abnormal bulk sweeps exceeding `15+` paid clips.
 
 ---
 
-## 4. R3 — `0-Credit` Procedural Renderer, `Track A` Cutter & Immutable Audio Spine (`procedural_renderer.py`)
+## 4. R3 — `Track A` Cutter, Offline Diagnostic Compositor & Immutable Audio Spine (`procedural_renderer.py`)
 
 - **Dirty-Rect RGB24 Procedural Canvas:** Pre-bakes static genre/Design-School background plates once per render and updates only dirty bounding rectangles per frame before piping `rgb24` to `ffmpeg` (`libx264 -profile:v high -level:v 4.2 -pix_fmt yuv420p -color_primaries bt709`).
 - **`Track A` Local Media Mode (`--media-clips`):** Normalizes arbitrary images and variable-framerate/HDR10/HLG videos via `zscale + tonemap=hable` + `Scale-to-COVER` + exact frame-count trimming (`|video_dur - source_audio_dur| <= 0.1s`).

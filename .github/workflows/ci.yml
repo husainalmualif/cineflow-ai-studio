@@ -1,4 +1,4 @@
-name: CineFlow AI Studio CI v17.0.0 (Creative Craft Mastery Council, Reference Style DNA & Editor-Apprentice, 17 Logo Skeletons, 18 Cloud Art Styles & route_20 Real-UI, Anti-AI Storytelling & HookScore, Arabic RTL Physics, 42 Peak-Aligned Foley, MP4 motion_audit & 45-Tool MCP)
+name: CineFlow AI Studio CI v17.1.0 (Rule #3 Flagship Quality-First Alignment, Creative Craft Mastery Council, Reference Style DNA & Editor-Apprentice, 17 Logo Skeletons, 18 Cloud Art Styles & route_20 Real-UI, Anti-AI Storytelling & HookScore, Arabic RTL Physics, 42 Peak-Aligned Foley, MP4 motion_audit & 45-Tool MCP)
 
 on:
   push:
@@ -12,7 +12,7 @@ env:
 
 jobs:
   validate-skill-and-compiler:
-    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v17.0.0 CLI/MCP
+    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v17.1.0 CLI/MCP
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false

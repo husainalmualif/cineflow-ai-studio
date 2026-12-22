@@ -37,7 +37,7 @@ class TestV17CreativeMasteryCouncil(unittest.TestCase):
     """Verify all v17.0.0 engines, registries, RTL helpers, privacy/Rule-3 guards, CLI & 45 MCP tools."""
 
     def test_version_and_45_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "17.0.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "17.1.0")
         self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 45)
         names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}
         expected_v17 = {
@@ -124,6 +124,30 @@ class TestV17CreativeMasteryCouncil(unittest.TestCase):
 
         good_audit = motion_foley.audit_trinity_anti_fallback({"music": "Flow Music Lyria 4", "visual": "Nano Banana 3"})
         self.assertTrue(good_audit["passed"])
+
+    def test_rule3_no_zero_credit_default_in_skill_manifests(self) -> None:
+        """Prevent RULE #3 regression: no skill manifest may push 0-credit procedural defaults or single-project GATE 2 stalls."""
+        banned_phrases = (
+            "0-credit procedural",
+            "0-credit default",
+            "0 credits default",
+            "at 0 credits by default",
+            "render a 0-credit",
+            "gate 2 credit locks",
+            "gate 2-protected",
+            "gate 2 credit approval",
+        )
+        manifests = [
+            REPO_ROOT / "SKILL.md",
+            REPO_ROOT / "ecosystem" / "academic-project-videos" / "SKILL.template.md",
+            REPO_ROOT / "ecosystem" / "audio-to-video-director" / "SKILL.template.md",
+            REPO_ROOT / "ecosystem" / "psychological-metaphor-reels" / "SKILL.template.md",
+        ]
+        for mf in manifests:
+            self.assertTrue(mf.is_file(), f"Missing skill manifest: {mf}")
+            low = mf.read_text(encoding="utf-8").lower()
+            for phrase in banned_phrases:
+                self.assertNotIn(phrase, low, f"RULE #3 regression in {mf.name}: found banned phrase '{phrase}'")
 
     def test_rtl_helpers_kinetic_physics_and_srt_rlm(self) -> None:
         tokens = arabic_helpers.tokenize_rtl_kinetic_words("تجربة AI Studio بدقة 4K 60fps كاملة")
