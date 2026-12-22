@@ -927,7 +927,7 @@ def compile_story_camera_lighting_arc(
         else bool(arch_cfg["sacred_default"])
     )
     return {
-        "engine_version": "15.1.0",
+        "engine_version": "16.0.0",
         "archetype": arch,
         "operating_mode": op_mode,
         "duration_s": round(dur, 3),
@@ -1289,7 +1289,7 @@ def plan_spatial_sound_design(
         })
 
     return {
-        "engine_version": "15.1.0",
+        "engine_version": "16.0.0",
         "sample_rate_hz": 48000,
         "channels": 2,
         "immutable_primary_spine": True,

@@ -63,6 +63,7 @@ from ecosystem_audio_hub import (  # noqa: E402
     build_google_flow_generation_plan,
 )
 from nle_project_exporters import export_all_nle_bundles  # noqa: E402
+import video_design_sheet_engine as vds_eng  # noqa: E402
 import post_production_engine as post_eng  # noqa: E402
 from standalone_craft_engines import (  # noqa: E402
     HOOK_22_ARCHETYPES,
@@ -1608,6 +1609,21 @@ def compile_omni_footage_montage_plan(
         respectful_reverence_lock=sacred,
     )
 
+    ds_bundle = vds_eng.compile_living_video_design_sheet(
+        project_name=editorial_concept["creative_angle_ar"],
+        brief=brief or story_text or topic_label,
+        script_text=vo_script_raw or story_text or brief,
+        target_format=target_format,
+        archetype=profile_id,
+        fps=fps,
+        duration_s=total_duration_s,
+        accent_hex=str(theme_pack.get("hero_accent_hex") or "#EAB308"),
+        headline_font=pcfg["hook_font"],
+        body_font=pcfg["caption_font"],
+        out_dir=None,
+        render_style_frames=False,
+    )
+
     return {
         "engine_version": STUDIO_VERSION,
         "pipeline_route": "route_19_omni_footage_montage",
@@ -1631,6 +1647,8 @@ def compile_omni_footage_montage_plan(
             "end_s": round(min(4.8, total_duration_s * 0.55), 3),
         },
         "editorial_concept": editorial_concept,
+        "living_design_sheet": ds_bundle["design_sheet"],
+        "production_pipeline_tracker": ds_bundle["pipeline_tracker"],
         "source_scan": scan,
         "edl_segments": edl_segments,
         "subtitle_events": subtitle_events,
@@ -2316,6 +2334,36 @@ def render_omni_footage_montage(
     eff_fonts_dir = _resolve_fonts_dir(fonts_dir)
     ffmpeg_bin = shutil.which("ffmpeg") or "ffmpeg"
 
+    # Stage 3 Mandatory Look-Dev Lock: materialize 00_Design_Sheet (design_sheet.json + 4 Style Frames + tracker) BEFORE Stage 4 cutting
+    ds_dir = out_p / "00_Design_Sheet"
+    sample_clip_paths = [
+        str(s.get("source_path"))
+        for s in (plan.get("edl_segments") or [])
+        if s.get("source_path") and Path(str(s["source_path"])).is_file()
+    ][:4]
+    ds_res = vds_eng.compile_living_video_design_sheet(
+        project_name=str((plan.get("editorial_concept") or {}).get("creative_angle_ar") or "CineFlow_Montage"),
+        inputs=sample_clip_paths or None,
+        brief=brief or story_text,
+        script_text=str((plan.get("editorial_concept") or {}).get("voiceover_script_ar") or story_text or brief),
+        target_format=str(plan.get("format", "9:16")),
+        archetype=str(plan.get("profile", "auto")),
+        fps=fps,
+        duration_s=float(plan.get("duration_s", 30.0)),
+        accent_hex=str(theme_pack.get("hero_accent_hex") or "#EAB308"),
+        headline_font=str(plan.get("hook_font") or "Cairo"),
+        body_font=str(plan.get("caption_font") or "IBM Plex Sans Arabic"),
+        out_dir=ds_dir,
+        render_style_frames=True,
+    )
+    plan["living_design_sheet"] = ds_res["design_sheet"]
+    plan["production_pipeline_tracker"] = vds_eng.advance_5stage_pipeline_tracker(
+        ds_res["pipeline_tracker"],
+        "4_Post_Production",
+        design_sheet_locked=True,
+        strict=False,
+    )
+
     tmp_dir = Path(tempfile.mkdtemp(prefix="cineflow_v13_render_"))
     try:
         # 1. Render every EDL segment with exact frame count & sample-aligned 48kHz audio
@@ -2648,6 +2696,20 @@ def render_omni_footage_montage(
 
         final_probe = _ffprobe_media_info(master_mp4)
         loudness = _measure_ebur128(master_mp4)
+        ds_qc = vds_eng.audit_design_sheet_10_point_qc(
+            ds_res["design_sheet"],
+            style_frames_dir=ds_dir / "style_frames",
+            measured_lufs=loudness.get("integrated_lufs"),
+            measured_dbtp=loudness.get("true_peak_dbfs"),
+        )
+        final_tracker = vds_eng.advance_5stage_pipeline_tracker(
+            plan["production_pipeline_tracker"],
+            "5_Forensic_QC_and_Final_Delivery",
+            design_sheet_locked=True,
+            strict=False,
+        )
+        tracker_json_p = ds_dir / "production_pipeline_tracker.json"
+        tracker_json_p.write_text(json.dumps(final_tracker, ensure_ascii=False, indent=2), encoding="utf-8")
 
         return {
             "engine_version": STUDIO_VERSION,
@@ -2658,6 +2720,11 @@ def render_omni_footage_montage(
             "captions_srt": str(srt_path),
             "montage_plan_json": str(plan_json_p),
             "gap_fill_trinity_bundle_json": str(trinity_json_p),
+            "design_sheet_dir": str(ds_dir),
+            "design_sheet_json": str(ds_dir / "design_sheet.json"),
+            "pipeline_tracker_json": str(tracker_json_p),
+            "style_frames": (ds_res.get("style_frames") or {}).get("frames") or [],
+            "design_sheet_qc": ds_qc,
             "nle_exports": nle_summary,
             "keyframes": keyframes_paths,
             "probe": final_probe,

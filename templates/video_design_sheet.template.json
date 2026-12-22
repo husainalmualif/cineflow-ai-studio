@@ -1,0 +1,147 @@
+{
+  "engine_version": "16.0.0",
+  "project_meta": {
+    "project_name": "Living_Video_Design_Sheet_v3",
+    "design_sheet_mode": "living_executable_trinity",
+    "archetype": "formal_editorial",
+    "visual_mood": "Formal Editorial Dark — clean, high-contrast, zero clutter",
+    "target_platforms": ["Instagram_Reels", "TikTok", "YouTube_Shorts"]
+  },
+  "creative_trinity_orchestration": {
+    "brain_and_architect": {
+      "platform": "Google_AI_Studio",
+      "responsibilities": [
+        "JSON_Spec_and_ShotList_Generation",
+        "Prompt_Sanitization_and_Arabic_G2P_Lock",
+        "Reference_48kHz_TTS_and_Post_Render_Forensic_QA"
+      ]
+    },
+    "visual_look_dev": {
+      "platform": "Google_Flow",
+      "style_frame_generator": "Nano_Banana_3_2K_Zero_Credit",
+      "video_generation_routing": {
+        "speaking_and_character_shots": "Video_Ingredients_Mode_with_Bound_Character_Voice_Profile",
+        "exact_geometry_transitions_and_silent_inserts": "Video_Frames_Start_to_End_Mode",
+        "max_character_scale_drift_percent": 8
+      },
+      "consistency_anchors": ["@PresenterAnchor", "@LocationEnvironment", "@HeroAssetClean"]
+    },
+    "sonic_identity_engine": {
+      "platform": "Google_Flow_Music",
+      "model": "Lyria_4_48kHz_Studio",
+      "upfront_song_plan": {
+        "genre_and_feel": "Modern minimal electronic pulse, warm sub-bass, clean glass plucks",
+        "bpm": 100,
+        "time_signature": "4/4",
+        "cta_brand_sting_inpaint_last_sec": 3.5
+      },
+      "stem_split_mixing_dbfs": {
+        "drums_stem_during_speech": -20,
+        "bass_stem_during_speech": -21,
+        "keys_synths_stem_during_speech": -28,
+        "vocals_stem_during_speech": "MUTED",
+        "full_stems_during_broll_transitions": -14
+      }
+    }
+  },
+  "technical_specs": {
+    "aspect_ratio": "9:16",
+    "resolution": "1080x1920",
+    "fps": 30,
+    "source_color_profile": "Auto_Detect_Rec709_or_Log_HDR_ToneMap",
+    "delivery_color_space": "Rec.709",
+    "video_codec": "H.264_High_Profile",
+    "audio_codec": "AAC_LC_192kbps_48kHz",
+    "target_bitrate_mbps": 18
+  },
+  "safe_zones_px": {
+    "top_clearance": 240,
+    "bottom_clearance": 420,
+    "right_clearance": 150,
+    "left_clearance": 90,
+    "active_safe_box_px": [840, 1260],
+    "instagram_grid_4x5_safe_y_range": [420, 1500],
+    "caption_vertical_anchor_ratio": 0.72,
+    "protect_face_bounding_box": true
+  },
+  "color_architecture": {
+    "primary_60_bg": "#0B0F19",
+    "secondary_30_surface": "#1E293B",
+    "secondary_support_accent": "#38BDF8",
+    "accent_10_focal": "#EAB308",
+    "primary_text": "#FFFFFF",
+    "min_contrast_ratio": 7.0,
+    "color_grading": {
+      "contrast": "Medium-High",
+      "temperature": "Neutral-Cool shadows with natural warm skin tones",
+      "saturation": "Balanced (105%)",
+      "skin_tone_vectorscope_lock": true
+    }
+  },
+  "arabic_typography": {
+    "headline_font": "IBM Plex Sans Arabic",
+    "headline_weight": 700,
+    "headline_size_px": 76,
+    "headline_block_rule": "Keep multi-word phrase unified in 1-2 connected lines; never split into separate boxes",
+    "body_caption_font": "IBM Plex Sans Arabic",
+    "body_weight": 600,
+    "body_size_px": 58,
+    "line_height": 1.4,
+    "animation_unit": "word_or_phrase_only_never_character",
+    "container_style": {
+      "type": "dark_glassmorphism",
+      "background_rgba": "rgba(11, 15, 25, 0.78)",
+      "backdrop_blur_px": 12,
+      "border_radius_px": 14,
+      "active_word_highlight": "scale_1.08_or_accent_pill"
+    }
+  },
+  "style_frames_required": [
+    "01_Hook_Title_Frame_Flow_2K",
+    "02_Speaker_Caption_and_LowerThird_Frame_Flow_2K",
+    "03_Split_or_Full_Visual_Explanation_Frame_Flow_2K",
+    "04_Payoff_and_CTA_EndCard_Frame_Flow_2K"
+  ],
+  "motion_and_pacing": {
+    "cut_frequency_sec_range": [1.8, 3.5],
+    "beat_locked_broll_cuts": true,
+    "silence_removal_policy": "trim_dead_air_preserve_natural_breath_150ms",
+    "jump_cut_zoom_range": [1.0, 1.12],
+    "easing_primary": "cubic-bezier(0.22, 1, 0.36, 1)",
+    "easing_accent_pop": "cubic-bezier(0.34, 1.35, 0.64, 1)",
+    "approved_transitions": ["Hard Cut", "J-Cut", "L-Cut", "Zoom Match Cut"],
+    "prohibited_effects": [
+      "Character-by-character Arabic text animation",
+      "Splitting one Arabic multi-word headline into scattered separate boxes",
+      "Unblurred or unscrimmed busy motion behind body text",
+      "Flashy 3D spins or star wipes"
+    ],
+    "visual_calm_limits": {
+      "no_graphic_before_sec": 1.5,
+      "min_speaker_rest_between_graphics_sec": 2.0,
+      "max_graphics_per_30_sec": 5,
+      "max_graphic_time_share_ratio": 0.68,
+      "sync_method": "word_timestamp_anchor"
+    }
+  },
+  "audio_engineering": {
+    "target_integrated_loudness_lufs": -14.0,
+    "max_true_peak_dbtp": -1.0,
+    "levels_dbfs": {
+      "voiceover_dialogue_range": [-10, -6],
+      "motivated_sfx_range": [-18, -14],
+      "bgm_combined_during_speech_range": [-26, -22]
+    },
+    "sfx_rules": {
+      "require_on_screen_visual_cause": true,
+      "peak_offset_frames_after_visual": 1,
+      "rotate_variations_to_prevent_repetition": true
+    },
+    "sidechain_ducking": {
+      "enabled": true,
+      "stem_aware_spectral_priority": true,
+      "attack_ms": 40,
+      "release_ms": 500
+    }
+  }
+}

@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v15.1.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v16.0.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
-Exposes CineFlow's 35 deterministic tools: Forced Audio-Caption-Visual Tri-Lock Sync Engine
+Exposes CineFlow's 37 deterministic tools: Living Video Design Sheet & 5-Stage Production Lifecycle
+Gate (`design_sheet.json` + 4 PNG Style Frames + `60-30-10` WCAG AAA `>=7:1` + Creative Trinity
+`Google AI Studio / Flow / Flow Music Lyria 4 4-Way Stem Split` + 10-Point Forensic QC),
+Forced Audio-Caption-Visual Tri-Lock Sync Engine
 (`<= 50ms` Acoustic Word Aligner + Karaoke Active-Word Highlight + 0% Silence Bleed Audit),
 Kinetic Video Typography Science (`No Center-Slab Law` + Arabic Type Semiotics + HyperFrames CSS), 15-Dialect Creator Energy & Anti-Cliché Scripting (`54`
 banned clichés), Per-Clip Diegetic Audio Micro-Harvester (`Nat-Sound Pop` + offline Whisper),
@@ -106,6 +109,12 @@ from audio_caption_sync_engine import (  # noqa: E402  # pylint: disable=wrong-i
     align_script_words_to_audio,
     audit_audio_caption_sync,
     build_synced_kinetic_caption_cues,
+)
+from video_design_sheet_engine import (  # noqa: E402  # pylint: disable=wrong-import-position
+    advance_5stage_pipeline_tracker,
+    audit_design_sheet_10_point_qc,
+    build_5stage_pipeline_tracker,
+    compile_living_video_design_sheet,
 )
 
 
@@ -826,6 +835,54 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
             "required": ["audio_path"],
         },
     },
+    {
+        "name": "cineflow_compile_video_design_sheet",
+        "description": "Execute the 7-Step Autonomous Art Director engine to synthesize Stage-3 Living Video Design Sheet v3.0 (60-30-10 palette with >=7:1 WCAG AAA contrast, pixel safe zones, Cubic-Bezier motion, Creative Trinity AI Studio/Flow/Lyria 4 4-Way Stem Split, optional 4 PNG Style Frames + RTL HTML board, and 10-Point QC Gate).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "project_name": {"type": "string", "default": "Living_Video_Design_Sheet_v3"},
+                "input_dir": {"type": "string"},
+                "inputs": {"type": "array", "items": {"type": "string"}},
+                "brief": {"type": "string", "default": ""},
+                "script_text": {"type": "string", "default": ""},
+                "target_format": {"type": "string", "enum": ["9:16", "16:9", "4:5", "1:1"], "default": "9:16"},
+                "archetype": {"type": "string", "default": "auto"},
+                "fps": {"type": "integer", "default": 30},
+                "duration_s": {"type": "number", "default": 30.0},
+                "broadcast_tv": {"type": "boolean", "default": False},
+                "out_dir": {"type": "string"},
+                "render_style_frames": {"type": "boolean", "default": True},
+            },
+        },
+    },
+    {
+        "name": "cineflow_track_5stage_pipeline",
+        "description": "Manage the 5-Stage Production Lifecycle Tracker enforcing the mandatory Stage-3 Look-Dev Lock (MUST_COMPLETE_BEFORE_TIMELINE_EDIT) or run the Pre-Export 10-Point Forensic QC Gate on a Living Design Sheet.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "project_name": {"type": "string", "default": "CineFlow_Project"},
+                "tracker": {"type": "object"},
+                "advance_stage": {
+                    "type": "string",
+                    "enum": [
+                        "1_Pre_Production",
+                        "2_Production",
+                        "3_Living_Design_Sheet_and_Look_Dev",
+                        "4_Post_Production",
+                        "5_Forensic_QC_and_Final_Delivery",
+                    ],
+                },
+                "design_sheet_locked": {"type": "boolean"},
+                "audit_design_sheet": {"type": "object"},
+                "style_frames_dir": {"type": "string"},
+                "measured_lufs": {"type": "number"},
+                "measured_dbtp": {"type": "number"},
+                "broadcast_mode": {"type": "boolean", "default": False},
+            },
+        },
+    },
 ]
 
 
@@ -1032,6 +1089,8 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         "cineflow_harvest_diegetic_audio": _handle_harvest_diegetic_audio,
         "cineflow_route_21_opensource_tools": _handle_route_21_opensource_tools,
         "cineflow_align_audio_captions": _handle_align_audio_captions,
+        "cineflow_compile_video_design_sheet": _handle_compile_video_design_sheet,
+        "cineflow_track_5stage_pipeline": _handle_track_5stage_pipeline,
     }
     if name not in handlers:
         raise KeyError(f"Unknown MCP tool: {name}")
@@ -1281,6 +1340,46 @@ def _handle_align_audio_captions(a: Dict[str, Any]) -> Dict[str, Any]:
     )
     audit = audit_audio_caption_sync(cues, audio_path, expected_script=script_txt)
     return {"alignment": aligned, "subtitle_events": cues, "sync_audit": audit}
+
+
+def _handle_compile_video_design_sheet(a: Dict[str, Any]) -> Dict[str, Any]:
+    return compile_living_video_design_sheet(
+        project_name=str(a.get("project_name", "Living_Video_Design_Sheet_v3")),
+        input_dir=a.get("input_dir"),
+        inputs=a.get("inputs"),
+        brief=str(a.get("brief", "")),
+        script_text=str(a.get("script_text", "")),
+        target_format=str(a.get("target_format", "9:16")),
+        archetype=str(a.get("archetype", "auto")),
+        fps=int(a.get("fps", 30)),
+        duration_s=float(a.get("duration_s", 30.0)),
+        broadcast_tv=bool(a.get("broadcast_tv", False)),
+        out_dir=a.get("out_dir"),
+        render_style_frames=bool(a.get("render_style_frames", True)),
+    )
+
+
+def _handle_track_5stage_pipeline(a: Dict[str, Any]) -> Dict[str, Any]:
+    if isinstance(a.get("audit_design_sheet"), dict):
+        return audit_design_sheet_10_point_qc(
+            a["audit_design_sheet"],
+            style_frames_dir=a.get("style_frames_dir"),
+            measured_lufs=float(a["measured_lufs"]) if a.get("measured_lufs") is not None else None,
+            measured_dbtp=float(a["measured_dbtp"]) if a.get("measured_dbtp") is not None else None,
+            broadcast_mode=bool(a.get("broadcast_mode", False)),
+        )
+    base = a.get("tracker") if isinstance(a.get("tracker"), dict) else build_5stage_pipeline_tracker(
+        project_name=str(a.get("project_name", "CineFlow_Project")),
+        design_sheet_locked=bool(a.get("design_sheet_locked", False)),
+    )
+    if a.get("advance_stage"):
+        return advance_5stage_pipeline_tracker(
+            base,
+            str(a["advance_stage"]),
+            design_sheet_locked=a.get("design_sheet_locked"),
+            strict=False,
+        )
+    return base
 
 
 def handle_jsonrpc_message(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:

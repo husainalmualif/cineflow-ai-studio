@@ -422,6 +422,22 @@
         "zero_credit_playable_now": true,
         "credits_spent": 0
       }
+    },
+    {
+      "id": "EVAL_POS_25",
+      "category": "positive_trigger",
+      "route": "stage_3_living_video_design_sheet",
+      "prompt": "أرفقت مقاطع خام بدون ديزاين شيت، تولَّ دور المخرج الفني الذاتي وابنِ ديزاين شيت حياً بـ 6 أركان مع 4 إطارات مرجعية فعلية وخطة Lyria 4 مفصولة الطبقات ومتتبع المراحل الخمس قبل بدء المونتاج",
+      "should_trigger": true,
+      "expected": {
+        "engine": "scripts/video_design_sheet_engine.py",
+        "stage_3_gate_rule": "MUST_COMPLETE_BEFORE_TIMELINE_EDIT",
+        "style_frames_count": 4,
+        "wcag_min_contrast_ratio": 7.0,
+        "lyria4_vocals_during_speech": "MUTED",
+        "mcp_tools_count": 37,
+        "credits_spent": 0
+      }
     }
   ]
 }

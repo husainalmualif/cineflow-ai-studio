@@ -1161,6 +1161,106 @@ def _cmd_audio_caption_sync(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_design_sheet(args: argparse.Namespace) -> int:
+    from video_design_sheet_engine import compile_living_video_design_sheet
+    script_txt = str(args.script or "")
+    if script_txt and Path(script_txt).is_file():
+        script_txt = Path(script_txt).read_text(encoding="utf-8")
+    res = compile_living_video_design_sheet(
+        project_name=args.project_name,
+        input_dir=args.input_dir,
+        inputs=args.inputs,
+        brief=args.brief,
+        script_text=script_txt,
+        target_format=args.format,
+        archetype=args.archetype,
+        fps=args.fps,
+        duration_s=args.duration,
+        broadcast_tv=bool(args.broadcast),
+        out_dir=args.out_dir,
+        render_style_frames=bool(args.render_style_frames or args.out_dir),
+    )
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    if args.out:
+        out_p = Path(args.out).expanduser().resolve()
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(txt, encoding="utf-8")
+    print(txt)
+    return 0
+
+
+def _cmd_pipeline_tracker(args: argparse.Namespace) -> int:
+    from video_design_sheet_engine import (
+        advance_5stage_pipeline_tracker,
+        build_5stage_pipeline_tracker,
+    )
+    tracker_path: Optional[Path] = None
+    if args.tracker_json:
+        tracker_path = Path(args.tracker_json).expanduser().resolve()
+    elif args.project_dir:
+        cand = Path(args.project_dir).expanduser().resolve() / "00_Design_Sheet" / "production_pipeline_tracker.json"
+        if cand.is_file():
+            tracker_path = cand
+        else:
+            tracker_path = Path(args.project_dir).expanduser().resolve() / "production_pipeline_tracker.json"
+
+    if tracker_path and tracker_path.is_file():
+        base_trk = json.loads(tracker_path.read_text(encoding="utf-8"))
+    else:
+        base_trk = build_5stage_pipeline_tracker(
+            project_name=args.project_name,
+            design_sheet_locked=bool(args.lock_design_sheet),
+        )
+
+    if args.advance_stage:
+        res = advance_5stage_pipeline_tracker(
+            base_trk,
+            args.advance_stage,
+            design_sheet_locked=True if args.lock_design_sheet else None,
+            strict=False,
+        )
+    else:
+        res = base_trk
+
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    if args.out:
+        out_p = Path(args.out).expanduser().resolve()
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(txt, encoding="utf-8")
+    elif tracker_path and res.get("passed_gate", True):
+        tracker_path.parent.mkdir(parents=True, exist_ok=True)
+        tracker_path.write_text(txt, encoding="utf-8")
+    print(txt)
+    return 0 if res.get("passed_gate", True) else 1
+
+
+def _cmd_design_sheet_qc(args: argparse.Namespace) -> int:
+    from video_design_sheet_engine import audit_design_sheet_10_point_qc
+    ds_data = _load_json(args.design_sheet)
+    ds_obj = ds_data.get("design_sheet", ds_data) if isinstance(ds_data, dict) else {}
+    meas_lufs = args.measured_lufs
+    meas_dbtp = args.measured_dbtp
+    if args.master_mp4 and Path(args.master_mp4).is_file() and meas_lufs is None:
+        from footage_montage_director import _measure_ebur128
+        eb = _measure_ebur128(Path(args.master_mp4).expanduser().resolve())
+        meas_lufs = eb.get("integrated_lufs")
+        meas_dbtp = eb.get("true_peak_dbfs")
+    res = audit_design_sheet_10_point_qc(
+        ds_obj,
+        style_frames_dir=args.style_frames_dir,
+        measured_lufs=meas_lufs,
+        measured_dbtp=meas_dbtp,
+        broadcast_mode=bool(args.broadcast),
+    )
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    if args.out:
+        out_p = Path(args.out).expanduser().resolve()
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(txt, encoding="utf-8")
+    print(txt)
+    return 0 if res.get("passed") else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -1718,6 +1818,51 @@ def build_parser() -> argparse.ArgumentParser:
     acs_p.add_argument("--max-words", type=int, default=4)
     acs_p.add_argument("--out", default=None)
     acs_p.set_defaults(func=_cmd_audio_caption_sync)
+
+    ds_p = sub.add_parser("design-sheet", help="synthesize Stage-3 Living Video Design Sheet v3.0, 4 PNG Style Frames, HTML board & Creative Trinity bundle")
+    ds_p.add_argument("--project-name", default="Living_Video_Design_Sheet_v3")
+    ds_p.add_argument("--input-dir", default=None)
+    ds_p.add_argument("--inputs", nargs="*", default=None)
+    ds_p.add_argument("--brief", default="")
+    ds_p.add_argument("--script", default="")
+    ds_p.add_argument("--format", default="9:16", choices=["9:16", "16:9", "4:5", "1:1"])
+    ds_p.add_argument("--archetype", default="auto")
+    ds_p.add_argument("--fps", type=int, default=30)
+    ds_p.add_argument("--duration", type=float, default=30.0)
+    ds_p.add_argument("--broadcast", action="store_true")
+    ds_p.add_argument("--render-style-frames", action="store_true")
+    ds_p.add_argument("--out-dir", default=None)
+    ds_p.add_argument("--out", default=None)
+    ds_p.set_defaults(func=_cmd_design_sheet)
+
+    pt_p = sub.add_parser("pipeline-tracker", help="create or advance the 5-stage production pipeline tracker enforcing Stage-3 Look-Dev lock")
+    pt_p.add_argument("--project-dir", default=None)
+    pt_p.add_argument("--tracker-json", default=None)
+    pt_p.add_argument("--project-name", default="CineFlow_Project")
+    pt_p.add_argument(
+        "--advance-stage",
+        default=None,
+        choices=[
+            "1_Pre_Production",
+            "2_Production",
+            "3_Living_Design_Sheet_and_Look_Dev",
+            "4_Post_Production",
+            "5_Forensic_QC_and_Final_Delivery",
+        ],
+    )
+    pt_p.add_argument("--lock-design-sheet", action="store_true")
+    pt_p.add_argument("--out", default=None)
+    pt_p.set_defaults(func=_cmd_pipeline_tracker)
+
+    dsq_p = sub.add_parser("design-sheet-qc", help="run the Pre-Export 10-Point Forensic QC Gate on a Living Video Design Sheet")
+    dsq_p.add_argument("--design-sheet", required=True)
+    dsq_p.add_argument("--style-frames-dir", default=None)
+    dsq_p.add_argument("--master-mp4", default=None)
+    dsq_p.add_argument("--measured-lufs", type=float, default=None)
+    dsq_p.add_argument("--measured-dbtp", type=float, default=None)
+    dsq_p.add_argument("--broadcast", action="store_true")
+    dsq_p.add_argument("--out", default=None)
+    dsq_p.set_defaults(func=_cmd_design_sheet_qc)
     return parser
 
 

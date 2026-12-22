@@ -2,6 +2,17 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [16.0.0] — 2026-12-22
+### Added & Upgraded (Living Video Design Sheet Engine, 5-Stage Production Lifecycle Gate, Creative Trinity Lyria 4 4-Way Stem-Split, 4 Live PNG Style Frames, 10-Point Forensic QC & 37-Tool Craft MCP)
+- **Pure-Stdlib Living Video Design Sheet & 7-Step Autonomous Art Director Engine (`scripts/video_design_sheet_engine.py`)**:
+  - Added sequential 5-Stage Production Pipeline Tracker (`1_Pre_Production -> 2_Production -> 3_Living_Design_Sheet_and_Look_Dev -> 4_Post_Production -> 5_Forensic_QC_and_Final_Delivery`) strictly enforcing the Stage-3 gate (`MUST_COMPLETE_BEFORE_TIMELINE_EDIT`) before Stage-4 timeline editing.
+  - Added 7-Step Zero-Spec Reverse-Design Engine: read-only raw media forensics (`ffprobe` HDR/Log -> `Rec.709` CST detection), 4-archetype Context-to-Style inference matrix (`formal_editorial`, `high_energy_commercial`, `calm_cinematic`, `structured_explainer`), programmatic `60-30-10` palette & `>= 7.0:1` WCAG AAA contrast enforcer (`compute_wcag_contrast_ratio`, `ensure_wcag_aaa_palette`), pixel-exact safe zones (`9:16`, `4:5`, `16:9`, `1:1`), Action-Driven Visual Choreography obeying Visual Calm limits (`no_graphic_before_sec >= 1.5`, `min_speaker_rest >= 2.0`, `max_graphic_share <= 0.68`), non-blocking Spelling Doubt Ledger, `4` real PNG Style Frames (`01_hook_title_frame.png`..`04_payoff_cta_endcard_frame.png`) + interactive RTL `design_sheet_board.html`, Creative Trinity Handoff Bundle (`Google AI Studio` + `Google Flow Nano Banana 3` / `Ingredients` vs `Frames` + `Google Flow Music / Lyria 4` `BPM` Song Plan, `4-Way Stem Split` spectral ducking & `3.5s` Brand Sting), and Pre-Export 10-Point Forensic QC Gate (`audit_design_sheet_10_point_qc`).
+- **Typed Schemas, Starter Templates & Progressive-Disclosure Manual (`resources/video_design_sheet_schema.json`, `templates/video_design_sheet.template.json`, `templates/production_pipeline_tracker.template.json`, [`references/28-living-video-design-sheet-5stage-lifecycle-and-trinity-protocol.md`](references/28-living-video-design-sheet-5stage-lifecycle-and-trinity-protocol.md))**:
+  - Standardized Draft-07 JSON Schema and clean project-agnostic templates covering both compact v1 specs and Master Living Design Sheet v3.0.
+- **Stage-3 Auto-Gate in Montage Director, 3 CLI Commands & `37`-Tool Craft MCP (`scripts/footage_montage_director.py`, `scripts/lint_package.py`, `mcp/craft_stdio_server.py`, `scripts/sync_ecosystem_skills.py`)**:
+  - Embedded automatic Stage-3 Living Design Sheet compilation into `compile_omni_footage_montage_plan` and automatic `00_Design_Sheet/` materialization + post-render 10-Point QC audit into `render_omni_footage_montage`.
+  - Added CLI subcommands `design-sheet`, `pipeline-tracker`, and `design-sheet-qc`, expanded `cineflow-craft-mcp` to `37` tools (`cineflow_compile_video_design_sheet`, `cineflow_track_5stage_pipeline`), mirrored `video_design_sheet_engine.py` via `sync_ecosystem_skills.py`, and added `tests/test_v16_video_design_sheet_and_5stage_pipeline.py`.
+
 ## [15.1.0] — 2026-12-22
 ### Added & Fixed (Forced Audio-Caption-Visual Tri-Lock Engine, Exact Acoustic Word-Timestamp Karaoke Reveal & 35-Tool Craft MCP)
 - **Pure-Stdlib Forced Audio-Caption Word Aligner & Sync Auditor (`scripts/audio_caption_sync_engine.py`)**:

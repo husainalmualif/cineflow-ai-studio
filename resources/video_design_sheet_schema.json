@@ -1,0 +1,250 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CineFlow Living Video Design Sheet v3.0 Schema",
+  "type": "object",
+  "required": [
+    "project_meta",
+    "creative_trinity_orchestration",
+    "technical_specs",
+    "safe_zones_px",
+    "color_architecture",
+    "arabic_typography",
+    "style_frames_required",
+    "motion_and_pacing",
+    "audio_engineering"
+  ],
+  "properties": {
+    "engine_version": { "type": "string" },
+    "project_meta": {
+      "type": "object",
+      "required": ["project_name", "design_sheet_mode", "archetype", "visual_mood", "target_platforms"],
+      "properties": {
+        "project_name": { "type": "string", "minLength": 1 },
+        "design_sheet_mode": { "type": "string" },
+        "archetype": { "type": "string", "minLength": 1 },
+        "visual_mood": { "type": "string", "minLength": 1 },
+        "target_platforms": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "creative_trinity_orchestration": {
+      "type": "object",
+      "required": ["brain_and_architect", "visual_look_dev", "sonic_identity_engine"],
+      "properties": {
+        "brain_and_architect": {
+          "type": "object",
+          "required": ["platform", "responsibilities"],
+          "properties": {
+            "platform": { "type": "string" },
+            "responsibilities": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+          }
+        },
+        "visual_look_dev": {
+          "type": "object",
+          "required": ["platform", "style_frame_generator", "video_generation_routing", "consistency_anchors"],
+          "properties": {
+            "platform": { "type": "string" },
+            "style_frame_generator": { "type": "string" },
+            "video_generation_routing": { "type": "object" },
+            "consistency_anchors": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+          }
+        },
+        "sonic_identity_engine": {
+          "type": "object",
+          "required": ["platform", "model", "upfront_song_plan", "stem_split_mixing_dbfs"],
+          "properties": {
+            "platform": { "type": "string" },
+            "model": { "type": "string" },
+            "upfront_song_plan": {
+              "type": "object",
+              "required": ["genre_and_feel", "bpm", "time_signature"],
+              "properties": {
+                "genre_and_feel": { "type": "string" },
+                "bpm": { "type": "integer", "minimum": 50, "maximum": 200 },
+                "time_signature": { "type": "string" },
+                "cta_brand_sting_inpaint_last_sec": { "type": "number", "minimum": 1.0, "maximum": 8.0 }
+              }
+            },
+            "stem_split_mixing_dbfs": {
+              "type": "object",
+              "required": [
+                "drums_stem_during_speech",
+                "bass_stem_during_speech",
+                "keys_synths_stem_during_speech",
+                "vocals_stem_during_speech",
+                "full_stems_during_broll_transitions"
+              ],
+              "properties": {
+                "drums_stem_during_speech": { "type": "number", "maximum": -14 },
+                "bass_stem_during_speech": { "type": "number", "maximum": -14 },
+                "keys_synths_stem_during_speech": { "type": "number", "maximum": -24 },
+                "vocals_stem_during_speech": { "type": "string", "enum": ["MUTED"] },
+                "full_stems_during_broll_transitions": { "type": "number", "maximum": -10 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "technical_specs": {
+      "type": "object",
+      "required": ["aspect_ratio", "resolution", "fps", "delivery_color_space", "video_codec", "audio_codec"],
+      "properties": {
+        "aspect_ratio": { "type": "string", "enum": ["9:16", "16:9", "4:5", "1:1"] },
+        "resolution": { "type": "string", "pattern": "^[0-9]+x[0-9]+$" },
+        "fps": { "type": "integer", "enum": [24, 25, 30, 50, 60] },
+        "source_color_profile": { "type": "string" },
+        "delivery_color_space": { "type": "string", "enum": ["Rec.709"] },
+        "video_codec": { "type": "string" },
+        "audio_codec": { "type": "string" },
+        "target_bitrate_mbps": { "type": "number", "minimum": 6 }
+      }
+    },
+    "safe_zones_px": {
+      "type": "object",
+      "required": ["top_clearance", "bottom_clearance", "right_clearance", "left_clearance", "protect_face_bounding_box"],
+      "properties": {
+        "top_clearance": { "type": "integer", "minimum": 80 },
+        "bottom_clearance": { "type": "integer", "minimum": 120 },
+        "right_clearance": { "type": "integer", "minimum": 80 },
+        "left_clearance": { "type": "integer", "minimum": 80 },
+        "instagram_grid_4x5_safe_y_range": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "integer" } },
+        "caption_vertical_anchor_ratio": { "type": "number", "minimum": 0.6, "maximum": 0.85 },
+        "protect_face_bounding_box": { "type": "boolean" }
+      }
+    },
+    "color_architecture": {
+      "type": "object",
+      "required": [
+        "primary_60_bg",
+        "secondary_30_surface",
+        "accent_10_focal",
+        "primary_text",
+        "min_contrast_ratio",
+        "color_grading"
+      ],
+      "properties": {
+        "primary_60_bg": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "secondary_30_surface": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "secondary_support_accent": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "accent_10_focal": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "primary_text": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "min_contrast_ratio": { "type": "number", "minimum": 7.0 },
+        "color_grading": {
+          "type": "object",
+          "required": ["contrast", "temperature", "saturation", "skin_tone_vectorscope_lock"],
+          "properties": {
+            "contrast": { "type": "string" },
+            "temperature": { "type": "string" },
+            "saturation": { "type": "string" },
+            "skin_tone_vectorscope_lock": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "arabic_typography": {
+      "type": "object",
+      "required": [
+        "headline_font",
+        "headline_weight",
+        "headline_size_px",
+        "headline_block_rule",
+        "body_caption_font",
+        "body_weight",
+        "body_size_px",
+        "line_height",
+        "animation_unit",
+        "container_style"
+      ],
+      "properties": {
+        "headline_font": { "type": "string", "minLength": 1 },
+        "headline_weight": { "type": "integer", "minimum": 600 },
+        "headline_size_px": { "type": "integer", "minimum": 48 },
+        "headline_block_rule": { "type": "string" },
+        "body_caption_font": { "type": "string", "minLength": 1 },
+        "body_weight": { "type": "integer", "minimum": 400 },
+        "body_size_px": { "type": "integer", "minimum": 36 },
+        "line_height": { "type": "number", "minimum": 1.35, "maximum": 1.65 },
+        "animation_unit": { "type": "string", "enum": ["word_or_phrase_only_never_character"] },
+        "container_style": { "type": "object" }
+      }
+    },
+    "style_frames_required": {
+      "type": "array",
+      "minItems": 4,
+      "items": { "type": "string", "minLength": 3 }
+    },
+    "motion_and_pacing": {
+      "type": "object",
+      "required": [
+        "cut_frequency_sec_range",
+        "beat_locked_broll_cuts",
+        "easing_primary",
+        "approved_transitions",
+        "prohibited_effects",
+        "visual_calm_limits"
+      ],
+      "properties": {
+        "cut_frequency_sec_range": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number" } },
+        "beat_locked_broll_cuts": { "type": "boolean" },
+        "easing_primary": { "type": "string", "pattern": "cubic-bezier\\(" },
+        "easing_accent_pop": { "type": "string" },
+        "approved_transitions": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "prohibited_effects": { "type": "array", "minItems": 3, "items": { "type": "string" } },
+        "visual_calm_limits": {
+          "type": "object",
+          "required": [
+            "no_graphic_before_sec",
+            "min_speaker_rest_between_graphics_sec",
+            "max_graphics_per_30_sec",
+            "max_graphic_time_share_ratio",
+            "sync_method"
+          ],
+          "properties": {
+            "no_graphic_before_sec": { "type": "number", "minimum": 1.5 },
+            "min_speaker_rest_between_graphics_sec": { "type": "number", "minimum": 2.0 },
+            "max_graphics_per_30_sec": { "type": "integer", "maximum": 6 },
+            "max_graphic_time_share_ratio": { "type": "number", "maximum": 0.7 },
+            "sync_method": { "type": "string", "enum": ["word_timestamp_anchor"] }
+          }
+        }
+      }
+    },
+    "audio_engineering": {
+      "type": "object",
+      "required": [
+        "target_integrated_loudness_lufs",
+        "max_true_peak_dbtp",
+        "levels_dbfs",
+        "sfx_rules",
+        "sidechain_ducking"
+      ],
+      "properties": {
+        "target_integrated_loudness_lufs": { "type": "number", "minimum": -24.5, "maximum": -13.0 },
+        "max_true_peak_dbtp": { "type": "number", "maximum": -1.0 },
+        "levels_dbfs": { "type": "object" },
+        "sfx_rules": {
+          "type": "object",
+          "required": ["require_on_screen_visual_cause", "peak_offset_frames_after_visual"],
+          "properties": {
+            "require_on_screen_visual_cause": { "type": "boolean" },
+            "peak_offset_frames_after_visual": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "sidechain_ducking": {
+          "type": "object",
+          "required": ["enabled", "stem_aware_spectral_priority", "attack_ms", "release_ms"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "stem_aware_spectral_priority": { "type": "boolean" },
+            "attack_ms": { "type": "integer", "minimum": 10, "maximum": 120 },
+            "release_ms": { "type": "integer", "minimum": 150, "maximum": 1000 }
+          }
+        }
+      }
+    }
+  }
+}

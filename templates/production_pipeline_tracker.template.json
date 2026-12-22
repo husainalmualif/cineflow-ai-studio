@@ -1,0 +1,70 @@
+{
+  "engine_version": "16.0.0",
+  "project_name": "CineFlow_Project",
+  "pipeline_version": "3.0_Creative_Trinity_Autonomous",
+  "autonomous_mode_if_design_sheet_missing": true,
+  "current_stage": "3_Living_Design_Sheet_and_Look_Dev",
+  "design_sheet_locked": false,
+  "stage_3_gate_rule": "MUST_COMPLETE_BEFORE_TIMELINE_EDIT",
+  "production_pipeline": [
+    {
+      "stage": "1_Pre_Production",
+      "owner": "Google_AI_Studio_Strategist",
+      "status": "completed",
+      "tasks": [
+        "Concept_and_Target_Outcome_Brief",
+        "Hook_Driven_Scriptwriting_6_to_10s_Beats",
+        "Shot_Feasibility_and_Arabic_G2P_Phonetics_Check"
+      ]
+    },
+    {
+      "stage": "2_Production",
+      "owner": "Camera_Crew_or_Google_Flow_Generator",
+      "status": "completed",
+      "tasks": [
+        "Lighting_and_Clean_Audio_Setup_or_AI_Studio_TTS",
+        "Filming_or_Flow_Generating_A_Roll_and_B_Roll",
+        "Media_Organization_Metadata_and_Backup"
+      ]
+    },
+    {
+      "stage": "3_Living_Design_Sheet_and_Look_Dev",
+      "owner": "AI_Agent_Orchestrating_AIStudio_Flow_FlowMusic",
+      "status": "in_progress",
+      "gate_rule": "MUST_COMPLETE_BEFORE_TIMELINE_EDIT",
+      "ai_fallback_actions_when_missing": [
+        "AI_Studio_Run_Media_ASR_and_LUFS_Forensics",
+        "AI_Studio_Synthesize_JSON_Palette_Typography_and_Safe_Zones",
+        "Google_Flow_Generate_4_Zero_Credit_Style_Frames_and_Consistency_Anchors",
+        "Flow_Music_Lyria4_Generate_BPM_Song_Plan_and_4_Way_Stem_Split"
+      ],
+      "tasks": [
+        "Visual_and_Technical_Specs_JSON_Lock",
+        "Live_Style_Frames_Contrast_and_SafeZone_Approval",
+        "Stem_Split_Audio_and_Motion_Assets_Preparation"
+      ]
+    },
+    {
+      "stage": "4_Post_Production",
+      "owner": "Video_Editor_or_Programmatic_Remotion_FFmpeg_Engine",
+      "status": "pending",
+      "tasks": [
+        "Silence_Trimming_and_Beat_Grid_Rough_Cut",
+        "Frame_Accurate_Fine_Cut_and_J_L_Cuts",
+        "Word_Anchored_Motion_Graphics_and_Arabic_Typography",
+        "Color_Space_Transform_and_Skin_Safe_Grading",
+        "Stem_Aware_Spectral_Ducking_Motivated_SFX_and_LUFS_Mastering"
+      ]
+    },
+    {
+      "stage": "5_Forensic_QC_and_Final_Delivery",
+      "owner": "Google_AI_Studio_Forensic_QA_Trinity",
+      "status": "pending",
+      "tasks": [
+        "End_to_End_Visual_Physics_Arabic_Phonetics_and_SafeZone_Audit",
+        "Master_and_Web_Optimized_Export",
+        "Multi_Platform_Aspect_Ratio_Versioning_and_SRT"
+      ]
+    }
+  ]
+}
