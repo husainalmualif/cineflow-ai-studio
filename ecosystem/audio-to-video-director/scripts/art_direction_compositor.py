@@ -286,6 +286,10 @@ def guard_caption_cues_from_transitions(
     out: List[Dict[str, Any]] = []
     for idx, cue in enumerate(cues):
         c_copy = dict(cue)
+        # Preserve exact acoustic audio-synced cues untouched (audio-caption Tri-Lock priority)
+        if isinstance(c_copy.get("word_timestamps"), list) and c_copy["word_timestamps"]:
+            out.append(c_copy)
+            continue
         t0 = float(c_copy.get("start_s", 0.0))
         t1 = float(c_copy.get("end_s", t0 + 1.5))
         orig_dur = max(0.35, t1 - t0)
@@ -398,18 +402,57 @@ def _build_whole_word_reveal_states(
     is_climax: bool = False,
     max_words_single_line: int = 5,
     max_states: int = 6,
+    word_timestamps: Optional[Sequence[Dict[str, Any]]] = None,
 ) -> List[Dict[str, Any]]:
     """
     Create whole-word progressive RTL reveal states (ZERO sliced letters!).
     Each state keeps full-line final RTL layout metrics and simply reveals words `0..k`.
+    When exact acoustic `word_timestamps` are provided, each word snaps to its real spoken onset
+    and highlights as `active_word_idx = k`.
     """
     lines, line_units = _split_balanced_lines_with_units(cue_text, max_words_single_line=max_words_single_line)
     if not lines:
         return []
     flat_words = [w for line in lines for w in line]
     n_words = len(flat_words)
-    dur = max(0.35, float(end_s) - float(start_s))
+    dur = max(0.08, float(end_s) - float(start_s))
     hero_flat_idx = select_hero_word_index(flat_words, is_climax=is_climax)
+
+    if word_timestamps and len(word_timestamps) > 0:
+        wts_clean = [w for w in word_timestamps if isinstance(w, dict) and "start_s" in w]
+        if wts_clean:
+            exact_states: List[Dict[str, Any]] = []
+            prev_t = float(start_s)
+            for k in range(n_words):
+                # Map word index k to corresponding acoustic timestamp entry
+                ts_idx = min(len(wts_clean) - 1, int(round(k * (len(wts_clean) - 1) / float(max(1, n_words - 1))))) if n_words > 1 else 0
+                if len(wts_clean) == n_words:
+                    ts_idx = k
+                wt_k = wts_clean[ts_idx]
+                t0 = float(start_s) if k == 0 else max(prev_t, float(wt_k["start_s"]))
+                if k == n_words - 1:
+                    t1 = max(t0 + 0.04, float(end_s))
+                else:
+                    nxt_idx = min(len(wts_clean) - 1, ts_idx + 1)
+                    nxt_start = float(wts_clean[nxt_idx]["start_s"])
+                    t1 = max(t0 + 0.04, min(float(end_s) - 0.02, nxt_start))
+                exact_states.append(
+                    {
+                        "state_index": k,
+                        "start_s": round(t0, 4),
+                        "end_s": round(t1, 4),
+                        "lines": lines,
+                        "line_units": line_units,
+                        "visible_word_count": k + 1,
+                        "newly_revealed_from": k,
+                        "active_word_idx": k,
+                        "hero_flat_idx": hero_flat_idx,
+                        "is_climax": bool(is_climax),
+                        "is_final_state": (k == n_words - 1),
+                    }
+                )
+                prev_t = t1
+            return exact_states
 
     # Group reveal steps when phrase is long so transitions stay calm and dignified
     if n_words <= max_states:
@@ -460,6 +503,7 @@ def _build_whole_word_reveal_states(
             "line_units": line_units,
             "visible_word_count": cnt,
             "newly_revealed_from": prev_cnt,
+            "active_word_idx": (cnt - 1) if len(reveal_counts) == n_words else -1,
             "hero_flat_idx": hero_flat_idx,
             "is_climax": bool(is_climax),
             "is_final_state": (s_idx == len(reveal_counts) - 1),
@@ -758,6 +802,7 @@ function renderCaptionCard(item) {{
     cy = isPortrait ? Math.round(H * 0.54) : Math.round(H * 0.73);
   }}
   const heroFlatIdx = Number(item.hero_flat_idx ?? -1);
+  const activeWordIdx = Number(item.active_word_idx ?? -1);
   const visCount = Number(item.visible_word_count ?? 999);
   const revealFrom = Number(item.newly_revealed_from ?? 0);
   const animP = Math.max(0.0, Math.min(1.0, Number(item.anim_progress ?? 1.0)));
@@ -1041,10 +1086,14 @@ function renderCaptionCard(item) {{
         ctx.scale(wordScale, wordScale);
         ctx.translate(-wxCenter, -lineY);
 
-        // Active-word capsule mode (highlight strictly ONE active new word or hero word, never all words!)
+        // Active-word capsule mode (highlight exact spoken activeWordIdx when present, else newly revealed / hero word!)
         const isPopMode = (backing === "kinetic_word_pop");
+        const isSpokenActive = (activeWordIdx >= 0) ? (wm.flatIdx === activeWordIdx) : false;
         const showActivePill = (backing === "active_word_pill" || isPopMode)
-          && ((wm.isNew && newWordCount <= 1) || (newWordCount > 1 && wm.isHero) || (isPopMode && newWordCount === 0 && wm.isHero));
+          && (
+            (activeWordIdx >= 0 && isSpokenActive)
+            || (activeWordIdx < 0 && ((wm.isNew && newWordCount <= 1) || (newWordCount > 1 && wm.isHero) || (isPopMode && newWordCount === 0 && wm.isHero)))
+          );
         if (showActivePill) {{
           ctx.save();
           const px = isPopMode ? 16 : 14;
@@ -1120,7 +1169,8 @@ function renderCaptionCard(item) {{
           ctx.restore();
         }}
 
-        if (wm.isHero) {{
+        const highlightGold = (activeWordIdx >= 0 && isKineticMode) ? isSpokenActive : wm.isHero;
+        if (highlightGold) {{
           // Pass A: Soft deep optical shadow for contrast separation over any plate
           ctx.shadowColor = "rgba(0,0,0,0.88)";
           ctx.shadowBlur = 18;
@@ -1674,11 +1724,14 @@ def render_rgba_overlay_pack(
         else:
             cy = raised_cy if overlaps_lt else base_cy
 
-        if progressive_word_reveal:
+        cue_word_ts = cue.get("word_timestamps")
+        has_exact_word_ts = bool(isinstance(cue_word_ts, list) and cue_word_ts)
+        if progressive_word_reveal or has_exact_word_ts:
             states = _build_whole_word_reveal_states(
                 txt, t0, t1, is_climax=is_climax,
                 max_words_single_line=(4 if is_portrait else 6),
                 max_states=6,
+                word_timestamps=cue_word_ts if has_exact_word_ts else None,
             )
         else:
             lines, line_units = _split_balanced_lines_with_units(txt, max_words_single_line=(4 if is_portrait else 6))
@@ -1691,6 +1744,7 @@ def render_rgba_overlay_pack(
                 "line_units": line_units,
                 "visible_word_count": len(flat),
                 "newly_revealed_from": 0,
+                "active_word_idx": -1,
                 "hero_flat_idx": select_hero_word_index(flat, is_climax=is_climax),
                 "is_climax": is_climax,
                 "is_final_state": True,
@@ -1699,20 +1753,32 @@ def render_rgba_overlay_pack(
         for st in states:
             st_t0 = float(st["start_s"])
             st_t1 = float(st["end_s"])
-            st_dur = max(0.05, st_t1 - st_t0)
+            st_dur = max(0.04, st_t1 - st_t0)
 
-            # Multi-frame whole-word entrance physics (4 sub-frames over ~0.13-0.17s)
-            use_subframes = bool(progressive_word_reveal and animate_word_physics and st_dur >= 0.24)
-            if use_subframes:
-                dt = round(min(0.042, st_dur * 0.14), 4)
-                prog_steps = [
-                    (st_t0, round(st_t0 + dt, 4), 0.25, False),
-                    (round(st_t0 + dt, 4), round(st_t0 + 2.0 * dt, 4), 0.55, False),
-                    (round(st_t0 + 2.0 * dt, 4), round(st_t0 + 3.0 * dt, 4), 0.84, False),
-                    (round(st_t0 + 3.0 * dt, 4), st_t1, 1.0, bool(st["is_final_state"])),
-                ]
+            # Multi-frame whole-word entrance physics (compact 2-step pop for exact acoustic word_timestamps; 4-step for legacy)
+            if has_exact_word_ts:
+                if animate_word_physics and st_dur >= 0.18:
+                    dt = round(min(0.055, st_dur * 0.25), 4)
+                    prog_steps = [
+                        (st_t0, round(st_t0 + dt, 4), 0.58, False),
+                        (round(st_t0 + dt, 4), st_t1, 1.0, bool(st["is_final_state"])),
+                    ]
+                    use_subframes = True
+                else:
+                    prog_steps = [(st_t0, st_t1, 1.0, bool(st["is_final_state"]))]
+                    use_subframes = False
             else:
-                prog_steps = [(st_t0, st_t1, 1.0, bool(st["is_final_state"]))]
+                use_subframes = bool(progressive_word_reveal and animate_word_physics and st_dur >= 0.24)
+                if use_subframes:
+                    dt = round(min(0.042, st_dur * 0.14), 4)
+                    prog_steps = [
+                        (st_t0, round(st_t0 + dt, 4), 0.25, False),
+                        (round(st_t0 + dt, 4), round(st_t0 + 2.0 * dt, 4), 0.55, False),
+                        (round(st_t0 + 2.0 * dt, 4), round(st_t0 + 3.0 * dt, 4), 0.84, False),
+                        (round(st_t0 + 3.0 * dt, 4), st_t1, 1.0, bool(st["is_final_state"])),
+                    ]
+                else:
+                    prog_steps = [(st_t0, st_t1, 1.0, bool(st["is_final_state"]))]
 
             for f_idx, (f_t0, f_t1, anim_p, is_hold_final) in enumerate(prog_steps):
                 cid = f"cap_{c_idx:03d}_s{st['state_index']:02d}" if not use_subframes else f"cap_{c_idx:03d}_s{st['state_index']:02d}_f{f_idx:02d}"
@@ -1724,6 +1790,7 @@ def render_rgba_overlay_pack(
                     "bidi_html": wrap_ltr_bdi(txt),
                     "visible_word_count": st["visible_word_count"],
                     "newly_revealed_from": st["newly_revealed_from"],
+                    "active_word_idx": int(st.get("active_word_idx", -1)),
                     "hero_flat_idx": st["hero_flat_idx"],
                     "is_climax": st["is_climax"],
                     "is_hook": is_hook,
@@ -1745,12 +1812,13 @@ def render_rgba_overlay_pack(
                     "is_hook": is_hook,
                     "is_final_state": is_hold_final,
                     "anim_progress": anim_p,
+                    "active_word_idx": int(st.get("active_word_idx", -1)),
                     "backing_mode": cue_backing,
                     "center_y": cy,
                     "center_y_ratio": round(cy / float(max(1, height)), 4),
                     "bidi_html": item["bidi_html"],
-                    "fade_in_s": 0.0 if use_subframes else (0.14 if st["state_index"] == 0 else 0.08),
-                    "fade_out_s": 0.16 if is_hold_final else 0.0,
+                    "fade_in_s": 0.0 if (use_subframes or has_exact_word_ts) else (0.14 if st["state_index"] == 0 else 0.08),
+                    "fade_out_s": (0.08 if has_exact_word_ts else 0.16) if is_hold_final else 0.0,
                 })
 
     # Render PNGs in safe chunks so stdout stays clean and fast

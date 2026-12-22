@@ -2171,7 +2171,7 @@ def _composite_rgba_png_overlays(
         return in_mp4
     ffmpeg_bin = shutil.which("ffmpeg") or "ffmpeg"
     cur = in_mp4
-    batches = [list(png_events[i : i + 10]) for i in range(0, len(png_events), 10)]
+    batches = [list(png_events[i : i + 14]) for i in range(0, len(png_events), 14)]
     for b_idx, batch in enumerate(batches):
         is_last = b_idx == len(batches) - 1
         target = out_mp4 if is_last else (tmp_dir / f"ov_b{b_idx:02d}.mp4")
@@ -2184,7 +2184,7 @@ def _composite_rgba_png_overlays(
             out_l = "[vout]" if i == len(batch) - 1 else f"[ov{i}]"
             st = float(ev["start_s"])
             en = float(ev["end_s"])
-            fc.append(f"{prev}[{i + 1}:v]overlay=0:0:enable='between(t,{st:.3f},{en:.3f})':format=auto{out_l}")
+            fc.append(f"{prev}[{i + 1}:v]overlay=0:0:enable='gte(t,{st:.4f})*lt(t,{en:.4f})':format=auto{out_l}")
             prev = out_l
         cmd.extend([
             "-filter_complex", ";".join(fc),
@@ -2454,7 +2454,39 @@ def render_omni_footage_montage(
             )
             cur_vid = vfx_comp
 
-        # 4. Render 32-bit RGBA Arabic Kinetic Captions + Lower Third + 32-bit RGBA Vector Stickers
+        # 4. Auto Forced Audio-Caption Tri-Lock Alignment + 32-bit RGBA Arabic Kinetic Captions + Stickers
+        audio_caption_sync_audit: Optional[Dict[str, Any]] = None
+        if ext_vo_src and ext_vo_src.is_file():
+            try:
+                import audio_caption_sync_engine as acs_eng
+                existing_subs = list(plan.get("subtitle_events") or [])
+                has_word_ts = bool(existing_subs) and all(
+                    isinstance(c.get("word_timestamps"), list) and len(c["word_timestamps"]) > 0
+                    for c in existing_subs
+                )
+                vo_script_txt = str((plan.get("editorial_concept") or {}).get("voiceover_script_ar") or "").strip()
+                if (not has_word_ts) and vo_script_txt and bool(plan.get("auto_align_captions_to_voiceover", True)):
+                    aligned_vo = acs_eng.align_script_words_to_audio(vo_script_txt, ext_vo_src)
+                    synced_cues = acs_eng.build_synced_kinetic_caption_cues(
+                        aligned_vo,
+                        target_format=str(plan.get("format", "9:16")),
+                    )
+                    if synced_cues:
+                        plan["subtitle_events"] = synced_cues
+                audio_caption_sync_audit = acs_eng.audit_audio_caption_sync(
+                    plan.get("subtitle_events") or [],
+                    ext_vo_src,
+                    expected_script=vo_script_txt,
+                )
+            except (ImportError, OSError, ValueError):
+                audio_caption_sync_audit = None
+
+        eff_prog_reveal = bool(
+            plan.get(
+                "progressive_word_reveal",
+                plan["backing_mode"] in ("active_word_pill", "kinetic_word_pop", "lower_pocket_halo", "festival_display_burst"),
+            )
+        )
         ov_pack = art_comp.render_rgba_overlay_pack(
             width=width,
             height=height,
@@ -2469,7 +2501,7 @@ def render_omni_footage_montage(
             lower_third_subtitle=plan["lower_third"]["subtitle"],
             lower_third_start_s=float(plan["lower_third"]["start_s"]),
             lower_third_end_s=float(plan["lower_third"]["end_s"]),
-            progressive_word_reveal=(plan["backing_mode"] == "active_word_pill"),
+            progressive_word_reveal=eff_prog_reveal,
         )
         stk_pack = art_comp.render_rgba_stickers_batch(
             plan["sticker_events"],
@@ -2631,6 +2663,7 @@ def render_omni_footage_montage(
             "probe": final_probe,
             "loudness": loudness,
             "video_audio_drift_s": round(abs(float(final_probe.get("duration_s", exact_total_s)) - exact_total_s), 4),
+            "audio_caption_sync_audit": audio_caption_sync_audit,
             "sticker_count": int(stk_pack.get("count", 0)),
             "sticker_engine": stk_pack.get("engine"),
             "caption_engine": "rgba_chromium_canvas" if ov_pack.get("available") else "none",

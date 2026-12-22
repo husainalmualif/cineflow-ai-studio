@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v15.0.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v15.1.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
-Exposes CineFlow's 34 deterministic tools: Kinetic Video Typography Science (`No Center-Slab Law` +
-Arabic Type Semiotics + HyperFrames CSS), 15-Dialect Creator Energy & Anti-Cliché Scripting (`54`
+Exposes CineFlow's 35 deterministic tools: Forced Audio-Caption-Visual Tri-Lock Sync Engine
+(`<= 50ms` Acoustic Word Aligner + Karaoke Active-Word Highlight + 0% Silence Bleed Audit),
+Kinetic Video Typography Science (`No Center-Slab Law` + Arabic Type Semiotics + HyperFrames CSS), 15-Dialect Creator Energy & Anti-Cliché Scripting (`54`
 banned clichés), Per-Clip Diegetic Audio Micro-Harvester (`Nat-Sound Pop` + offline Whisper),
 Complete 21-Tool Free/Open-Source Antigravity Video Arsenal (`22` entries + `10` NLE Exporters:
 OTIO, FCP7 XML, CapCut CLI, Antigravity Script), 400-Tool Programmatic Encyclopedia & 300-Template
@@ -100,6 +101,11 @@ from open_source_video_tools_hub import (  # noqa: E402  # pylint: disable=wrong
     build_ytdlp_reference_analysis_plan,
     route_open_source_video_tools,
     validate_open_source_tools_registry,
+)
+from audio_caption_sync_engine import (  # noqa: E402  # pylint: disable=wrong-import-position
+    align_script_words_to_audio,
+    audit_audio_caption_sync,
+    build_synced_kinetic_caption_cues,
 )
 
 
@@ -803,6 +809,23 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "cineflow_align_audio_captions",
+        "description": "Force-align verbatim spoken script words against an audio WAV/MP3/MP4 waveform at 5ms precision (<=50ms island-onset MAE, 0% silence linger), build word-timestamped kinetic caption cues, or audit existing cues for audio-caption drift.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "audio_path": {"type": "string"},
+                "script_text": {"type": "string", "default": ""},
+                "whisper_json": {"type": "string"},
+                "audit_cues": {"type": "array", "items": {"type": "object"}},
+                "target_format": {"type": "string", "enum": ["9:16", "16:9", "1:1"], "default": "9:16"},
+                "min_words": {"type": "integer", "default": 2},
+                "max_words": {"type": "integer", "default": 4},
+            },
+            "required": ["audio_path"],
+        },
+    },
 ]
 
 
@@ -1008,6 +1031,7 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         "cineflow_anti_cliche_and_dialect_energy": _handle_anti_cliche_and_dialect_energy,
         "cineflow_harvest_diegetic_audio": _handle_harvest_diegetic_audio,
         "cineflow_route_21_opensource_tools": _handle_route_21_opensource_tools,
+        "cineflow_align_audio_captions": _handle_align_audio_captions,
     }
     if name not in handlers:
         raise KeyError(f"Unknown MCP tool: {name}")
@@ -1231,6 +1255,32 @@ def _handle_route_21_opensource_tools(a: Dict[str, Any]) -> Dict[str, Any]:
         local_only=bool(a.get("local_only", False)),
         limit=int(a.get("limit", 8)),
     )
+
+
+def _handle_align_audio_captions(a: Dict[str, Any]) -> Dict[str, Any]:
+    audio_path = str(a.get("audio_path") or "").strip()
+    if not audio_path:
+        raise ValueError("audio_path is required for cineflow_align_audio_captions.")
+    if a.get("audit_cues") is not None:
+        return audit_audio_caption_sync(
+            list(a.get("audit_cues") or []),
+            audio_path,
+            expected_script=str(a.get("script_text", "")),
+        )
+    script_txt = str(a.get("script_text") or "").strip()
+    aligned = align_script_words_to_audio(
+        script_txt,
+        audio_path,
+        whisper_json=a.get("whisper_json"),
+    )
+    cues = build_synced_kinetic_caption_cues(
+        aligned,
+        min_words=int(a.get("min_words", 2)),
+        max_words=int(a.get("max_words", 4)),
+        target_format=str(a.get("target_format", "9:16")),
+    )
+    audit = audit_audio_caption_sync(cues, audio_path, expected_script=script_txt)
+    return {"alignment": aligned, "subtitle_events": cues, "sync_audit": audit}
 
 
 def handle_jsonrpc_message(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:

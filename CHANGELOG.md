@@ -2,6 +2,16 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [15.1.0] — 2026-12-22
+### Added & Fixed (Forced Audio-Caption-Visual Tri-Lock Engine, Exact Acoustic Word-Timestamp Karaoke Reveal & 35-Tool Craft MCP)
+- **Pure-Stdlib Forced Audio-Caption Word Aligner & Sync Auditor (`scripts/audio_caption_sync_engine.py`)**:
+  - Added `extract_acoustic_speech_islands` (`5 ms` sub-frame precision), `align_script_words_to_audio` (Dynamic-Programming clause-to-island + word-across-islands forced aligner skipping silent pauses, with optional Whisper JSON ingestion), `build_synced_kinetic_caption_cues` (`2–4` word punchy cards carrying exact per-word `word_timestamps`, zero orphan words, zero silence bleed), and `audit_audio_caption_sync` (`silence_bleed_ratio <= 0.10`, `island_onset_mae_ms <= 55.0 ms`, `verbatim_coverage_ratio >= 0.98`, `0` overlaps).
+- **Exact Acoustic Karaoke Reveal & Active-Word Highlight (`scripts/art_direction_compositor.py`, `scripts/footage_montage_director.py`)**:
+  - Upgraded `_build_whole_word_reveal_states` and Canvas2D `renderCaptionCard` to snap every word's reveal and golden active highlight (`active_word_idx`) to exact acoustic `word_timestamps`, bypassing transition-seam shifts on audio-locked cues.
+  - Enabled `progressive_word_reveal` across all kinetic modes (`lower_pocket_halo`, `kinetic_word_pop`, `festival_display_burst`, `active_word_pill`), switched overlay windows to non-overlapping half-open `gte(t, st)*lt(t, en)` via `-filter_complex_script` (batch `16`), and added automatic VO caption alignment + `audio_caption_sync_audit` telemetry to `render_omni_footage_montage`.
+- **CLI, Sync & `35`-Tool MCP Parity (`scripts/lint_package.py`, `mcp/craft_stdio_server.py`, `scripts/sync_ecosystem_skills.py`)**:
+  - Added CLI subcommand `audio-caption-sync`, MCP tool #35 `cineflow_align_audio_captions`, mirrored `audio_caption_sync_engine.py` via `sync_ecosystem_skills.py`, and added `tests/test_v15_1_audio_caption_trilock.py`.
+
 ## [15.0.0] — 2026-12-22
 ### Added & Upgraded (Kinetic Video Typography Science, 15-Dialect Creator Energy & Anti-Cliché Scripting, Per-Clip Diegetic Audio Micro-Harvester, Complete 21-Tool Free/Open-Source Antigravity Arsenal, 10-Format NLE Exporters [OTIO/FCP7/CapCut CLI/Antigravity Script] & 34-Tool Craft MCP)
 - **Kinetic Video Typography Science & Anti-Center-Slab Compositor (`scripts/kinetic_typography_director.py`, `scripts/art_direction_compositor.py`, [`references/26-kinetic-video-typography-semiotics-and-motion-science.md`](references/26-kinetic-video-typography-semiotics-and-motion-science.md))**:

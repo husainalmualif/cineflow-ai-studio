@@ -1126,6 +1126,41 @@ def _cmd_open_tools_route(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_audio_caption_sync(args: argparse.Namespace) -> int:
+    from audio_caption_sync_engine import (
+        align_script_words_to_audio,
+        audit_audio_caption_sync,
+        build_synced_kinetic_caption_cues,
+    )
+    if args.audit_cues:
+        cues_raw = _load_json(args.audit_cues)
+        cues_list = cues_raw if isinstance(cues_raw, list) else cues_raw.get("subtitle_events", [])
+        exp_raw = str(args.script or "")
+        ep = Path(exp_raw) if exp_raw else None
+        exp_txt = ep.read_text(encoding="utf-8") if (ep and ep.is_file()) else exp_raw
+        res = audit_audio_caption_sync(cues_list, args.audio, expected_script=exp_txt)
+    else:
+        if not args.script:
+            print("FAIL: --script is required unless --audit-cues is set.", file=sys.stderr)
+            return 2
+        sp = Path(args.script)
+        script_txt = sp.read_text(encoding="utf-8") if sp.is_file() else str(args.script)
+        aligned = align_script_words_to_audio(script_txt, args.audio, whisper_json=args.whisper_json)
+        cues = build_synced_kinetic_caption_cues(
+            aligned,
+            min_words=args.min_words,
+            max_words=args.max_words,
+            target_format=args.format,
+        )
+        audit = audit_audio_caption_sync(cues, args.audio, expected_script=script_txt)
+        res = {"alignment": aligned, "subtitle_events": cues, "sync_audit": audit}
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    if args.out:
+        Path(args.out).expanduser().resolve().write_text(txt, encoding="utf-8")
+    print(txt)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -1672,6 +1707,17 @@ def build_parser() -> argparse.ArgumentParser:
     otr_p.add_argument("--ref-out-dir", default="out/ref_study")
     otr_p.add_argument("--out", default=None)
     otr_p.set_defaults(func=_cmd_open_tools_route)
+
+    acs_p = sub.add_parser("audio-caption-sync", help="force-align verbatim spoken words to audio waveform (<=50ms MAE, 0% silence linger) or audit existing cues")
+    acs_p.add_argument("--audio", required=True, help="Path to voiceover audio WAV/MP3/MP4")
+    acs_p.add_argument("--script", default="", help="Spoken script text (or path to UTF-8 text file)")
+    acs_p.add_argument("--whisper-json", default=None, help="Optional offline Whisper word-timestamp JSON")
+    acs_p.add_argument("--audit-cues", default=None, help="Optional existing cues JSON file to audit against audio")
+    acs_p.add_argument("--format", default="9:16", choices=["9:16", "16:9", "1:1"])
+    acs_p.add_argument("--min-words", type=int, default=2)
+    acs_p.add_argument("--max-words", type=int, default=4)
+    acs_p.add_argument("--out", default=None)
+    acs_p.set_defaults(func=_cmd_audio_caption_sync)
     return parser
 
 
