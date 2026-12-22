@@ -61,7 +61,12 @@ CANONICAL_BACKING_MODES: Tuple[str, ...] = (
     "frosted_glass_pill",
     "active_word_pill",
     "swiss_editorial_card",
+    "lower_pocket_halo",
+    "festival_display_burst",
+    "kinetic_word_pop",
 )
+
+VALID_BACKING_MODES: Tuple[str, ...] = CANONICAL_BACKING_MODES
 
 BACKING_MODE_ALIASES: Dict[str, str] = {
     "boxless_feathered_scrim": "boxless_feathered_scrim",
@@ -74,6 +79,16 @@ BACKING_MODE_ALIASES: Dict[str, str] = {
     "swiss_editorial_card": "swiss_editorial_card",
     "swiss_card": "swiss_editorial_card",
     "editorial_card": "swiss_editorial_card",
+    "lower_pocket_halo": "lower_pocket_halo",
+    "lower_pocket": "lower_pocket_halo",
+    "pocket_halo": "lower_pocket_halo",
+    "boxless_halo": "lower_pocket_halo",
+    "festival_display_burst": "festival_display_burst",
+    "festival_burst": "festival_display_burst",
+    "hook_display_burst": "festival_display_burst",
+    "kinetic_word_pop": "kinetic_word_pop",
+    "word_pop": "kinetic_word_pop",
+    "kinetic_pop": "kinetic_word_pop",
 }
 
 BACKING_MODE_REVERSE_ALIASES: Dict[str, str] = {
@@ -81,6 +96,9 @@ BACKING_MODE_REVERSE_ALIASES: Dict[str, str] = {
     "frosted_glass_pill": "frosted_glass_card",
     "active_word_pill": "active_word_kinetic",
     "swiss_editorial_card": "swiss_editorial_card",
+    "lower_pocket_halo": "lower_pocket_halo",
+    "festival_display_burst": "festival_display_burst",
+    "kinetic_word_pop": "kinetic_word_pop",
 }
 
 
@@ -717,7 +735,28 @@ function renderCaptionCard(item) {{
   const companionColor = THEME.companion_hex || "#FAF6EE";
   const isPortrait = H > W;
   const maxSafeW = isPortrait ? Math.round(W * 0.84) : Math.round(W * 0.78);
-  const cy = Number(item.center_y || (isPortrait ? Math.round(H * 0.54) : Math.round(H * 0.73)));
+  const isHookItem = Boolean(item.is_hook);
+  const isClimaxItem = Boolean(item.is_climax);
+  const isKineticMode = (
+    backing === "lower_pocket_halo"
+    || backing === "festival_display_burst"
+    || backing === "kinetic_word_pop"
+  );
+  const hasDistinctHookFont = Boolean(HOOK_FONT && HOOK_FONT !== CAP_FONT);
+  let cy;
+  if (item.center_y_ratio !== undefined && item.center_y_ratio !== null && item.center_y_ratio !== "") {{
+    cy = Math.round(H * Number(item.center_y_ratio));
+  }} else if (item.center_y !== undefined && item.center_y !== null && Number(item.center_y) > 0) {{
+    cy = Number(item.center_y);
+  }} else if (backing === "lower_pocket_halo" || backing === "kinetic_word_pop") {{
+    cy = isPortrait ? Math.round(H * 0.74) : Math.round(H * 0.78);
+  }} else if (backing === "festival_display_burst") {{
+    cy = (isHookItem || isClimaxItem)
+      ? (isPortrait ? Math.round(H * 0.44) : Math.round(H * 0.46))
+      : (isPortrait ? Math.round(H * 0.74) : Math.round(H * 0.78));
+  }} else {{
+    cy = isPortrait ? Math.round(H * 0.54) : Math.round(H * 0.73);
+  }}
   const heroFlatIdx = Number(item.hero_flat_idx ?? -1);
   const visCount = Number(item.visible_word_count ?? 999);
   const revealFrom = Number(item.newly_revealed_from ?? 0);
@@ -743,10 +782,22 @@ function renderCaptionCard(item) {{
         const isLtr = uInfo ? Boolean(uInfo.is_ltr) : isLtrToken(wTxt);
         const isMath = uInfo ? Boolean(uInfo.is_math) : isMathToken(wTxt);
         const isHero = (flatCursor === heroFlatIdx);
-        const wPx = isHero ? Math.round(fontPx * HERO_SCALE) : (isLtr ? Math.round(fontPx * 0.90) : fontPx);
+        const useHookFont = !isMath && !isLtr && Boolean(HOOK_FONT)
+          && (isHero || isHookItem || isClimaxItem)
+          && (isKineticMode || hasDistinctHookFont);
+        const scaleHero = isHero || (backing === "festival_display_burst" && (isHookItem || isClimaxItem));
+        const effScale = (backing === "festival_display_burst" && isHero)
+          ? Math.max(HERO_SCALE, 1.24)
+          : HERO_SCALE;
+        const wPx = scaleHero
+          ? Math.round(fontPx * effScale)
+          : (isHookItem ? Math.round(fontPx * Math.max(1.08, HERO_SCALE * 0.94)) : (isLtr ? Math.round(fontPx * 0.90) : fontPx));
+        const arFam = useHookFont
+          ? `"${{HOOK_FONT}}", "${{CAP_FONT}}", "Segoe UI", Tahoma, sans-serif`
+          : `"${{CAP_FONT}}", "Segoe UI", Tahoma, sans-serif`;
         const fam = isMath
           ? `"${{MONO_FONT}}", "${{LATIN_FONT}}", "Consolas", monospace`
-          : (isLtr ? `"${{LATIN_FONT}}", "${{CAP_FONT}}", "Segoe UI", sans-serif` : `"${{CAP_FONT}}", "Segoe UI", Tahoma, sans-serif`);
+          : (isLtr ? `"${{LATIN_FONT}}", "${{CAP_FONT}}", "Segoe UI", sans-serif` : arFam);
         const wt = isMath ? 600 : 700;
         ctx.direction = isLtr ? "ltr" : "rtl";
         ctx.font = `${{wt}} ${{wPx}}px ${{fam}}`;
@@ -806,7 +857,74 @@ function renderCaptionCard(item) {{
   let glassRect = null;
 
   // 1. Adaptive Theme Backing (ZERO crude libass boxes! True transparent glass <= 0.18 alpha)
-  if (backing === "boxless_feathered_scrim" || backing === "active_word_pill") {{
+  if (backing === "lower_pocket_halo") {{
+    // Boxless feathered lower floor vignette (subtle atmospheric lift, zero rectangular slab)
+    glassRect = null;
+    ctx.save();
+    const floorTop = Math.max(0, Math.round(cy - blockH * 1.15 - 64));
+    const floorBot = Math.min(H, Math.round(cy + blockH * 1.25 + 110));
+    const floorGrad = ctx.createLinearGradient(0, floorTop, 0, floorBot);
+    floorGrad.addColorStop(0.0, "rgba(6,8,14,0.0)");
+    floorGrad.addColorStop(0.45, "rgba(6,8,14,0.32)");
+    floorGrad.addColorStop(0.82, "rgba(6,8,14,0.44)");
+    floorGrad.addColorStop(1.0, "rgba(6,8,14,0.0)");
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, floorTop, W, Math.max(1, floorBot - floorTop));
+    ctx.restore();
+  }} else if (backing === "festival_display_burst") {{
+    // Boxless radiant warm glow behind text cluster + angled energetic golden-coral accent underline bar
+    glassRect = null;
+    ctx.save();
+    const rx = Math.max(220, visSpanW * 0.78 + 130);
+    const ry = Math.max(120, blockH * 0.95 + 88);
+    ctx.translate(visCenterX, cy);
+    ctx.scale(1.0, ry / rx);
+    const burstGlow = ctx.createRadialGradient(0, 0, rx * 0.06, 0, 0, rx);
+    burstGlow.addColorStop(0.0, "rgba(255,158,48,0.34)");
+    burstGlow.addColorStop(0.44, "rgba(255,94,91,0.16)");
+    burstGlow.addColorStop(0.78, "rgba(8,10,16,0.20)");
+    burstGlow.addColorStop(1.0, "rgba(0,0,0,0.0)");
+    ctx.fillStyle = burstGlow;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    const barW = Math.min(maxSafeW, Math.max(150, Math.round(visSpanW * 0.78)));
+    const barH = Math.max(8, Math.round(fontPx * 0.13));
+    const barY = Math.round(cy + blockH * 0.5 + Math.max(14, Math.round(fontPx * 0.24)));
+    ctx.translate(visCenterX, barY);
+    ctx.rotate(-0.022);
+    const barGrad = ctx.createLinearGradient(-barW / 2, 0, barW / 2, 0);
+    barGrad.addColorStop(0.0, "#FF5E5B");
+    barGrad.addColorStop(0.52, heroAccent);
+    barGrad.addColorStop(1.0, heroTop);
+    ctx.shadowColor = "rgba(255,126,64,0.62)";
+    ctx.shadowBlur = 16;
+    ctx.shadowOffsetY = 3;
+    drawRoundRect(ctx, -barW / 2, -barH / 2, barW, barH, Math.round(barH / 2));
+    ctx.fillStyle = barGrad;
+    ctx.fill();
+    ctx.restore();
+  }} else if (backing === "kinetic_word_pop") {{
+    // Boxless subtle ambient halo so active-word capsule pops cleanly over live footage
+    glassRect = null;
+    ctx.save();
+    const rx = Math.max(200, visSpanW * 0.68 + 100);
+    const ry = Math.max(95, blockH * 0.80 + 60);
+    ctx.translate(visCenterX, cy);
+    ctx.scale(1.0, ry / rx);
+    const popGrad = ctx.createRadialGradient(0, 0, rx * 0.08, 0, 0, rx);
+    popGrad.addColorStop(0.0, "rgba(6,8,14,0.24)");
+    popGrad.addColorStop(0.60, "rgba(6,8,14,0.10)");
+    popGrad.addColorStop(1.0, "rgba(0,0,0,0.0)");
+    ctx.fillStyle = popGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }} else if (backing === "boxless_feathered_scrim" || backing === "active_word_pill") {{
     ctx.save();
     const rx = Math.max(210, visSpanW * 0.72 + 120);
     const ry = Math.max(105, blockH * 0.85 + 72);
@@ -914,7 +1032,7 @@ function renderCaptionCard(item) {{
         const wordAlpha = wm.isNew ? (0.20 + 0.80 * ease) : 1.0;
         const wordDy = wm.isNew ? Math.round((1.0 - ease) * 18) : 0;
         const wordScale = wm.isNew
-          ? ((wm.isHero || backing === "active_word_pill") ? (1.07 - 0.07 * ease) : (0.94 + 0.06 * ease))
+          ? ((wm.isHero || backing === "active_word_pill" || backing === "kinetic_word_pop") ? (1.07 - 0.07 * ease) : (0.94 + 0.06 * ease))
           : 1.0;
 
         ctx.save();
@@ -924,21 +1042,24 @@ function renderCaptionCard(item) {{
         ctx.translate(-wxCenter, -lineY);
 
         // Active-word capsule mode (highlight strictly ONE active new word or hero word, never all words!)
-        const showActivePill = (backing === "active_word_pill") && ((wm.isNew && newWordCount <= 1) || (newWordCount > 1 && wm.isHero));
+        const isPopMode = (backing === "kinetic_word_pop");
+        const showActivePill = (backing === "active_word_pill" || isPopMode)
+          && ((wm.isNew && newWordCount <= 1) || (newWordCount > 1 && wm.isHero) || (isPopMode && newWordCount === 0 && wm.isHero));
         if (showActivePill) {{
           ctx.save();
-          const px = 14, py = 8;
+          const px = isPopMode ? 16 : 14;
+          const py = isPopMode ? 9 : 8;
           drawRoundRect(
             ctx,
             rightEdgeX - wm.width - px,
             lineY - wm.fontPx * 0.56 - py * 0.5,
             wm.width + px * 2,
             wm.fontPx * 1.12 + py,
-            16
+            isPopMode ? 18 : 16
           );
-          ctx.fillStyle = "rgba(245,158,11,0.18)";
+          ctx.fillStyle = isPopMode ? "rgba(255,184,48,0.28)" : "rgba(245,158,11,0.18)";
           ctx.fill();
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = isPopMode ? 2.2 : 1.6;
           ctx.strokeStyle = heroAccent;
           ctx.stroke();
           ctx.restore();
@@ -974,6 +1095,30 @@ function renderCaptionCard(item) {{
           ctx.textAlign = "right";
         }}
         const drawY = lineY;
+
+        // Crisp rounded outer charcoal optical stroke for boxless kinetic modes (prevents miter spikes & protects Arabic dots)
+        if (backing === "lower_pocket_halo" || backing === "festival_display_burst" || backing === "kinetic_word_pop") {{
+          ctx.save();
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.miterLimit = 2;
+          if (backing === "festival_display_burst") {{
+            ctx.lineWidth = Math.max(8, Math.round(wm.fontPx * 0.18));
+            ctx.strokeStyle = "rgba(8,10,16,0.96)";
+          }} else if (backing === "lower_pocket_halo") {{
+            ctx.lineWidth = Math.max(6, Math.round(wm.fontPx * 0.16));
+            ctx.strokeStyle = "rgba(8,10,16,0.94)";
+          }} else {{
+            ctx.lineWidth = Math.max(5, Math.round(wm.fontPx * 0.13));
+            ctx.strokeStyle = "rgba(8,10,16,0.90)";
+          }}
+          ctx.shadowColor = "rgba(0,0,0,0.82)";
+          ctx.shadowBlur = 14;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 4;
+          ctx.strokeText(wm.text, drawX, drawY);
+          ctx.restore();
+        }}
 
         if (wm.isHero) {{
           // Pass A: Soft deep optical shadow for contrast separation over any plate
@@ -1237,8 +1382,19 @@ function renderLowerThird(item) {{
 
 async function run() {{
   try {{
-    if (document.fonts && document.fonts.ready) {{
-      await document.fonts.ready;
+    if (document.fonts) {{
+      const loads = [
+        document.fonts.load(`700 ${{BASE_PX}}px "${{CAP_FONT}}"`),
+        document.fonts.load(`400 ${{BASE_PX}}px "${{CAP_FONT}}"`),
+      ];
+      if (HOOK_FONT) {{
+        loads.push(document.fonts.load(`700 ${{Math.round(BASE_PX * HERO_SCALE)}}px "${{HOOK_FONT}}"`));
+        loads.push(document.fonts.load(`400 ${{Math.round(BASE_PX * HERO_SCALE)}}px "${{HOOK_FONT}}"`));
+      }}
+      await Promise.allSettled(loads);
+      if (document.fonts.ready) {{
+        await document.fonts.ready;
+      }}
     }}
   }} catch (e) {{}}
   const out = {{}};
@@ -1433,7 +1589,9 @@ def render_rgba_overlay_pack(
         variants = _find_font_variants(fonts_dir, fam, preferred_weight=700)
         if not variants:
             return None
+        seen_weights = set()
         for wt, fpath in variants:
+            seen_weights.add(wt)
             font_specs.append({"family": fam, "file": str(fpath), "weight": wt})
             resolved_fonts.append({
                 "role": role,
@@ -1443,10 +1601,14 @@ def render_rgba_overlay_pack(
                 "filename": fpath.name,
                 "embedded": True,
             })
+        # Ensure single-weight display fonts (e.g. Rakkas/Lalezar/Gulzar at 400) also bind cleanly to weight 700
+        if role in ("hook", "caption") and 700 not in seen_weights:
+            font_specs.append({"family": fam, "file": str(variants[0][1]), "weight": 700})
         return variants[0][1]
 
+    eff_hook_family = str(hook_font_family or caption_font_family).strip() or caption_font_family
     cap_bin = _add_family_fonts("caption", caption_font_family)
-    hook_bin = _add_family_fonts("hook", hook_font_family)
+    hook_bin = _add_family_fonts("hook", eff_hook_family)
     latin_bin = _add_family_fonts("latin", eff_latin_fam) if (latin_font_family or has_latin_or_math or eff_backing == "swiss_editorial_card") else None
     mono_bin = _add_family_fonts("mono", eff_mono_fam) if (mono_font_family or has_latin_or_math or eff_backing == "swiss_editorial_card") else None
     font_face_css = _encode_font_face_css(fonts_dir or ".", font_specs)
@@ -1488,9 +1650,29 @@ def render_rgba_overlay_pack(
         t1 = float(cue.get("end_s", t0 + 2.0))
         cue_time_windows[c_idx] = (t0, t1)
         is_climax = bool(cue.get("is_climax", False))
+        is_hook = bool(cue.get("is_hook", False))
+        cue_backing = normalize_backing_mode(cue.get("backing_mode") or eff_backing)
+        cue_cy_ratio_raw = cue.get("center_y_ratio")
+        cue_cy_ratio = float(cue_cy_ratio_raw) if cue_cy_ratio_raw is not None else None
         # Auto-raise captions cleanly above active Lower Third
         overlaps_lt = has_lt and (t0 < lower_third_end_s + 0.15) and (t1 > lower_third_start_s - 0.15)
-        cy = raised_cy if overlaps_lt else base_cy
+        if cue_cy_ratio is not None:
+            cy = int(round(height * cue_cy_ratio))
+        elif cue.get("center_y") is not None:
+            cy = int(round(float(cue["center_y"])))
+        elif cue_backing in ("lower_pocket_halo", "kinetic_word_pop"):
+            pocket_cy = int(round(height * (0.74 if is_portrait else 0.78)))
+            pocket_raised_cy = int(round(height * (0.66 if is_portrait else 0.68)))
+            cy = pocket_raised_cy if overlaps_lt else pocket_cy
+        elif cue_backing == "festival_display_burst":
+            if is_hook or is_climax:
+                cy = int(round(height * (0.44 if is_portrait else 0.46)))
+            else:
+                pocket_cy = int(round(height * (0.74 if is_portrait else 0.78)))
+                pocket_raised_cy = int(round(height * (0.66 if is_portrait else 0.68)))
+                cy = pocket_raised_cy if overlaps_lt else pocket_cy
+        else:
+            cy = raised_cy if overlaps_lt else base_cy
 
         if progressive_word_reveal:
             states = _build_whole_word_reveal_states(
@@ -1544,12 +1726,15 @@ def render_rgba_overlay_pack(
                     "newly_revealed_from": st["newly_revealed_from"],
                     "hero_flat_idx": st["hero_flat_idx"],
                     "is_climax": st["is_climax"],
+                    "is_hook": is_hook,
                     "anim_progress": anim_p,
                     "center_y": cy,
-                    "font_px": int(round(cap_px * (1.06 if is_climax else 1.0))),
-                    "backing_mode": eff_backing,
-                    "glass_blur_sigma": float(glass_blur_sigma or (14.0 if eff_backing == "swiss_editorial_card" else 18.0)),
+                    "font_px": int(round(cap_px * (1.06 if (is_climax or is_hook) else 1.0))),
+                    "backing_mode": cue_backing,
+                    "glass_blur_sigma": float(glass_blur_sigma or (14.0 if cue_backing == "swiss_editorial_card" else 18.0)),
                 }
+                if cue_cy_ratio is not None:
+                    item["center_y_ratio"] = cue_cy_ratio
                 render_items.append(item)
                 overlay_meta.append({
                     "id": cid,
@@ -1557,9 +1742,12 @@ def render_rgba_overlay_pack(
                     "start_s": round(f_t0, 4),
                     "end_s": round(f_t1, 4),
                     "is_climax": is_climax,
+                    "is_hook": is_hook,
                     "is_final_state": is_hold_final,
                     "anim_progress": anim_p,
+                    "backing_mode": cue_backing,
                     "center_y": cy,
+                    "center_y_ratio": round(cy / float(max(1, height)), 4),
                     "bidi_html": item["bidi_html"],
                     "fade_in_s": 0.0 if use_subframes else (0.14 if st["state_index"] == 0 else 0.08),
                     "fade_out_s": 0.16 if is_hold_final else 0.0,
@@ -1568,6 +1756,7 @@ def render_rgba_overlay_pack(
     # Render PNGs in safe chunks so stdout stays clean and fast
     png_map: Dict[str, str] = {}
     glass_rect_map: Dict[str, Dict[str, Any]] = {}
+    eff_hero_scale = float(theme.get("hero_scale") or 1.15)
     bsize = max(4, min(28, int(batch_size)))
     for start in range(0, len(render_items), bsize):
         chunk = render_items[start : start + bsize]
@@ -1576,9 +1765,9 @@ def render_rgba_overlay_pack(
             height=height,
             font_face_css=font_face_css,
             caption_family=caption_font_family,
-            hook_family=hook_font_family,
+            hook_family=eff_hook_family,
             base_font_px=cap_px,
-            hero_scale=1.15,
+            hero_scale=eff_hero_scale,
             theme=theme,
             items=chunk,
             latin_family=eff_latin_fam,

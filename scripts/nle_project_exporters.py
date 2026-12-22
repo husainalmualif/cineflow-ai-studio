@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio — Multi-NLE Final Timeline & Desktop Motion Exporters (`nle_project_exporters.py`).
+CineFlow AI Studio v15.0.0 — 10-Format Multi-NLE Timeline & Agent Exporters (`nle_project_exporters.py`).
 
 Generates ready-to-open, frame-accurate timelines and automation scripts from any `06_package.json` for:
 1. CapCut Desktop (`draft_content.json` + `draft_meta_info.json` in microseconds + semantic word anchors).
@@ -11,6 +11,10 @@ Generates ready-to-open, frame-accurate timelines and automation scripts from an
    protecting the 123-degree skin I-line, OGraf/Fusion RTL titles, and Fairlight -9.5 dB ducking).
 5. Adobe After Effects (`ExtendScript .jsx` comp builder with `sourceRectAtTime` RTL pills & inertial bounce).
 6. Blender 4.x/5.x (`bpy` headless camera rig with `AgX`/`ACEScg` + `TRACK_TO` dolly keyframes).
+7. OpenTimelineIO (`timeline.otio` standards-compliant `Timeline.1` JSON for DaVinci Resolve Free & OTIO).
+8. Final Cut Pro 7 XML (`davinci_fcp7.xml` `<xmeml version="5">` for DaVinci Resolve Free, Premiere & Multicam).
+9. capcut-cli (`capcut_cli_spec.json` declarative timeline spec for `renezander030/capcut-cli`).
+10. ai-antigravity-video-skill (`antigravity_script.json` for Kokoro TTS + Whisper + SFX + FFmpeg).
 """
 
 from __future__ import annotations
@@ -487,8 +491,625 @@ cam_obj.keyframe_insert(data_path="location", frame={total_frames})
     return {"nle": "Blender 4.x/5.x (bpy AgX Camera Rig)", "path": str(out_p.resolve()), "frames": total_frames}
 
 
+def _extract_scene_extras(package: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Extract per-block visual prompt and SFX metadata for agent/CLI timeline exporters."""
+    extras: List[Dict[str, Any]] = []
+    blocks = list(package.get("blocks") or [])
+    for idx, block in enumerate(blocks, start=1):
+        shots = block.get("shots") or [{}]
+        first_shot = shots[0] if isinstance(shots[0], dict) else {}
+        camera_move = str(first_shot.get("camera_movement") or "Push in").strip()
+        visual_prompt = str(
+            first_shot.get("visual_prompt")
+            or first_shot.get("prompt_en")
+            or first_shot.get("prompt")
+            or block.get("visual_prompt")
+            or block.get("prompt_en")
+            or block.get("prompt")
+            or f"Cinematic {camera_move} visual frame for Shot_{idx:02d}"
+        ).strip()
+
+        raw_sfx = first_shot.get("sfx")
+        if raw_sfx is None:
+            raw_sfx = block.get("sfx")
+        sfx_list: List[str] = []
+        if isinstance(raw_sfx, list):
+            for entry in raw_sfx:
+                s_val = str(entry).strip()
+                if s_val:
+                    sfx_list.append(s_val)
+        elif isinstance(raw_sfx, str) and raw_sfx.strip():
+            sfx_list.append(raw_sfx.strip())
+        if not sfx_list:
+            sfx_list = ["whoosh_transition"] if idx > 1 else ["cinematic_riser_soft"]
+
+        extras.append(
+            {
+                "visual_prompt": visual_prompt,
+                "sfx": sfx_list,
+            }
+        )
+    return extras
+
+
+def _otio_rational_time(value: float, rate: float) -> Dict[str, Any]:
+    """Build an OpenTimelineIO `RationalTime.1` object."""
+    return {
+        "OTIO_SCHEMA": "RationalTime.1",
+        "rate": float(rate),
+        "value": float(value),
+    }
+
+
+def _otio_time_range(start_frames: float, duration_frames: float, rate: float) -> Dict[str, Any]:
+    """Build an OpenTimelineIO `TimeRange.1` object."""
+    return {
+        "OTIO_SCHEMA": "TimeRange.1",
+        "duration": _otio_rational_time(duration_frames, rate),
+        "start_time": _otio_rational_time(start_frames, rate),
+    }
+
+
+def export_opentimelineio_otio(package: Dict[str, Any], output_path: str) -> Dict[str, Any]:
+    """
+    Export a standards-compliant OpenTimelineIO (`OTIO_SCHEMA: "Timeline.1"`) JSON timeline
+    containing Video + Audio tracks, `Clip.2` items with `ExternalReference.1`, `TimeRange.1`,
+    `RationalTime.1`, and `Marker.2` Arabic RTL caption & beat markers directly readable by
+    DaVinci Resolve Free and `opentimelineio`.
+    """
+    width, height, fps, title = _resolve_dimensions(package)
+    project = package.get("project") or {}
+    aspect_ratio = str(project.get("aspect_ratio", "9:16" if height > width else "16:9"))
+    clips = _iter_timeline_clips(package)
+    beat_s_list = list((project.get("montage") or {}).get("beat_map", {}).get("beats_s") or [])
+    rate = float(fps)
+
+    video_children: List[Dict[str, Any]] = []
+    audio_children: List[Dict[str, Any]] = []
+    track_markers: List[Dict[str, Any]] = []
+    marker_count = 0
+
+    for b_idx, beat_s in enumerate(beat_s_list, start=1):
+        beat_frame = float(int(round(float(beat_s) * fps)))
+        track_markers.append(
+            {
+                "OTIO_SCHEMA": "Marker.2",
+                "metadata": {"source": "cineflow_beat_grid"},
+                "name": f"Beat_{b_idx}",
+                "color": "CYAN",
+                "marked_range": _otio_time_range(beat_frame, 1.0, rate),
+                "comment": f"Beat grid snap at {float(beat_s):.3f}s",
+            }
+        )
+        marker_count += 1
+
+    for clip in clips:
+        clip_frames = float(max(1, int(round(clip["duration_s"] * fps))))
+        clip_range = _otio_time_range(0.0, clip_frames, rate)
+        clip_markers: List[Dict[str, Any]] = []
+        if clip["dialogue_ar"]:
+            clip_markers.append(
+                {
+                    "OTIO_SCHEMA": "Marker.2",
+                    "metadata": {
+                        "direction": "rtl",
+                        "language": "ar",
+                        "semantic_anchor": clip["semantic_anchor"],
+                    },
+                    "name": f"AR_Caption_{clip['index']:02d}",
+                    "color": "YELLOW",
+                    "marked_range": _otio_time_range(0.0, clip_frames, rate),
+                    "comment": clip["dialogue_ar"],
+                }
+            )
+            marker_count += 1
+
+        video_children.append(
+            {
+                "OTIO_SCHEMA": "Clip.2",
+                "metadata": {
+                    "cineflow": {
+                        "block_id": clip["block_id"],
+                        "camera_move": clip["camera_move"],
+                        "semantic_anchor": clip["semantic_anchor"],
+                        "alpha_overlay_path": clip["alpha_overlay_path"],
+                    }
+                },
+                "name": clip["name"],
+                "source_range": clip_range,
+                "effects": [],
+                "markers": clip_markers,
+                "enabled": True,
+                "media_references": {
+                    "DEFAULT_MEDIA": {
+                        "OTIO_SCHEMA": "ExternalReference.1",
+                        "metadata": {},
+                        "name": clip["name"],
+                        "available_range": clip_range,
+                        "available_image_bounds": None,
+                        "target_url": f"file://./{clip['asset_rel_path']}",
+                    }
+                },
+                "active_media_reference_key": "DEFAULT_MEDIA",
+            }
+        )
+
+        audio_rel = f"audio/vo_{clip['index']:02d}.wav"
+        audio_children.append(
+            {
+                "OTIO_SCHEMA": "Clip.2",
+                "metadata": {
+                    "cineflow": {
+                        "block_id": clip["block_id"],
+                        "semantic_anchor": clip["semantic_anchor"],
+                    }
+                },
+                "name": f"VO_{clip['index']:02d}",
+                "source_range": clip_range,
+                "effects": [],
+                "markers": [],
+                "enabled": True,
+                "media_references": {
+                    "DEFAULT_MEDIA": {
+                        "OTIO_SCHEMA": "ExternalReference.1",
+                        "metadata": {},
+                        "name": f"VO_{clip['index']:02d}",
+                        "available_range": clip_range,
+                        "available_image_bounds": None,
+                        "target_url": f"file://./{audio_rel}",
+                    }
+                },
+                "active_media_reference_key": "DEFAULT_MEDIA",
+            }
+        )
+
+    otio_doc: Dict[str, Any] = {
+        "OTIO_SCHEMA": "Timeline.1",
+        "metadata": {
+            "cineflow_studio": {
+                "version": "15.0.0",
+                "width": width,
+                "height": height,
+                "aspect_ratio": aspect_ratio,
+                "fps": fps,
+            }
+        },
+        "name": title,
+        "global_start_time": _otio_rational_time(0.0, rate),
+        "tracks": {
+            "OTIO_SCHEMA": "Stack.1",
+            "metadata": {},
+            "name": "tracks",
+            "source_range": None,
+            "effects": [],
+            "markers": [],
+            "enabled": True,
+            "children": [
+                {
+                    "OTIO_SCHEMA": "Track.1",
+                    "metadata": {},
+                    "name": "V1_Video",
+                    "source_range": None,
+                    "effects": [],
+                    "markers": track_markers,
+                    "enabled": True,
+                    "children": video_children,
+                    "kind": "Video",
+                },
+                {
+                    "OTIO_SCHEMA": "Track.1",
+                    "metadata": {},
+                    "name": "A1_Voiceover",
+                    "source_range": None,
+                    "effects": [],
+                    "markers": [],
+                    "enabled": True,
+                    "children": audio_children,
+                    "kind": "Audio",
+                },
+            ],
+        },
+    }
+
+    out_p = Path(output_path)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    out_p.write_text(json.dumps(otio_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return {
+        "nle": "OpenTimelineIO (OTIO Timeline.1 / DaVinci Resolve Free)",
+        "schema": "Timeline.1",
+        "path": str(out_p.resolve()),
+        "clips": len(clips),
+        "tracks": 2,
+        "markers": marker_count,
+    }
+
+
+def export_fcp7_xmeml_xml(package: Dict[str, Any], output_path: str) -> Dict[str, Any]:
+    """
+    Export a valid Final Cut Pro 7 XML (`<xmeml version="5">`) timeline compatible with
+    DaVinci Resolve Free, Adobe Premiere Pro, and `multicam-video-preprocessing`.
+    """
+    width, height, fps, title = _resolve_dimensions(package)
+    clips = _iter_timeline_clips(package)
+    total_frames = max(1, int(round(sum(c["duration_s"] for c in clips) * fps)))
+    beat_s_list = list(((package.get("project") or {}).get("montage") or {}).get("beat_map", {}).get("beats_s") or [])
+
+    video_items_xml: List[str] = []
+    audio_items_xml: List[str] = []
+    seq_markers_xml: List[str] = []
+
+    for b_idx, beat_s in enumerate(beat_s_list, start=1):
+        b_frame = max(0, int(round(float(beat_s) * fps)))
+        seq_markers_xml.append(
+            "    <marker>\n"
+            f"      <name>Beat_{b_idx}</name>\n"
+            f"      <comment>CineFlow beat snap at {float(beat_s):.3f}s</comment>\n"
+            f"      <in>{b_frame}</in>\n"
+            "      <out>-1</out>\n"
+            "    </marker>"
+        )
+
+    frame_cursor = 0
+    for clip in clips:
+        idx = clip["index"]
+        clip_frames = max(1, int(round(clip["duration_s"] * fps)))
+        start_frame = frame_cursor
+        end_frame = frame_cursor + clip_frames
+        frame_cursor = end_frame
+
+        esc_name = html.escape(clip["name"], quote=True)
+        esc_file = html.escape(Path(clip["asset_rel_path"]).name, quote=True)
+        esc_path = html.escape(clip["asset_rel_path"], quote=True)
+        esc_anchor = html.escape(clip["semantic_anchor"], quote=True)
+
+        caption_marker_xml = ""
+        if clip["dialogue_ar"]:
+            esc_text = html.escape(clip["dialogue_ar"], quote=True)
+            caption_marker_xml = (
+                "\n            <marker>\n"
+                f"              <name>AR_Caption_{idx:02d}</name>\n"
+                f"              <comment>{esc_text}</comment>\n"
+                "              <in>0</in>\n"
+                f"              <out>{clip_frames}</out>\n"
+                "            </marker>"
+            )
+
+        video_items_xml.append(
+            f'          <clipitem id="clipitem-v-{idx}">\n'
+            f"            <masterclipid>masterclip-v-{idx}</masterclipid>\n"
+            f"            <name>{esc_name}</name>\n"
+            "            <enabled>TRUE</enabled>\n"
+            f"            <duration>{clip_frames}</duration>\n"
+            "            <rate>\n"
+            f"              <timebase>{fps}</timebase>\n"
+            "              <ntsc>FALSE</ntsc>\n"
+            "            </rate>\n"
+            f"            <start>{start_frame}</start>\n"
+            f"            <end>{end_frame}</end>\n"
+            "            <in>0</in>\n"
+            f"            <out>{clip_frames}</out>\n"
+            f'            <file id="file-v-{idx}">\n'
+            f"              <name>{esc_file}</name>\n"
+            f"              <pathurl>file://localhost/./{esc_path}</pathurl>\n"
+            "              <rate>\n"
+            f"                <timebase>{fps}</timebase>\n"
+            "                <ntsc>FALSE</ntsc>\n"
+            "              </rate>\n"
+            f"              <duration>{clip_frames}</duration>\n"
+            "              <media>\n"
+            "                <video>\n"
+            "                  <samplecharacteristics>\n"
+            f"                    <width>{width}</width>\n"
+            f"                    <height>{height}</height>\n"
+            "                  </samplecharacteristics>\n"
+            "                </video>\n"
+            "              </media>\n"
+            "            </file>\n"
+            f"            <comments><mastercomment1>{esc_anchor}</mastercomment1></comments>"
+            f"{caption_marker_xml}\n"
+            "          </clipitem>"
+        )
+
+        audio_rel = f"audio/vo_{idx:02d}.wav"
+        esc_aud_file = html.escape(Path(audio_rel).name, quote=True)
+        esc_aud_path = html.escape(audio_rel, quote=True)
+        audio_items_xml.append(
+            f'          <clipitem id="clipitem-a-{idx}">\n'
+            f"            <masterclipid>masterclip-a-{idx}</masterclipid>\n"
+            f"            <name>VO_{idx:02d}</name>\n"
+            "            <enabled>TRUE</enabled>\n"
+            f"            <duration>{clip_frames}</duration>\n"
+            "            <rate>\n"
+            f"              <timebase>{fps}</timebase>\n"
+            "              <ntsc>FALSE</ntsc>\n"
+            "            </rate>\n"
+            f"            <start>{start_frame}</start>\n"
+            f"            <end>{end_frame}</end>\n"
+            "            <in>0</in>\n"
+            f"            <out>{clip_frames}</out>\n"
+            f'            <file id="file-a-{idx}">\n'
+            f"              <name>{esc_aud_file}</name>\n"
+            f"              <pathurl>file://localhost/./{esc_aud_path}</pathurl>\n"
+            "              <rate>\n"
+            f"                <timebase>{fps}</timebase>\n"
+            "                <ntsc>FALSE</ntsc>\n"
+            "              </rate>\n"
+            f"              <duration>{clip_frames}</duration>\n"
+            "              <media>\n"
+            "                <audio>\n"
+            "                  <samplecharacteristics>\n"
+            "                    <depth>16</depth>\n"
+            "                    <samplerate>48000</samplerate>\n"
+            "                  </samplecharacteristics>\n"
+            "                  <channelcount>2</channelcount>\n"
+            "                </audio>\n"
+            "              </media>\n"
+            "            </file>\n"
+            "          </clipitem>"
+        )
+
+    seq_markers_block = ("\n" + "\n".join(seq_markers_xml)) if seq_markers_xml else ""
+    xml_str = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        "<!DOCTYPE xmeml>\n"
+        '<xmeml version="5">\n'
+        '  <sequence id="sequence-1">\n'
+        f"    <name>{html.escape(title, quote=True)}</name>\n"
+        f"    <duration>{total_frames}</duration>\n"
+        "    <rate>\n"
+        f"      <timebase>{fps}</timebase>\n"
+        "      <ntsc>FALSE</ntsc>\n"
+        "    </rate>\n"
+        "    <timecode>\n"
+        "      <rate>\n"
+        f"        <timebase>{fps}</timebase>\n"
+        "        <ntsc>FALSE</ntsc>\n"
+        "      </rate>\n"
+        "      <string>00:00:00:00</string>\n"
+        "      <frame>0</frame>\n"
+        "      <displayformat>NDF</displayformat>\n"
+        "    </timecode>\n"
+        "    <media>\n"
+        "      <video>\n"
+        "        <format>\n"
+        "          <samplecharacteristics>\n"
+        "            <rate>\n"
+        f"              <timebase>{fps}</timebase>\n"
+        "              <ntsc>FALSE</ntsc>\n"
+        "            </rate>\n"
+        f"            <width>{width}</width>\n"
+        f"            <height>{height}</height>\n"
+        "            <anamorphic>FALSE</anamorphic>\n"
+        "            <pixelaspectratio>square</pixelaspectratio>\n"
+        "            <fielddominance>none</fielddominance>\n"
+        "            <colordepth>24</colordepth>\n"
+        "          </samplecharacteristics>\n"
+        "        </format>\n"
+        "        <track>\n"
+        + "\n".join(video_items_xml)
+        + "\n        </track>\n"
+        "      </video>\n"
+        "      <audio>\n"
+        "        <numOutputChannels>2</numOutputChannels>\n"
+        "        <format>\n"
+        "          <samplecharacteristics>\n"
+        "            <depth>16</depth>\n"
+        "            <samplerate>48000</samplerate>\n"
+        "          </samplecharacteristics>\n"
+        "        </format>\n"
+        "        <track>\n"
+        + "\n".join(audio_items_xml)
+        + "\n        </track>\n"
+        "      </audio>\n"
+        "    </media>"
+        f"{seq_markers_block}\n"
+        "  </sequence>\n"
+        "</xmeml>\n"
+    )
+
+    out_p = Path(output_path)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    out_p.write_text(xml_str, encoding="utf-8")
+    return {
+        "nle": "FCP7 XML v5 (DaVinci Resolve Free / Premiere / Multicam)",
+        "schema": "xmeml_v5",
+        "path": str(out_p.resolve()),
+        "clips": len(clips),
+        "total_frames": total_frames,
+    }
+
+
+def export_capcut_cli_spec(
+    package: Dict[str, Any],
+    output_path: str,
+    *,
+    font_family: str = "Cairo",
+) -> Dict[str, Any]:
+    """
+    Export a declarative `capcut_cli_spec.json` matching `capcut-cli` (`renezander030/capcut-cli`)
+    schema (`canvas`, `fps`, `tracks`, `clips`, `text_overlays`, `audio_tracks`).
+    """
+    width, height, fps, title = _resolve_dimensions(package)
+    project = package.get("project") or {}
+    aspect_ratio = str(project.get("aspect_ratio", "9:16" if height > width else "16:9"))
+    clips = _iter_timeline_clips(package)
+    total_dur_s = round(sum(c["duration_s"] for c in clips), 4)
+
+    cli_clips: List[Dict[str, Any]] = []
+    text_overlays: List[Dict[str, Any]] = []
+    audio_tracks: List[Dict[str, Any]] = []
+
+    for clip in clips:
+        idx = clip["index"]
+        cli_clips.append(
+            {
+                "id": f"clip_{idx:03d}",
+                "track_id": "v1_main",
+                "name": clip["name"],
+                "source": clip["asset_rel_path"],
+                "overlay_source": clip["alpha_overlay_path"],
+                "start_s": clip["start_s"],
+                "duration_s": clip["duration_s"],
+                "end_s": clip["end_s"],
+                "in_s": 0.0,
+                "out_s": clip["duration_s"],
+                "camera_move": clip["camera_move"],
+                "semantic_anchor": clip["semantic_anchor"],
+            }
+        )
+        if clip["dialogue_ar"]:
+            text_overlays.append(
+                {
+                    "id": f"text_{idx:03d}",
+                    "track_id": "t1_captions",
+                    "text": clip["dialogue_ar"],
+                    "start_s": clip["start_s"],
+                    "duration_s": clip["duration_s"],
+                    "end_s": clip["end_s"],
+                    "font_family": font_family,
+                    "font_size": 11.0,
+                    "direction": "rtl",
+                    "color": "#FFFFFF",
+                    "position": {"x": 0.5, "y": 0.76},
+                    "semantic_anchor": clip["semantic_anchor"],
+                }
+            )
+        audio_tracks.append(
+            {
+                "id": f"audio_{idx:03d}",
+                "track_id": "a1_voiceover",
+                "name": f"VO_{idx:02d}",
+                "source": f"audio/vo_{idx:02d}.wav",
+                "start_s": clip["start_s"],
+                "duration_s": clip["duration_s"],
+                "end_s": clip["end_s"],
+                "volume": 1.0,
+                "ducking_db": -9.5,
+                "target_lufs": -14.0,
+            }
+        )
+
+    spec_doc: Dict[str, Any] = {
+        "schema": "capcut-cli/v1",
+        "project_name": title,
+        "canvas": {
+            "width": width,
+            "height": height,
+            "aspect_ratio": aspect_ratio,
+        },
+        "fps": fps,
+        "duration_s": total_dur_s,
+        "tracks": [
+            {"id": "v1_main", "type": "video", "role": "primary_spine"},
+            {"id": "v2_overlays", "type": "video", "role": "prores4444_alpha_cards"},
+            {"id": "t1_captions", "type": "text", "role": "rtl_captions"},
+            {"id": "a1_voiceover", "type": "audio", "role": "voiceover_and_sfx"},
+        ],
+        "clips": cli_clips,
+        "text_overlays": text_overlays,
+        "audio_tracks": audio_tracks,
+        "cli_usage_hint": "capcut-cli build --spec capcut_cli_spec.json --out ./capcut_draft",
+    }
+
+    out_p = Path(output_path)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    out_p.write_text(json.dumps(spec_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return {
+        "nle": "capcut-cli (Programmatic CapCut CLI Spec)",
+        "path": str(out_p.resolve()),
+        "clips": len(cli_clips),
+        "text_overlays": len(text_overlays),
+        "audio_tracks": len(audio_tracks),
+    }
+
+
+def export_antigravity_video_skill_script(package: Dict[str, Any], output_path: str) -> Dict[str, Any]:
+    """
+    Export an `antigravity_script.json` matching `ai-antigravity-video-skill` (`monu564100`)
+    schema (`title`, `aspect_ratio`, `tts_engine`, `whisper_captions`, `scenes[]` with narration,
+    visual prompt, SFX, and duration) for local Kokoro TTS + Whisper + SFX + FFmpeg rendering.
+    """
+    width, height, fps, title = _resolve_dimensions(package)
+    project = package.get("project") or {}
+    aspect_ratio = str(project.get("aspect_ratio", "9:16" if height > width else "16:9"))
+    clips = _iter_timeline_clips(package)
+    extras = _extract_scene_extras(package)
+    total_dur_s = round(sum(c["duration_s"] for c in clips), 4)
+
+    all_text = " ".join([title] + [c["dialogue_ar"] for c in clips])
+    has_arabic = any("\u0600" <= ch <= "\u06FF" for ch in all_text)
+    lang_code = "ar" if has_arabic else "en"
+
+    scenes: List[Dict[str, Any]] = []
+    for idx, clip in enumerate(clips):
+        extra = extras[idx] if idx < len(extras) else {"visual_prompt": "", "sfx": ["whoosh_transition"]}
+        scenes.append(
+            {
+                "scene_id": clip["index"],
+                "name": clip["name"],
+                "start_s": clip["start_s"],
+                "duration_s": clip["duration_s"],
+                "narration": clip["dialogue_ar"],
+                "visual_prompt": extra["visual_prompt"],
+                "camera_move": clip["camera_move"],
+                "sfx": extra["sfx"],
+                "asset_path": clip["asset_rel_path"],
+                "audio_path": f"audio/vo_{clip['index']:02d}.wav",
+                "semantic_anchor": clip["semantic_anchor"],
+            }
+        )
+
+    script_doc: Dict[str, Any] = {
+        "schema": "ai-antigravity-video-skill/v1",
+        "title": title,
+        "aspect_ratio": aspect_ratio,
+        "resolution": {"width": width, "height": height},
+        "fps": fps,
+        "total_duration_s": total_dur_s,
+        "tts_engine": {
+            "provider": "kokoro_local",
+            "voice": "af_heart",
+            "language": lang_code,
+            "speed": 1.0,
+            "sample_rate_hz": 24000,
+            "fallback": "google_aistudio_gemini_tts_or_edge_tts",
+        },
+        "whisper_captions": {
+            "enabled": True,
+            "engine": "faster-whisper",
+            "model": "medium",
+            "language": lang_code,
+            "word_timestamps": True,
+            "condition_on_previous_text": False,
+            "rtl": has_arabic,
+            "style": {
+                "font_family": "Cairo",
+                "safe_zone_bottom_margin_pct": 22,
+            },
+        },
+        "render_pipeline": {
+            "composer": "ffmpeg",
+            "audio_loudness_lufs": -14.0,
+            "true_peak_dbtp": -1.0,
+            "pixel_format": "yuv420p",
+            "color_primaries": "bt709",
+        },
+        "scenes": scenes,
+    }
+
+    out_p = Path(output_path)
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    out_p.write_text(json.dumps(script_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return {
+        "nle": "ai-antigravity-video-skill (script.json -> Kokoro + Whisper + SFX + FFmpeg)",
+        "path": str(out_p.resolve()),
+        "scenes": len(scenes),
+        "total_duration_s": total_dur_s,
+    }
+
+
 def export_all_nle_bundles(package: Dict[str, Any], output_root: str) -> Dict[str, Any]:
-    """Export all 6 NLE & 3D project interchange targets into `output_root` in one pass."""
+    """Export all 10 NLE, 3D, and Open-Source Agent project interchange targets into `output_root` in one pass."""
     root = Path(output_root)
     root.mkdir(parents=True, exist_ok=True)
     return {
@@ -498,13 +1119,39 @@ def export_all_nle_bundles(package: Dict[str, Any], output_root: str) -> Dict[st
         "davinci_resolve": export_davinci_resolve_script(package, str(root / "davinci_resolve_setup.py")),
         "after_effects": export_after_effects_jsx(package, str(root / "after_effects_comp.jsx")),
         "blender": export_blender_camera_rig_py(package, str(root / "blender_camera_rig.py")),
+        "otio": export_opentimelineio_otio(package, str(root / "timeline.otio")),
+        "fcp7_xml": export_fcp7_xmeml_xml(package, str(root / "davinci_fcp7.xml")),
+        "capcut_cli": export_capcut_cli_spec(package, str(root / "capcut_cli_spec.json")),
+        "antigravity_script": export_antigravity_video_skill_script(
+            package, str(root / "antigravity_script.json")
+        ),
     }
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    """CLI entry point for `nle_project_exporters.py`."""
-    parser = argparse.ArgumentParser(description="Export CineFlow 06_package.json to CapCut, Premiere/FCPXML, EDL, Resolve, AE & Blender.")
-    parser.add_argument("target", choices=["capcut", "fcpxml", "edl", "resolve", "after-effects", "blender", "export-all"])
+    """CLI entry point for `nle_project_exporters.py` (10 deterministic NLE & open-source targets)."""
+    parser = argparse.ArgumentParser(
+        description=(
+            "Export CineFlow 06_package.json to CapCut, FCPXML, EDL, Resolve, AE, Blender, "
+            "OpenTimelineIO (.otio), FCP7 XML, capcut-cli, and ai-antigravity-video-skill."
+        )
+    )
+    parser.add_argument(
+        "target",
+        choices=[
+            "capcut",
+            "fcpxml",
+            "edl",
+            "resolve",
+            "after-effects",
+            "blender",
+            "otio",
+            "fcp7-xml",
+            "capcut-cli",
+            "antigravity-script",
+            "export-all",
+        ],
+    )
     parser.add_argument("package", help="Path to 06_package.json")
     parser.add_argument("--output", required=True, help="Output file or directory path")
     args = parser.parse_args(argv)
@@ -517,6 +1164,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "resolve": export_davinci_resolve_script,
         "after-effects": export_after_effects_jsx,
         "blender": export_blender_camera_rig_py,
+        "otio": export_opentimelineio_otio,
+        "fcp7-xml": export_fcp7_xmeml_xml,
+        "capcut-cli": export_capcut_cli_spec,
+        "antigravity-script": export_antigravity_video_skill_script,
         "export-all": export_all_nle_bundles,
     }
     res = dispatch[args.target](pkg, args.output)

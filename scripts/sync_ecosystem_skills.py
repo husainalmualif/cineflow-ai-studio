@@ -39,6 +39,10 @@ SHARED_DIRECTOR_SCRIPTS: Tuple[str, ...] = (
     "art_direction_compositor.py",
     "footage_montage_director.py",
     "arsenal_400_catalog.py",
+    "kinetic_typography_director.py",
+    "storytelling_and_dialect_energy.py",
+    "diegetic_audio_harvester.py",
+    "open_source_video_tools_hub.py",
 )
 
 CORE_RUNTIME_DIRS: Tuple[str, ...] = (

@@ -1030,6 +1030,102 @@ def _cmd_scaffold_workspace(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_typo_mood_route(args: argparse.Namespace) -> int:
+    from kinetic_typography_director import audit_typography_anti_slab, plan_kinetic_video_typography
+    if args.audit_json:
+        cues = _load_json(args.audit_json)
+        res = audit_typography_anti_slab(
+            cues if isinstance(cues, list) else cues.get("subtitle_events", []),
+            backing_mode=args.backing_mode,
+            aspect_ratio=args.format,
+            caption_font=args.caption_font,
+            hook_font=args.hook_font,
+            genre=args.genre if args.genre != "auto" else "festive_street_energetic",
+        )
+    else:
+        res = plan_kinetic_video_typography(
+            args.brief,
+            genre=args.genre,
+            target_format=args.format,
+            shot_count=args.shots,
+            hook_text=args.hook_text,
+        )
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    if args.out:
+        Path(args.out).expanduser().resolve().write_text(txt, encoding="utf-8")
+    print(txt)
+    return 0
+
+
+def _cmd_anti_cliche_lint(args: argparse.Namespace) -> int:
+    from storytelling_and_dialect_energy import (
+        build_interactive_creator_script_blueprint,
+        lint_anti_cliche_and_creator_energy,
+    )
+    if args.blueprint:
+        res = build_interactive_creator_script_blueprint(
+            args.script,
+            dialect=args.dialect,
+            duration_s=args.duration,
+        )
+    else:
+        res = lint_anti_cliche_and_creator_energy(
+            args.script,
+            dialect=args.dialect,
+            content_type=args.content_type,
+        )
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    if args.out:
+        Path(args.out).expanduser().resolve().write_text(txt, encoding="utf-8")
+    print(txt)
+    return 0
+
+
+def _cmd_harvest_nat_sound(args: argparse.Namespace) -> int:
+    from diegetic_audio_harvester import harvest_folder_diegetic_audio, probe_and_load_offline_whisper
+    if args.whisper_probe:
+        res = probe_and_load_offline_whisper(transcript_json=args.transcript_json)
+    else:
+        target = args.inputs if args.inputs else args.input_dir
+        if not target:
+            print("FAIL: provide --input-dir or --inputs (or --whisper-probe).", file=sys.stderr)
+            return 2
+        res = harvest_folder_diegetic_audio(
+            target,
+            max_workers=args.workers,
+            sample_s=args.sample_s,
+        )
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    if args.out:
+        Path(args.out).expanduser().resolve().write_text(txt, encoding="utf-8")
+    print(txt)
+    return 0
+
+
+def _cmd_open_tools_route(args: argparse.Namespace) -> int:
+    from open_source_video_tools_hub import (
+        build_ytdlp_reference_analysis_plan,
+        route_open_source_video_tools,
+        validate_open_source_tools_registry,
+    )
+    if args.validate:
+        res = validate_open_source_tools_registry()
+    elif args.ytdlp_url:
+        res = build_ytdlp_reference_analysis_plan(args.ytdlp_url, out_dir=args.ref_out_dir)
+    else:
+        res = route_open_source_video_tools(
+            args.goal,
+            category=args.category,
+            local_only=bool(args.local_only),
+            limit=args.limit,
+        )
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    if args.out:
+        Path(args.out).expanduser().resolve().write_text(txt, encoding="utf-8")
+    print(txt)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -1533,6 +1629,49 @@ def build_parser() -> argparse.ArgumentParser:
     sw_p.add_argument("--genre", default="reels_promo", choices=["reels_promo", "commercial_tvc", "explainer_vox", "vlog_travel", "street_interview", "gaming_edm_amv"])
     sw_p.add_argument("--bpm", type=int, default=120)
     sw_p.set_defaults(func=_cmd_scaffold_workspace)
+
+    tmr_p = sub.add_parser("typo-mood-route", help="plan semiotic kinetic video typography (No Center-Slab Law, lower_pocket_halo + HyperFrames CSS) or audit cues")
+    tmr_p.add_argument("brief", nargs="?", default="", help="creative brief for semiotic font & motion routing")
+    tmr_p.add_argument("--genre", default="auto")
+    tmr_p.add_argument("--format", default="9:16", choices=["9:16", "16:9", "1:1"])
+    tmr_p.add_argument("--shots", type=int, default=12)
+    tmr_p.add_argument("--hook-text", default="")
+    tmr_p.add_argument("--audit-json", default=None, help="optional subtitle events JSON file to audit for center-slab occlusion")
+    tmr_p.add_argument("--backing-mode", default="lower_pocket_halo")
+    tmr_p.add_argument("--caption-font", default="Tajawal")
+    tmr_p.add_argument("--hook-font", default="Marhey")
+    tmr_p.add_argument("--out", default=None)
+    tmr_p.set_defaults(func=_cmd_typo_mood_route)
+
+    acl_p = sub.add_parser("anti-cliche-lint", help="audit creator dialect energy & 54 banned promo clichés across 15 Arab dialects (or build an interactive blueprint)")
+    acl_p.add_argument("script", help="spoken script text (or topic when --blueprint is set)")
+    acl_p.add_argument("--dialect", default="AUTO")
+    acl_p.add_argument("--content-type", default="event_reel")
+    acl_p.add_argument("--blueprint", action="store_true")
+    acl_p.add_argument("--duration", type=float, default=35.0)
+    acl_p.add_argument("--out", default=None)
+    acl_p.set_defaults(func=_cmd_anti_cliche_lint)
+
+    hns_p = sub.add_parser("harvest-nat-sound", help="classify per-clip diegetic audio into 4 buckets (Never Blindly Mute 100%) and plan Nat-Sound Pop windows")
+    hns_p.add_argument("--input-dir", default=None)
+    hns_p.add_argument("--inputs", nargs="*", default=None)
+    hns_p.add_argument("--workers", type=int, default=4)
+    hns_p.add_argument("--sample-s", type=float, default=5.0)
+    hns_p.add_argument("--whisper-probe", action="store_true")
+    hns_p.add_argument("--transcript-json", default=None)
+    hns_p.add_argument("--out", default=None)
+    hns_p.set_defaults(func=_cmd_harvest_nat_sound)
+
+    otr_p = sub.add_parser("open-tools-route", help="route across the complete 21-tool (22 entries) free/open-source Antigravity video editing arsenal & yt-dlp reference analyzer")
+    otr_p.add_argument("goal", nargs="?", default="", help="editing, motion, NLE export, or transcription goal")
+    otr_p.add_argument("--category", default="all")
+    otr_p.add_argument("--local-only", action="store_true")
+    otr_p.add_argument("--limit", type=int, default=8)
+    otr_p.add_argument("--validate", action="store_true")
+    otr_p.add_argument("--ytdlp-url", default=None)
+    otr_p.add_argument("--ref-out-dir", default="out/ref_study")
+    otr_p.add_argument("--out", default=None)
+    otr_p.set_defaults(func=_cmd_open_tools_route)
     return parser
 
 

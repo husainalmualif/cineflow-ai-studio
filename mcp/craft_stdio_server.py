@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v14.0.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v15.0.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
-Exposes CineFlow's 30 deterministic tools: 400-Tool Programmatic Encyclopedia & 300-Template
-Studio OS (`query_400_arsenal`, `15s beat blueprint & 4-pillar workspace scaffolder`), Editing Craft,
-Omni-Input & Raw-Footage Montage Director (`ingest/score`, `plan`, `render`, `32-bit RGBA vector stickers`), Beat-Sync EDL,
-Speech-Ducking, 68-Font Arabic & Latin Typography Vault (54 SIL OFL 1.1 + 14 Optional Local),
-Shaping-Aware RTL Typography Linter, 4-Layer Cognitive Director + 50 Design Schools, Academic
-Project Video Planner (16:9 & 9:16), Depth-Composited Reels, Story/Camera/Lighting Arc Engine
-(8 archetypes / 4 modes), 8 Unified Director Theme Packs + 3-Tier Transitions + VFX, 48kHz
-Spatial Sound & Procedural Groove Designer, Song2MV, Huashu Energy Curve, Flow Music, Google
-AI Studio TTS, Multi-Plugin Router, and CapCut/Multi-NLE Exporters over the Model Context
-Protocol (JSON-RPC 2.0 over stdio) using 100% Python standard library.
+Exposes CineFlow's 34 deterministic tools: Kinetic Video Typography Science (`No Center-Slab Law` +
+Arabic Type Semiotics + HyperFrames CSS), 15-Dialect Creator Energy & Anti-Cliché Scripting (`54`
+banned clichés), Per-Clip Diegetic Audio Micro-Harvester (`Nat-Sound Pop` + offline Whisper),
+Complete 21-Tool Free/Open-Source Antigravity Video Arsenal (`22` entries + `10` NLE Exporters:
+OTIO, FCP7 XML, CapCut CLI, Antigravity Script), 400-Tool Programmatic Encyclopedia & 300-Template
+Studio OS, Editing Craft, Omni-Input & Raw-Footage Montage Director, Beat-Sync EDL, Speech-Ducking,
+68-Font Arabic & Latin Typography Vault (54 SIL OFL 1.1 + 14 Optional Local), Shaping-Aware RTL
+Typography Linter, 4-Layer Cognitive Director + 50 Design Schools, Academic Project Video Planner,
+Depth-Composited Reels, Story/Camera/Lighting Arc Engine, 8 Unified Director Theme Packs + 3-Tier
+Transitions + VFX, 48kHz Spatial Sound & Procedural Groove Designer, Song2MV, Huashu Energy Curve,
+Flow Music, Google AI Studio TTS, Multi-Plugin Router, and CapCut/Multi-NLE Exporters over the Model
+Context Protocol (JSON-RPC 2.0 over stdio) using 100% Python standard library.
 """
 
 from __future__ import annotations
@@ -81,6 +83,23 @@ from arsenal_400_catalog import (  # noqa: E402  # pylint: disable=wrong-import-
     build_15s_beat_timeline_blueprint,
     query_400_arsenal,
     scaffold_four_pillar_workspace,
+)
+from kinetic_typography_director import (  # noqa: E402  # pylint: disable=wrong-import-position
+    audit_typography_anti_slab,
+    plan_kinetic_video_typography,
+)
+from storytelling_and_dialect_energy import (  # noqa: E402  # pylint: disable=wrong-import-position
+    build_interactive_creator_script_blueprint,
+    lint_anti_cliche_and_creator_energy,
+)
+from diegetic_audio_harvester import (  # noqa: E402  # pylint: disable=wrong-import-position
+    harvest_folder_diegetic_audio,
+    probe_and_load_offline_whisper,
+)
+from open_source_video_tools_hub import (  # noqa: E402  # pylint: disable=wrong-import-position
+    build_ytdlp_reference_analysis_plan,
+    route_open_source_video_tools,
+    validate_open_source_tools_registry,
 )
 
 
@@ -720,6 +739,70 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "cineflow_kinetic_typography_plan",
+        "description": "Plan semiotic kinetic video typography enforcing the No Center-Slab Law (lower_pocket_halo at Y=72-79%, expressive Display Hook + fluent Body font pairing, HyperFrames CSS preset) or audit subtitle cues for center-frame occlusion.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "brief": {"type": "string", "default": ""},
+                "genre": {"type": "string", "default": "auto"},
+                "target_format": {"type": "string", "enum": ["9:16", "16:9", "1:1"], "default": "9:16"},
+                "shot_count": {"type": "integer", "default": 12},
+                "hook_text": {"type": "string", "default": ""},
+                "audit_subtitle_events": {"type": "array", "items": {"type": "object"}},
+                "backing_mode": {"type": "string", "default": "lower_pocket_halo"},
+                "caption_font": {"type": "string", "default": "Tajawal"},
+                "hook_font": {"type": "string", "default": "Marhey"},
+            },
+        },
+    },
+    {
+        "name": "cineflow_anti_cliche_and_dialect_energy",
+        "description": "Audit a spoken script for creator energy, interactive hooks, and 54 banned promo clichés across 15 Arab dialect creator registers (including BAHRAINI_URBAN_CREATOR) or synthesize a non-cliché sensory script blueprint.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "script_text": {"type": "string", "default": ""},
+                "dialect": {"type": "string", "default": "AUTO"},
+                "content_type": {"type": "string", "default": "event_reel"},
+                "build_blueprint": {"type": "boolean", "default": False},
+                "sensory_anchors": {"type": "array", "items": {"type": "string"}},
+                "duration_s": {"type": "number", "default": 35.0},
+            },
+        },
+    },
+    {
+        "name": "cineflow_harvest_diegetic_audio",
+        "description": "Classify each raw video clip's audio into 4 buckets (clean_speech_or_call, clean_foley_nat_sound, pa_music_bleed, wind_or_handling_noise) to weave Nat-Sound Pop breath windows without blindly muting 100%, or probe offline Whisper/faster-whisper.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "input_dir": {"type": "string"},
+                "inputs": {"type": "array", "items": {"type": "string"}},
+                "max_workers": {"type": "integer", "default": 4},
+                "sample_s": {"type": "number", "default": 5.0},
+                "whisper_probe": {"type": "boolean", "default": False},
+                "transcript_json": {"type": "string"},
+            },
+        },
+    },
+    {
+        "name": "cineflow_route_21_opensource_tools",
+        "description": "Route across all 21/22 free & open-source Antigravity video editing tools (Orkas-VideoStudio, HyperFrames, Remotion, OpenFilm, ChatCut, capcut-cli, Premiere Pro MCP, DaVinci Resolve Free, FFmpeg, faster-whisper, OpenTimelineIO, yt-dlp) or build a yt-dlp reference study plan.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "goal": {"type": "string", "default": ""},
+                "category": {"type": "string", "default": "all"},
+                "local_only": {"type": "boolean", "default": False},
+                "limit": {"type": "integer", "default": 8},
+                "validate_registry": {"type": "boolean", "default": False},
+                "ytdlp_reference_url": {"type": "string"},
+                "out_dir": {"type": "string", "default": "out/ref_study"},
+            },
+        },
+    },
 ]
 
 
@@ -921,6 +1004,10 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             limit=int(a.get("limit", 20)),
         ),
         "cineflow_build_15s_beat_blueprint_and_folders": _handle_15s_blueprint_and_folders,
+        "cineflow_kinetic_typography_plan": _handle_kinetic_typography_plan,
+        "cineflow_anti_cliche_and_dialect_energy": _handle_anti_cliche_and_dialect_energy,
+        "cineflow_harvest_diegetic_audio": _handle_harvest_diegetic_audio,
+        "cineflow_route_21_opensource_tools": _handle_route_21_opensource_tools,
     }
     if name not in handlers:
         raise KeyError(f"Unknown MCP tool: {name}")
@@ -1081,6 +1168,69 @@ def _handle_15s_blueprint_and_folders(a: Dict[str, Any]) -> Dict[str, Any]:
             bpm=int(bp["bpm"]),
         )
     return bp
+
+
+def _handle_kinetic_typography_plan(a: Dict[str, Any]) -> Dict[str, Any]:
+    if a.get("audit_subtitle_events") is not None:
+        return audit_typography_anti_slab(
+            list(a.get("audit_subtitle_events") or []),
+            backing_mode=str(a.get("backing_mode", "lower_pocket_halo")),
+            aspect_ratio=str(a.get("target_format", "9:16")),
+            caption_font=str(a.get("caption_font", "Tajawal")),
+            hook_font=str(a.get("hook_font", "Marhey")),
+            genre=str(a.get("genre", "festive_street_energetic")),
+        )
+    return plan_kinetic_video_typography(
+        str(a.get("brief", "")),
+        genre=str(a.get("genre", "auto")),
+        target_format=str(a.get("target_format", "9:16")),
+        shot_count=int(a.get("shot_count", 12)),
+        hook_text=str(a.get("hook_text", "")),
+    )
+
+
+def _handle_anti_cliche_and_dialect_energy(a: Dict[str, Any]) -> Dict[str, Any]:
+    if a.get("build_blueprint"):
+        return build_interactive_creator_script_blueprint(
+            str(a.get("script_text", "")),
+            dialect=str(a.get("dialect", "GULF_COASTAL")),
+            sensory_anchors=a.get("sensory_anchors"),
+            duration_s=float(a.get("duration_s", 35.0)),
+        )
+    return lint_anti_cliche_and_creator_energy(
+        str(a.get("script_text", "")),
+        dialect=str(a.get("dialect", "AUTO")),
+        content_type=str(a.get("content_type", "event_reel")),
+    )
+
+
+def _handle_harvest_diegetic_audio(a: Dict[str, Any]) -> Dict[str, Any]:
+    if a.get("whisper_probe"):
+        return probe_and_load_offline_whisper(transcript_json=a.get("transcript_json"))
+    target = a.get("inputs") or a.get("input_dir")
+    if not target:
+        raise ValueError("input_dir or inputs is required for cineflow_harvest_diegetic_audio (unless whisper_probe=True).")
+    return harvest_folder_diegetic_audio(
+        target,
+        max_workers=int(a.get("max_workers", 4)),
+        sample_s=float(a.get("sample_s", 5.0)),
+    )
+
+
+def _handle_route_21_opensource_tools(a: Dict[str, Any]) -> Dict[str, Any]:
+    if a.get("validate_registry"):
+        return validate_open_source_tools_registry()
+    if a.get("ytdlp_reference_url"):
+        return build_ytdlp_reference_analysis_plan(
+            str(a["ytdlp_reference_url"]),
+            out_dir=str(a.get("out_dir", "out/ref_study")),
+        )
+    return route_open_source_video_tools(
+        str(a.get("goal", "")),
+        category=str(a.get("category", "all")),
+        local_only=bool(a.get("local_only", False)),
+        limit=int(a.get("limit", 8)),
+    )
 
 
 def handle_jsonrpc_message(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
