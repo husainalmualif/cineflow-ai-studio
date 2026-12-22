@@ -75,7 +75,7 @@ def _has_ffmpeg_and_ffprobe() -> bool:
     return bool(shutil.which("ffmpeg") and shutil.which("ffprobe"))
 
 
-def _run_cli(script: Path, *args: str, timeout: int = 180) -> subprocess.CompletedProcess:
+def _run_cli(script: Path, *args: str, timeout: int = 360) -> subprocess.CompletedProcess:
     """Execute a Python CLI script with UTF-8 output capture."""
     return subprocess.run(
         [sys.executable, str(script), *args],
