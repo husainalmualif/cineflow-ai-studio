@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v18.0.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
+CineFlow AI Studio v18.1.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
 Separation, Asset-Scarcity Adaptation, Standardized AI JSON Montage Spec & 12-Point Forensic QA.
 
 100% pure Python standard library.
@@ -22,7 +22,7 @@ from motion_grammar_corpus_and_foley_engine import (
     audit_rendered_motion_and_craft,
 )
 
-ENGINE_VERSION = "18.0.0"
+ENGINE_VERSION = "18.1.0"
 
 _RESOURCES_DIR = Path(__file__).resolve().parent.parent / "resources"
 _PRESETS_PATH = _RESOURCES_DIR / "collage_and_aesthetics_presets.json"
@@ -38,7 +38,7 @@ _STRIP_PUNCT_RE = re.compile(r"^[\"'«».,!؟?:;()\[\]{}]+|[\"'«».,!؟?:;()\[\
 
 
 def load_collage_and_aesthetics_presets() -> Dict[str, Any]:
-    """Load the v18.0.0 collage, aesthetic, retro, decision-matrix & asset-scarcity presets."""
+    """Load the v18.1.0 collage, aesthetic, retro, decision-matrix & asset-scarcity presets."""
     return json.loads(_PRESETS_PATH.read_text(encoding="utf-8"))
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v18.0.0 — Algorithmic Montage Theory, Soviet 5-Level Engine,
+CineFlow AI Studio v18.1.0 — Algorithmic Montage Theory, Soviet 5-Level Engine,
 Zero-Drift Beat Math, 9-Cut Frame Physics, Spatial Eye-Trace (x, y) & Peak Speed-Ramp.
 
 100% pure Python standard library (+ optional FFmpeg probe for real pixel centroid extraction).
@@ -15,7 +15,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
-ENGINE_VERSION = "18.0.0"
+ENGINE_VERSION = "18.1.0"
 
 MURCH_WEIGHTS: Dict[str, float] = {
     "emotion": 0.51,

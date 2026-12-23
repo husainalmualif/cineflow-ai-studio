@@ -2,6 +2,16 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [18.1.0] — 2026-12-23
+### Added & Upgraded (Custom Design Sheet Supremacy `Attached_Sheet_Mode`, Mandatory Bespoke Stage-3 User Approval Gate `AWAITING_USER_APPROVAL`, CSS Flexbox / Integer-Frame Zero-Drift Rendering Guardrails & Reference #34)
+- **Two-Mode Stage-3 Design Sheet Governance (`scripts/video_design_sheet_engine.py`, [`references/34-custom-design-sheet-supremacy-and-approval-gate.md`](references/34-custom-design-sheet-supremacy-and-approval-gate.md))**:
+  - **Case A (`Attached_Sheet_Mode`)**: Added `custom_sheet_spec` ingestion to `compile_living_video_design_sheet` and `compile_custom_or_bespoke_design_sheet`, preserving exact client-attached hex colors, typography, container geometry, and explicit `prohibitions` (`no_blur`, `no_soft_shadow`, `no_glow`, `no_3d_tilt`, `no_video_dimming`) while strictly blocking default studio theme bleed (`ATTACHED_SHEET_LOCKED`).
+  - **Case B (`Bespoke_Sheet_Approval_Gate`)**: Added `require_user_approval` and `approved_by_user` controls across `compile_living_video_design_sheet`, `build_5stage_pipeline_tracker`, and `advance_5stage_pipeline_tracker` so projects without an attached Design Sheet author a 9-section bespoke Visual Design Sheet + 4 Style Frames and pause at `AWAITING_USER_APPROVAL` (`BLOCKED_BY_STAGE_3_GATE` on `4_Post_Production`) until explicit user approval (`approved_by_user=True`).
+  - Embedded `DEFAULT_RENDER_ENGINEERING_GUARDRAILS` codifying field-tested `CSS Flexbox inline-flex` auto-stretch for Arabic banners (zero font-load JS width race) and exact integer `-frames:v` + `-video_track_timescale 30000` zero-drift spine concatenation, and replaced remaining legacy `"Zero_Credit"` look-dev labels with `"Flagship"` (`RULE #3`).
+- **CLI, MCP (`50` Tools), `SKILL.md` & Test Suite (`scripts/lint_package.py`, `mcp/craft_stdio_server.py`, `SKILL.md`, `tests/test_v18_1_custom_design_sheet_and_approval_gate.py`)**:
+  - Added `--custom-sheet-json`, `--require-approval`, and `--approved` flags to `design-sheet` / `pipeline-tracker` CLI commands and matching parameters on `cineflow_compile_video_design_sheet` / `cineflow_track_5stage_pipeline` MCP tools.
+  - Added dedicated `tests/test_v18_1_custom_design_sheet_and_approval_gate.py` verifying Case A supremacy, Case B Stage-4 blocking until approval, CLI/MCP parity, and `RULE #1` zero-leak hygiene.
+
 ## [18.0.0] — 2026-12-23
 ### Added & Upgraded (Algorithmic Montage Theory, Multi-Layer V1–V7 Collage Stack, Spatial Eye-Trace, Retro/3D Visual Aesthetics, Asset-Scarcity Rules, Standardized AI JSON Montage Specification, Cut-Aware Flash Fix, 12-Point Forensic QA & 50-Tool Craft MCP)
 - **Algorithmic Montage Theory, Zero-Drift Beat Math, 9-Cut Frame Physics, Spatial Eye-Trace & Peak Speed-Ramps (`scripts/algorithmic_montage_and_eyetrace_engine.py`, [`references/33-algorithmic-montage-collage-25d-eyetrace-and-forensic-12point-qa.md`](references/33-algorithmic-montage-collage-25d-eyetrace-and-forensic-12point-qa.md))**:

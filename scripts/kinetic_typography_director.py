@@ -28,7 +28,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
-ENGINE_VERSION: str = "18.0.0"
+ENGINE_VERSION: str = "18.1.0"
 EASE_OUT_BEZIER: str = "cubic-bezier(0.16, 1, 0.3, 1)"
 
 ARABIC_TYPE_SEMIOTICS_MATRIX: Dict[str, Dict[str, Any]] = {

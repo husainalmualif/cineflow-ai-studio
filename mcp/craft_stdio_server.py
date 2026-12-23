@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v18.0.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v18.1.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
 Exposes CineFlow's 50 deterministic tools: Algorithmic Soviet/Murch Montage Theory, Zero-Drift Beat Math,
 Spatial Eye-Trace (x,y) & Cross-Cut 400-800% Peak Speed-Ramps, 5-Archetype Multi-Layer Collage (V1-V7),
@@ -881,7 +881,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_compile_video_design_sheet",
-        "description": "Execute the 7-Step Autonomous Art Director engine to synthesize Stage-3 Living Video Design Sheet v3.0 (60-30-10 palette with >=7:1 WCAG AAA contrast, pixel safe zones, Cubic-Bezier motion, Creative Trinity AI Studio/Flow/Lyria 4 4-Way Stem Split, optional 4 PNG Style Frames + RTL HTML board, and 10-Point QC Gate).",
+        "description": "Execute Stage-3 Living Video Design Sheet v3.1 engine supporting Case A (100% strict obedience to an attached custom_sheet_spec with zero default-theme bleed) and Case B (bespoke AI Design Sheet creation pausing at AWAITING_USER_APPROVAL before Stage-4 editing when require_user_approval=true), plus WCAG AAA 60-30-10 palette, pixel safe zones, Lyria 4 4-Way Stem Split, 4 PNG Style Frames, and 10-Point QC Gate.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -897,6 +897,9 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                 "broadcast_tv": {"type": "boolean", "default": False},
                 "out_dir": {"type": "string"},
                 "render_style_frames": {"type": "boolean", "default": True},
+                "custom_sheet_spec": {"type": "object"},
+                "require_user_approval": {"type": "boolean", "default": False},
+                "approved_by_user": {"type": "boolean", "default": False},
             },
         },
     },
@@ -919,6 +922,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                     ],
                 },
                 "design_sheet_locked": {"type": "boolean"},
+                "approved_by_user": {"type": "boolean"},
                 "audit_design_sheet": {"type": "object"},
                 "style_frames_dir": {"type": "string"},
                 "measured_lufs": {"type": "number"},
@@ -1624,6 +1628,9 @@ def _handle_compile_video_design_sheet(a: Dict[str, Any]) -> Dict[str, Any]:
         broadcast_tv=bool(a.get("broadcast_tv", False)),
         out_dir=a.get("out_dir"),
         render_style_frames=bool(a.get("render_style_frames", True)),
+        custom_sheet_spec=a.get("custom_sheet_spec") if isinstance(a.get("custom_sheet_spec"), dict) else None,
+        require_user_approval=bool(a.get("require_user_approval", False)),
+        approved_by_user=bool(a.get("approved_by_user", False)),
     )
 
 
@@ -1645,6 +1652,7 @@ def _handle_track_5stage_pipeline(a: Dict[str, Any]) -> Dict[str, Any]:
             base,
             str(a["advance_stage"]),
             design_sheet_locked=a.get("design_sheet_locked"),
+            approved_by_user=a.get("approved_by_user"),
             strict=False,
         )
     return base

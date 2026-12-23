@@ -31,7 +31,7 @@ import sync_ecosystem_skills  # noqa: E402
 
 class TestCineFlowV12ArtDirection(unittest.TestCase):
     def test_version_and_24_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.0.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.1.0")
         self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 50)
         names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}
         self.assertIn("cineflow_story_lighting_arc", names)
@@ -42,7 +42,7 @@ class TestCineFlowV12ArtDirection(unittest.TestCase):
             "cineflow_story_lighting_arc",
             {"archetype": "commercial_tvc", "duration_s": 24.0, "mode": "dual_pre_and_post"},
         )
-        self.assertEqual(arc["engine_version"], "18.0.0")
+        self.assertEqual(arc["engine_version"], "18.1.0")
         self.assertEqual(arc["archetype"], "commercial_tvc")
         self.assertGreaterEqual(arc["shot_count"], 4)
 

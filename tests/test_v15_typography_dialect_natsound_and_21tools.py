@@ -96,7 +96,7 @@ class TestV15TypographyDialectNatsoundAnd21Tools(unittest.TestCase):
     """End-to-end verification suite for CineFlow AI Studio v15.0.0."""
 
     def test_kinetic_typography_semiotics_anti_slab_and_compositor_modes(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.0.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.1.0")
         self.assertEqual(len(ktd.ARABIC_TYPE_SEMIOTICS_MATRIX), 5)
         for mode in ("lower_pocket_halo", "festival_display_burst", "kinetic_word_pop"):
             self.assertIn(mode, art_comp.CANONICAL_BACKING_MODES)

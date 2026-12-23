@@ -1179,6 +1179,9 @@ def _cmd_design_sheet(args: argparse.Namespace) -> int:
         broadcast_tv=bool(args.broadcast),
         out_dir=args.out_dir,
         render_style_frames=bool(args.render_style_frames or args.out_dir),
+        custom_sheet_spec=_load_json(args.custom_sheet_json) if getattr(args, "custom_sheet_json", None) else None,
+        require_user_approval=bool(getattr(args, "require_approval", False)),
+        approved_by_user=bool(getattr(args, "approved", False)),
     )
     txt = json.dumps(res, ensure_ascii=False, indent=2)
     if args.out:
@@ -1217,6 +1220,7 @@ def _cmd_pipeline_tracker(args: argparse.Namespace) -> int:
             base_trk,
             args.advance_stage,
             design_sheet_locked=True if args.lock_design_sheet else None,
+            approved_by_user=True if getattr(args, "approved", False) else None,
             strict=False,
         )
     else:
@@ -2157,6 +2161,9 @@ def build_parser() -> argparse.ArgumentParser:
     ds_p.add_argument("--fps", type=int, default=30)
     ds_p.add_argument("--duration", type=float, default=30.0)
     ds_p.add_argument("--broadcast", action="store_true")
+    ds_p.add_argument("--custom-sheet-json", default=None, help="Optional attached custom Design Sheet JSON spec (Case A supremacy)")
+    ds_p.add_argument("--require-approval", action="store_true", help="Case B: pause at AWAITING_USER_APPROVAL before Stage 4 until approved")
+    ds_p.add_argument("--approved", action="store_true", help="Mark bespoke Design Sheet explicitly approved by user")
     ds_p.add_argument("--render-style-frames", action="store_true")
     ds_p.add_argument("--out-dir", default=None)
     ds_p.add_argument("--out", default=None)
@@ -2178,6 +2185,7 @@ def build_parser() -> argparse.ArgumentParser:
         ],
     )
     pt_p.add_argument("--lock-design-sheet", action="store_true")
+    pt_p.add_argument("--approved", action="store_true", help="Record explicit user approval unlocking Stage-3 gate")
     pt_p.add_argument("--out", default=None)
     pt_p.set_defaults(func=_cmd_pipeline_tracker)
 

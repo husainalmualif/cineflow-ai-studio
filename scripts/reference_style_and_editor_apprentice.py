@@ -35,7 +35,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
-ENGINE_VERSION: str = "18.0.0"
+ENGINE_VERSION: str = "18.1.0"
 
 SIX_MOTION_VOCABULARY: Tuple[Dict[str, str], ...] = (
     {"event": "entrance_slide_rtl", "purpose": "Primary headline or visual arrival aligned to reading polarity"},

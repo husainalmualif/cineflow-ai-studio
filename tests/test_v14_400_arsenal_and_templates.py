@@ -31,7 +31,7 @@ class TestV14Arsenal400AndTemplates300(unittest.TestCase):
     """Verify exact 400 tools + 300 templates JSON standard, Reference 25, engine, CLI & 30 MCP tools."""
 
     def test_registry_400_tools_300_templates_and_reference_25_completeness(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.0.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.1.0")
         self.assertTrue(arsenal.REGISTRY_PATH.is_file())
         self.assertTrue(arsenal.DEFAULT_REF25_PATH.is_file())
 
@@ -80,7 +80,7 @@ class TestV14Arsenal400AndTemplates300(unittest.TestCase):
 
     def test_15s_beat_timeline_blueprint_and_4_pillar_scaffolder(self) -> None:
         bp = arsenal.build_15s_beat_timeline_blueprint(genre="reels_promo", bpm=124, duration_s=15.0, aspect_ratio="9:16")
-        self.assertEqual(bp["engine_version"], "18.0.0")
+        self.assertEqual(bp["engine_version"], "18.1.0")
         self.assertEqual(bp["credits_spent"], 0)
         self.assertGreaterEqual(bp["clean_cut_ratio"], 0.75)
         self.assertTrue(bp["clean_cut_law_passed"])
