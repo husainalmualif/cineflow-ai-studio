@@ -85,8 +85,8 @@ class TestV13OmniFootageMontage(unittest.TestCase):
     """Verify v13.0.0 30-SFX, silence-cut CLI, procedural grooves, RGBA stickers, raw-footage montage & 28 MCP tools."""
 
     def test_version_routing_and_28_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "17.1.0")
-        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 45)
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.0.0")
+        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 50)
         names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}
         for req in (
             "cineflow_ingest_and_score_footage",

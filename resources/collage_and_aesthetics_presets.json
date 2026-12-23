@@ -1,0 +1,176 @@
+{
+  "schema_version": "18.0.0",
+  "murch_weights": {
+    "emotion": 0.51,
+    "story": 0.23,
+    "rhythm": 0.10,
+    "eye_trace": 0.07,
+    "screen_2d_plane": 0.05,
+    "space_3d": 0.04
+  },
+  "z_order_tracks": {
+    "V1": { "role": "base_canvas", "description": "Solid/textured canvas closing all transparent/black gaps." },
+    "V2": { "role": "secondary_context_media", "description": "Maps, grids, or low-contrast dimmed/blurred context footage." },
+    "V3": { "role": "hero_cutout_or_primary_panel", "description": "Highest sharpness/contrast primary subject or split panel." },
+    "V4": { "role": "secondary_hero_panel", "description": "Staggered comparison split panel or secondary 2.5D cutout." },
+    "V5": { "role": "graphic_accents_and_connectors", "description": "Arrows, animated highlighter sweeps, tape, frames, dividers." },
+    "V6": { "role": "typography_and_captions", "description": "RTL Arabic titles and captions inside Golden Safe Box." },
+    "V7": { "role": "global_binding_texture_and_grade", "description": "Unified LUT/palette and 4%-8% cohesive film/paper grain." }
+  },
+  "collage_archetypes": {
+    "grid_asymmetric_split": {
+      "layout_ratio": "60/40",
+      "gutter_px": 14,
+      "stagger_frames": 8,
+      "crop_policy": "crop_to_subject_never_shrink_full_frame",
+      "single_focal_contrast": { "non_hero_dim_pct": 28, "non_hero_blur_px": 5 },
+      "default_sfx": "soft_thud",
+      "sfx_gain_db": -20.0
+    },
+    "editorial_cutout_2_5d": {
+      "z_depths_px": { "V1_canvas": 400, "V2_document": 150, "V3_hero_cutout": 0 },
+      "drop_shadow": { "opacity_range": [0.25, 0.35], "softness_px_range": [40, 80] },
+      "paper_stroke_px": 10,
+      "camera_move": "slow_push_in_parallax",
+      "stagger_frames": 9,
+      "default_sfx": "paper_rustle",
+      "sfx_gain_db": -19.0
+    },
+    "physical_stop_motion": {
+      "posterize_fps": 10,
+      "posterize_fps_range": [8, 12],
+      "micro_jitter_deg_range": [1.5, 3.0],
+      "tactile_props": ["masking_tape", "crumpled_paper", "ink_stamp"],
+      "stagger_frames": 6,
+      "default_sfx": "camera_shutter",
+      "sfx_gain_db": -20.0
+    },
+    "mixed_media_cohesion": {
+      "global_binding_layer": "V7",
+      "unified_grain_pct": 6.0,
+      "unified_grain_range_pct": [4.0, 8.0],
+      "unified_shadow_angle_deg": 135,
+      "stagger_frames": 8,
+      "default_sfx": "marker_swipe",
+      "sfx_gain_db": -21.0
+    },
+    "abstract_kinetic_blend": {
+      "blend_modes": {
+        "dark_ink_over_light": "multiply",
+        "light_leak_over_dark": "screen",
+        "paper_or_fabric_texture": "overlay",
+        "beat_impact_invert_2_4f": "difference"
+      },
+      "invert_burst_frames": 3,
+      "stagger_frames": 6,
+      "default_sfx": "soft_thud",
+      "sfx_gain_db": -18.0
+    }
+  },
+  "cut_taxonomy": {
+    "hard_flow": { "video_overlap_f": 0, "micro_audio_crossfade_f": 3, "min_angle_delta_deg": 30 },
+    "cut_on_action": { "video_overlap_f": 0, "action_overlap_comp_f": 2, "micro_audio_crossfade_f": 3 },
+    "jump_cut": { "punch_in_scale_range": [1.08, 1.14], "eyeline_y_range": [0.33, 0.38], "micro_audio_crossfade_f": 3 },
+    "match_cut": { "match_types": ["graphic", "action", "audio"], "max_focal_delta": 0.12, "micro_audio_crossfade_f": 3 },
+    "smash_cut": { "contrast_shock": true, "max_per_minute": 2, "micro_audio_crossfade_f": 2 },
+    "axial_progression": { "min_angle_delta_deg": 30, "sizes": ["wide", "medium", "close"], "micro_audio_crossfade_f": 3 },
+    "cutaway_insert": { "hides_aroll_edit": true, "micro_audio_crossfade_f": 3 },
+    "j_cut": { "audio_lead_frames_range": [12, 36], "micro_audio_crossfade_f": 4 },
+    "l_cut": { "audio_trail_frames_range": [12, 48], "micro_audio_crossfade_f": 4 }
+  },
+  "retro_families_strict": {
+    "retro_super8_16mm": {
+      "aspect_ratio": "4:3",
+      "fps": 24,
+      "alt_fps": 18,
+      "allowed_artifacts": ["rounded_film_gate", "sprocket_hole", "organic_silver_grain", "warm_red_orange_halation", "film_burn_light_leak", "projector_whir_splice_click"],
+      "forbidden_cross_artifacts": ["vhs_interlaced_scanlines", "bottom_tracking_noise", "horizontal_chroma_subsampling_blur", "vertical_rgb_yuv_aberration", "osd_pixel_timestamp", "tape_hiss_8khz_cutoff"]
+    },
+    "retro_vhs_hi8": {
+      "aspect_ratio": "4:3",
+      "fps": 30,
+      "alt_fps": 60,
+      "allowed_artifacts": ["straight_4_3_edge", "bottom_tracking_noise", "vhs_interlaced_scanlines", "horizontal_chroma_subsampling_blur", "vertical_rgb_yuv_aberration", "osd_pixel_timestamp", "tape_hiss_8khz_cutoff"],
+      "forbidden_cross_artifacts": ["rounded_film_gate", "sprocket_hole", "organic_silver_grain", "warm_red_orange_halation", "film_burn_light_leak", "projector_whir_splice_click"]
+    }
+  },
+  "project_decision_matrix": {
+    "short_performance_ad": {
+      "platform": "instagram_reels",
+      "theoretical_foundation": ["rhythmic", "metric"],
+      "applied_paradigm": "commercial_short_form",
+      "visual_aesthetic": "kinetic_typography_hero",
+      "collage_archetype": "grid_asymmetric_split",
+      "target_asl_sec": 1.6,
+      "asl_range_sec": [1.0, 2.2],
+      "target_lufs": -14.0
+    },
+    "knowledge_podcast_short": {
+      "platform": "youtube_shorts",
+      "theoretical_foundation": ["rhythmic", "intellectual"],
+      "applied_paradigm": "condensed_narrative_documentary",
+      "visual_aesthetic": "kinetic_typography_hero",
+      "collage_archetype": "editorial_cutout_2_5d",
+      "target_asl_sec": 2.5,
+      "asl_range_sec": [1.8, 3.5],
+      "target_lufs": -14.0
+    },
+    "explainer_investigation": {
+      "platform": "youtube_long",
+      "theoretical_foundation": ["intellectual", "tonal"],
+      "applied_paradigm": "analytical_documentary",
+      "visual_aesthetic": "ui_screen_centric_vox",
+      "collage_archetype": "editorial_cutout_2_5d",
+      "target_asl_sec": 3.6,
+      "asl_range_sec": [2.5, 5.0],
+      "target_lufs": -14.0
+    },
+    "luxury_brand_film": {
+      "platform": "broadcast_cinema",
+      "theoretical_foundation": ["tonal", "kuleshov"],
+      "applied_paradigm": "invisible_continuity",
+      "visual_aesthetic": "minimalist_editorial",
+      "collage_archetype": "mixed_media_cohesion",
+      "target_asl_sec": 5.0,
+      "asl_range_sec": [3.5, 7.0],
+      "target_lufs": -23.0
+    },
+    "high_energy_promo": {
+      "platform": "instagram_reels",
+      "theoretical_foundation": ["metric", "rhythmic", "overtonal"],
+      "applied_paradigm": "beat_sync_velocity",
+      "visual_aesthetic": "rotoscope_scribble_12fps",
+      "collage_archetype": "abstract_kinetic_blend",
+      "target_asl_sec": 1.1,
+      "asl_range_sec": [0.4, 1.8],
+      "target_lufs": -14.0
+    },
+    "historical_retro_doc": {
+      "platform": "youtube_long",
+      "theoretical_foundation": ["tonal", "kuleshov"],
+      "applied_paradigm": "documentary_archival",
+      "visual_aesthetic": "retro_super8_16mm",
+      "collage_archetype": "physical_stop_motion",
+      "target_asl_sec": 4.4,
+      "asl_range_sec": [3.0, 6.0],
+      "target_lufs": -14.0
+    }
+  },
+  "asset_scarcity_rules": {
+    "audio_or_script_only": {
+      "mix_weights_pct": { "kinetic_typography": 40, "clean_ui_diagrams": 35, "editorial_collage_3d_parallax": 25 },
+      "rule": "Never output static blank frames; drive visual momentum via 40% Kinetic Type + 35% Clean UI/Diagrams + 25% Editorial Collage/3D Parallax."
+    },
+    "static_photos_only": {
+      "static_photo_hold_allowed": false,
+      "layers_required": ["parallax_3d_projection", "editorial_cutout_2_5d", "V7_global_grain_binding"],
+      "rule": "Ban static slides; decompose photos into 3-5 Z-layers with clean-plate inpainting, staggered collage grids, and Ken Burns depth tilt."
+    },
+    "single_static_talking_head": {
+      "punch_in_scale_cycle": [1.0, 1.12],
+      "eyeline_y": 0.35,
+      "pip_split_width_ratio": 0.33,
+      "rule": "Trim dead air, alternate 100% <-> 112% locked on eye-line y=0.35, insert 1/3-screen PiP/Split Collage cards on numbers/examples, and emphasize keywords in Golden Safe Box."
+    }
+  }
+}

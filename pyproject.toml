@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cineflow-ai-studio"
-version = "17.1.0"
-description = "Master Autonomous Video Production Showrunner (v17.1.0): Reference Style Reverse-Engineering & Editor-Apprentice Taste Learning, 17-Style SVG/Arabic Logo Skeletons (Zhang-Suen + RTL Dijkstra + 6 NB3 Mockups), 18 Cloud Art Styles & Real-UI route_20_saas_app_demo, 7-Detector Bilingual Anti-AI-Tells / SUCKS / Sticky Sentences / Invisible Threads / Gold-Marker Cold-Open / Arabic HookScore & 20-pt Packaging, Arabic RTL Motion Physics & Land-and-Hold, 12 Corpus Choreographies, 22 Executable Templates, 42 Peak-Aligned Tactile Foley, Artifact-Level MP4 motion_audit & PCM Clip Craft Gate, Stage-3 Living Video Design Sheet & 5-Stage Lifecycle Gate, Forced Audio-Caption Tri-Lock, Kinetic Video Typography Science, 15-Dialect Anti-Cliché Storytelling, Diegetic Audio Harvester, 21 Open-Source Tools & 10 NLE Exporters, 400-Tool Arsenal, 68-Entry Font Vault, Google Flow v3.9.0, Lyria 4 (48kHz 4-Way Stems), and 45-Tool Craft MCP."
+version = "18.0.0"
+description = "Master Autonomous Video Production Showrunner (v18.0.0): Algorithmic Montage Theory (Murch 51/23/10/7/5/4, Kuleshov & Eisenstein 5 Levels, Zero-Drift Beat Math, 9-Cut Frame Physics, Spatial Eye-Trace (x,y), Cross-Cut 400-800% Peak Speed-Ramps), Multi-Layer 2.5D Collage Stack (V1-V7 & 5 Archetypes), Visual Aesthetics & Strict Super 8/16mm vs VHS/Hi8 Separation, 3 Asset-Scarcity Rules, Standardized AI JSON Montage Specification, Cut-Aware 12-Point Forensic Montage QA, Reference Style DNA & Editor-Apprentice Learning, 17-Style Arabic Logo Skeletons, 18 Cloud Art Styles & Real-UI route_20_saas_app_demo, Anti-AI Storytelling & HookScore, Arabic RTL Motion Physics, 42 Peak-Aligned Foley, Stage-3 Living Video Design Sheet, Forced Audio-Caption Tri-Lock, 400-Tool Arsenal, 68-Entry Font Vault, Google Flow v3.9.0, Lyria 4 (48kHz 4-Way Stems), and 50-Tool Craft MCP."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"

@@ -34,11 +34,11 @@ import video_design_sheet_engine as ds_eng  # noqa: E402
 
 
 class TestV17CreativeMasteryCouncil(unittest.TestCase):
-    """Verify all v17.0.0 engines, registries, RTL helpers, privacy/Rule-3 guards, CLI & 45 MCP tools."""
+    """Verify all v17.0.0 engines, registries, RTL helpers, privacy/Rule-3 guards, CLI & 50 MCP tools."""
 
     def test_version_and_45_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "17.1.0")
-        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 45)
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.0.0")
+        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 50)
         names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}
         expected_v17 = {
             "cineflow_reverse_engineer_reference_style",

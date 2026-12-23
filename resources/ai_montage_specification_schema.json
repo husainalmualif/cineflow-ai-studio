@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://cineflow-ai-studio.local/schemas/ai_montage_specification_schema.json",
+  "title": "CineFlow AI JSON Montage Specification (v18.0.0)",
+  "type": "object",
+  "required": [
+    "project_meta",
+    "montage_architecture",
+    "audio_mastering",
+    "design_system",
+    "timeline_scenes"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "project_meta": {
+      "type": "object",
+      "required": ["title", "platform", "aspect_ratio", "resolution", "fps", "duration_sec", "language", "text_direction"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "platform": { "type": "string", "minLength": 1 },
+        "aspect_ratio": { "type": "string", "enum": ["9:16", "16:9", "4:5", "1:1", "4:3", "2.39:1"] },
+        "resolution": {
+          "type": "object",
+          "required": ["width", "height"],
+          "properties": {
+            "width": { "type": "integer", "minimum": 320 },
+            "height": { "type": "integer", "minimum": 320 }
+          }
+        },
+        "fps": { "type": "integer", "minimum": 12, "maximum": 120 },
+        "duration_sec": { "type": "number", "exclusiveMinimum": 0 },
+        "language": { "type": "string", "minLength": 2 },
+        "text_direction": { "type": "string", "enum": ["rtl", "ltr"] }
+      }
+    },
+    "montage_architecture": {
+      "type": "object",
+      "required": ["theoretical_foundation", "applied_paradigm", "visual_aesthetic", "target_asl_sec", "safe_zone_px"],
+      "properties": {
+        "theoretical_foundation": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "enum": ["kuleshov", "metric", "rhythmic", "tonal", "intellectual", "overtonal"] }
+        },
+        "applied_paradigm": { "type": "string" },
+        "visual_aesthetic": { "type": "string" },
+        "target_asl_sec": { "type": "number", "exclusiveMinimum": 0 },
+        "safe_zone_px": {
+          "type": "object",
+          "required": ["top", "bottom", "left", "right"],
+          "properties": {
+            "top": { "type": "integer", "minimum": 0 },
+            "bottom": { "type": "integer", "minimum": 0 },
+            "left": { "type": "integer", "minimum": 0 },
+            "right": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "audio_mastering": {
+      "type": "object",
+      "required": ["target_lufs", "true_peak_dbtp", "music_bpm", "frames_per_beat", "voiceover_ducking_db", "micro_crossfade_frames"],
+      "properties": {
+        "target_lufs": { "type": "number", "minimum": -30.0, "maximum": -8.0 },
+        "true_peak_dbtp": { "type": "number", "maximum": -1.0 },
+        "music_bpm": { "type": "number", "minimum": 40.0, "maximum": 240.0 },
+        "frames_per_beat": { "type": "number", "exclusiveMinimum": 0 },
+        "voiceover_ducking_db": { "type": "number", "maximum": -6.0 },
+        "micro_crossfade_frames": { "type": "integer", "minimum": 2, "maximum": 6 },
+        "room_tone_continuous": { "type": "boolean" },
+        "dramatic_silence_cues_s": {
+          "type": "array",
+          "items": { "type": "number", "minimum": 0.25, "maximum": 1.2 }
+        }
+      }
+    },
+    "design_system": {
+      "type": "object",
+      "required": ["palette", "arabic_typography", "global_binding_layer"],
+      "properties": {
+        "palette": {
+          "type": "object",
+          "required": ["background", "primary_text", "accent", "secondary_surface"],
+          "properties": {
+            "background": { "type": "string" },
+            "primary_text": { "type": "string" },
+            "accent": { "type": "string" },
+            "secondary_surface": { "type": "string" }
+          }
+        },
+        "arabic_typography": {
+          "type": "object",
+          "required": ["heading_font", "body_font", "letter_spacing", "line_height", "animation_granularity"],
+          "properties": {
+            "heading_font": { "type": "string" },
+            "body_font": { "type": "string" },
+            "letter_spacing": { "type": "number", "minimum": 0, "maximum": 0 },
+            "line_height": { "type": "number", "minimum": 1.3, "maximum": 1.65 },
+            "animation_granularity": { "type": "string", "enum": ["per_word_connected", "line_mask_wipe_rtl"] }
+          }
+        },
+        "global_binding_layer": {
+          "type": "object",
+          "required": ["paper_or_film_grain_opacity", "color_grade_lut"],
+          "properties": {
+            "paper_or_film_grain_opacity": { "type": "number", "minimum": 0.0, "maximum": 0.15 },
+            "color_grade_lut": { "type": "string" }
+          }
+        }
+      }
+    },
+    "timeline_scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["scene_id", "start_frame", "end_frame", "narrative_role", "montage_mode", "cut_in_type", "cut_out_type", "focal_point_xy", "layers"],
+        "properties": {
+          "scene_id": { "type": "string", "minLength": 1 },
+          "start_frame": { "type": "integer", "minimum": 0 },
+          "end_frame": { "type": "integer", "minimum": 4 },
+          "narrative_role": { "type": "string" },
+          "montage_mode": { "type": "string" },
+          "cut_in_type": { "type": "string" },
+          "cut_out_type": { "type": "string" },
+          "focal_point_xy": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+          },
+          "layers": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["track", "type"],
+              "properties": {
+                "track": { "type": "string", "enum": ["V1", "V2", "V3", "V4", "V5", "V6", "V7"] },
+                "type": { "type": "string" },
+                "blend_mode": { "type": "string" },
+                "z_depth": { "type": "number" },
+                "crop_mode": { "type": "string" }
+              }
+            }
+          },
+          "sfx_cues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["frame", "asset", "gain_db"],
+              "properties": {
+                "frame": { "type": "integer", "minimum": 0 },
+                "asset": { "type": "string" },
+                "gain_db": { "type": "number", "maximum": -3.0 }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

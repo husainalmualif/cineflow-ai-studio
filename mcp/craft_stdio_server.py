@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v17.1.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v18.0.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
-Exposes CineFlow's 45 deterministic tools: Reference Style Reverse-Engineering & Editor-Apprentice
+Exposes CineFlow's 50 deterministic tools: Algorithmic Soviet/Murch Montage Theory, Zero-Drift Beat Math,
+Spatial Eye-Trace (x,y) & Cross-Cut 400-800% Peak Speed-Ramps, 5-Archetype Multi-Layer Collage (V1-V7),
+Visual Design Aesthetics & Strict Super-8 vs VHS Separation, Asset-Scarcity Adaptation, Standardized
+AI JSON Montage Specification, Cut-Aware 12-Point Forensic Montage QA, Reference Style Reverse-Engineering & Editor-Apprentice
 Taste Learning, 17-Style SVG/Arabic Logo Skeleton Engine (Zhang-Suen + RTL Dijkstra), 18 Cloud Art
 Styles & Real-UI `route_20_saas_app_demo`, Anti-AI-Tells / SUCKS / Sticky Sentences / Invisible
 Threads / Gold-Marker Cold-Open / Arabic HookScore & Packaging, RTL Motion Physics, 12 Corpus
@@ -1054,6 +1057,87 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "cineflow_soviet_and_cut_taxonomy_plan",
+        "description": "Compile Kuleshov & Eisenstein 5-level montage sequences, Murch weighted Rule-of-Six tie-breakers (51/23/10/7/5/4%), zero-drift BPM frame grids, 9-cut frame physics (+2-3f action overlap, 108-114% eye-line punch-in, J/L cuts, 2-4f audio crossfades), Cross-Cutting vs Parallel schedules, and Documentary Radio-First B-Roll plans.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "soviet_mode": {"type": "string", "enum": ["kuleshov", "metric", "rhythmic", "tonal", "intellectual", "overtonal"], "default": "metric"},
+                "cut_type": {"type": "string", "enum": ["hard_flow", "cut_on_action", "jump_cut", "match_cut", "smash_cut", "axial_progression", "cutaway_insert", "j_cut", "l_cut"], "default": "cut_on_action"},
+                "bpm": {"type": "number", "default": 120.0},
+                "fps": {"type": "integer", "default": 30},
+                "duration_s": {"type": "number", "default": 30.0},
+                "shot_count": {"type": "integer", "default": 7},
+                "subdivision": {"type": "string", "default": "eighth"},
+                "murch_candidates": {"type": "array", "items": {"type": "object"}},
+            },
+        },
+    },
+    {
+        "name": "cineflow_eyetrace_and_peak_speedramp",
+        "description": "Audit spatial Eye-Trace (x,y) focal saccade continuity across rapid cuts (<1.5s) and compile cross-cut 400-800% peak-velocity Speed-Ramp FFmpeg filtergraphs hiding cuts at peak speed into beat drops.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "shots": {"type": "array", "items": {"type": "object"}},
+                "max_saccade_fast_cut": {"type": "number", "default": 0.42},
+                "fps": {"type": "integer", "default": 30},
+                "ramp_frames": {"type": "integer", "default": 8},
+                "peak_speed": {"type": "number", "default": 6.0},
+                "cruise_speed": {"type": "number", "default": 0.75},
+            },
+        },
+    },
+    {
+        "name": "cineflow_collage_v1_v7_and_aesthetics",
+        "description": "Plan V1-V7 multi-layer collages across 5 archetypes (Grid Split, 2.5D Editorial Cutout, 8-12fps Stop-Motion, V7 Mixed Media, Blend Modes) with Crop-to-Subject & Single Focal Contrast, and compile visual aesthetics including 1.8x-3.0x Arabic kinetic sentence hierarchy and strict Super-8/16mm vs VHS/Hi8 separation.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "archetype": {"type": "string", "default": "grid_asymmetric_split"},
+                "aesthetic": {"type": "string", "default": "kinetic_typography_hero"},
+                "sentence_ar": {"type": "string", "default": ""},
+                "aspect_ratio": {"type": "string", "default": "9:16"},
+                "fps": {"type": "integer", "default": 30},
+                "panels": {"type": "array", "items": {"type": "object"}},
+                "requested_artifacts": {"type": "array", "items": {"type": "string"}},
+            },
+        },
+    },
+    {
+        "name": "cineflow_ai_montage_json_spec",
+        "description": "Route projects across the 6-row Montage Decision Matrix & 3 Asset-Scarcity compensation rules (audio-only 40/35/25%, static-photo 2.5D, single-cam PiP) and compile/validate standardized AI JSON Montage Specifications.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "title": {"type": "string", "default": "Editorial Montage Project"},
+                "project_type": {"type": "string", "default": "short_performance_ad"},
+                "platform": {"type": "string", "default": "instagram_reels"},
+                "aspect_ratio": {"type": "string", "default": "9:16"},
+                "available_assets": {"type": "string", "default": "full_video_and_vo"},
+                "duration_sec": {"type": "number", "default": 30.0},
+                "bpm": {"type": "number", "default": 120.0},
+                "fps": {"type": "integer", "default": 30},
+                "validate_spec": {"type": "object"},
+            },
+        },
+    },
+    {
+        "name": "cineflow_forensic_12point_montage_qa",
+        "description": "Execute the cut-aware 12-Point Forensic Pre/Post-Render Montage QA gate (orphan/gap flashes vs declared EDL cuts, AI freeze trim, Eye-Trace, RTL Golden Box, Collage crop, Zero-Drift BPM, micro audio crossfade, dialogue dominance, 180/30 axis, V7 cohesion, In Media Res hook, and LUFS/dBTP/PCM lock).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "spec_or_plan": {"type": "object"},
+                "video_path": {"type": "string"},
+                "measured_lufs": {"type": "number"},
+                "measured_dbtp": {"type": "number"},
+                "frame_luma_diffs": {"type": "array", "items": {"type": "number"}},
+                "fps": {"type": "integer", "default": 30},
+            },
+        },
+    },
 ]
 
 
@@ -1270,6 +1354,11 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         "cineflow_cold_open_hookscore_and_retention": _handle_cold_open_hookscore_and_retention,
         "cineflow_arabic_packaging_and_rtl_motion": _handle_arabic_packaging_and_rtl_motion,
         "cineflow_motion_audit_and_tactile_foley": _handle_motion_audit_and_tactile_foley,
+        "cineflow_soviet_and_cut_taxonomy_plan": _handle_soviet_and_cut_taxonomy_plan,
+        "cineflow_eyetrace_and_peak_speedramp": _handle_eyetrace_and_peak_speedramp,
+        "cineflow_collage_v1_v7_and_aesthetics": _handle_collage_v1_v7_and_aesthetics,
+        "cineflow_ai_montage_json_spec": _handle_ai_montage_json_spec,
+        "cineflow_forensic_12point_montage_qa": _handle_forensic_12point_montage_qa,
     }
     if name not in handlers:
         raise KeyError(f"Unknown MCP tool: {name}")
@@ -1695,6 +1784,125 @@ def _handle_motion_audit_and_tactile_foley(a: Dict[str, Any]) -> Dict[str, Any]:
             str(a["heard_transcript"]),
         )
     return out
+
+
+def _handle_soviet_and_cut_taxonomy_plan(a: Dict[str, Any]) -> Dict[str, Any]:
+    from algorithmic_montage_and_eyetrace_engine import (
+        compute_zero_drift_beat_frames,
+        plan_documentary_radio_and_broll,
+        plan_frame_level_cut_taxonomy,
+        plan_parallel_vs_crosscutting_schedule,
+        plan_soviet_montage_sequence,
+        resolve_murch_cut_conflict,
+    )
+    fps = int(a.get("fps", 30))
+    dur = float(a.get("duration_s", 30.0))
+    out: Dict[str, Any] = {
+        "soviet_sequence": plan_soviet_montage_sequence(
+            str(a.get("soviet_mode", "metric")),
+            fps=fps,
+            shot_count=int(a.get("shot_count", 7)),
+        ),
+        "cut_taxonomy": plan_frame_level_cut_taxonomy(
+            str(a.get("cut_type", "cut_on_action")),
+            fps=fps,
+        ),
+        "zero_drift_beat_grid": compute_zero_drift_beat_frames(
+            float(a.get("bpm", 120.0)),
+            fps=fps,
+            duration_s=dur,
+            subdivision=str(a.get("subdivision", "eighth")),
+        ),
+        "crosscut_schedule": plan_parallel_vs_crosscutting_schedule("cross_cutting", fps=fps),
+        "documentary_radio_plan": plan_documentary_radio_and_broll(dur),
+    }
+    if isinstance(a.get("murch_candidates"), list) and a["murch_candidates"]:
+        out["murch_resolution"] = resolve_murch_cut_conflict(a["murch_candidates"])
+    return out
+
+
+def _handle_eyetrace_and_peak_speedramp(a: Dict[str, Any]) -> Dict[str, Any]:
+    from algorithmic_montage_and_eyetrace_engine import (
+        audit_eyetrace_continuity,
+        build_crosscut_peak_velocity_ramp_filter,
+    )
+    shots = list(a.get("shots") or [
+        {"scene_id": "S01", "duration_s": 1.2, "focal_point_xy": [0.50, 0.44]},
+        {"scene_id": "S02", "duration_s": 1.2, "focal_point_xy": [0.53, 0.42]},
+    ])
+    return {
+        "eyetrace_audit": audit_eyetrace_continuity(
+            shots,
+            max_saccade_fast_cut=float(a.get("max_saccade_fast_cut", 0.42)),
+        ),
+        "peak_velocity_speedramp": build_crosscut_peak_velocity_ramp_filter(
+            fps=int(a.get("fps", 30)),
+            ramp_frames=int(a.get("ramp_frames", 8)),
+            cruise_speed=float(a.get("cruise_speed", 0.75)),
+            peak_speed=float(a.get("peak_speed", 6.0)),
+        ),
+    }
+
+
+def _handle_collage_v1_v7_and_aesthetics(a: Dict[str, Any]) -> Dict[str, Any]:
+    from collage_25d_aesthetics_and_12point_qa_engine import (
+        build_collage_ffmpeg_filtergraph,
+        compile_visual_aesthetic_and_retro_profile,
+        plan_collage_v1_v7_stack,
+    )
+    collage = plan_collage_v1_v7_stack(
+        str(a.get("archetype", "grid_asymmetric_split")),
+        panels=a.get("panels"),
+        fps=int(a.get("fps", 30)),
+        aspect_ratio=str(a.get("aspect_ratio", "9:16")),
+    )
+    aesthetic = compile_visual_aesthetic_and_retro_profile(
+        str(a.get("aesthetic", "kinetic_typography_hero")),
+        sentence_ar=str(a.get("sentence_ar", "")),
+        fps=int(a.get("fps", 30)),
+        aspect_ratio=str(a.get("aspect_ratio", "9:16")),
+        requested_artifacts=a.get("requested_artifacts"),
+    )
+    return {
+        "collage_v1_v7_plan": collage,
+        "collage_ffmpeg_filtergraph": build_collage_ffmpeg_filtergraph(collage),
+        "visual_aesthetic_profile": aesthetic,
+    }
+
+
+def _handle_ai_montage_json_spec(a: Dict[str, Any]) -> Dict[str, Any]:
+    from collage_25d_aesthetics_and_12point_qa_engine import (
+        compile_and_validate_ai_montage_spec,
+        validate_ai_montage_spec,
+    )
+    if isinstance(a.get("validate_spec"), dict):
+        return {"validation": validate_ai_montage_spec(a["validate_spec"])}
+    return compile_and_validate_ai_montage_spec(
+        title=str(a.get("title", "Editorial Montage Project")),
+        project_type=str(a.get("project_type", "short_performance_ad")),
+        platform=str(a.get("platform", "instagram_reels")),
+        aspect_ratio=str(a.get("aspect_ratio", "9:16")),
+        fps=int(a.get("fps", 30)),
+        duration_sec=float(a.get("duration_sec", 30.0)),
+        bpm=float(a.get("bpm", 120.0)),
+        available_assets=str(a.get("available_assets", "full_video_and_vo")),
+    )
+
+
+def _handle_forensic_12point_montage_qa(a: Dict[str, Any]) -> Dict[str, Any]:
+    from collage_25d_aesthetics_and_12point_qa_engine import (
+        audit_12point_forensic_montage_qa,
+        compile_and_validate_ai_montage_spec,
+    )
+    spec = a.get("spec_or_plan") if isinstance(a.get("spec_or_plan"), dict) else compile_and_validate_ai_montage_spec()["spec"]
+    return audit_12point_forensic_montage_qa(
+        spec,
+        video_path=a.get("video_path"),
+        measured_lufs=float(a["measured_lufs"]) if a.get("measured_lufs") is not None else None,
+        measured_dbtp=float(a["measured_dbtp"]) if a.get("measured_dbtp") is not None else None,
+        frame_luma_diffs=a.get("frame_luma_diffs"),
+        fps=int(a.get("fps", 30)),
+    )
 
 
 def handle_jsonrpc_message(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:

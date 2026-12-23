@@ -1441,6 +1441,153 @@ def _cmd_motion_craft_audit(args: argparse.Namespace) -> int:
     return 0 if res.get("passed") else 1
 
 
+def _cmd_soviet_and_cut_plan(args: argparse.Namespace) -> int:
+    from algorithmic_montage_and_eyetrace_engine import (
+        compute_zero_drift_beat_frames,
+        plan_documentary_radio_and_broll,
+        plan_frame_level_cut_taxonomy,
+        plan_parallel_vs_crosscutting_schedule,
+        plan_soviet_montage_sequence,
+        resolve_murch_cut_conflict,
+    )
+    res: Dict[str, Any] = {
+        "soviet_sequence": plan_soviet_montage_sequence(
+            args.mode,
+            fps=int(args.fps),
+            shot_count=int(args.shots),
+        ),
+        "cut_taxonomy": plan_frame_level_cut_taxonomy(
+            args.cut_type,
+            fps=int(args.fps),
+            angle_delta_deg=float(args.angle_delta),
+        ),
+        "zero_drift_beat_grid": compute_zero_drift_beat_frames(
+            float(args.bpm),
+            fps=int(args.fps),
+            duration_s=float(args.duration),
+            subdivision=args.subdivision,
+        ),
+        "crosscut_schedule": plan_parallel_vs_crosscutting_schedule("cross_cutting", fps=int(args.fps)),
+        "documentary_radio_plan": plan_documentary_radio_and_broll(float(args.duration)),
+        "murch_tiebreak_demo": resolve_murch_cut_conflict([
+            {"id": "emotional_peak_cut", "emotion": 0.95, "story": 0.85, "rhythm": 0.80, "eye_trace": 0.70, "screen_2d_plane": 0.65, "space_3d": 0.40},
+            {"id": "rigid_spatial_cut", "emotion": 0.45, "story": 0.60, "rhythm": 0.70, "eye_trace": 0.80, "screen_2d_plane": 0.90, "space_3d": 0.95},
+        ]),
+    }
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0
+
+
+def _cmd_eyetrace_and_speedramp(args: argparse.Namespace) -> int:
+    from algorithmic_montage_and_eyetrace_engine import (
+        audit_eyetrace_continuity,
+        build_crosscut_peak_velocity_ramp_filter,
+    )
+    if args.points_json:
+        raw_pts = _load_json(args.points_json)
+        shots = raw_pts if isinstance(raw_pts, list) else list(raw_pts.get("shots") or [])
+    elif args.clips:
+        shots = [{"scene_id": Path(c).stem, "source_path": c, "duration_s": 1.2} for c in args.clips]
+    else:
+        shots = [
+            {"scene_id": "S01", "duration_s": 1.1, "focal_point_xy": [0.50, 0.44]},
+            {"scene_id": "S02", "duration_s": 1.2, "focal_point_xy": [0.54, 0.42]},
+            {"scene_id": "S03", "duration_s": 1.4, "focal_point_xy": [0.48, 0.46]},
+        ]
+    res = {
+        "eyetrace_audit": audit_eyetrace_continuity(shots),
+        "peak_velocity_speedramp": build_crosscut_peak_velocity_ramp_filter(
+            fps=int(args.fps),
+            ramp_frames=int(args.ramp_frames),
+            peak_speed=float(args.peak_speed),
+        ),
+    }
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0 if res["eyetrace_audit"]["passed"] else 1
+
+
+def _cmd_collage_and_aesthetic_plan(args: argparse.Namespace) -> int:
+    from collage_25d_aesthetics_and_12point_qa_engine import (
+        build_collage_ffmpeg_filtergraph,
+        compile_visual_aesthetic_and_retro_profile,
+        plan_collage_v1_v7_stack,
+    )
+    collage = plan_collage_v1_v7_stack(
+        args.archetype,
+        fps=int(args.fps),
+        aspect_ratio=args.target_format,
+    )
+    aesthetic = compile_visual_aesthetic_and_retro_profile(
+        args.aesthetic,
+        sentence_ar=args.sentence,
+        fps=int(args.fps),
+        aspect_ratio=args.target_format,
+    )
+    res = {
+        "collage_v1_v7_plan": collage,
+        "collage_ffmpeg_filtergraph": build_collage_ffmpeg_filtergraph(collage),
+        "visual_aesthetic_profile": aesthetic,
+    }
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0 if (collage["passed"] and aesthetic["passed"]) else 1
+
+
+def _cmd_ai_montage_spec(args: argparse.Namespace) -> int:
+    from collage_25d_aesthetics_and_12point_qa_engine import (
+        compile_and_validate_ai_montage_spec,
+        validate_ai_montage_spec,
+    )
+    if args.validate:
+        loaded = _load_json(args.validate)
+        res = {"validation": validate_ai_montage_spec(loaded if isinstance(loaded, dict) else {})}
+        ok = bool(res["validation"]["valid"])
+    else:
+        res = compile_and_validate_ai_montage_spec(
+            title=args.title,
+            project_type=args.project_type,
+            platform=args.platform,
+            aspect_ratio=args.target_format,
+            fps=int(args.fps),
+            duration_sec=float(args.duration),
+            bpm=float(args.bpm),
+            available_assets=args.assets,
+        )
+        ok = bool(res["validation"]["valid"])
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0 if ok else 1
+
+
+def _cmd_forensic_12point_qa(args: argparse.Namespace) -> int:
+    from collage_25d_aesthetics_and_12point_qa_engine import (
+        audit_12point_forensic_montage_qa,
+        compile_and_validate_ai_montage_spec,
+    )
+    if args.spec:
+        raw = _load_json(args.spec)
+        spec_obj = raw.get("spec", raw) if isinstance(raw, dict) else {}
+    else:
+        spec_obj = compile_and_validate_ai_montage_spec()["spec"]
+    res = audit_12point_forensic_montage_qa(
+        spec_obj,
+        video_path=args.video,
+        measured_lufs=float(args.lufs) if args.lufs is not None else None,
+        measured_dbtp=float(args.dbtp) if args.dbtp is not None else None,
+        fps=int(args.fps),
+    )
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0 if res.get("passed") else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -2111,6 +2258,58 @@ def build_parser() -> argparse.ArgumentParser:
     mca_p.add_argument("--fps", type=int, default=30)
     mca_p.add_argument("--out", default=None)
     mca_p.set_defaults(func=_cmd_motion_craft_audit)
+
+    sac_p = sub.add_parser("soviet-and-cut-plan", help="compile Soviet 5-level/Kuleshov sequence, Murch weighted tie-breaker, 9-cut physics & zero-drift BPM grid")
+    sac_p.add_argument("--mode", default="metric", choices=["kuleshov", "metric", "rhythmic", "tonal", "intellectual", "overtonal"])
+    sac_p.add_argument("--cut-type", default="cut_on_action", choices=["hard_flow", "cut_on_action", "jump_cut", "match_cut", "smash_cut", "axial_progression", "cutaway_insert", "j_cut", "l_cut"])
+    sac_p.add_argument("--bpm", type=float, default=120.0)
+    sac_p.add_argument("--fps", type=int, default=30)
+    sac_p.add_argument("--duration", type=float, default=30.0)
+    sac_p.add_argument("--shots", type=int, default=7)
+    sac_p.add_argument("--subdivision", default="eighth", choices=["bar", "half", "quarter", "eighth", "sixteenth"])
+    sac_p.add_argument("--angle-delta", type=float, default=35.0)
+    sac_p.add_argument("--out", default=None)
+    sac_p.set_defaults(func=_cmd_soviet_and_cut_plan)
+
+    ets_p = sub.add_parser("eyetrace-and-speedramp", help="audit spatial Eye-Trace (x,y) continuity across fast cuts and build 400-800% cross-cut peak speed-ramp filter")
+    ets_p.add_argument("--points-json", default=None, help="optional JSON list of shots with focal_point_xy and duration_s")
+    ets_p.add_argument("--clips", nargs="*", default=None, help="optional video clips for FFmpeg centroid extraction")
+    ets_p.add_argument("--fps", type=int, default=30)
+    ets_p.add_argument("--ramp-frames", type=int, default=8)
+    ets_p.add_argument("--peak-speed", type=float, default=6.0)
+    ets_p.add_argument("--out", default=None)
+    ets_p.set_defaults(func=_cmd_eyetrace_and_speedramp)
+
+    cap_p = sub.add_parser("collage-and-aesthetic-plan", help="plan V1-V7 multi-layer collage (5 archetypes) and compile visual aesthetic/strict retro profile")
+    cap_p.add_argument("--archetype", default="grid_asymmetric_split", choices=["grid_asymmetric_split", "editorial_cutout_2_5d", "physical_stop_motion", "mixed_media_cohesion", "abstract_kinetic_blend"])
+    cap_p.add_argument("--aesthetic", default="kinetic_typography_hero", choices=["kinetic_typography_hero", "minimalist_editorial", "ui_screen_centric_vox", "retro_super8_16mm", "retro_vhs_hi8", "rotoscope_scribble_12fps", "parallax_3d_projection"])
+    cap_p.add_argument("--sentence", default="تحويل كل إطار إلى قرار بصري حاسم")
+    cap_p.add_argument("--format", dest="target_format", default="9:16", choices=["9:16", "16:9", "4:5"])
+    cap_p.add_argument("--fps", type=int, default=30)
+    cap_p.add_argument("--out", default=None)
+    cap_p.set_defaults(func=_cmd_collage_and_aesthetic_plan)
+
+    ams_p = sub.add_parser("ai-montage-spec", help="compile or validate a standardized AI JSON Montage Specification with Asset-Scarcity routing")
+    ams_p.add_argument("--title", default="Editorial Montage Project")
+    ams_p.add_argument("--project-type", default="short_performance_ad")
+    ams_p.add_argument("--platform", default="instagram_reels")
+    ams_p.add_argument("--format", dest="target_format", default="9:16", choices=["9:16", "16:9", "4:5"])
+    ams_p.add_argument("--assets", default="full_video_and_vo", choices=["full_video_and_vo", "audio_or_script_only", "static_photos_only", "single_static_talking_head"])
+    ams_p.add_argument("--duration", type=float, default=30.0)
+    ams_p.add_argument("--bpm", type=float, default=120.0)
+    ams_p.add_argument("--fps", type=int, default=30)
+    ams_p.add_argument("--validate", default=None, help="existing AI JSON Montage Spec file to validate")
+    ams_p.add_argument("--out", default=None)
+    ams_p.set_defaults(func=_cmd_ai_montage_spec)
+
+    f12_p = sub.add_parser("forensic-12point-qa", help="execute cut-aware 12-Point Forensic Pre/Post-Render Montage QA gate")
+    f12_p.add_argument("--spec", default=None, help="AI JSON Montage Spec or montage_plan.json path")
+    f12_p.add_argument("--video", default=None, help="optional rendered MP4 path")
+    f12_p.add_argument("--lufs", type=float, default=None)
+    f12_p.add_argument("--dbtp", type=float, default=None)
+    f12_p.add_argument("--fps", type=int, default=30)
+    f12_p.add_argument("--out", default=None)
+    f12_p.set_defaults(func=_cmd_forensic_12point_qa)
     return parser
 
 

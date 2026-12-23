@@ -49,6 +49,8 @@ SHARED_DIRECTOR_SCRIPTS: Tuple[str, ...] = (
     "logo_skeleton_and_art_styles_engine.py",
     "human_storytelling_hookscore_engine.py",
     "motion_grammar_corpus_and_foley_engine.py",
+    "algorithmic_montage_and_eyetrace_engine.py",
+    "collage_25d_aesthetics_and_12point_qa_engine.py",
 )
 
 CORE_RUNTIME_DIRS: Tuple[str, ...] = (

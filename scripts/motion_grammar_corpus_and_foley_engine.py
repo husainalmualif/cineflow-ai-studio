@@ -22,7 +22,7 @@ import subprocess
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
-ENGINE_VERSION: str = "17.1.0"
+ENGINE_VERSION: str = "18.0.0"
 RESOURCES_DIR: Path = Path(__file__).resolve().parent.parent / "resources"
 CORPUS_12_PATH: Path = RESOURCES_DIR / "corpus_12_choreographies.json"
 TEMPLATES_22_PATH: Path = RESOURCES_DIR / "templates_22_executable.json"
@@ -406,6 +406,27 @@ def _extract_frame_diffs_ffmpeg(video_path: Path) -> List[float]:
     return diffs
 
 
+def _collect_declared_cut_timestamps_s(plan: Optional[Dict[str, Any]], fps: int) -> List[float]:
+    """Collect intentional cut boundary timestamps (seconds) from EDL segments or timeline_scenes."""
+    if not isinstance(plan, dict):
+        return []
+    cuts: List[float] = []
+    for seg in plan.get("edl_segments") or []:
+        if isinstance(seg, dict):
+            for key in ("tl_start_s", "tl_end_s"):
+                val = seg.get(key)
+                if isinstance(val, (int, float)) and float(val) > 0.05:
+                    cuts.append(float(val))
+    safe_fps = float(max(12, int(plan.get("project_meta", {}).get("fps") or plan.get("fps") or fps)))
+    for sc in plan.get("timeline_scenes") or []:
+        if isinstance(sc, dict):
+            for key in ("start_frame", "end_frame"):
+                val = sc.get(key)
+                if isinstance(val, (int, float)) and float(val) > 0.0:
+                    cuts.append(float(val) / safe_fps)
+    return sorted(set(round(t, 3) for t in cuts))
+
+
 def audit_rendered_motion_and_craft(
     video_path: Optional[Union[str, Path]] = None,
     *,
@@ -415,7 +436,7 @@ def audit_rendered_motion_and_craft(
     ad_copy: Optional[Dict[str, Any]] = None,
     fps: int = 30,
 ) -> Dict[str, Any]:
-    """Run artifact-level MP4 motion_audit (still/hold/1-frame-flash/loop), PCM clip check, RULE #3 & Meta 6-Elements."""
+    """Run artifact-level MP4 motion_audit (cut-aware still/hold/1-frame-flash/loop), PCM clip check, RULE #3 & Meta 6-Elements."""
     eff_fps = max(12, int(fps))
     diffs: List[float] = []
     sample_fps = eff_fps
@@ -426,6 +447,9 @@ def audit_rendered_motion_and_craft(
         diffs = _extract_frame_diffs_ffmpeg(Path(video_path))
         sample_fps = 15
 
+    declared_cuts_s = _collect_declared_cut_timestamps_s(plan, eff_fps)
+    cut_tol_s = (1.5 / float(sample_fps)) + 0.05
+
     p0_blockers: List[Dict[str, str]] = []
     p1_warnings: List[Dict[str, str]] = []
     p2_notes: List[Dict[str, str]] = []
@@ -433,6 +457,7 @@ def audit_rendered_motion_and_craft(
     still_ratio = 0.0
     max_hold_s = 0.0
     one_frame_flashes = 0
+    verified_hard_cuts = 0
     if diffs:
         still_flags = [d < 0.35 for d in diffs]
         still_ratio = round(sum(1 for f in still_flags if f) / float(len(diffs)), 4)
@@ -446,8 +471,18 @@ def audit_rendered_motion_and_craft(
                 cur_run = 0
         max_hold_s = round(max_run / float(sample_fps), 3)
         for idx in range(1, len(diffs) - 1):
-            if diffs[idx] > 42.0 and diffs[idx - 1] < 4.0 and diffs[idx + 1] < 4.0:
+            cur_d = diffs[idx]
+            prev_d = diffs[idx - 1]
+            next_d = diffs[idx + 1]
+            if cur_d > 42.0 and next_d > 42.0:
                 one_frame_flashes += 1
+            elif cur_d > 42.0 and prev_d < 4.0 and next_d < 4.0:
+                t_s = idx / float(sample_fps)
+                is_declared_cut = any(abs(t_s - ct) <= cut_tol_s for ct in declared_cuts_s)
+                if is_declared_cut:
+                    verified_hard_cuts += 1
+                else:
+                    one_frame_flashes += 1
 
         if max_hold_s > 2.2:
             p0_blockers.append({
@@ -529,6 +564,7 @@ def audit_rendered_motion_and_craft(
             "still_ratio": still_ratio,
             "max_hold_s": max_hold_s,
             "one_frame_flashes": one_frame_flashes,
+            "verified_intentional_hard_cuts": verified_hard_cuts,
         },
         "pcm_clip_audit": pcm_report,
         "trinity_anti_fallback_audit": trinity_report,
