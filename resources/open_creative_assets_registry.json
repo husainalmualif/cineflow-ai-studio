@@ -1,0 +1,121 @@
+{
+  "schema_version": "18.2.0",
+  "privacy_and_license_hygiene": "100% open-source/free MIT, Apache-2.0, and CC0 creative resources; zero private project paths or personal handles.",
+  "standby_activation_policy": "All vaults rest on standby and activate ONLY when formal-logic eligibility predicates (I1..I9) pass for the active genre and Design Sheet mode.",
+  "motion_and_ui_repos": [
+    {
+      "id": "uiverse_mit_ui_vault",
+      "name": "Uiverse.io Open MIT UI Motion Patterns",
+      "url": "https://uiverse.io/",
+      "license": "MIT",
+      "category": "rgba_ui_motion_components",
+      "standby_only": true,
+      "compatible_genres": ["tech_saas_real_ui_launch", "commercial_product_tvc"],
+      "hard_ban_contexts": [
+        "attached_client_sheet_case_a",
+        "sacred_elegy_or_khutbah",
+        "narrative_cinema_drama",
+        "academic_stem_capstone",
+        "documentary_interview_podcast"
+      ],
+      "patterns": [
+        "rotating_conic_border_beam",
+        "glass_card_2_5d_perspective",
+        "sheen_edge_tracking_pill",
+        "interactive_toggle_cta"
+      ]
+    },
+    {
+      "id": "motion_anything_spec",
+      "name": "nexu-io/motion-anything Timing & Calm Budget",
+      "url": "https://github.com/nexu-io/motion-anything",
+      "license": "Apache-2.0",
+      "category": "motion_physics_and_timing",
+      "standby_only": true,
+      "compatible_genres": ["all_non_case_a"],
+      "hard_ban_contexts": ["attached_client_sheet_case_a"],
+      "timing_tokens_ms": {
+        "instant": [80, 120],
+        "fast": [140, 220],
+        "base": [220, 320],
+        "slow": [320, 500],
+        "cinematic": [800, 2000]
+      },
+      "easing_curves": {
+        "expo_out": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "spring_smooth": "spring(170, 26)",
+        "spring_snappy": "spring(300, 30)"
+      },
+      "calm_budget": {
+        "max_hero_focal_per_shot": 1,
+        "max_simultaneous_entrances": 3,
+        "stagger_ms": [40, 80],
+        "max_continuous_ambient_motion": 1
+      },
+      "hyperframes_bridge": "window.__hf = { duration, seek }"
+    },
+    {
+      "id": "arabic_motion_graphics_10_transitions",
+      "name": "sudadom/arabic-motion-graphics-skill (10 RTL Transitions)",
+      "url": "https://github.com/sudadom/arabic-motion-graphics-skill",
+      "license": "MIT",
+      "category": "arabic_rtl_motion_and_transitions",
+      "standby_only": true,
+      "compatible_genres": [
+        "cultural_event_coverage",
+        "commercial_product_tvc",
+        "tech_saas_real_ui_launch",
+        "knowledge_metaphor_reel",
+        "academic_stem_capstone"
+      ],
+      "hard_ban_contexts": ["attached_client_sheet_case_a"],
+      "transitions": [
+        "iris_circle_mask",
+        "directional_gaussian_blur_push",
+        "diagonal_12deg_rtl_wipe",
+        "bg_blur_badge_pop_1_08",
+        "pull_back_reveal",
+        "viewfinder_corners_lock",
+        "text_behind_subject_zdepth",
+        "diacritic_safe_clip_reveal",
+        "rtl_split_curtain_reveal",
+        "slow_zoom_secondary_drift_1_04"
+      ],
+      "diacritic_padding_em": 0.25,
+      "hold_drift_threshold_s": 2.5
+    },
+    {
+      "id": "mashhad_video_no_music_fallback",
+      "name": "SultanAlfaifi/mashhad-video (Music-Free Acoustic Air/Tick Reference)",
+      "url": "https://github.com/SultanAlfaifi/mashhad-video",
+      "license": "MIT",
+      "category": "no_music_offline_sfx_fallback",
+      "standby_only": true,
+      "compatible_genres": ["explicit_vocal_or_no_music_only"],
+      "hard_ban_contexts": [
+        "standard_lyria4_musical_production",
+        "real_48khz_wav_foley_available",
+        "audio_first_immutable_spine",
+        "sacred_elegy_or_khutbah"
+      ],
+      "presets": ["soft_air", "muted_impact", "tactile_tick"],
+      "target_lufs": -21.0
+    }
+  ],
+  "open_creative_directories": [
+    {"id": "vanta_js", "name": "Vanta.js", "category": "webgl_backdrops", "license": "MIT", "url": "https://www.vantajs.com/"},
+    {"id": "haikei_app", "name": "Haikei", "category": "svg_generators", "license": "Free", "url": "https://haikei.app/"},
+    {"id": "fffuel_co", "name": "fffuel", "category": "svg_textures_and_gradients", "license": "Free", "url": "https://www.fffuel.co/"},
+    {"id": "liquid_glass_gen", "name": "Liquid Glass Generator", "category": "glassmorphism_css", "license": "Open", "url": "https://github.com/Apouuuuuuu/frontend-assets-collection"},
+    {"id": "pqoqubbw_icons", "name": "Animated Lucide Icons (pqoqubbw)", "category": "animated_svg_icons", "license": "MIT", "url": "https://icons.pqoqubbw.dev/"},
+    {"id": "theatre_js", "name": "Theatre.js", "category": "timeline_motion_engine", "license": "Apache-2.0", "url": "https://www.theatrejs.com/"},
+    {"id": "atropos_js", "name": "Atropos 3D Parallax", "category": "2_5d_card_parallax", "license": "MIT", "url": "https://atroposjs.com/"},
+    {"id": "sfxmint_cc0", "name": "SFXMint CC0", "category": "real_sfx_cc0", "license": "CC0", "url": "https://sfxmint.com/"},
+    {"id": "budgetpixel_sfx", "name": "BudgetPixel +2600 SFX", "category": "real_sfx_library", "license": "CC0/Free", "url": "https://budgetpixel.com/"},
+    {"id": "freesound", "name": "Freesound", "category": "recorded_foley_and_ambience", "license": "CC0/CC-BY", "url": "https://freesound.org/"},
+    {"id": "mixkit", "name": "Mixkit", "category": "stock_sfx_and_overlays", "license": "Mixkit Free", "url": "https://mixkit.co/"},
+    {"id": "arbfonts", "name": "ArbFonts", "category": "arabic_typography", "license": "Free/OFL", "url": "https://arbfonts.com/"},
+    {"id": "shademix_oklch", "name": "Shademix OKLCH Palette", "category": "color_science", "license": "Free", "url": "https://shademix.com/"},
+    {"id": "free_for_creators_cc0", "name": "Free for Creators CC0", "category": "cc0_media_and_assets", "license": "CC0", "url": "https://github.com/bradtraversy/design-resources-for-developers"}
+  ]
+}

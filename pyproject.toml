@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cineflow-ai-studio"
-version = "18.1.0"
-description = "Master Autonomous Video Production Showrunner (v18.1.0): Custom Design Sheet Supremacy & Mandatory Bespoke Stage-3 User Approval Gate, Algorithmic Montage Theory (Murch 51/23/10/7/5/4, Kuleshov & Eisenstein 5 Levels, Zero-Drift Beat Math, 9-Cut Frame Physics, Spatial Eye-Trace (x,y), Cross-Cut 400-800% Peak Speed-Ramps), Multi-Layer 2.5D Collage Stack (V1-V7 & 5 Archetypes), Visual Aesthetics & Strict Super 8/16mm vs VHS/Hi8 Separation, 3 Asset-Scarcity Rules, Standardized AI JSON Montage Specification, Cut-Aware 12-Point Forensic Montage QA, Reference Style DNA & Editor-Apprentice Learning, 17-Style Arabic Logo Skeletons, 18 Cloud Art Styles & Real-UI route_20_saas_app_demo, Anti-AI Storytelling & HookScore, Arabic RTL Motion Physics, 42 Peak-Aligned Foley, Stage-3 Living Video Design Sheet, Forced Audio-Caption Tri-Lock, 400-Tool Arsenal, 68-Entry Font Vault, Google Flow v3.9.0, Lyria 4 (48kHz 4-Way Stems), and 50-Tool Craft MCP."
+version = "18.2.0"
+description = "Master Autonomous Video Production Showrunner (v18.2.0): Multi-Modal Adaptive Standby Studio (I1..I9 Formal Logic Zero-Conflict Firewall across 4 Entry Modalities & 8 Genres), Bidirectional 4-Pillar/Project_Assets Resolver, 6-Track DaVinci Resolve OTIO, Safe >=320px NVENC Probe, Two-Layer Arabic Shaping Guard, MIT/Apache-2.0 Uiverse & Open Motion Vault, Clean-Room Pro-Editor 4-Archetype Visual DNA, Custom Design Sheet Supremacy & Stage-3 Approval Gate, Algorithmic Montage/Collage V1-V7, 400-Tool Arsenal, 68-Entry Font Vault, Google Flow v3.9.0, Lyria 4 (48kHz 4-Way Stems), and 51-Tool Craft MCP."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"

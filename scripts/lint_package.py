@@ -1592,6 +1592,56 @@ def _cmd_forensic_12point_qa(args: argparse.Namespace) -> int:
     return 0 if res.get("passed") else 1
 
 
+def _cmd_assets_index_route(args: argparse.Namespace) -> int:
+    from assets_index_and_creative_vault_engine import (
+        compile_pro_editor_visual_archetype,
+        compile_uiverse_and_rtl_motion_recipe,
+        load_or_build_project_assets_index,
+        probe_hardware_video_encoder,
+        route_adaptive_project_modality,
+        shape_arabic_zero_disconnect,
+    )
+    routed = route_adaptive_project_modality(
+        entry_modality=str(args.modality),
+        genre=str(args.genre),
+        sheet_mode=str(args.sheet_mode),
+        delivery_target=str(args.delivery),
+        has_user_fonts_in_04_typo=bool(args.has_user_fonts),
+        has_explicit_pricing_entity=bool(args.has_pricing),
+        music_policy=str(args.music_policy),
+        paid_video_clips=int(args.paid_clips),
+    )
+    payload: Dict[str, Any] = {"adaptive_plan": routed}
+    if args.project_dir:
+        payload["assets_index"] = load_or_build_project_assets_index(
+            args.project_dir,
+            layout=str(args.layout),
+            entry_modality=str(args.modality),
+            aspect_ratio=str(routed["layer1_intake"]["aspect_ratio"]),
+        )
+    if args.component:
+        payload["uiverse_motion_recipe"] = compile_uiverse_and_rtl_motion_recipe(
+            component_id=str(args.component),
+            genre=str(args.genre),
+            sheet_mode=str(args.sheet_mode),
+        )
+    if args.archetype:
+        payload["pro_editor_archetype"] = compile_pro_editor_visual_archetype(
+            archetype_id=str(args.archetype),
+            genre=str(args.genre),
+            sheet_mode=str(args.sheet_mode),
+            aspect_ratio=str(routed["layer1_intake"]["aspect_ratio"]),
+        )
+    if args.shape_text:
+        payload["arabic_shaping"] = shape_arabic_zero_disconnect(str(args.shape_text))
+    if args.probe_encoder:
+        payload["encoder_probe"] = probe_hardware_video_encoder(dry_run=bool(args.dry_run_probe))
+    txt = json.dumps(payload, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0 if routed["formal_logic_audit"]["passed"] else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -2318,6 +2368,41 @@ def build_parser() -> argparse.ArgumentParser:
     f12_p.add_argument("--fps", type=int, default=30)
     f12_p.add_argument("--out", default=None)
     f12_p.set_defaults(func=_cmd_forensic_12point_qa)
+
+    air_p = sub.add_parser(
+        "assets-index-route",
+        help="route 4-modality Adaptive Standby Studio plan (I1..I9 zero-conflict firewall), bidirectional Project_Assets index, Uiverse/Pro-Editor vaults & safe NVENC probe",
+    )
+    air_p.add_argument("--modality", default="raw_footage_folder", choices=["audio_first", "raw_footage_folder", "idea_or_script_first", "ai_generative_cinema"])
+    air_p.add_argument(
+        "--genre",
+        default="cultural_event_coverage",
+        choices=[
+            "sacred_elegy_or_khutbah",
+            "narrative_cinema_drama",
+            "academic_stem_capstone",
+            "cultural_event_coverage",
+            "commercial_product_tvc",
+            "tech_saas_real_ui_launch",
+            "documentary_interview_podcast",
+            "knowledge_metaphor_reel",
+        ],
+    )
+    air_p.add_argument("--sheet-mode", default="bespoke_ai_sheet_case_b", choices=["attached_client_sheet_case_a", "bespoke_ai_sheet_case_b", "domain_locked_preset"])
+    air_p.add_argument("--delivery", default="9:16_master_mp4", choices=["9:16_master_mp4", "16:9_master_mp4", "6track_otio_nle_handoff", "dual_mp4_plus_10nle"])
+    air_p.add_argument("--project-dir", default=None)
+    air_p.add_argument("--layout", default="auto", choices=["auto", "four_pillar", "project_assets_v2"])
+    air_p.add_argument("--component", default=None)
+    air_p.add_argument("--archetype", default=None)
+    air_p.add_argument("--shape-text", default=None)
+    air_p.add_argument("--music-policy", default="standard", choices=["standard", "vocal_or_no_music_only"])
+    air_p.add_argument("--has-user-fonts", action="store_true")
+    air_p.add_argument("--has-pricing", action="store_true")
+    air_p.add_argument("--paid-clips", type=int, default=4)
+    air_p.add_argument("--probe-encoder", action="store_true")
+    air_p.add_argument("--dry-run-probe", action="store_true")
+    air_p.add_argument("--out", default=None)
+    air_p.set_defaults(func=_cmd_assets_index_route)
     return parser
 
 

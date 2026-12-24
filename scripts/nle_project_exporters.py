@@ -550,12 +550,30 @@ def _otio_time_range(start_frames: float, duration_frames: float, rate: float) -
     }
 
 
-def export_opentimelineio_otio(package: Dict[str, Any], output_path: str) -> Dict[str, Any]:
+def _otio_gap(duration_frames: float, rate: float) -> Dict[str, Any]:
+    """Build an OpenTimelineIO `Gap.1` item for frame-accurate multi-track spacing."""
+    return {
+        "OTIO_SCHEMA": "Gap.1",
+        "metadata": {},
+        "name": "",
+        "source_range": _otio_time_range(0.0, max(1.0, float(duration_frames)), rate),
+        "effects": [],
+        "markers": [],
+    }
+
+
+def export_opentimelineio_otio(
+    package: Dict[str, Any],
+    output_path: str,
+    *,
+    multi_track_6: bool = True,
+) -> Dict[str, Any]:
     """
     Export a standards-compliant OpenTimelineIO (`OTIO_SCHEMA: "Timeline.1"`) JSON timeline
-    containing Video + Audio tracks, `Clip.2` items with `ExternalReference.1`, `TimeRange.1`,
-    `RationalTime.1`, and `Marker.2` Arabic RTL caption & beat markers directly readable by
-    DaVinci Resolve Free and `opentimelineio`.
+    with 6 separated DaVinci Resolve Free / OTIO tracks (`V1_Primary_Footage`, `V2_B_Roll`,
+    `V3_Typography_and_Icons`, `A1_Voiceover`, `A2_Music_Ducked`, `A3_SFX`), `Gap.1` spacing,
+    `Clip.2` items with `ExternalReference.1`, `TimeRange.1`, `RationalTime.1`, and `Marker.2`
+    Arabic RTL caption & beat markers.
     """
     width, height, fps, title = _resolve_dimensions(package)
     project = package.get("project") or {}
@@ -565,9 +583,13 @@ def export_opentimelineio_otio(package: Dict[str, Any], output_path: str) -> Dic
     rate = float(fps)
 
     video_children: List[Dict[str, Any]] = []
+    broll_children: List[Dict[str, Any]] = []
+    typo_children: List[Dict[str, Any]] = []
     audio_children: List[Dict[str, Any]] = []
+    sfx_children: List[Dict[str, Any]] = []
     track_markers: List[Dict[str, Any]] = []
     marker_count = 0
+    total_frames = 0.0
 
     for b_idx, beat_s in enumerate(beat_s_list, start=1):
         beat_frame = float(int(round(float(beat_s) * fps)))
@@ -583,8 +605,10 @@ def export_opentimelineio_otio(package: Dict[str, Any], output_path: str) -> Dic
         )
         marker_count += 1
 
+    sfx_hit_frames = float(max(6, int(round(0.45 * fps))))
     for clip in clips:
         clip_frames = float(max(1, int(round(clip["duration_s"] * fps))))
+        total_frames += clip_frames
         clip_range = _otio_time_range(0.0, clip_frames, rate)
         clip_markers: List[Dict[str, Any]] = []
         if clip["dialogue_ar"]:
@@ -634,6 +658,67 @@ def export_opentimelineio_otio(package: Dict[str, Any], output_path: str) -> Dic
             }
         )
 
+        # V2_B_Roll: place B-roll cutaway overlays on even beats with Gap.1 spacing on odd beats
+        if clip["index"] % 2 == 0:
+            broll_rel = f"assets/broll_{clip['index']:02d}.mp4"
+            broll_children.append(
+                {
+                    "OTIO_SCHEMA": "Clip.2",
+                    "metadata": {"cineflow": {"role": "b_roll_cutaway", "block_id": clip["block_id"]}},
+                    "name": f"BRoll_{clip['index']:02d}",
+                    "source_range": clip_range,
+                    "effects": [],
+                    "markers": [],
+                    "enabled": True,
+                    "media_references": {
+                        "DEFAULT_MEDIA": {
+                            "OTIO_SCHEMA": "ExternalReference.1",
+                            "metadata": {},
+                            "name": f"BRoll_{clip['index']:02d}",
+                            "available_range": clip_range,
+                            "available_image_bounds": None,
+                            "target_url": f"file://./{broll_rel}",
+                        }
+                    },
+                    "active_media_reference_key": "DEFAULT_MEDIA",
+                }
+            )
+        else:
+            broll_children.append(_otio_gap(clip_frames, rate))
+
+        # V3_Typography_and_Icons: 32-bit RGBA Arabic graphic overlays or Gap.1 on silent holds
+        if clip["dialogue_ar"]:
+            typo_children.append(
+                {
+                    "OTIO_SCHEMA": "Clip.2",
+                    "metadata": {
+                        "cineflow": {
+                            "direction": "rtl",
+                            "text_ar": clip["dialogue_ar"],
+                            "semantic_anchor": clip["semantic_anchor"],
+                        }
+                    },
+                    "name": f"RTL_Overlay_{clip['index']:02d}",
+                    "source_range": clip_range,
+                    "effects": [],
+                    "markers": [],
+                    "enabled": True,
+                    "media_references": {
+                        "DEFAULT_MEDIA": {
+                            "OTIO_SCHEMA": "ExternalReference.1",
+                            "metadata": {},
+                            "name": f"RTL_Overlay_{clip['index']:02d}",
+                            "available_range": clip_range,
+                            "available_image_bounds": None,
+                            "target_url": f"file://./{clip['alpha_overlay_path']}",
+                        }
+                    },
+                    "active_media_reference_key": "DEFAULT_MEDIA",
+                }
+            )
+        else:
+            typo_children.append(_otio_gap(clip_frames, rate))
+
         audio_rel = f"audio/vo_{clip['index']:02d}.wav"
         audio_children.append(
             {
@@ -642,6 +727,7 @@ def export_opentimelineio_otio(package: Dict[str, Any], output_path: str) -> Dic
                     "cineflow": {
                         "block_id": clip["block_id"],
                         "semantic_anchor": clip["semantic_anchor"],
+                        "fader_ref_dbfs": -4.0,
                     }
                 },
                 "name": f"VO_{clip['index']:02d}",
@@ -663,15 +749,170 @@ def export_opentimelineio_otio(package: Dict[str, Any], output_path: str) -> Dic
             }
         )
 
+        # A3_SFX: place transition whoosh hit on cut seam + Gap.1 for remainder of clip
+        hit_dur = min(sfx_hit_frames, clip_frames)
+        sfx_range = _otio_time_range(0.0, hit_dur, rate)
+        sfx_children.append(
+            {
+                "OTIO_SCHEMA": "Clip.2",
+                "metadata": {"cineflow": {"trigger_on": "scene_transition", "fader_ref_dbfs": -8.0}},
+                "name": f"SFX_Seam_{clip['index']:02d}",
+                "source_range": sfx_range,
+                "effects": [],
+                "markers": [],
+                "enabled": True,
+                "media_references": {
+                    "DEFAULT_MEDIA": {
+                        "OTIO_SCHEMA": "ExternalReference.1",
+                        "metadata": {},
+                        "name": f"SFX_Seam_{clip['index']:02d}",
+                        "available_range": sfx_range,
+                        "available_image_bounds": None,
+                        "target_url": "file://./audio/sfx/whoosh.wav",
+                    }
+                },
+                "active_media_reference_key": "DEFAULT_MEDIA",
+            }
+        )
+        rem_frames = clip_frames - hit_dur
+        if rem_frames >= 1.0:
+            sfx_children.append(_otio_gap(rem_frames, rate))
+
+    music_range = _otio_time_range(0.0, max(1.0, total_frames), rate)
+    music_children: List[Dict[str, Any]] = [
+        {
+            "OTIO_SCHEMA": "Clip.2",
+            "metadata": {
+                "cineflow": {
+                    "fader_ref_dbfs": -20.0,
+                    "lyria4_keys_duck_db": -28.0,
+                    "master_loudness_ref": "ITU-R BS.1770-5 (-14/-20 LUFS)",
+                }
+            },
+            "name": "Music_Ducked_Bed",
+            "source_range": music_range,
+            "effects": [],
+            "markers": [],
+            "enabled": True,
+            "media_references": {
+                "DEFAULT_MEDIA": {
+                    "OTIO_SCHEMA": "ExternalReference.1",
+                    "metadata": {},
+                    "name": "Music_Ducked_Bed",
+                    "available_range": music_range,
+                    "available_image_bounds": None,
+                    "target_url": "file://./audio/music/bg_track.wav",
+                }
+            },
+            "active_media_reference_key": "DEFAULT_MEDIA",
+        }
+    ]
+
+    if multi_track_6:
+        track_list: List[Dict[str, Any]] = [
+            {
+                "OTIO_SCHEMA": "Track.1",
+                "metadata": {"role": "primary_footage"},
+                "name": "V1_Primary_Footage",
+                "source_range": None,
+                "effects": [],
+                "markers": track_markers,
+                "enabled": True,
+                "children": video_children,
+                "kind": "Video",
+            },
+            {
+                "OTIO_SCHEMA": "Track.1",
+                "metadata": {"role": "b_roll"},
+                "name": "V2_B_Roll",
+                "source_range": None,
+                "effects": [],
+                "markers": [],
+                "enabled": True,
+                "children": broll_children,
+                "kind": "Video",
+            },
+            {
+                "OTIO_SCHEMA": "Track.1",
+                "metadata": {"role": "typography_and_icons"},
+                "name": "V3_Typography_and_Icons",
+                "source_range": None,
+                "effects": [],
+                "markers": [],
+                "enabled": True,
+                "children": typo_children,
+                "kind": "Video",
+            },
+            {
+                "OTIO_SCHEMA": "Track.1",
+                "metadata": {"role": "voiceover", "fader_ref_dbfs": -4.0},
+                "name": "A1_Voiceover",
+                "source_range": None,
+                "effects": [],
+                "markers": [],
+                "enabled": True,
+                "children": audio_children,
+                "kind": "Audio",
+            },
+            {
+                "OTIO_SCHEMA": "Track.1",
+                "metadata": {"role": "music_ducked", "fader_ref_dbfs": -20.0},
+                "name": "A2_Music_Ducked",
+                "source_range": None,
+                "effects": [],
+                "markers": [],
+                "enabled": True,
+                "children": music_children,
+                "kind": "Audio",
+            },
+            {
+                "OTIO_SCHEMA": "Track.1",
+                "metadata": {"role": "sfx", "fader_ref_dbfs": -8.0},
+                "name": "A3_SFX",
+                "source_range": None,
+                "effects": [],
+                "markers": [],
+                "enabled": True,
+                "children": sfx_children,
+                "kind": "Audio",
+            },
+        ]
+    else:
+        track_list = [
+            {
+                "OTIO_SCHEMA": "Track.1",
+                "metadata": {},
+                "name": "V1_Video",
+                "source_range": None,
+                "effects": [],
+                "markers": track_markers,
+                "enabled": True,
+                "children": video_children,
+                "kind": "Video",
+            },
+            {
+                "OTIO_SCHEMA": "Track.1",
+                "metadata": {},
+                "name": "A1_Voiceover",
+                "source_range": None,
+                "effects": [],
+                "markers": [],
+                "enabled": True,
+                "children": audio_children,
+                "kind": "Audio",
+            },
+        ]
+
     otio_doc: Dict[str, Any] = {
         "OTIO_SCHEMA": "Timeline.1",
         "metadata": {
             "cineflow_studio": {
-                "version": "15.0.0",
+                "version": "18.2.0",
                 "width": width,
                 "height": height,
                 "aspect_ratio": aspect_ratio,
                 "fps": fps,
+                "multi_track_6": multi_track_6,
             }
         },
         "name": title,
@@ -684,30 +925,7 @@ def export_opentimelineio_otio(package: Dict[str, Any], output_path: str) -> Dic
             "effects": [],
             "markers": [],
             "enabled": True,
-            "children": [
-                {
-                    "OTIO_SCHEMA": "Track.1",
-                    "metadata": {},
-                    "name": "V1_Video",
-                    "source_range": None,
-                    "effects": [],
-                    "markers": track_markers,
-                    "enabled": True,
-                    "children": video_children,
-                    "kind": "Video",
-                },
-                {
-                    "OTIO_SCHEMA": "Track.1",
-                    "metadata": {},
-                    "name": "A1_Voiceover",
-                    "source_range": None,
-                    "effects": [],
-                    "markers": [],
-                    "enabled": True,
-                    "children": audio_children,
-                    "kind": "Audio",
-                },
-            ],
+            "children": track_list,
         },
     }
 
@@ -715,11 +933,12 @@ def export_opentimelineio_otio(package: Dict[str, Any], output_path: str) -> Dic
     out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text(json.dumps(otio_doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return {
-        "nle": "OpenTimelineIO (OTIO Timeline.1 / DaVinci Resolve Free)",
+        "nle": "OpenTimelineIO (OTIO Timeline.1 6-Track / DaVinci Resolve Free)",
         "schema": "Timeline.1",
         "path": str(out_p.resolve()),
         "clips": len(clips),
-        "tracks": 2,
+        "tracks": len(track_list),
+        "track_names": [t["name"] for t in track_list],
         "markers": marker_count,
     }
 

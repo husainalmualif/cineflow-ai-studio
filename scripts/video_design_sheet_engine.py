@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v18.1.0 — Custom/Bespoke Living Video Design Sheet, Stage-3 Approval Gate & Creative Trinity Engine.
+"""CineFlow AI Studio v18.2.0 — Custom/Bespoke Living Video Design Sheet, Stage-3 Approval Gate & Creative Trinity Engine.
 
 Pure-stdlib (Python 3.9+) autonomous Art Director & Post-Production Look-Development engine:
 - Enforces the sequential 5-Stage Production Lifecycle with a strict Stage-3 Look-Dev Lock
@@ -45,11 +45,11 @@ if _SCRIPTS_DIR not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "18.1.0"
+    STUDIO_VERSION = "18.2.0"
 
 ENGINE_VERSION: str = STUDIO_VERSION
 
-# Field-proven deterministic rendering guardrails for Arabic banners & zero-drift video spines (v18.1.0)
+# Field-proven deterministic rendering guardrails for Arabic banners & zero-drift video spines (v18.2.0)
 DEFAULT_RENDER_ENGINEERING_GUARDRAILS: Dict[str, Any] = {
     "arabic_banner_layout_engine": "css_flexbox_inline_flex_auto_stretch",
     "forbid_js_width_measure_before_font_ready": True,
@@ -1891,7 +1891,7 @@ def compile_custom_or_bespoke_design_sheet(
     approved_by_user: bool = False,
     **kwargs: Any,
 ) -> Dict[str, Any]:
-    """v18.1.0 convenience entry point enforcing Case A (Attached Sheet Supremacy) & Case B (Approval Gate before Stage 4)."""
+    """v18.2.0 convenience entry point enforcing Case A (Attached Sheet Supremacy) & Case B (Approval Gate before Stage 4)."""
     has_custom = isinstance(custom_sheet_spec, dict) and len(custom_sheet_spec) > 0
     return compile_living_video_design_sheet(
         project_name=project_name,
@@ -1905,7 +1905,7 @@ def compile_custom_or_bespoke_design_sheet(
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entry point for `video_design_sheet_engine.py` (`compile`, `tracker`, `qc`)."""
     parser = argparse.ArgumentParser(
-        description="CineFlow AI Studio v18.1.0 — Custom/Bespoke Living Video Design Sheet & Stage-3 Approval Gate Engine."
+        description="CineFlow AI Studio v18.2.0 — Custom/Bespoke Living Video Design Sheet & Stage-3 Approval Gate Engine."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

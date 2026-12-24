@@ -34,15 +34,15 @@ class TestV18AlgorithmicMontageAndCollage(unittest.TestCase):
     """Verify every v18.0.0 engine, schema, preset, cut-aware flash fix, CLI & 50 MCP tools."""
 
     def test_version_skill_size_and_50_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.1.0")
-        self.assertEqual(ame.ENGINE_VERSION, "18.1.0")
-        self.assertEqual(cae.ENGINE_VERSION, "18.1.0")
-        self.assertEqual(mgf.ENGINE_VERSION, "18.1.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.2.0")
+        self.assertEqual(ame.ENGINE_VERSION, "18.2.0")
+        self.assertEqual(cae.ENGINE_VERSION, "18.2.0")
+        self.assertEqual(mgf.ENGINE_VERSION, "18.2.0")
 
         skill_bytes = (ROOT / "SKILL.md").stat().st_size
         self.assertLess(skill_bytes, 45000, f"SKILL.md exceeded 45KB budget: {skill_bytes}")
 
-        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 50)
+        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 51)
         tool_names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}
         for expected in (
             "cineflow_soviet_and_cut_taxonomy_plan",

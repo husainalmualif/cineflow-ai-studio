@@ -1142,6 +1142,30 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "cineflow_assets_index_and_creative_vault",
+        "description": "Route any project across all 4 entry modalities (audio_first, raw_footage_folder, idea_or_script_first, ai_generative_cinema) and 8 genres with the 9-invariant Formal Logic Eligibility Firewall (I1..I9), bidirectional 4-Pillar/Project_Assets resolver, safe >=320px NVENC probe, two-layer Arabic shaping guard, Uiverse/Open Motion vault, and clean-room Pro-Editor 4-archetype visual DNA.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "entry_modality": {"type": "string", "default": "raw_footage_folder"},
+                "genre": {"type": "string", "default": "cultural_event_coverage"},
+                "sheet_mode": {"type": "string", "default": "bespoke_ai_sheet_case_b"},
+                "delivery_target": {"type": "string", "default": "9:16_master_mp4"},
+                "project_dir": {"type": "string"},
+                "layout": {"type": "string", "default": "auto"},
+                "component_id": {"type": "string"},
+                "archetype_id": {"type": "string"},
+                "shape_text": {"type": "string"},
+                "music_policy": {"type": "string", "default": "standard"},
+                "has_user_fonts_in_04_typo": {"type": "boolean", "default": False},
+                "has_explicit_pricing_entity": {"type": "boolean", "default": False},
+                "paid_video_clips": {"type": "integer", "default": 4},
+                "probe_encoder": {"type": "boolean", "default": False},
+                "dry_run_probe": {"type": "boolean", "default": True},
+            },
+        },
+    },
 ]
 
 
@@ -1363,6 +1387,7 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         "cineflow_collage_v1_v7_and_aesthetics": _handle_collage_v1_v7_and_aesthetics,
         "cineflow_ai_montage_json_spec": _handle_ai_montage_json_spec,
         "cineflow_forensic_12point_montage_qa": _handle_forensic_12point_montage_qa,
+        "cineflow_assets_index_and_creative_vault": _handle_assets_index_and_creative_vault,
     }
     if name not in handlers:
         raise KeyError(f"Unknown MCP tool: {name}")
@@ -1911,6 +1936,53 @@ def _handle_forensic_12point_montage_qa(a: Dict[str, Any]) -> Dict[str, Any]:
         frame_luma_diffs=a.get("frame_luma_diffs"),
         fps=int(a.get("fps", 30)),
     )
+
+
+def _handle_assets_index_and_creative_vault(a: Dict[str, Any]) -> Dict[str, Any]:
+    from assets_index_and_creative_vault_engine import (
+        compile_pro_editor_visual_archetype,
+        compile_uiverse_and_rtl_motion_recipe,
+        load_or_build_project_assets_index,
+        probe_hardware_video_encoder,
+        route_adaptive_project_modality,
+        shape_arabic_zero_disconnect,
+    )
+    routed = route_adaptive_project_modality(
+        entry_modality=str(a.get("entry_modality", "raw_footage_folder")),
+        genre=str(a.get("genre", "cultural_event_coverage")),
+        sheet_mode=str(a.get("sheet_mode", "bespoke_ai_sheet_case_b")),
+        delivery_target=str(a.get("delivery_target", "9:16_master_mp4")),
+        has_user_fonts_in_04_typo=bool(a.get("has_user_fonts_in_04_typo", False)),
+        has_explicit_pricing_entity=bool(a.get("has_explicit_pricing_entity", False)),
+        music_policy=str(a.get("music_policy", "standard")),
+        paid_video_clips=int(a.get("paid_video_clips", 4)),
+    )
+    out: Dict[str, Any] = {"adaptive_plan": routed}
+    if a.get("project_dir"):
+        out["assets_index"] = load_or_build_project_assets_index(
+            str(a["project_dir"]),
+            layout=str(a.get("layout", "auto")),
+            entry_modality=str(a.get("entry_modality", "raw_footage_folder")),
+            aspect_ratio=str(routed["layer1_intake"]["aspect_ratio"]),
+        )
+    if a.get("component_id"):
+        out["uiverse_motion_recipe"] = compile_uiverse_and_rtl_motion_recipe(
+            component_id=str(a["component_id"]),
+            genre=str(a.get("genre", "cultural_event_coverage")),
+            sheet_mode=str(a.get("sheet_mode", "bespoke_ai_sheet_case_b")),
+        )
+    if a.get("archetype_id"):
+        out["pro_editor_archetype"] = compile_pro_editor_visual_archetype(
+            archetype_id=str(a["archetype_id"]),
+            genre=str(a.get("genre", "cultural_event_coverage")),
+            sheet_mode=str(a.get("sheet_mode", "bespoke_ai_sheet_case_b")),
+            aspect_ratio=str(routed["layer1_intake"]["aspect_ratio"]),
+        )
+    if a.get("shape_text"):
+        out["arabic_shaping"] = shape_arabic_zero_disconnect(str(a["shape_text"]))
+    if a.get("probe_encoder"):
+        out["encoder_probe"] = probe_hardware_video_encoder(dry_run=bool(a.get("dry_run_probe", True)))
+    return out
 
 
 def handle_jsonrpc_message(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:

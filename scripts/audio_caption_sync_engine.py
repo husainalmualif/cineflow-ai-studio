@@ -36,7 +36,7 @@ if str(_THIS_DIR) not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "18.1.0"
+    STUDIO_VERSION = "18.2.0"
 
 _AR_DIACRITICS_RE = re.compile(r"[\u064B-\u065F\u0670\u0610-\u061A]")
 _NON_WORD_RE = re.compile(r"[^\w\u0600-\u06FF]", re.UNICODE)

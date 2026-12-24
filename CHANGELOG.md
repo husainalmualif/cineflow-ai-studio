@@ -2,6 +2,17 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [18.2.0] — 2026-12-24
+### Added & Upgraded (Multi-Modal Adaptive Standby Studio `I1..I9`, Formal Logic Zero-Conflict Firewall `384/384` States, Bidirectional `Project_Assets/` + `6-Track OTIO`, Safe `>= 320px` NVENC Probe, Two-Layer Arabic Shaping Guard, Clean-Room `Uiverse` / Open Motion Vault, Pro-Editor 4-Archetype Visual DNA & `51`-Tool Craft MCP)
+- **Adaptive Multi-Modal Standby Studio & Formal Logic Zero-Conflict Engine (`scripts/assets_index_and_creative_vault_engine.py`, [`references/35-adaptive-multimodal-standby-studio-6track-otio-uiverse-and-pro-editor-dna.md`](references/35-adaptive-multimodal-standby-studio-6track-otio-uiverse-and-pro-editor-dna.md))**:
+  - Implemented `route_adaptive_project_modality` and `audit_modality_and_aesthetic_compatibility` verifying all `9` formal-logic invariants (`I1..I9`) across `4` entry modalities (`audio_first`, `raw_footage_folder`, `idea_or_script_first`, `ai_generative_cinema`) × `8` genres × `3` Design-Sheet modes × `4` aspect/delivery targets (`384` states, `0` conflicts) integrated with Cloud Creative Trinity (`AI Studio + Google Flow + Flow Music Lyria 4`).
+  - Added bidirectional `load_or_build_project_assets_index` (`4-Pillar` <-> `Project_Assets/` with empty-footage Cloud Sink support and 3-tier font precedence), safe `>= 320×320` `probe_hardware_video_encoder` (`h264_nvenc` -> `libx264`), two-layer `shape_arabic_zero_disconnect` (`HarfBuzz <bdi>` primary + pure-stdlib Arabic Presentation Forms-B with Lam-Alef ligatures), firewall-gated `compile_uiverse_and_rtl_motion_recipe` and `compile_pro_editor_visual_archetype`, and strictly `RULE #3`/`RULE #8`-quarantined `synthesize_music_free_fft_sfx`.
+- **Clean-Room Registries & `6-Track DaVinci Resolve .otio` (`resources/open_creative_assets_registry.json`, `resources/arabic_pro_editor_visual_presets.json`, `scripts/nle_project_exporters.py`)**:
+  - Upgraded `export_opentimelineio_otio` to emit `6` separated tracks (`V1_Primary_Footage`, `V2_B_Roll`, `V3_Typography_and_Icons`, `A1_Voiceover`, `A2_Music_Ducked`, `A3_SFX`) with `Gap.1` alignment and `beats_sec` markers while keeping full backward compatibility.
+  - Indexed open `MIT`/`Apache-2.0`/`CC0` motion/UI/SFX resources and creator-agnostic Pro-Editor `6` visual foundations + `4` archetypes (`0` private handles or project tokens).
+- **CLI, `51`-Tool MCP, Sync & Zero-Conflict Test Suite (`scripts/lint_package.py`, `mcp/craft_stdio_server.py`, `scripts/sync_ecosystem_skills.py`, `SKILL.md`, `tests/test_v18_2_adaptive_standby_studio_and_zero_conflict.py`)**:
+  - Added `assets-index-route` CLI command, expanded `cineflow-craft-mcp` from `50` to **`51` tools** (`cineflow_assets_index_and_creative_vault`), mirrored the new engine in `sync_ecosystem_skills.py`, and added full `384`-state + `9`-trap formal-logic verification tests.
+
 ## [18.1.0] — 2026-12-23
 ### Added & Upgraded (Custom Design Sheet Supremacy `Attached_Sheet_Mode`, Mandatory Bespoke Stage-3 User Approval Gate `AWAITING_USER_APPROVAL`, CSS Flexbox / Integer-Frame Zero-Drift Rendering Guardrails & Reference #34)
 - **Two-Mode Stage-3 Design Sheet Governance (`scripts/video_design_sheet_engine.py`, [`references/34-custom-design-sheet-supremacy-and-approval-gate.md`](references/34-custom-design-sheet-supremacy-and-approval-gate.md))**:

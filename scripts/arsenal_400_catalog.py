@@ -32,7 +32,7 @@ if str(_THIS_DIR) not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "18.1.0"
+    STUDIO_VERSION = "18.2.0"
 
 REGISTRY_PATH: Path = _THIS_DIR.parent / "resources" / "400_tools_and_300_templates_registry.json"
 DEFAULT_REF25_PATH: Path = _THIS_DIR.parent / "references" / "25-400-tools-encyclopedia-and-300-template-catalog.md"

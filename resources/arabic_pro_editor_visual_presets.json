@@ -1,0 +1,83 @@
+{
+  "schema_version": "18.2.0",
+  "privacy_and_ip_hygiene": "100% creator-agnostic clean-room visual craft grammar; zero personal handles, zero private project names, zero copied scripts.",
+  "standby_activation_policy": "All archetypes sit on standby and are filtered through the I5 Eligibility Firewall before activation.",
+  "six_core_foundations": [
+    {
+      "id": "01_visual_shock_0_to_1_5s_hook",
+      "rule": "Use foreground parallax or macro sensory focus paired with a two-tier Arabic hook featuring a 1.6x-2.2x scale jump between light setup copy and the heavy hero noun."
+    },
+    {
+      "id": "02_boxless_kashida_and_rim_glow_typography",
+      "rule": "Replace heavy opaque subtitle boxes with 15-25% scene-matched rim halation, soft radial scrims, Z-depth masking behind foreground props, and selective Kashida elongation on single-word impact cards with line-height >= 1.35 and <bdi dir=\"ltr\"> numeric isolation."
+    },
+    {
+      "id": "03_luminance_inversion_chapter_reset",
+      "rule": "Optionally break dark-night visual fatigue mid-Reel (25%-50%) with a 0.5-1.0s warm archival paper card (#F4EFE6), 1px ink rules, subtle halftone texture, and 35mm perforated filmstrip framing — strictly banned in sacred, narrative drama, academic STEM, and Case A locked sheets."
+    },
+    {
+      "id": "04_1px_wireframe_bento_and_tactile_25d",
+      "rule": "Use 1px-1.5px translucent frosted wireframe bento docks strictly inside platform pixel safe zones (9:16 Top 240 / Bottom 420 / Right 150 / Left 90) while keeping 100% of human faces unobstructed."
+    },
+    {
+      "id": "05_macro_to_crowd_rhythmic_contrast",
+      "rule": "Contrast high-energy crowd/event scenes with whisper-quiet macro sensory shots (steam, pour, flame against deep shadow) before re-entering festive momentum via a horizontal anamorphic lens-flare sweep."
+    },
+    {
+      "id": "06_4x5_grid_cover_clarity",
+      "rule": "Keep all cover hook lockups strictly inside the central 4:5 safe square (middle 60%) with unobstructed upper portrait framing and crisp 2-3 word focal contrast."
+    }
+  ],
+  "four_applied_archetypes": [
+    {
+      "id": "archetype_a_macro_kashida_rim_glow",
+      "name": "Macro Sensory Contrast + Boxless Kashida Rim-Glow",
+      "typography": "Display Arabic Bold 140-152px + Clean Sans 56-64px, line-height >= 1.32, zero boxes, 18-25% warm scene-matched halation, safe Kashida elongation",
+      "allowed_genres": ["cultural_event_coverage", "commercial_product_tvc", "knowledge_metaphor_reel"],
+      "hard_ban_genres": ["attached_client_sheet_case_a", "academic_stem_capstone"],
+      "safe_zone_9x16_px": {"top": 240, "bottom": 420, "right": 150, "left": 90},
+      "mutual_exclusion_with_active_speech_captions": true
+    },
+    {
+      "id": "archetype_b_luminance_inversion_editorial_paper",
+      "name": "Luminance-Inversion Archival Paper Chapter Reset (0.7s)",
+      "typography": "Warm archival paper #F4EFE6 + subtle halftone dot texture + 35mm perforated filmstrip + high-contrast #161215 / #B81D33 typography + <bdi dir=\"ltr\"> chapter counter",
+      "allowed_genres": ["cultural_event_coverage", "commercial_product_tvc", "knowledge_metaphor_reel"],
+      "hard_ban_genres": [
+        "attached_client_sheet_case_a",
+        "sacred_elegy_or_khutbah",
+        "narrative_cinema_drama",
+        "academic_stem_capstone"
+      ],
+      "safe_zone_9x16_px": {"top": 240, "bottom": 420, "right": 150, "left": 90},
+      "mutual_exclusion_with_active_speech_captions": true
+    },
+    {
+      "id": "archetype_c_1px_wireframe_bento_makers",
+      "name": "1px Translucent Wireframe Bento Dock (100% Face Protection)",
+      "typography": "Upper 66% clean graded portrait + lower 1.5px frosted wireframe 2-cell editorial strip strictly inside Reels safe box (width <= 840px, Y <= 1500px)",
+      "allowed_genres": ["cultural_event_coverage", "commercial_product_tvc", "tech_saas_real_ui_launch", "knowledge_metaphor_reel"],
+      "hard_ban_genres": [
+        "attached_client_sheet_case_a",
+        "sacred_elegy_or_khutbah",
+        "narrative_cinema_drama"
+      ],
+      "safe_zone_9x16_px": {"top": 240, "bottom": 420, "right": 150, "left": 90},
+      "mutual_exclusion_with_active_speech_captions": true
+    },
+    {
+      "id": "archetype_d_anamorphic_flare_national_finale",
+      "name": "Anamorphic Flare Sweep + Crowned Emblem Finale",
+      "typography": "Crowned brand emblem in high-contrast upper safe band + horizontal anamorphic flare sweep + two-tone 132-144px interactive CTA question",
+      "allowed_genres": ["cultural_event_coverage", "commercial_product_tvc", "knowledge_metaphor_reel"],
+      "hard_ban_genres": [
+        "attached_client_sheet_case_a",
+        "sacred_elegy_or_khutbah",
+        "narrative_cinema_drama",
+        "academic_stem_capstone"
+      ],
+      "safe_zone_9x16_px": {"top": 240, "bottom": 420, "right": 150, "left": 90},
+      "mutual_exclusion_with_active_speech_captions": true
+    }
+  ]
+}
