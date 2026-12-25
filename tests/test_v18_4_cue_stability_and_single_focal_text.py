@@ -56,7 +56,7 @@ class TestV184CueStabilityAndSingleFocus(unittest.TestCase):
     """Regression suite for CineFlow AI Studio v18.4.0 cue stability and single-focal-text QA."""
 
     def test_version_and_plosive_release_absorption(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.5.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.5.1")
         # Simulate a long voiced clause followed by a 200ms stop closure and an 80ms final [d] release burst
         islands = [
             {"index": 0, "start_s": 0.10, "end_s": 1.80, "duration_s": 1.70},

@@ -1,7 +1,7 @@
 ---
 name: cineflow-ref-remotion-saas
-description: "[CineFlow Ref] Upstream Remotion v4.0.539 `remotion-saas` reference doc (not a standalone skill)."
-version: 4.0.539
+description: "[CineFlow Ref] Upstream Remotion v4.0.551 `remotion-saas` reference doc (not a standalone skill)."
+version: 4.0.551
 ---
 
 One can build apps with Remotion.  

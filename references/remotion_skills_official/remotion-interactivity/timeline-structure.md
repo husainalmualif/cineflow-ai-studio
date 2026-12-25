@@ -32,7 +32,7 @@ provide shared timing, dimensions, or `TransitionSeries` behavior. Use
 `layout="none"` on a `Sequence` when it should not introduce a layout element.
 
 For captioned footage and overlays spanning cuts, read
-[editable video timelines](../remotion-markup/video-editing.md).
+editable video timelines (`video-editing.md` in the `remotion-markup` skill).
 
 ## Give substantial groups their own timelines
 
@@ -211,5 +211,5 @@ export const RemotionRoot = () => (
 ```
 
 Keep metadata and defaults inline on each registration. See
-[connected compositions](../remotion-markup/connected-compositions.md) for
+connected compositions (`connected-compositions.md` in the `remotion-markup` skill) for
 extracting existing groups and checking both the parent and standalone views.

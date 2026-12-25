@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Arabic Broadcast Linguistics, Kashida Engine, Remotion v4.0.539 ZWJ Letter Splitter,
+Arabic Broadcast Linguistics, Kashida Engine, Remotion v4.0.551 ZWJ Letter Splitter,
 Video-First Layout Validator, Lip-Sync Phraser, and Slash Macro Resolver for CineFlow AI Studio.
 """
 
@@ -165,7 +165,7 @@ def is_rtl_text(text: str) -> bool:
 
 def split_arabic_letters_zwj(word: str) -> List[str]:
     """
-    Official Remotion v4.0.539 per-letter Arabic splitter (`remotion-markup/arabic-text.md`):
+    Official Remotion v4.0.551 per-letter Arabic splitter (`remotion-markup/arabic-text.md`):
     - Attaches Harakat/Tashkeel marks to their base letter
     - Keeps Lam-Alef ligatures (لا، لأ، لإ، لآ، لٱ) as a single indivisible unit
     - Keeps consecutive non-Arabic characters (digits/Latin runs like '2026', 'iOS') together
@@ -236,7 +236,7 @@ def validate_video_first_layout(
     width: int = 1080,
 ) -> Dict[str, Any]:
     """
-    Validate scene typography & layout against Remotion v4.0.539 `remotion-create/video-layout.md`:
+    Validate scene typography & layout against Remotion v4.0.551 `remotion-create/video-layout.md`:
     - 'You are designing a video, not a webpage.'
     - One primary focal point per scene (`focal_points_per_scene <= 1`).
     - Minimum font sizes scaled to composition width (for 1080px: Headline >= 84px, Supporting >= 44px).

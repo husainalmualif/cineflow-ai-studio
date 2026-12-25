@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v18.3.0 — Multi-Modal Adaptive Standby Studio, Formal Logic Zero-Conflict Engine,
+"""CineFlow AI Studio v18.5.1 — Multi-Modal Adaptive Standby Studio, Formal Logic Zero-Conflict Engine,
 Bidirectional `Project_Assets/` Resolver, Immutable `00_Source_Archive` Guard, Safe NVENC Probe,
 Two-Layer Arabic Shaping Guard, Uiverse / Open Motion Vault & Clean-Room Pro-Editor Visual DNA
 (`assets_index_and_creative_vault_engine.py`).
@@ -31,7 +31,7 @@ if _SCRIPTS_DIR not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "18.5.0"
+    STUDIO_VERSION = "18.5.1"
 
 ENGINE_VERSION: str = STUDIO_VERSION
 ROOT_DIR: Path = Path(__file__).resolve().parent.parent

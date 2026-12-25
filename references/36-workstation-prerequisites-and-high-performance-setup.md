@@ -1,6 +1,6 @@
-# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v18.5.0`)
+# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v18.5.1`)
 
-تم تصميم **`CineFlow AI Studio v18.5.0`** بحيث تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالكامل بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) بدون تعطل في البيئات البسيطة، **ولكن لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`) بدون أي انزياح زمني أو تضارب حزم**، يُنصح بتثبيت الطبقات الخمس التالية بالترتيب.
+تم تصميم **`CineFlow AI Studio v18.5.1`** بحيث تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالكامل بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) بدون تعطل في البيئات البسيطة، **ولكن لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`) بدون أي انزياح زمني أو تضارب حزم**، يُنصح بتثبيت الطبقات الخمس التالية بالترتيب.
 
 ---
 

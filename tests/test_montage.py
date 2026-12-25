@@ -219,7 +219,7 @@ def test_negative_runtime_45s_not_truncated_and_long_dialogue_split() -> None:
 
 
 def test_remotion_v4_arabic_zwj_splitter_and_video_first_layout() -> None:
-    """Verify Remotion v4.0.539 split_arabic_letters_zwj (ZWJ + harakat + لا ligature + LTR runs) and video-layout.md rules."""
+    """Verify Remotion v4.0.551 split_arabic_letters_zwj (ZWJ + harakat + لا ligature + LTR runs) and video-layout.md rules."""
     # 1. RTL word-majority detection
     assert is_rtl_text("مَرْحَباً بِكُمْ في Remotion") is True
     assert is_rtl_text("Welcome to Remotion Studio 2026") is False

@@ -49,7 +49,7 @@ MAX_RAMPS_PER_CLIP: int = 1
 MAX_SFX_PER_TWO_BEATS: int = 1
 MAX_SFX_EVENTS_PER_MIN_STANDARD: int = 15
 
-# Outro Safe-Zone tuned defaults (9:16) & Remotion v4.0.539 Video-First Layout Law (video-layout.md)
+# Outro Safe-Zone tuned defaults (9:16) & Remotion v4.0.551 Video-First Layout Law (video-layout.md)
 OUTRO_SAFE_ZONES: Dict[str, Any] = {
     "aspect_ratio": "9:16",
     "logo_zone": "Y 420..820",
@@ -65,8 +65,8 @@ VIDEO_LAYOUT_MAX_FOCAL_POINTS_PER_SCENE: int = 1
 
 # Gemini Omni Flash Stateful Interactions API & FastMCP Agent (`omni-skill-agy`)
 # Single Source of Truth for Model IDs and Verification Metadata
-STUDIO_VERSION: str = "18.5.0"
-MODEL_REGISTRY_LAST_VERIFIED: str = "2026-12-22"
+STUDIO_VERSION: str = "18.5.1"
+MODEL_REGISTRY_LAST_VERIFIED: str = "2026-12-26"
 OMNI_FLASH_MODEL_DEFAULT: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_STABLE_MODEL: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_LEGACY_MODEL: str = "gemini-omni-1.1-flash"

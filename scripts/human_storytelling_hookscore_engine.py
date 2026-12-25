@@ -17,7 +17,7 @@ import statistics
 from collections import Counter, defaultdict
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple, Union
 
-ENGINE_VERSION: str = "18.5.0"
+ENGINE_VERSION: str = "18.5.1"
 
 _ARABIC_CHAR_RE = re.compile(r"[\u0600-\u06FF]")
 _HARAKAT_TATWEEL_RE = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u0640\u06D6-\u06ED]")

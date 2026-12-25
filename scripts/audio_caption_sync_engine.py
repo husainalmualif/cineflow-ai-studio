@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v18.4.0 — Pure-Stdlib Forced Audio-Caption-Visual Tri-Lock,
+CineFlow AI Studio v18.5.1 — Pure-Stdlib Forced Audio-Caption-Visual Tri-Lock,
 Surgical `voice-patch-resync`, Cue-Stability / Single-Focal-Text QA & SFX Transient `peak_ms` Engine.
 
 Eliminates static shot-locked caption drift forever by aligning verbatim spoken script words
@@ -42,7 +42,7 @@ from assets_index_and_creative_vault_engine import assert_not_source_archive_tar
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "18.5.0"
+    STUDIO_VERSION = "18.5.1"
 
 _AR_DIACRITICS_RE = re.compile(r"[\u064B-\u065F\u0670\u0610-\u061A]")
 _NON_WORD_RE = re.compile(r"[^\w\u0600-\u06FF]", re.UNICODE)

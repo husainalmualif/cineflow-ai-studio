@@ -71,7 +71,13 @@
       "license_tier": "open_source_free",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/nle_project_exporters.py (otio / fcpxml / antigravity-script) + scripts/post_production_engine.py",
-      "supported_formats": ["MP4", "JSON", "SRT", "WAV", "OTIO"],
+      "supported_formats": [
+        "MP4",
+        "JSON",
+        "SRT",
+        "WAV",
+        "OTIO"
+      ],
       "keywords": [
         "orkas",
         "orkas-videostudio",
@@ -100,7 +106,13 @@
       "license_tier": "open_source_free",
       "local_100_percent": false,
       "cineflow_exporter_or_bridge": "scripts/multi_agent_orchestrator.py + scripts/ecosystem_audio_hub.py",
-      "supported_formats": ["JSON", "MP4", "PNG", "SVG", "Markdown"],
+      "supported_formats": [
+        "JSON",
+        "MP4",
+        "PNG",
+        "SVG",
+        "Markdown"
+      ],
       "keywords": [
         "antigravity-studio",
         "qualixar",
@@ -129,7 +141,12 @@
       "license_tier": "open_source_free",
       "local_100_percent": false,
       "cineflow_exporter_or_bridge": "scripts/ecosystem_audio_hub.py + scripts/on_demand_tool_synthesizer.py",
-      "supported_formats": ["SVG", "PNG", "MP4", "JSON"],
+      "supported_formats": [
+        "SVG",
+        "PNG",
+        "MP4",
+        "JSON"
+      ],
       "keywords": [
         "craft-flow",
         "craft",
@@ -157,7 +174,13 @@
       "license_tier": "open_source_free",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/nle_project_exporters.py antigravity-script -> antigravity_script.json",
-      "supported_formats": ["JSON", "WAV", "SRT", "ASS", "MP4"],
+      "supported_formats": [
+        "JSON",
+        "WAV",
+        "SRT",
+        "ASS",
+        "MP4"
+      ],
       "keywords": [
         "ai-antigravity-video-skill",
         "monu564100",
@@ -187,7 +210,13 @@
       "license_tier": "open_source_free",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/post_production_engine.py + scripts/footage_montage_director.py",
-      "supported_formats": ["MP4", "MOV", "SRT", "WAV", "Python"],
+      "supported_formats": [
+        "MP4",
+        "MOV",
+        "SRT",
+        "WAV",
+        "Python"
+      ],
       "keywords": [
         "video-use",
         "video-edit-skill",
@@ -218,7 +247,15 @@
       "license_tier": "open_source_free",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/on_demand_tool_synthesizer.py (hyperframes_atelier_bundle) + scripts/studio_config.py (HYPERFRAMES_9_OFFICIAL_SKILLS)",
-      "supported_formats": ["HTML", "CSS", "GSAP", "SVG", "MP4", "WebM", "ProRes4444"],
+      "supported_formats": [
+        "HTML",
+        "CSS",
+        "GSAP",
+        "SVG",
+        "MP4",
+        "WebM",
+        "ProRes4444"
+      ],
       "keywords": [
         "hyperframes",
         "html",
@@ -249,7 +286,14 @@
       "license_tier": "open_source_free",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "references/remotion-v4-mastery.md + scripts/sync_remotion_skills.py + scripts/typography_engine.py",
-      "supported_formats": ["TSX", "React", "MP4", "WebM", "PNG", "ProRes"],
+      "supported_formats": [
+        "TSX",
+        "React",
+        "MP4",
+        "WebM",
+        "PNG",
+        "ProRes"
+      ],
       "keywords": [
         "remotion",
         "react",
@@ -279,7 +323,13 @@
       "license_tier": "open_source_free",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/typography_engine.py + scripts/art_direction_compositor.py",
-      "supported_formats": ["Three.js", "WebGL", "Canvas2D", "HTML", "MP4"],
+      "supported_formats": [
+        "Three.js",
+        "WebGL",
+        "Canvas2D",
+        "HTML",
+        "MP4"
+      ],
       "keywords": [
         "explainer-video",
         "doorlessai",
@@ -311,7 +361,12 @@
       "license_tier": "open_source_free",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/on_demand_tool_synthesizer.py + scripts/nle_project_exporters.py (otio)",
-      "supported_formats": ["JSON", "HTML", "MP4", "WebM"],
+      "supported_formats": [
+        "JSON",
+        "HTML",
+        "MP4",
+        "WebM"
+      ],
       "keywords": [
         "lemo",
         "opuscar",
@@ -339,7 +394,13 @@
       "license_tier": "free_tier_available",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/on_demand_tool_synthesizer.py + scripts/post_production_engine.py",
-      "supported_formats": ["COA", "JSON", "SVG", "MP4", "PNG"],
+      "supported_formats": [
+        "COA",
+        "JSON",
+        "SVG",
+        "MP4",
+        "PNG"
+      ],
       "keywords": [
         "coanimator",
         "coa-cli",
@@ -367,7 +428,13 @@
       "license_tier": "open_source_free",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/nle_project_exporters.py (otio / fcpxml / edl)",
-      "supported_formats": ["OTIO", "FCPXML", "EDL", "JSON", "MP4"],
+      "supported_formats": [
+        "OTIO",
+        "FCPXML",
+        "EDL",
+        "JSON",
+        "MP4"
+      ],
       "keywords": [
         "openfilm",
         "open film",
@@ -395,7 +462,13 @@
       "license_tier": "free_tier_available",
       "local_100_percent": false,
       "cineflow_exporter_or_bridge": "scripts/nle_project_exporters.py (fcpxml / fcp7-xml / edl)",
-      "supported_formats": ["FCPXML", "FCP7 XML", "EDL", "MP4", "SRT"],
+      "supported_formats": [
+        "FCPXML",
+        "FCP7 XML",
+        "EDL",
+        "MP4",
+        "SRT"
+      ],
       "keywords": [
         "chatcut",
         "text based editing",
@@ -423,7 +496,12 @@
       "license_tier": "open_source_free",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/nle_project_exporters.py fcp7-xml -> davinci_fcp7.xml",
-      "supported_formats": ["FCP7 XML", "WAV", "MP4", "MOV"],
+      "supported_formats": [
+        "FCP7 XML",
+        "WAV",
+        "MP4",
+        "MOV"
+      ],
       "keywords": [
         "multicam",
         "multicam-video-preprocessing",
@@ -454,7 +532,13 @@
       "license_tier": "open_source_free",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/nle_project_exporters.py capcut-cli -> capcut_cli_spec.json",
-      "supported_formats": ["JSON", "CapCut Draft", "MP4", "WAV", "SRT"],
+      "supported_formats": [
+        "JSON",
+        "CapCut Draft",
+        "MP4",
+        "WAV",
+        "SRT"
+      ],
       "keywords": [
         "capcut-cli",
         "capcut",
@@ -481,7 +565,12 @@
       "license_tier": "open_source_free",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/nle_project_exporters.py (capcut / capcut-cli) + mcp/craft_stdio_server.py",
-      "supported_formats": ["MCP", "JSON", "CapCut Draft", "MP4"],
+      "supported_formats": [
+        "MCP",
+        "JSON",
+        "CapCut Draft",
+        "MP4"
+      ],
       "keywords": [
         "vectcutapi",
         "capcut-mcp",
@@ -508,7 +597,13 @@
       "license_tier": "open_source_free",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/nle_project_exporters.py (fcpxml / fcp7-xml / edl)",
-      "supported_formats": ["MCP", "FCPXML", "FCP7 XML", "EDL", "ExtendScript"],
+      "supported_formats": [
+        "MCP",
+        "FCPXML",
+        "FCP7 XML",
+        "EDL",
+        "ExtendScript"
+      ],
       "keywords": [
         "premiere",
         "premiere pro",
@@ -535,7 +630,16 @@
       "license_tier": "free_desktop",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/nle_project_exporters.py (otio / fcp7-xml / fcpxml / edl / resolve)",
-      "supported_formats": ["OTIO", "FCP7 XML", "FCPXML", "EDL", "MP4", "MOV", "ProRes", "WAV"],
+      "supported_formats": [
+        "OTIO",
+        "FCP7 XML",
+        "FCPXML",
+        "EDL",
+        "MP4",
+        "MOV",
+        "ProRes",
+        "WAV"
+      ],
       "keywords": [
         "davinci",
         "resolve",
@@ -567,7 +671,13 @@
       "license_tier": "free_desktop",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/nle_project_exporters.py (capcut / capcut-cli)",
-      "supported_formats": ["CapCut Draft JSON", "MP4", "MOV", "WAV", "SRT"],
+      "supported_formats": [
+        "CapCut Draft JSON",
+        "MP4",
+        "MOV",
+        "WAV",
+        "SRT"
+      ],
       "keywords": [
         "capcut",
         "capcut desktop",
@@ -597,7 +707,18 @@
       "license_tier": "open_source_free",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/post_production_engine.py + scripts/art_direction_compositor.py + scripts/footage_montage_director.py",
-      "supported_formats": ["MP4", "MOV", "MKV", "WebM", "ProRes", "WAV", "FLAC", "AAC", "LUT .cube", "ASS"],
+      "supported_formats": [
+        "MP4",
+        "MOV",
+        "MKV",
+        "WebM",
+        "ProRes",
+        "WAV",
+        "FLAC",
+        "AAC",
+        "LUT .cube",
+        "ASS"
+      ],
       "keywords": [
         "ffmpeg",
         "ffprobe",
@@ -630,7 +751,14 @@
       "license_tier": "open_source_free",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/post_production_engine.py (detect_retakes_and_whisper_hallucinations / snap_word_timestamps_to_waveform) + scripts/make_srt.py",
-      "supported_formats": ["WAV", "MP3", "M4A", "SRT", "VTT", "JSON"],
+      "supported_formats": [
+        "WAV",
+        "MP3",
+        "M4A",
+        "SRT",
+        "VTT",
+        "JSON"
+      ],
       "keywords": [
         "whisper",
         "faster-whisper",
@@ -662,7 +790,14 @@
       "license_tier": "open_source_free",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/nle_project_exporters.py otio -> timeline.otio",
-      "supported_formats": ["OTIO", "OTIOZ", "FCPXML", "FCP7 XML", "EDL", "AAF"],
+      "supported_formats": [
+        "OTIO",
+        "OTIOZ",
+        "FCPXML",
+        "FCP7 XML",
+        "EDL",
+        "AAF"
+      ],
       "keywords": [
         "opentimelineio",
         "otio",
@@ -692,7 +827,14 @@
       "license_tier": "open_source_free",
       "local_100_percent": true,
       "cineflow_exporter_or_bridge": "scripts/open_source_video_tools_hub.py ytdlp-plan + scripts/beat_grid.py",
-      "supported_formats": ["MP4", "WebM", "M4A", "JSON", "VTT", "SRT"],
+      "supported_formats": [
+        "MP4",
+        "WebM",
+        "M4A",
+        "JSON",
+        "VTT",
+        "SRT"
+      ],
       "keywords": [
         "yt-dlp",
         "ytdlp",
@@ -719,70 +861,108 @@
       "cli_target": "capcut",
       "output_artifact": "capcut_draft/draft_content.json",
       "standard": "CapCut Desktop Microsecond Draft JSON",
-      "target_tools": ["capcut_desktop_free", "vectcutapi_capcut_mcp"]
+      "target_tools": [
+        "capcut_desktop_free",
+        "vectcutapi_capcut_mcp"
+      ]
     },
     {
       "key": "fcpxml",
       "cli_target": "fcpxml",
       "output_artifact": "premiere_fcp_resolve.fcpxml",
       "standard": "Apple FCPXML v1.10",
-      "target_tools": ["davinci_resolve_free", "premiere_pro_mcp_antigravity", "openfilm", "chatcut"]
+      "target_tools": [
+        "davinci_resolve_free",
+        "premiere_pro_mcp_antigravity",
+        "openfilm",
+        "chatcut"
+      ]
     },
     {
       "key": "edl",
       "cli_target": "edl",
       "output_artifact": "timeline.edl",
       "standard": "CMX 3600 EDL",
-      "target_tools": ["davinci_resolve_free", "openfilm", "chatcut", "opentimelineio_otio"]
+      "target_tools": [
+        "davinci_resolve_free",
+        "openfilm",
+        "chatcut",
+        "opentimelineio_otio"
+      ]
     },
     {
       "key": "davinci_resolve",
       "cli_target": "resolve",
       "output_artifact": "davinci_resolve_setup.py",
       "standard": "DaVinciResolveScript Python API (7-Node DWG)",
-      "target_tools": ["davinci_resolve_free"]
+      "target_tools": [
+        "davinci_resolve_free"
+      ]
     },
     {
       "key": "after_effects",
       "cli_target": "after-effects",
       "output_artifact": "after_effects_comp.jsx",
       "standard": "Adobe After Effects ExtendScript (.jsx)",
-      "target_tools": ["premiere_pro_mcp_antigravity"]
+      "target_tools": [
+        "premiere_pro_mcp_antigravity"
+      ]
     },
     {
       "key": "blender",
       "cli_target": "blender",
       "output_artifact": "blender_camera_rig.py",
       "standard": "Blender 4.x/5.x bpy AgX Camera Rig",
-      "target_tools": ["explainer_video_doorlessai"]
+      "target_tools": [
+        "explainer_video_doorlessai"
+      ]
     },
     {
       "key": "otio",
       "cli_target": "otio",
       "output_artifact": "timeline.otio",
       "standard": "OpenTimelineIO Timeline.1 JSON",
-      "target_tools": ["opentimelineio_otio", "davinci_resolve_free", "openfilm", "orkas_videostudio"]
+      "target_tools": [
+        "opentimelineio_otio",
+        "davinci_resolve_free",
+        "openfilm",
+        "orkas_videostudio"
+      ]
     },
     {
       "key": "fcp7_xml",
       "cli_target": "fcp7-xml",
       "output_artifact": "davinci_fcp7.xml",
       "standard": "Final Cut Pro 7 XML (<xmeml version='5'>)",
-      "target_tools": ["davinci_resolve_free", "multicam_video_preprocessing", "premiere_pro_mcp_antigravity", "chatcut"]
+      "target_tools": [
+        "davinci_resolve_free",
+        "multicam_video_preprocessing",
+        "premiere_pro_mcp_antigravity",
+        "chatcut"
+      ]
     },
     {
       "key": "capcut_cli",
       "cli_target": "capcut-cli",
       "output_artifact": "capcut_cli_spec.json",
       "standard": "capcut-cli Declarative Spec JSON",
-      "target_tools": ["capcut_cli", "capcut_desktop_free", "vectcutapi_capcut_mcp"]
+      "target_tools": [
+        "capcut_cli",
+        "capcut_desktop_free",
+        "vectcutapi_capcut_mcp"
+      ]
     },
     {
       "key": "antigravity_script",
       "cli_target": "antigravity-script",
       "output_artifact": "antigravity_script.json",
       "standard": "ai-antigravity-video-skill script.json (Kokoro + Whisper + SFX + FFmpeg)",
-      "target_tools": ["ai_antigravity_video_skill", "whisper_faster_whisper", "ffmpeg_ffprobe", "orkas_videostudio"]
+      "target_tools": [
+        "ai_antigravity_video_skill",
+        "whisper_faster_whisper",
+        "ffmpeg_ffprobe",
+        "orkas_videostudio"
+      ]
     }
   ],
   "native_desktop_craft_suite": {
@@ -799,108 +979,273 @@
       {
         "id": "photocraft",
         "status": "keep",
-        "formats": [".pcraft", ".psd", ".psb", ".exr", ".png", ".webp"],
+        "formats": [
+          ".pcraft",
+          ".psd",
+          ".psb",
+          ".exr",
+          ".png",
+          ".webp"
+        ],
         "cli_mcp": "photocraft-cli (20 tools via craft-ai-mcp)",
         "role": "Layered raster retouching, alpha masks, Smart Objects & CSV thumbnail datasets",
-        "keywords": ["photocraft", "psd", "mask", "retouch", "thumbnail", "تعديل صور", "ثامبنيل", "ماسك"]
+        "keywords": [
+          "photocraft",
+          "psd",
+          "mask",
+          "retouch",
+          "thumbnail",
+          "تعديل صور",
+          "ثامبنيل",
+          "ماسك"
+        ]
       },
       {
         "id": "vectorcraft",
         "status": "keep",
-        "formats": [".svg", ".png"],
+        "formats": [
+          ".svg",
+          ".png"
+        ],
         "cli_mcp": "vectorcraft-cli (34 tools via craft-ai-mcp)",
         "role": "Pure-Rust vector illustration for crisp SVG icons, brand marks & RGBA stickers",
-        "keywords": ["vectorcraft", "svg", "vector", "icon", "logo", "فيكتور", "أيقونة", "شعار"]
+        "keywords": [
+          "vectorcraft",
+          "svg",
+          "vector",
+          "icon",
+          "logo",
+          "فيكتور",
+          "أيقونة",
+          "شعار"
+        ]
       },
       {
         "id": "anicraft",
         "status": "keep",
-        "formats": [".anicraft", ".svg", ".mp4", ".png"],
+        "formats": [
+          ".anicraft",
+          ".svg",
+          ".mp4",
+          ".png"
+        ],
         "cli_mcp": "anicraft-cli (via craft-ai-mcp)",
         "role": "Native Rust 2D vector animation for symbolic icon motion synchronized with VO narration",
-        "keywords": ["anicraft", "2d animation", "vector animation", "animated icon", "rig", "تحريك أيقونات", "انيميشن 2d", "رسوم متجهة"]
+        "keywords": [
+          "anicraft",
+          "2d animation",
+          "vector animation",
+          "animated icon",
+          "rig",
+          "تحريك أيقونات",
+          "انيميشن 2d",
+          "رسوم متجهة"
+        ]
       },
       {
         "id": "figcraft",
         "status": "keep",
-        "formats": [".figcraft", ".svg", ".png"],
+        "formats": [
+          ".figcraft",
+          ".svg",
+          ".png"
+        ],
         "cli_mcp": "figcraft-cli (via craft-ai-mcp)",
         "role": "Native Rust UI/card layout & prototyping for bespoke study badges, callout cards & SaaS overlays",
-        "keywords": ["figcraft", "ui card", "callout", "prototype", "figma", "interface", "بطاقة دراسة", "تصميم واجهة", "بطاقات"]
+        "keywords": [
+          "figcraft",
+          "ui card",
+          "callout",
+          "prototype",
+          "figma",
+          "interface",
+          "بطاقة دراسة",
+          "تصميم واجهة",
+          "بطاقات"
+        ]
       },
       {
         "id": "lightcraft",
         "status": "keep",
-        "formats": [".dng", ".raw", ".tif", ".png"],
+        "formats": [
+          ".dng",
+          ".raw",
+          ".tif",
+          ".png"
+        ],
         "cli_mcp": "lightcraft-cli (27 tools via craft-ai-mcp)",
         "role": "Non-destructive RAW/DNG pre-grading prior to Scale-to-COVER / Rec.709 CST",
-        "keywords": ["lightcraft", "raw", "dng", "photo grade", "معالجة صور خام"]
+        "keywords": [
+          "lightcraft",
+          "raw",
+          "dng",
+          "photo grade",
+          "معالجة صور خام"
+        ]
       },
       {
         "id": "filmcraft",
         "status": "keep_scoped",
-        "formats": [".fcproj", ".otio", ".fcpxml", ".xml", ".edl", ".aaf", ".omf"],
+        "formats": [
+          ".fcproj",
+          ".otio",
+          ".fcpxml",
+          ".xml",
+          ".edl",
+          ".aaf",
+          ".omf"
+        ],
         "otio_direction": "export_only",
         "otio_notes": "Has file.exportOtio/fcpxml/fcp7Xml/edl/importAaf; NO importOtio/importFcpxml. Normalize Custom_Transition before Remotion open-timeline import. Ban tts.* for Arabic VO.",
         "cli_mcp": "filmcraft-cli (17 tools via craft-ai-mcp)",
         "role": "Native Rust NLE assembly and OTIO/FCPXML/AAF export",
-        "keywords": ["filmcraft", "fcproj", "nle", "otio", "fcpxml", "aaf", "فيلم كرافت"]
+        "keywords": [
+          "filmcraft",
+          "fcproj",
+          "nle",
+          "otio",
+          "fcpxml",
+          "aaf",
+          "فيلم كرافت"
+        ]
       },
       {
         "id": "effectcraft",
         "status": "keep_scoped",
-        "formats": [".ecproj", ".ectemplate", ".jsx"],
+        "formats": [
+          ".ecproj",
+          ".ectemplate",
+          ".jsx"
+        ],
         "cli_mcp": "effectcraft-cli (28 tools + SAM2/MobileSAM roto + 259 GPU effects)",
         "role": "VFX plates, ExtendScript automation & SAM2 rotoscoping (verify RTL shaping before Arabic text)",
-        "keywords": ["effectcraft", "roto", "sam2", "vfx", "jsx", "after effects", "روتوسكوب", "مؤثرات"]
+        "keywords": [
+          "effectcraft",
+          "roto",
+          "sam2",
+          "vfx",
+          "jsx",
+          "after effects",
+          "روتوسكوب",
+          "مؤثرات"
+        ]
       },
       {
         "id": "soundcraft",
         "status": "keep",
-        "formats": [".scraft", ".wav", ".flac"],
+        "formats": [
+          ".scraft",
+          ".wav",
+          ".flac"
+        ],
         "cli_mcp": "soundcraft-cli (17 tools, bounce_mix LUFS/dBFS)",
         "role": "Multitrack DAW stem repair, LUFS/dBFS bounce & voice-patch-resync companion",
-        "keywords": ["soundcraft", "daw", "lufs", "mix", "stem", "audio", "مكساج", "صوت"]
+        "keywords": [
+          "soundcraft",
+          "daw",
+          "lufs",
+          "mix",
+          "stem",
+          "audio",
+          "مكساج",
+          "صوت"
+        ]
       },
       {
         "id": "pdfcraft",
         "status": "keep",
-        "formats": [".pdf"],
+        "formats": [
+          ".pdf"
+        ],
         "cli_mcp": "pdfcraft-cli (217 tools via craft-ai-mcp compact mode)",
         "role": "Parse Case A client-attached PDF Design Sheets cleanly (OCR/split/audit)",
-        "keywords": ["pdfcraft", "pdf", "design sheet", "ocr", "ديزاين شيت", "بي دي إف"]
+        "keywords": [
+          "pdfcraft",
+          "pdf",
+          "design sheet",
+          "ocr",
+          "ديزاين شيت",
+          "بي دي إف"
+        ]
       },
       {
         "id": "designcraft",
         "status": "keep",
-        "formats": [".designcraft", ".pdf", ".png"],
+        "formats": [
+          ".designcraft",
+          ".pdf",
+          ".png"
+        ],
         "cli_mcp": "designcraft-cli (via craft-ai-mcp, PDF/X-4 validation)",
         "role": "Stage-3 Living Design Sheet layout boards & print-ready PDFs",
-        "keywords": ["designcraft", "layout", "board", "print", "pdf/x-4", "تصميم", "بورد"]
+        "keywords": [
+          "designcraft",
+          "layout",
+          "board",
+          "print",
+          "pdf/x-4",
+          "تصميم",
+          "بورد"
+        ]
       },
       {
         "id": "deckcraft",
         "status": "keep",
-        "formats": [".deckcraft", ".pptx", ".png"],
+        "formats": [
+          ".deckcraft",
+          ".pptx",
+          ".png"
+        ],
         "cli_mcp": "deckcraft-cli (25 tools via craft-ai-mcp)",
         "role": "Editable PPTX decks and slide PNG export when requested by client",
-        "keywords": ["deckcraft", "pptx", "slides", "presentation", "عرض", "شرائح"]
+        "keywords": [
+          "deckcraft",
+          "pptx",
+          "slides",
+          "presentation",
+          "عرض",
+          "شرائح"
+        ]
       },
       {
         "id": "wordcraft",
         "status": "keep",
-        "formats": [".wordcraft", ".docx", ".md", ".pdf"],
+        "formats": [
+          ".wordcraft",
+          ".docx",
+          ".md",
+          ".pdf"
+        ],
         "cli_mcp": "wordcraft-cli (via craft-ai-mcp)",
         "role": "Production script formatting, client shot-list briefs & voiceover document exports",
-        "keywords": ["wordcraft", "docx", "script", "document", "مستند", "سيناريو"]
+        "keywords": [
+          "wordcraft",
+          "docx",
+          "script",
+          "document",
+          "مستند",
+          "سيناريو"
+        ]
       },
       {
         "id": "gridcraft",
         "status": "keep",
-        "formats": [".gridcraft", ".xlsx", ".csv"],
+        "formats": [
+          ".gridcraft",
+          ".xlsx",
+          ".csv"
+        ],
         "cli_mcp": "gridcraft-cli (via craft-ai-mcp)",
         "role": "Structured CSV/spreadsheet datasets for batch campaign reels, cue sheets & asset manifests",
-        "keywords": ["gridcraft", "csv", "xlsx", "spreadsheet", "table", "جدول", "بيانات"]
+        "keywords": [
+          "gridcraft",
+          "csv",
+          "xlsx",
+          "spreadsheet",
+          "table",
+          "جدول",
+          "بيانات"
+        ]
       }
     ]
   },
@@ -918,5 +1263,22 @@
     ],
     "arabic_rtl_guard": "Use word-level animation in Chromium; avoid per-letter U+200D ZWJ spans with Cairo/Amiri.",
     "license_note": "Free for individuals and teams <= 3; commercial license required for teams >= 4."
+  },
+  "upstream_verified_snapshot": {
+    "verified_date": "2026-12-26",
+    "remotion": "v4.0.551",
+    "hyperframes": "v0.10.72",
+    "artcraft_launcher": "v0.21.3",
+    "faster_whisper": "v1.2.1",
+    "opentimelineio": "v0.18.1",
+    "yt_dlp": "2026.12.12",
+    "orkas_videostudio": "v2026.12.24",
+    "craft_flow": "v0.5.8",
+    "openfilm": "v0.5.8",
+    "capcut_cli": "v0.39.3",
+    "antigravity_studio": "v0.3.3",
+    "motion_anything": "v0.1.0",
+    "mashhad_video": "v1.2.0",
+    "video_ad_editor_canonical_repo": "majedphotos/video-ad-editor"
   }
 }

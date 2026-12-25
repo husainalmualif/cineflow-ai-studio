@@ -2214,7 +2214,7 @@ def compile_flow_director_blueprint(
 
     total_s = sum(s["duration_s"] for s in compiled_shots)
     return {
-        "engine_version": "18.5.0",
+        "engine_version": "18.5.1",
         "workflow_mode": (
             "Flow_Agent_Memory_Surgical_Repair_And_Continuous_Extend_Pipeline"
             if is_cohesive_story
@@ -2475,7 +2475,7 @@ def lint_flow_credit_waste_7_causes(
 
     return {
         "valid": len(issues) == 0,
-        "engine_version": "18.5.0",
+        "engine_version": "18.5.1",
         "defect_count": len(issues),
         "issues": issues,
         "original_prompt": raw,

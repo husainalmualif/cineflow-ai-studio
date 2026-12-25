@@ -1,11 +1,10 @@
 ---
 name: cineflow-ref-remotion-multimedia
-description: "[CineFlow Ref] Upstream Remotion v4.0.539 `remotion-multimedia` reference doc (not a standalone skill)."
-version: 4.0.539
+description: "[CineFlow Ref] Upstream Remotion v4.0.551 `remotion-multimedia` reference doc (not a standalone skill)."
+version: 4.0.551
 ---
 
-Mediabunny is a multimedia library for dealing with audio and video in the browser.
-Here is a compact overview of its capabilities: https://mediabunny.dev/llms.txt
+Use Mediabunny to read audio and video metadata in the browser, Node.js or Bun.
 
 ## Getting audio duration
 

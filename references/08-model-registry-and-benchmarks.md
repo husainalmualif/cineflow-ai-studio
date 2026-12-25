@@ -17,7 +17,7 @@ Model identifiers, clip duration options (`allowed_clip_seconds`), and credit mu
 | **Seedance / Dreamina** | `Seedance 2.0` + `Seedream 3.0` | `4, 6, 8, 10` | `30` | `0.85x` | `@Image1`/`@Video1`/`@Audio1` multi-shot cuts & choreography |
 | **Runway / Kling / Hailuo / Wan / Higgsfield** | `Gen-4`, `Kling 2.1/3.0`, `I2V-01-Director`, `Wan VACE`, `Higgsfield DoP` | `4, 5, 6, 8, 10` | `30–40` | `0.5x–1.0x` | Bracketed camera moves, `Elements`, `VACE` inpainting, `DoP` cinema rigs |
 | **Flow Music** | `Flow Music Studio v2` | `15–180` | N/A | `0.0x–0.2x` | Instrumental stems with locked `BPM` and section structure |
-| **Programmatic & NLE Studio** | `Remotion v4.0.539` + `Blender` + `C4D` + `AE` + `DaVinci Resolve` + `CapCut` | Frame-exact (`30/60fps`) | Unlimited | `0.0x` (Local CPU/GPU) | Deterministic Arabic typography, 3D WebGL, `-14 LUFS` Fairlight mastering |
+| **Programmatic & NLE Studio** | `Remotion v4.0.551` + `Blender` + `C4D` + `AE` + `DaVinci Resolve` + `CapCut` | Frame-exact (`30/60fps`) | Unlimited | `0.0x` (Local CPU/GPU) | Deterministic Arabic typography, 3D WebGL, `-14 LUFS` Fairlight mastering |
 
 ---
 

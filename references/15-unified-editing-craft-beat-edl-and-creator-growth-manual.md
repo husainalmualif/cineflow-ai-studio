@@ -113,4 +113,4 @@ Scans scripts in Arabic and English for synthetic LLM filler (`"في عالمن�
 
 ## 6. Clean-Room Licensing & Attribution Note
 
-All Python implementations in `scripts/standalone_craft_engines.py` and technical documentation in this manual are clean-room original works distributed under `Apache-2.0`. Conceptual and workflow inspirations acknowledge permissive open-source community contributions including `vidmoat/skills` (`Apache-2.0` / `CC-BY-4.0`), `ziadabdelkarim/beat-synced-edit` (`MIT`), `majedalzaabi/video-ad-editor` (`MIT`), and `melvynx/video-agent-skills` (`MIT`).
+All Python implementations in `scripts/standalone_craft_engines.py` and technical documentation in this manual are clean-room original works distributed under `Apache-2.0`. Conceptual and workflow inspirations acknowledge permissive open-source community contributions including `vidmoat/skills` (`Apache-2.0` / `CC-BY-4.0`), `ZiadAbdelkarim/beat-synced-edit` (`MIT`), `majedphotos/video-ad-editor` (`MIT`), and `Melvynx/video-agent-skills` (`MIT`).

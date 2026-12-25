@@ -2,6 +2,17 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [18.5.1] — 2026-12-26
+### Changed & Fixed (Upstream External Sources Refresh: `Remotion v4.0.551` 14-Skill Bundle, Moved External Repo Link Fix, Live Verified Upstream Snapshot, Font/MCP Doc Alignment & GitHub Metadata Sync)
+- **Official Remotion Skills Upgraded (`v4.0.539` -> `v4.0.551`, `14` Skills)**:
+  - Upgraded `scripts/sync_remotion_skills.py` to sync cleanly from `packages/skills/skills` or local `~/.agents/skills`, strip stale nested symlink stubs, sanitize placeholder user-home `file://` URIs to `file:///path/to/`, rewrite cross-skill links (`./remotion-*/REFERENCE.md` -> `../remotion-*/SKILL.md`), and prefix frontmatter names as `cineflow-ref-*`.
+  - Refreshed `references/remotion_skills_official/` to **`v4.0.551`** (`109` files across `14` official skills, adding `remotion-elements`, `remotion-render/opentimeline.md`, `remotion-studio/markers.md`, and `remotion-markup/video-matting.md`), and updated `references/remotion-v4-mastery.md`, `references/08-model-registry-and-benchmarks.md`, `references/architecture-and-pipelines.md`, `references/model-registry.md`, `scripts/arabic_helpers.py`, `scripts/studio_config.py`, `SKILL.md`, and `tests/test_montage.py`.
+- **External Repo Link Fix & Live Verified Upstream Snapshot (`2026-12-26`)**:
+  - Updated renamed GitHub repository `majedalzaabi/video-ad-editor` (`HTTP 404`) -> canonical `majedphotos/video-ad-editor` (`200 OK`) in `README.md` and `references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md`.
+  - Added `upstream_verified_snapshot` in `resources/open_source_21_tools_registry.json` documenting live-verified releases (`Remotion v4.0.551`, `ArtCraft Launcher v0.21.3`, `HyperFrames v0.10.72`, `faster-whisper v1.2.1`, `OpenTimelineIO v0.18.1`, `yt-dlp 2026.12.12`, `Orkas-VideoStudio v2026.12.24`, `craft-flow v0.5.8`, `openfilm v0.5.8`, `capcut-cli v0.39.3`, `antigravity-studio v0.3.3`).
+- **Repository Docs, Font Count & Metadata Consistency**:
+  - Updated `README.md` Section 3 tree (`SKILL.md v18.5.1`, `51` MCP tools, `requirements-high-perf.txt`, `54` OFL fonts, `14` Remotion `v4.0.551` skills, `references/36-...`), fixed stale `29 open OFL fonts` strings in `mcp/project-setup.sh` and `scripts/lint_package.py`, synced `v18.5.1` across `pyproject.toml`/`SKILL.md`/`ci.yml`/engines/tests, and added `test_upstream_external_sources_and_remotion_4_0_551_sync`.
+
 ## [18.5.0] — 2026-12-26
 ### Added & Upgraded (5-Tier High-Performance Prerequisites Manual `#36`, `requirements-high-perf.txt`, Workstation Doctor Probe, 13-App Rust `ArtCraft` Registry incl. `AniCraft` & `FigCraft`, and Zero-Conflict NLE Setup)
 - **Workstation Prerequisites & High-Performance Setup Manual ([`references/36-workstation-prerequisites-and-high-performance-setup.md`](references/36-workstation-prerequisites-and-high-performance-setup.md), `requirements-high-perf.txt`, `pyproject.toml`, `README.md`, `SKILL.md`)**:

@@ -1,7 +1,7 @@
 ---
 name: cineflow-ref-remotion-maps
-description: "[CineFlow Ref] Upstream Remotion v4.0.539 `remotion-maps` reference doc (not a standalone skill)."
-version: 4.0.539
+description: "[CineFlow Ref] Upstream Remotion v4.0.551 `remotion-maps` reference doc (not a standalone skill)."
+version: 4.0.551
 ---
 
 # Remotion Maps

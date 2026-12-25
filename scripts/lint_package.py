@@ -2040,7 +2040,7 @@ def build_parser() -> argparse.ArgumentParser:
     ps_p.add_argument("--root", default=None, help="root directory or file to scan (defaults to repo root)")
     ps_p.set_defaults(func=_cmd_privacy_scan)
 
-    se_p = sub.add_parser("sync-ecosystem", help="materialize ecosystem SKILL.template.md -> SKILL.md and sync 29 open OFL fonts into ~/.gemini/config")
+    se_p = sub.add_parser("sync-ecosystem", help="materialize ecosystem SKILL.template.md -> SKILL.md and sync 54 open OFL fonts into ~/.gemini/config")
     se_p.add_argument("--target-config", default=None, help="target config root (defaults to ~/.gemini/config)")
     se_p.add_argument("--dry-run", action="store_true")
     se_p.set_defaults(func=_cmd_sync_ecosystem)

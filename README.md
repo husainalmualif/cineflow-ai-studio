@@ -1,4 +1,6 @@
-# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v18.5.0`)
+# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v18.5.1`)
+
+**الإصدار `18.5.1`** — يحدّث **جميع المصادر الخارجية والإصدارات المرجعية الحيّة (`2026-12-26`)**: ترقية حزمة مهارات **`Remotion` الرسمية المرفقة إلى `v4.0.551` (`14` مهارة تشمل `remotion-elements` و`opentimeline.md` و`markers.md` و`video-matting.md`)**، إصلاح رابط المستودع الخارجي المنتقل إلى **`majedphotos/video-ad-editor`**، تثبيت لقطة تحقق حيّة لـ `11` أداة مفتوحة المصدر في `resources/open_source_21_tools_registry.json` (`upstream_verified_snapshot`)، وتحديث وصف وموضوعات GitHub وشجرة المستودع وأعداد الخطوط (`54` خطاً مفتوحاً) وأدوات MCP (`51` أداة) بالكامل.
 
 **الإصدار `18.5.0`** — يضيف **دليل التثبيت الشامل للأداء العالي والبيئة الخماسية (`5-Tier High-Performance Workstation Prerequisites`)** عبر المرجع التدريجي **`#36`** ([`references/36-workstation-prerequisites-and-high-performance-setup.md`](references/36-workstation-prerequisites-and-high-performance-setup.md)) وملف حزمة الدقة الاختياري `requirements-high-perf.txt` (`faster-whisper`، `opencv-python-headless`، `arabic-reshaper`، `python-bidi`، `opentimelineio`، `Pillow`، `scipy`، `jsonschema`) مع حارس منع تضارب `opencv-python-headless`، و**فاحص جاهزية محطة العمل الذكي (`probe_high_performance_workstation`)** المدمج داخل `scripts/post_production_engine.py` (`probe`) لتصنيف البيئة تلقائياً (`tier_1_stdlib_core` ➔ `tier_2_high_perf_local` ➔ `tier_3_super_studio_full`) وفحص ترميز GPU (`NVENC`/`QSV`/`AMF`/`VideoToolbox`) وتكامل **`DaVinci Resolve Free`** و**`CapCut Desktop Free`** ومجموعة **`ArtCraft` بلغة Rust (`13` تطبيقاً تشمل `AniCraft` و`FigCraft` عبر بوابة `craft-ai-mcp --stdio`)** بصفر تضارب.
 
@@ -134,71 +136,63 @@ python -m unittest discover -s ecosystem/audio-to-video-director/tests -p "test_
 
 ```text
 cineflow-ai-studio/
-├── SKILL.md                                     # الدستور الرئيسي للمهارة (name: cineflow-ai-studio — v18.0.0)
-├── README.md                                    # المدخل السريع للتثبيت والاستخدام
+├── SKILL.md                                     # الدستور الرئيسي للمهارة (name: cineflow-ai-studio — v18.5.1)
+├── README.md                                    # المدخل السريع للتثبيت ومتطلبات الأداء العالي والمصادر الخارجية
 ├── CHANGELOG.md                                 # سجل تغييرات الإصدارات
 ├── LICENSE                                      # رخصة Apache-2.0
-├── pyproject.toml                               # إعدادات المشروع الموحدة
+├── pyproject.toml                               # إعدادات المشروع الموحدة (v18.5.1 + optional-dependencies)
+├── requirements-high-perf.txt                   # حزمة الدقة العالية (faster-whisper, opencv-headless, arabic-reshaper, bidi, otio)
 ├── templates/
 │   ├── package.template.json                    # قالب حزمة الإنتاج القياسي (06_package.json)
 │   └── flow_agent_project_init.template.json    # قالب تهيئة وكيل Google Flow بصيغة JSON
 ├── ecosystem/
-│   ├── academic-project-videos/                 # مهارة فيديوهات المشاريع المدرسية والجامعية والأبحاث (16:9 و 9:16)
-│   ├── audio-to-video-director/                 # مهارة تحويل الملفات الصوتية إلى فيديو بتحليل DSP وتصنيف 7 أنماط (v1.0.0)
-│   └── psychological-metaphor-reels/            # مهارة ريلات الاستعارات الـ 9 الآمنة (v2.1.0)
+│   ├── academic-project-videos/                 # مهارة فيديوهات المشاريع المدرسية والجامعية والأبحاث (16:9 و 9:16 — v1.1.0)
+│   ├── audio-to-video-director/                 # مهارة تحويل الملفات الصوتية إلى فيديو بتحليل DSP وتصنيف 7 أنماط (v2.1.0)
+│   └── psychological-metaphor-reels/            # مهارة ريلات الاستعارات الـ 9 الآمنة (v2.2.0)
 ├── mcp/
 │   ├── server.py                                # خادم FastMCP بـ 8 أدوات لتوليد وتعديل الفيديو عبر Gemini Omni 1.2
-│   ├── craft_stdio_server.py                    # خادم Craft MCP المدمج (50 أداة حتمية بدون اعتماديات خارجية)
+│   ├── craft_stdio_server.py                    # خادم Craft MCP المدمج (51 أداة حتمية بدون اعتماديات خارجية)
 │   ├── requirements.txt                         # متطلبات خادم FastMCP
-│   └── project-setup.sh                         # سكربت تثبيت المهارة والخطوط المفتوحة ومهارات النظام البيئي وتسجيل الخادم
+│   └── project-setup.sh                         # سكربت تثبيت المهارة والـ 54 خطاً مفتوحاً ومهارات النظام البيئي وتسجيل الخادم
 ├── scripts/
-│   ├── studio_config.py                         # المصدر الموحد للثوابت وسجل النماذج والـ 18 مساراً وخريطة الإضافات
+│   ├── studio_config.py                         # المصدر الموحد للثوابت وسجل النماذج والـ 20 مساراً وخريطة الإضافات (v18.5.1)
 │   ├── typography_engine.py                     # مدقق التايبوغرافي العربي (12 قاعدة)، الـ 50 مدرسة تصميم، والمخرج المعرفي (4 طبقات + 70/20/10) وفاحص الخصوصية
 │   ├── sync_ecosystem_skills.py                 # مزامن مهارات النظام البيئي، نواة الاستوديو، والـ 54 خطاً مفتوح المصدر (SIL OFL 1.1)
-│   ├── standalone_craft_engines.py              # محركات v12.0.0 المستقلة: Beat-EDL، خفض الموسيقى الاستباقي، فحص الكابشن، 22 خطافاً، مصفوفة الخطوط ومجلس الحرفة
-│   ├── ecosystem_audio_hub.py                   # محرك Flow Music (flowmusic.app) وGoogle AI Studio (aistudio.google.com) ومنسّق منع التضارب
-│   ├── arabic_helpers.py                        # اللهجات الـ 12، الكشيدة خلف الرأس (headGap)، ترقيع الرقعة (ZWJ)، عزل BiDi وباني أوامر Omni 1.2
-│   ├── governance_and_omni.py                   # الحوكمة، باني حمولات Omni الحفظية، ومطهر أوامر Google Flow
-│   ├── cineflow_compiler.py                     # المترجم الرئيسي لمخططات الإنتاج (JSON Blueprint Compiler)
-│   ├── beat_grid.py                             # حاسبة شبكة النبض الموسيقي وخريطة القطع والـ Speed Ramps
-│   ├── post_production_engine.py                # محرك ما بعد الإنتاج: فحص الميديا، قص الصمت ثلاثي الأوضاع، SFX 48kHz، والمعايرة المزدوجة (-20/-14 LUFS)
-│   ├── nle_project_exporters.py                 # مصدّر التايم لاين لبرامج CapCut وPremiere/FCPXML وEDL وDaVinci Resolve وAfter Effects وBlender
-│   ├── on_demand_tool_synthesizer.py            # مصنع أدوات المونتاج الفوري، التايم لاين غير التدميري، فاحص أمان AST، وبوابة وصلات HyperFrames
-│   ├── multi_agent_orchestrator.py              # منسق الوكلاء السبعة والـ 13 دوراً + مدقق الصوتيات الإذاعية
-│   ├── validate_package.py                      # مدقق الحزم القياسي
-│   ├── estimate_cost.py                         # حاسبة الأرصدة للدُفعات الضخمة (> 15 لقطة مدفوعة)
-│   ├── make_srt.py                              # مولد ملفات الترجمة العربية (.srt)
-│   ├── lint_package.py                          # واجهة سطر الأوامر الموحدة (+ typo-lint / director-style-route / academic-plan / audio-study / audio-to-video / privacy-scan / sync-ecosystem)
-│   ├── verify_skill_references.py               # مدقق الروابط والمراجع والخصوصية للـ CI
-│   ├── sync_remotion_skills.py                  # أداة تحديث وتوثيق مراجع Remotion الرسمية
-│   └── Compile-CineFlowBlueprint.ps1            # غلاف PowerShell
+│   ├── post_production_engine.py                # محرك ما بعد الإنتاج، فاحص الجاهزية الخماسي (Workstation Doctor)، قص الصمت الآمن، SFX 48kHz، والمعايرة المزدوجة
+│   ├── audio_caption_sync_engine.py             # محرك القفل الثلاثي (<= 50ms)، ثبات البطاقات، voice-patch-resync و6-Track OTIO ripple
+│   ├── assets_index_and_creative_vault_engine.py # الاستوديو المتكامل متعدد الطبقات (I1..I9)، أرشيف 00_Source_Archive المحمي، ومخازن Uiverse النظيفة
+│   ├── video_design_sheet_engine.py             # سيادة الديزاين شيت المخصص وبوابة الاعتماد للمرحلة الثالثة (4 Style Frames)
+│   ├── algorithmic_montage_and_eyetrace_engine.py # نظرية ميرش وآيزنشتاين وحساب الإطارات بلا انحراف وتتبع العين المكاني
+│   ├── collage_25d_aesthetics_and_12point_qa_engine.py # الكولاج متعدد الطبقات (V1–V7)، الجماليات الصارمة، وبوابة الفحص الـ 12 نقطة
+│   ├── open_source_video_tools_hub.py           # موجّه الـ 22 أداة مفتوحة المصدر + مجموعة ArtCraft بلغة Rust (13 تطبيقاً)
+│   ├── nle_project_exporters.py                 # مصدّر التايم لاين لـ 10 صيغ (6-Track OTIO, FCP7 XML, FCPXML, EDL, CapCut, Resolve, AE, Blender)
+│   ├── standalone_craft_engines.py              # محركات Beat-EDL وخفض الموسيقى الاستباقي وفحص الكابشن و22 خطافاً ومجلس الحرفة
+│   ├── ecosystem_audio_hub.py                   # محرك Flow Music (Lyria 4 48kHz) وGoogle AI Studio وتنسيق الإضافات بلا تضارب
+│   ├── arabic_helpers.py                        # اللهجات الـ 15، الكشيدة خلف الرأس (headGap)، ترقيع الرقعة (ZWJ)، عزل BiDi وباني أوامر Omni 1.2
+│   ├── verify_skill_references.py               # مدقق الروابط والمراجع والخصوصية وتطابق الإصدارات للـ CI
+│   ├── sync_remotion_skills.py                  # أداة تحديث ومزامنة 14 مهارة Remotion الرسمية (v4.0.551)
+│   └── lint_package.py                          # واجهة سطر الأوامر الموحدة لجميع محركات الاستوديو
 ├── references/
-│   ├── 21-audio-to-video-director-and-dsp-engine.md # دليل مخرج الصوت إلى فيديو (audio-to-video-director v1.0.0) ومحرك FFmpeg/Python DSP
-│   ├── 20-typography-design-schools-and-academic-videos.md # دليل التايبوغرافي الـ 12، الـ 50 مدرسة تصميم، المخرج المعرفي وacademic-project-videos
-│   ├── 17-depth-reels-song2mv-huashu-and-arabic-20-font-vault.md # دليل Depth Reels وخزنة الـ 43 خطاً ونظام Multi-MCP
-│   ├── 16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md # دليل وصلات HyperFrames الخمس وعوالم Three.js وGSAP وManim وتحريك الشخصيات 2D
-│   ├── 15-unified-editing-craft-beat-edl-and-creator-growth-manual.md # دليل Beat-EDL وخفض الصوت وهندسة الكابشن ومجلس المراجعة التخصصي ونمو صناع المحتوى
-│   ├── 14-flowmusic-aistudio-and-unified-plugin-orchestration.md # دليل Flow Music وGoogle AI Studio وتنسيق الإضافات بلا تضارب
-│   ├── 13-on-demand-tool-synthesis-and-nle-automation.md # دليل مصنع الأدوات الفوري ومصدرات NLE وبوابة HyperFrames ومحركات الصوت واللون
-│   ├── 01-team-and-roles.md .. 12-human-cultural-dialects-and-media-psychology.md
+│   ├── 36-workstation-prerequisites-and-high-performance-setup.md # دليل متطلبات الأداء العالي (5 طبقات + 13 تطبيق Rust + DaVinci/CapCut)
+│   ├── 35-adaptive-multimodal-standby-studio-6track-otio-uiverse-and-pro-editor-dna.md # دليل I1..I9 و6-Track OTIO ومخازن Uiverse
+│   ├── 34-custom-design-sheet-supremacy-and-approval-gate.md # دليل سيادة الديزاين شيت المخصص وبوابة المرحلة الثالثة
+│   ├── 33-algorithmic-montage-collage-25d-eyetrace-and-forensic-12point-qa.md # دليل المونتاج الخوارزمي والكولاج V1–V7 وبوابة الـ 12 نقطة
+│   ├── 01-team-and-roles.md .. 32-rtl-motion-grammar-12-choreographies-22-templates-and-42-peak-foley.md
 │   ├── architecture-and-pipelines.md .. taxonomy.md
-│   └── remotion_skills_official/                # مكتبة قواعد Remotion v4.0.539 المرجعية الرسمية (مع UPSTREAM_ATTRIBUTION.md)
+│   └── remotion_skills_official/                # مكتبة 14 مهارة Remotion v4.0.551 المرجعية الرسمية (مع UPSTREAM_ATTRIBUTION.md)
 ├── resources/
-│   ├── arabic-studio/                           # 54 خطاً عربياً ولاتينياً مفتوح المصدر (SIL OFL 1.1) + font_registry.json v3.0.0 (68 مدخلاً) + fonts.css
-│   └── *.json & evals/ & examples/              # مخططات JSON Schema وحالات التقييم والأمثلة القياسية
+│   ├── arabic-studio/                           # 54 خطاً عربياً ولاتينياً مفتوح المصدر (SIL OFL 1.1) + font_registry.json (68 مدخلاً) + fonts.css
+│   └── *.json & evals/ & examples/              # مخططات JSON Schema وسجل 22 أداة + 13 تطبيق ArtCraft وحالات التقييم
 └── tests/
-    ├── test_cineflow_compiler.py
-    ├── test_montage.py
-    ├── test_omni_agent.py
-    ├── test_lint_package.py
-    ├── test_post_and_tool_factory.py            # اختبارات محركات الاستوديو ومصدرات NLE ومصنع الأدوات الفوري
-    └── test_typography_and_academic.py          # اختبارات التايبوغرافي والـ 50 مدرسة والمخرج المعرفي والمشاريع الأكاديمية
+    ├── test_cineflow_compiler.py .. test_v18_4_cue_stability_and_single_focal_text.py
+    └── test_v18_5_prerequisites_and_workstation_probe.py # اختبارات متطلبات v18.5.1، فاحص الجاهزية، ومزامنة Remotion v4.0.551
 ```
 
 ---
 
-## 4. نسب المصادر الخارجية والترخيص (External Attribution & License)
+## 4. نسب المصادر الخارجية والإصدارات المرجعية والترخيص (External Attribution, Upstream Versions & License)
 
-- **مكتبة قواعد Remotion الرسمية ([`references/remotion_skills_official/`](references/remotion_skills_official/UPSTREAM_ATTRIBUTION.md)):** منسوخة من [`remotion-dev/remotion`](https://github.com/remotion-dev/remotion/tree/v4.0.539/packages/skills/skills/remotion) (`v4.0.539`).
-- **إلهامات المعايير الحرفية المفتوحة (`Clean-Room Apache-2.0 Synthesis`):** جميع محركات [`scripts/standalone_craft_engines.py`](scripts/standalone_craft_engines.py) والمراجع [`15`](references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md) و[`16`](references/16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md) مكتوبة بالكامل كشيفرة أصلية نظيفة (`Apache-2.0`) مع تقدير المفاهيم المجتمعية المفتوحة من `heygen-com/hyperframes` (`Apache-2.0`) و`vidmoat/skills` (`Apache-2.0 / CC-BY-4.0`) و`ziadabdelkarim/beat-synced-edit` (`MIT`) و`majedalzaabi/video-ad-editor` (`MIT`) و`melvynx/video-agent-skills` (`MIT`).
+- **مكتبة قواعد `Remotion` الرسمية ([`references/remotion_skills_official/`](references/remotion_skills_official/UPSTREAM_ATTRIBUTION.md)):** منسوخة ومحدّثة من [`remotion-dev/remotion`](https://github.com/remotion-dev/remotion/tree/v4.0.551/packages/skills/skills) (**`v4.0.551`** — `14` مهارة رسمية تشمل `remotion-elements` و`opentimeline.md` و`markers.md` و`video-matting.md`).
+- **لقطة الإصدارات الخارجية الموثّقة حيّاً (`2026-12-26` — مسجّلة في `resources/open_source_21_tools_registry.json`):** `remotion-dev/remotion` (`v4.0.551`) • `storytold/craft-launcher` (`ArtCraft` `v0.21.3` — `13` تطبيق Rust) • `heygen-com/hyperframes` (`v0.10.72`) • `SYSTRAN/faster-whisper` (`v1.2.1`) • `AcademySoftwareFoundation/OpenTimelineIO` (`v0.18.1`) • `yt-dlp/yt-dlp` (`2026.12.12`) • `Orkas-AI/Orkas-VideoStudio` (`v2026.12.24`) • `ZSeven-W/craft-flow` (`v0.5.8`) • `openfilm/openfilm` (`v0.5.8`) • `renezander030/capcut-cli` (`v0.39.3`) • `qualixar/antigravity-studio` (`v0.3.3`).
+- **إلهامات المعايير الحرفية المفتوحة (`Clean-Room Apache-2.0 Synthesis`):** جميع محركات [`scripts/standalone_craft_engines.py`](scripts/standalone_craft_engines.py) والمراجع [`15`](references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md) و[`16`](references/16-hyperframes-seams-3d-worlds-gsap-and-character-rigging.md) مكتوبة بالكامل كشيفرة أصلية نظيفة (`Apache-2.0`) مع تقدير المفاهيم المجتمعية المفتوحة من `heygen-com/hyperframes` (`Apache-2.0`) و`vidmoat/skills` (`Apache-2.0 / CC-BY-4.0`) و`ZiadAbdelkarim/beat-synced-edit` (`MIT`) و`majedphotos/video-ad-editor` (`MIT`) و`Melvynx/video-agent-skills` (`MIT`) و`nexu-io/motion-anything` (`v0.1.0`, `Apache-2.0`) و`sudadom/arabic-motion-graphics-skill` (`MIT`) و`SultanAlfaifi/mashhad-video` (`v1.2.0`, `MIT`) و`Uiverse.io` (`MIT`).
 - **ترخيص المستودع:** مرخص بموجب رخصة [**Apache License 2.0**](LICENSE).

@@ -1,6 +1,6 @@
-# دليل إتقان Remotion v4.0.539 الرسمي — Official Remotion v4.0.539 Mastery Reference (`references/remotion-v4-mastery.md`)
+# دليل إتقان Remotion v4.0.551 الرسمي — Official Remotion v4.0.551 Mastery Reference (`references/remotion-v4-mastery.md`)
 
-يُوثّق هذا المرجع القواعد الهندسية والبصرية المستخلصة من حزمة المهارات الرسمية **`Remotion v4.0.539` (`packages/skills/skills/*`)** لضمان بناء فيديوهات سينمائية وتفاعلية احترافية خالية من التكديس البصري أو تشوه الحروف العربية.
+يُوثّق هذا المرجع القواعد الهندسية والبصرية المستخلصة من حزمة المهارات الرسمية **`Remotion v4.0.551` (`packages/skills/skills/*` — `14` مهارة رسمية)** لضمان بناء فيديوهات سينمائية وتفاعلية احترافية خالية من التكديس البصري أو تشوه الحروف العربية.
 
 ---
 
@@ -101,7 +101,7 @@ export const splitArabicLetters = (word: string): string[] => {
 
 ---
 
-## 3. صياغة التحريك والـ Markup الحديثة في Remotion 4.0.539 (`remotion-markup`)
+## 3. صياغة التحريك والـ Markup الحديثة في Remotion 4.0.551 (`remotion-markup`)
 
 ### 3.1 كتابة `interpolate()` مباشرة في `style` مع `perceptual-scale`
 1. **تجنب المتغيرات الوسيطة غير الضرورية:** ضع `interpolate()` أو `spring()` مباشرة داخل خاصية `style`.
@@ -152,3 +152,12 @@ export const splitArabicLetters = (word: string): string[] => {
    ffmpeg -hide_banner -vn -i input.mp4 -af "silencedetect=noise=${INPUT_THRESH}dB:d=0.5" -f null -
    ```
    مع إضافة هامش التنفس الطبيعي (`120ms` قبل الكلمة و `150ms` بعدها لحماية أواخر الحروف العربية).
+
+---
+
+## 4. قدرات `Remotion v4.0.551` المدمجة حديثاً (`14` مهارة رسمية)
+
+1. **استيراد الخط الزمني المفتوح (`remotion-render/opentimeline.md`):** يدعم الأمر `npx remotion open-timeline import out/timeline.otio --dry-run` استيراد خطوط `CineFlow` الزمنية ذات المسارات الستة مباشرة إلى تركيبات React.
+2. **مكتبة العناصر القابلة لإعادة الاستخدام (`remotion-elements/SKILL.md`):** يضيف أمري `npx remotion elements add-library` و`npx remotion elements use --dry-run` لاستيراد عناصر React معزولة داخل المشروع بعد المراجعة.
+3. **علامات التايم لاين التفاعلية ودعم WebMCP (`remotion-studio/markers.md`):** إدارة ملاحظات المراجعة الزمنية مباشرة من داخل `Remotion Studio`.
+4. **إزالة الخلفية وفصل الشخصيات (`remotion-markup/video-matting.md`):** وضع النصوص والعناصر البصرية خلف المتحدث (`Z-Depth`) بدقة إطار بإطار مع دعم `@remotion/media` و`mediabunny`.

@@ -100,7 +100,7 @@ elif [ -d "$DEST/ecosystem" ]; then
         fi
     done
 fi
-echo "✅ Installed skill '$SKILL_NAME' (plus 29 open OFL fonts & ecosystem skills) to $DEST"
+echo "✅ Installed skill '$SKILL_NAME' (plus 54 open OFL fonts & ecosystem skills) to $DEST"
 
 # --- Dependency check (warn only; never creates a venv) -----------------------
 if [ "$SKIP_DEPS" -eq 0 ]; then

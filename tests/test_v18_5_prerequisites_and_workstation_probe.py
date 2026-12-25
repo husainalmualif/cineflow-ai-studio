@@ -34,9 +34,40 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
     """Verify v18.5.0 prerequisites profile, workstation doctor, 13-app ArtCraft registry & zero leaks."""
 
     def test_version_and_repository_references_parity(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.5.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.5.1")
         errors = vsr.verify_repository_references(REPO_ROOT)
         self.assertEqual(errors, [], f"Reference verification errors: {errors}")
+
+    def test_upstream_external_sources_and_remotion_4_0_551_sync(self) -> None:
+        rem_dir = REPO_ROOT / "references" / "remotion_skills_official"
+        attr_text = (rem_dir / "UPSTREAM_ATTRIBUTION.md").read_text(encoding="utf-8")
+        self.assertIn("v4.0.551", attr_text)
+        skill_dirs = sorted(d.name for d in rem_dir.iterdir() if d.is_dir())
+        self.assertEqual(len(skill_dirs), 14, f"Expected 14 Remotion skills, got {skill_dirs}")
+        for required in (
+            "remotion-elements/SKILL.md",
+            "remotion-render/opentimeline.md",
+            "remotion-studio/markers.md",
+            "remotion-markup/video-matting.md",
+        ):
+            self.assertTrue((rem_dir / required).is_file(), f"Missing {required}")
+
+        for rel in (
+            "README.md",
+            "SKILL.md",
+            "scripts/studio_config.py",
+            "scripts/sync_remotion_skills.py",
+            "references/remotion-v4-mastery.md",
+            "references/15-unified-editing-craft-beat-edl-and-creator-growth-manual.md",
+        ):
+            txt = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            self.assertNotIn("4.0.539", txt, f"Stale Remotion 4.0.539 reference in {rel}")
+            self.assertNotIn("majedalzaabi", txt, f"Moved 404 repo handle in {rel}")
+
+        reg = oshub.load_open_source_tools_registry()
+        snap = reg.get("upstream_verified_snapshot") or {}
+        self.assertEqual(snap.get("remotion"), "v4.0.551")
+        self.assertEqual(snap.get("video_ad_editor_canonical_repo"), "majedphotos/video-ad-editor")
 
     def test_requirements_high_perf_manifest_and_opencv_conflict_guard(self) -> None:
         req_file = REPO_ROOT / "requirements-high-perf.txt"

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cineflow-ai-studio"
-version = "18.5.0"
-description = "Master Autonomous Video Production Showrunner (v18.5.0): 5-Tier High-Performance Workstation Doctor & Prerequisites Pack, 13-App Native Rust ArtCraft Suite Integration, Cue-Stability & Single-Focal-Text QA, Multi-Modal Adaptive Standby Studio (I1..I9), Immutable 00_Source_Archive Guard, Non-Destructive Silence-Cut, Surgical Voice-Patch Resync (6-Track OTIO), Custom Design Sheet Supremacy, Algorithmic Montage/Collage V1-V7, 400-Tool Arsenal, 68-Entry Font Vault, Google Flow v3.9.0, Lyria 4 (48kHz 4-Way Stems), and 51-Tool Craft MCP."
+version = "18.5.1"
+description = "Master Autonomous Video Production Showrunner (v18.5.1): 5-Tier High-Performance Workstation Doctor & Prerequisites Pack, 13-App Native Rust ArtCraft Suite Integration, Cue-Stability & Single-Focal-Text QA, Multi-Modal Adaptive Standby Studio (I1..I9), Immutable 00_Source_Archive Guard, Non-Destructive Silence-Cut, Surgical Voice-Patch Resync (6-Track OTIO), Custom Design Sheet Supremacy, Algorithmic Montage/Collage V1-V7, 400-Tool Arsenal, 68-Entry Font Vault, Google Flow v3.9.0, Lyria 4 (48kHz 4-Way Stems), and 51-Tool Craft MCP."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"

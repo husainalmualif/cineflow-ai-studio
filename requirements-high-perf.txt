@@ -1,4 +1,4 @@
-# CineFlow AI Studio v18.5.0 — High-Performance Local Precision Accelerators
+# CineFlow AI Studio v18.5.1 — High-Performance Local Precision Accelerators
 # Core CLI scripts (`scripts/*.py`) remain 100% pure Python 3.9+ stdlib.
 # Install this optional profile for maximum accuracy and speed:
 #   pip install -r requirements-high-perf.txt

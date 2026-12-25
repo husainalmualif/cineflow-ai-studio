@@ -23,7 +23,7 @@ import wave
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
-ENGINE_VERSION: str = "18.5.0"
+ENGINE_VERSION: str = "18.5.1"
 RESOURCES_DIR: Path = Path(__file__).resolve().parent.parent / "resources"
 CORPUS_12_PATH: Path = RESOURCES_DIR / "corpus_12_choreographies.json"
 TEMPLATES_22_PATH: Path = RESOURCES_DIR / "templates_22_executable.json"
