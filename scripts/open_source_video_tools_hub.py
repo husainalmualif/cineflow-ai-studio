@@ -507,7 +507,35 @@ def route_open_source_video_tools(
             f"Recommended free/open-source Antigravity stack: {top_names} — "
             "paired with deterministic CineFlow NLE exports via scripts/nle_project_exporters.py."
         ),
+        "native_desktop_companions": match_native_desktop_companions(goal, reg),
+        "remotion_otio_consumer": reg.get("remotion_otio_consumer"),
     }
+
+
+def get_native_desktop_craft_suite(reg: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Return the optional ArtCraft native desktop suite metadata registered alongside the 22 OS tools."""
+    data = reg if reg is not None else load_open_source_tools_registry()
+    return dict(data.get("native_desktop_craft_suite") or {})
+
+
+def match_native_desktop_companions(goal: str, reg: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+    """Recommend matching ArtCraft native desktop apps (`craft-ai-mcp` bridge) for a production brief."""
+    suite = get_native_desktop_craft_suite(reg)
+    apps = list(suite.get("apps") or [])
+    if not apps:
+        return []
+    norm_goal = _normalize_text(goal)
+    hits: List[Tuple[int, Dict[str, Any]]] = []
+    for app in apps:
+        pts = 0
+        for kw in app.get("keywords") or []:
+            nkw = _normalize_text(str(kw))
+            if nkw and nkw in norm_goal:
+                pts += 5
+        if pts > 0:
+            hits.append((pts, app))
+    hits.sort(key=lambda pair: (-pair[0], str(pair[1].get("id", ""))))
+    return [pair[1] for pair in hits[:4]]
 
 
 def build_ytdlp_reference_analysis_plan(

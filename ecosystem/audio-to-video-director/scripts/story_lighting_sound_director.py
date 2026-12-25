@@ -21,9 +21,16 @@ from __future__ import annotations
 import array
 import math
 import random
+import sys
 import wave
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+
+_THIS_DIR = Path(__file__).resolve().parent
+if str(_THIS_DIR) not in sys.path:
+    sys.path.insert(0, str(_THIS_DIR))
+
+from assets_index_and_creative_vault_engine import assert_not_source_archive_target  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # 1. Universal 8 Video Archetypes & Lighting Vocabulary
@@ -927,7 +934,7 @@ def compile_story_camera_lighting_arc(
         else bool(arch_cfg["sacred_default"])
     )
     return {
-        "engine_version": "18.0.0",
+        "engine_version": "18.5.0",
         "archetype": arch,
         "operating_mode": op_mode,
         "duration_s": round(dur, 3),
@@ -1289,7 +1296,7 @@ def plan_spatial_sound_design(
         })
 
     return {
-        "engine_version": "18.0.0",
+        "engine_version": "18.5.0",
         "sample_rate_hz": 48000,
         "channels": 2,
         "immutable_primary_spine": True,
@@ -1321,6 +1328,7 @@ def synthesize_choreographed_sfx_track_wav(
     When `sacred_non_musical_lock` is True, synthesizes 100% non-musical filtered organic
     air/wind/breath/sub-air noise envelopes (zero sine/pitched oscillators, zero percussion clicks).
     """
+    assert_not_source_archive_target(out_wav_path)
     total_samples = max(sample_rate, int(round(max(0.5, float(duration_s)) * sample_rate)))
     left = array.array("f", [0.0]) * total_samples
     right = array.array("f", [0.0]) * total_samples

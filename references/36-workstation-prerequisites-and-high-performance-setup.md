@@ -1,0 +1,147 @@
+# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v18.5.0`)
+
+تم تصميم **`CineFlow AI Studio v18.5.0`** بحيث تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالكامل بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) بدون تعطل في البيئات البسيطة، **ولكن لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`) بدون أي انزياح زمني أو تضارب حزم**، يُنصح بتثبيت الطبقات الخمس التالية بالترتيب.
+
+---
+
+## مصفوفة المتطلبات ذات الطبقات الخمس (5-Tier Super-Studio Stack)
+
+| الطبقة | الأدوات المطلوبة | المستوى | الدور داخل الاستوديو |
+| :--- | :--- | :--- | :--- |
+| **Tier 1 — النواة الأساسية (CLI)** | `Python 3.10–3.12+`، `FFmpeg 7+/8+/9+ (full_build)`، `Node.js 20+ LTS` (`npm`/`npx`)، `Git` | **إلزامي للتشغيل المحلي** | القص الدقيق، التحويل اللوني `HDR10 -> Rec.709`، تسريع كرت الشاشة (`NVENC`/`QSV`/`AMF`/`VideoToolbox`)، وتشغيل `Remotion` و`HyperFrames`. |
+| **Tier 2 — حزمة الدقة العالية (Python)** | `pip install -r requirements-high-perf.txt` (`faster-whisper`, `opencv-python-headless`, `arabic-reshaper`, `python-bidi`, `opentimelineio`, `Pillow`, `scipy`, `jsonschema`) | **موصى به بشدة (أداء عالٍ)** | استخراج توقيت الكلمة بدقة المللي ثانية (`<= 50ms` Tri-Lock)، كشف الوجوه وتدفق الحركة، تشكيل العربي، التحقق من `.otio` ذي الـ 6 مسارات، وتحليل الـ DSP. |
+| **Tier 3 — الثالوث السحابي الرائد (Cloud Creative Trinity)** | `Google Flow` (`flow.google.com`)، `Flow Music` (`flowmusic.app`)، `Google AI Studio` (`aistudio.google.com`) | **أساسي للسينما والصوت (`RULE #3`)** | توليد اللوحات `Nano Banana 3` والفيديو `Omni 1.2 Flash`/`Veo 3.1` والموسيقى `Lyria 4 48kHz` والتعليق الصوتي `Gemini 3.8 Flash TTS` مع الفحص الجنائي. |
+| **Tier 4 — الموشن البرمجي وتطبيقات Rust المحلية** | `Remotion v4.0.551` + `ArtCraft Desktop Suite` (`13` تطبيق Rust عبر بوابة `craft-ai-mcp --stdio`) | **ترقية الاستوديو المتكامل** | تحريك النصوص التفاعلية واستيراد `.otio` في Remotion، ومعالجة الصور والفيكتور والـ 2D والـ UI والـ RAW والـ PDF والصوت محلياً بسرعة Rust الفورية. |
+| **Tier 5 — برامج المونتاج المكتبية المجانية (NLE Receivers)** | `DaVinci Resolve Free 18.5+` و/أو `CapCut Desktop Free` | **اختياري للتسليم المفتوح** | فتح مشاريع CineFlow المصدّرة (`timeline.otio` ذو الـ `6` مسارات أو `davinci_fcp7.xml` أو `capcut_draft/draft_content.json`) للتلوين والمكساج أو التعديل اليدوي. |
+
+---
+
+## الخطوة 1: تثبيت النواة الأساسية (`Tier 1 — Core CLIs`)
+
+### Windows (`PowerShell`)
+```powershell
+# 1. تثبيت FFmpeg (النسخة الكاملة مع libharfbuzz وzscale وNVENC/QSV/AMF) وNode.js LTS وGit وPython 3.12
+winget install --id Gyan.FFmpeg -e
+winget install --id OpenJS.NodeJS.LTS -e
+winget install --id Git.Git -e
+winget install --id Python.Python.3.12 -e
+
+# 2. تفعيل تشغيل npm وnpx مباشرة في PowerShell دون قيود التوقيع
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
+
+> **تنبيه مهم على Windows:** إذا ظهر خطأ `Python was not found; run without arguments to install from the Microsoft Store`، عطّل اختصارات المتجر في `Settings > Apps > Advanced app settings > App execution aliases` أو استدعِ المسار المباشر للبيئة الافتراضية (`<venv>\Scripts\python.exe`).
+
+### macOS (`Homebrew`)
+```bash
+brew install python@3.12 ffmpeg node git
+```
+
+### Linux (`Ubuntu / Debian`)
+```bash
+sudo apt-get update && sudo apt-get install -y python3 python3-venv python3-pip ffmpeg nodejs npm git
+```
+
+---
+
+## الخطوة 2: تثبيت حزمة الدقة العالية لبايثون (`Tier 2 — High-Performance Python Pack`)
+
+أنشئ بيئة افتراضية معزولة (`venv`) داخل مشروعك ثم ثبّت الحزمة دون أي تضارب:
+
+```bash
+python3 -m venv .venv
+# Linux / macOS:
+source .venv/bin/activate
+# Windows PowerShell:
+# .\.venv\Scripts\Activate.ps1
+
+pip install --upgrade pip
+pip install -r requirements-high-perf.txt
+# اختياري لخادم FastMCP (mcp/server.py):
+pip install -r requirements.txt
+pip check
+```
+
+### لماذا كل حزمة في `requirements-high-perf.txt`؟
+1. **`faster-whisper>=1.0.0`:** محرك التفريغ الصوتي المحلي عالي السرعة لاستخراج `word_timestamps` العربية بدقة المللي ثانية، مما يغذي محرك القفل الثلاثي (`<= 50ms`) تلقائياً عبر `diegetic_audio_harvester.py`.
+2. **`opencv-python-headless>=4.8.0`:** كشف الوجوه وتدفق الحركة (`Optical Flow`) لمنع ملامسة النصوص للوجوه وفحص الجمود البصري، **بنسخة `headless` الخالية من تعارضات مكتبات الواجهة الرسومية Qt**.
+3. **`arabic-reshaper>=3.0.0` و`python-bidi>=0.4.2`:** طبقة تشكيل وعكس ثنائي الاتجاه مساندة لمحرك `Raqm/HarfBuzz` في سكربتات الرسم السريعة.
+4. **`opentimelineio>=0.16.0`:** قراءة والتحقق من صلاحية ملفات `timeline.otio` ذات المسارات الستة قبل تسليمها لـ `DaVinci Resolve` أو `Remotion`.
+5. **`Pillow>=10.0.0` و`scipy>=1.11.0` و`jsonschema>=4.18.0`:** لتوليد إطارات الأسلوب (`Style Frames`) وتحليل الـ DSP الصوتي والتحقق الصارم من مخططات JSON.
+
+> **قاعدة منع التضارب الحرجة (`Conflict Guard`):** لا تثبّت `opencv-python` مع `opencv-python-headless` في نفس البيئة الافتراضية أبداً؛ اكتفِ بـ `opencv-python-headless` فقط حتى لا تتصادم ملفات حزمة `cv2`.
+
+---
+
+## الخطوة 3: تجهيز الثالوث السحابي (`Tier 3 — Cloud Creative Trinity`)
+
+للحفاظ على **القاعدة الثالثة (`RULE #3: Flagship Cloud Creative Trinity First`)** ومنع البدائل الإجرائية البدائية:
+1. سجّل الدخول في متصفح العمل على المنصات الثلاث:
+   - `https://flow.google.com/` (`Nano Banana 3` 2K + `Omni 1.2 Flash` / `Veo 3.1`)
+   - `https://www.flowmusic.app/` (`Lyria 4 48kHz` مع تقسيم المسارات الأربعة `4-Way Stem Split`)
+   - `https://aistudio.google.com/` (`Gemini 3.8 Flash TTS` + الفحص الجنائي `0.65x`)
+2. اختيارياً عند استخدام خادم `mcp/server.py` عبر API: ضع مفتاحك في متغير البيئة `GEMINI_API_KEY` (لا تضع أي مفتاح API داخل الملفات المرفوعة للمستودع أبداً).
+
+---
+
+## الخطوة 4: ربط `Remotion v4.0.551` ومجموعة `ArtCraft` بلغة Rust (`Tier 4`)
+
+### أ. محرك الموشن `Remotion v4.0.551`
+```bash
+npm install remotion@4.0.551 @remotion/cli@4.0.551 @remotion/captions@4.0.551 \
+  @remotion/transitions@4.0.551 @remotion/layout-utils@4.0.551 @remotion/media@4.0.551 mediabunny
+```
+- لاستيراد التايم لاين من CineFlow: `npx remotion open-timeline import out/timeline.otio --dry-run`.
+- للنصوص العربية داخل Chromium: حرّك على مستوى **الكلمة الكاملة (`whole-word`)** وتجنّب تقسيم الحروف بـ `U+200D` مع خطوط `Cairo` و`Amiri`.
+
+### ب. مجموعة `ArtCraft Desktop Suite` (`13` تطبيق Rust عبر بوابة MCP واحدة)
+1. ثبّت `ArtCraft Launcher` من `https://getartcraft.com/` ثم ثبّت التطبيقات الموصى بها حسب حاجة مشاريعك:
+   - **الأساسية للإبداع البصري والفيكتور والواجهات:** `PhotoCraft`، `VectorCraft`، `AniCraft` (تحريك 2D)، `FigCraft` (بطاقات UI)، `LightCraft` (صور RAW)، `DesignCraft`، `PdfCraft`.
+   - **المساندة للصوت والمونتاج والبيانات:** `SoundCraft`، `FilmCraft`، `EffectCraft`، `DeckCraft`، `WordCraft`، `GridCraft`.
+2. **تفعيل بوابة `MCP connections` في `ArtCraft Launcher v0.21.2+`:**
+   أنشئ الملف `flags.toml` في مجلد إعدادات ArtCraft المحلي لنظامك:
+   - Windows: `%LOCALAPPDATA%\ArtCraft\flags.toml`
+   - macOS: `~/Library/Application Support/ArtCraft/flags.toml`
+   - Linux: `~/.config/ArtCraft/flags.toml`
+   بالمحتوى التالي بالضبط:
+   ```toml
+   [flags]
+   AI-MCP = true
+   ```
+   ثم أعد تشغيل `ArtCraft Launcher` وفعّل الخيار يدوياً من:
+   `Settings > MCP connections > Allow MCP connections to Craft apps`.
+3. **قاعدة البوابة الواحدة (`Zero Schema Bloat`):** اربط خادم MCP واحد فقط (`craft-ai-mcp --stdio`) والذي يكشف `4` أدوات ميتا (`craft_list_apps`, `craft_find_tools`, `craft_describe_tool`, `craft_call_tool`) بدلاً من تحميل مئات الأدوات دفعة واحدة.
+4. **ملاحظة التحديث بعد تثبيت تطبيقات جديدة:** يقرأ `craft-ai-mcp` ملف `apps.json` مرة واحدة عند بدء التشغيل؛ بعد تثبيت أي تطبيق جديد مثل `AniCraft` أو `FigCraft`، اضغط **Refresh / Reload** لخادم `artcraft` داخل عميل MCP لتحديث القائمة فوراً.
+5. **حواجز منع التضارب مع `CineFlow`:**
+   - لا توجّه توليد السينما أو الموسيقى الأصلية إلى `ArtCraft Studio` أو `LoopCraft`؛ أبقِ الثالوث السحابي (`Google Flow` + `Lyria 4`) أساسياً.
+   - يمنع استخدام `FilmCraft tts.*` للتعليق العربي؛ استخدم `AI Studio Gemini 3.8 Flash TTS` مع الفحص الجنائي `0.65x`.
+   - `FilmCraft` يدعم `exportOtio` فقط (بدون `importOtio`)، ويُزال عنصر `Custom_Transition` قبل تمرير مخرجه إلى `Remotion`.
+
+---
+
+## الخطوة 5: برامج المونتاج المكتبية المجانية (`Tier 5 — Free Desktop NLEs`)
+
+1. **`DaVinci Resolve Free 18.5+`** (`https://www.blackmagicdesign.com/products/davinciresolve`):
+   - يستقبل ملف `timeline.otio` ذي المسارات الستة (`V1_Primary_Footage`, `V2_B_Roll`, `V3_Typography_and_Icons`, `A1_Voiceover`, `A2_Music_Ducked`, `A3_SFX`) عبر `File > Import > Timeline` أو ملف `davinci_fcp7.xml` للتلوين في `Color` والمكساج في `Fairlight`.
+2. **`CapCut Desktop Free`** (`https://www.capcut.com/tools/desktop-video-editor`):
+   - يستقبل مجلد المسودة `capcut_draft/draft_content.json` المولّد بالميكروثانية عبر `scripts/nle_project_exporters.py capcut`.
+   - في إعدادات MCP، فعّل `capcut-drafts` فقط وأبقِ `capcut-pro-api` معطّلاً (`"disabled": true`) ما لم تكن تشغّل خادم `VectCutAPI` محلياً على المنفذ `9001`.
+
+---
+
+## الخطوة 6: فحص الجاهزية الفوري بأمر واحد (`Workstation Doctor`)
+
+بعد إتمام التثبيت، نفّذ أوامر التحقق الثلاثة التالية للتأكد من صفر أخطاء وصفر تضارب:
+
+```bash
+# 1. فحص جاهزية الجهاز والطبقات الخمس (الهدف: readiness_tier = "tier_3_super_studio_full")
+python scripts/post_production_engine.py probe
+
+# 2. فحص تطابق المراجع والملفات وعدم وجود تضارب مهارات أو تسريب مسارات شخصية
+python scripts/verify_skill_references.py
+python scripts/lint_package.py audit-collisions
+python scripts/lint_package.py privacy-scan
+
+# 3. تشغيل حزمة الاختبارات الآلية الشاملة
+python -m pytest tests -q
+```

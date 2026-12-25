@@ -37,7 +37,7 @@ class TestV17CreativeMasteryCouncil(unittest.TestCase):
     """Verify all v17.0.0 engines, registries, RTL helpers, privacy/Rule-3 guards, CLI & 50 MCP tools."""
 
     def test_version_and_45_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.2.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.5.0")
         self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 51)
         names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}
         expected_v17 = {
@@ -137,8 +137,9 @@ class TestV17CreativeMasteryCouncil(unittest.TestCase):
             "gate 2-protected",
             "gate 2 credit approval",
         )
+        root_manifest = REPO_ROOT / "SKILL.md" if (REPO_ROOT / "SKILL.md").is_file() else REPO_ROOT / "GUIDE.md"
         manifests = [
-            REPO_ROOT / "SKILL.md",
+            root_manifest,
             REPO_ROOT / "ecosystem" / "academic-project-videos" / "SKILL.template.md",
             REPO_ROOT / "ecosystem" / "audio-to-video-director" / "SKILL.template.md",
             REPO_ROOT / "ecosystem" / "psychological-metaphor-reels" / "SKILL.template.md",

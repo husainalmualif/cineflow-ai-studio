@@ -907,7 +907,7 @@ def export_opentimelineio_otio(
         "OTIO_SCHEMA": "Timeline.1",
         "metadata": {
             "cineflow_studio": {
-                "version": "18.2.0",
+                "version": "18.5.0",
                 "width": width,
                 "height": height,
                 "aspect_ratio": aspect_ratio,

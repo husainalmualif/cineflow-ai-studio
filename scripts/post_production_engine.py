@@ -22,8 +22,10 @@ from __future__ import annotations
 import argparse
 import difflib
 import hashlib
+import importlib.util
 import json
 import math
+import os
 import re
 import shutil
 import struct
@@ -32,6 +34,12 @@ import sys
 import wave
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+
+_THIS_DIR = Path(__file__).resolve().parent
+if str(_THIS_DIR) not in sys.path:
+    sys.path.insert(0, str(_THIS_DIR))
+
+from assets_index_and_creative_vault_engine import assert_not_source_archive_target  # noqa: E402
 
 HUMAN_SPEECH_LUFS_GENRES: Tuple[str, ...] = (
     "latmiya_hussainiya",
@@ -254,6 +262,201 @@ def analyze_pts_dropped_frame_gaps(
     }
 
 
+def _safe_module_installed(module_name: str) -> bool:
+    """Safely check if an optional Python package is installed without importing it."""
+    try:
+        return importlib.util.find_spec(module_name) is not None
+    except (ImportError, ValueError, AttributeError):
+        return False
+
+
+def _probe_ffmpeg_hw_encoders(ffmpeg_bin: Optional[str]) -> Dict[str, bool]:
+    """Detect common GPU hardware video encoders supported by the local FFmpeg build."""
+    targets = (
+        "h264_nvenc",
+        "hevc_nvenc",
+        "av1_nvenc",
+        "h264_qsv",
+        "h264_amf",
+        "h264_videotoolbox",
+    )
+    found: Dict[str, bool] = {enc: False for enc in targets}
+    if not ffmpeg_bin:
+        return found
+    try:
+        proc = subprocess.run(
+            [ffmpeg_bin, "-hide_banner", "-encoders"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return found
+    if proc.returncode != 0:
+        return found
+    stdout = proc.stdout or ""
+    for enc in targets:
+        if re.search(rf"\b{re.escape(enc)}\b", stdout):
+            found[enc] = True
+    return found
+
+
+def _probe_desktop_nles() -> Dict[str, bool]:
+    """OS-agnostic detection of optional free desktop NLE receivers (DaVinci Resolve & CapCut)."""
+    local_app = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
+    prog_files = Path(os.environ.get("PROGRAMFILES") or r"C:\Program Files")
+
+    resolve_candidates = (
+        prog_files / "Blackmagic Design" / "DaVinci Resolve" / "Resolve.exe",
+        Path("/Applications/DaVinci Resolve/DaVinci Resolve.app"),
+        Path("/opt/resolve/bin/resolve"),
+    )
+    capcut_candidates = (
+        local_app / "CapCut" / "Apps" / "CapCut.exe",
+        Path("/Applications/CapCut.app"),
+    )
+    return {
+        "davinci_resolve": any(p.exists() for p in resolve_candidates),
+        "capcut_desktop": any(p.exists() for p in capcut_candidates),
+    }
+
+
+def _probe_artcraft_rust_suite() -> Dict[str, Any]:
+    """OS-agnostic detection of the optional ArtCraft native Rust desktop suite & MCP gateway."""
+    local_app = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
+    prog_files = Path(os.environ.get("PROGRAMFILES") or r"C:\Program Files")
+    home = Path.home()
+
+    gateway_candidates = (
+        local_app / "ArtCraft" / "mcp" / "bin" / "craft-ai-mcp.exe",
+        local_app / "Programs" / "ArtCraft" / "Launcher" / "craft-ai-mcp.exe",
+        home / ".local" / "share" / "ArtCraft" / "mcp" / "bin" / "craft-ai-mcp",
+        home / "Library" / "Application Support" / "ArtCraft" / "mcp" / "bin" / "craft-ai-mcp",
+    )
+    gateway_found = (shutil.which("craft-ai-mcp") is not None) or any(
+        p.is_file() for p in gateway_candidates
+    )
+
+    flags_candidates = (
+        local_app / "ArtCraft" / "flags.toml",
+        home / ".config" / "ArtCraft" / "flags.toml",
+        home / "Library" / "Application Support" / "ArtCraft" / "flags.toml",
+    )
+    flags_ai_mcp_enabled = False
+    for fp in flags_candidates:
+        if fp.is_file():
+            try:
+                txt = fp.read_text(encoding="utf-8", errors="replace")
+                if re.search(r"(?im)^\s*AI-MCP\s*=\s*true\b", txt):
+                    flags_ai_mcp_enabled = True
+                    break
+            except OSError:
+                pass
+
+    craft_app_specs = (
+        ("photocraft", "PhotoCraft"),
+        ("vectorcraft", "VectorCraft"),
+        ("anicraft", "AniCraft"),
+        ("figcraft", "FigCraft"),
+        ("lightcraft", "LightCraft"),
+        ("soundcraft", "SoundCraft"),
+        ("pdfcraft", "PdfCraft"),
+        ("designcraft", "DesignCraft"),
+        ("deckcraft", "DeckCraft"),
+        ("wordcraft", "WordCraft"),
+        ("gridcraft", "GridCraft"),
+        ("filmcraft", "FilmCraft"),
+        ("effectcraft", "EffectCraft"),
+    )
+    installed_apps: List[str] = []
+    artcraft_root = prog_files / "ArtCraft"
+    for app_id, folder_name in craft_app_specs:
+        cli_name = f"{app_id}-cli"
+        win_cli = artcraft_root / folder_name / f"{cli_name}.exe"
+        mac_app = Path(f"/Applications/{folder_name}.app")
+        if (shutil.which(cli_name) is not None) or win_cli.is_file() or mac_app.exists():
+            installed_apps.append(app_id)
+
+    return {
+        "gateway_installed": gateway_found,
+        "flags_ai_mcp_enabled": flags_ai_mcp_enabled,
+        "installed_apps": installed_apps,
+        "installed_count": len(installed_apps),
+        "supported_total": len(craft_app_specs),
+    }
+
+
+def probe_high_performance_workstation(
+    available_tools: Optional[Dict[str, Optional[str]]] = None,
+) -> Dict[str, Any]:
+    """Audit 5-tier workstation readiness (`core_clis`, Python accelerators, GPU, NLEs & ArtCraft)."""
+    tools = available_tools if available_tools is not None else {}
+    core_clis = {
+        "ffmpeg": bool(tools.get("ffmpeg") or shutil.which("ffmpeg")),
+        "ffprobe": bool(tools.get("ffprobe") or shutil.which("ffprobe")),
+        "node": bool(tools.get("node") or shutil.which("node")),
+        "npx": bool(tools.get("npx") or shutil.which("npx")),
+        "git": shutil.which("git") is not None,
+    }
+    python_accelerators = {
+        "faster_whisper": _safe_module_installed("faster_whisper"),
+        "opencv_headless": _safe_module_installed("cv2"),
+        "arabic_reshaper": _safe_module_installed("arabic_reshaper"),
+        "python_bidi": _safe_module_installed("bidi"),
+        "opentimelineio": _safe_module_installed("opentimelineio"),
+        "pillow": _safe_module_installed("PIL"),
+        "scipy": _safe_module_installed("scipy"),
+        "jsonschema": _safe_module_installed("jsonschema"),
+    }
+    hw_encoders = _probe_ffmpeg_hw_encoders(tools.get("ffmpeg") or shutil.which("ffmpeg"))
+    desktop_nles = _probe_desktop_nles()
+    artcraft_suite = _probe_artcraft_rust_suite()
+
+    core_ready = all(core_clis[k] for k in ("ffmpeg", "ffprobe", "node", "npx"))
+    precision_4_ready = all(
+        python_accelerators[k]
+        for k in ("faster_whisper", "opencv_headless", "arabic_reshaper", "python_bidi")
+    )
+    desktop_ready = (
+        desktop_nles["davinci_resolve"]
+        or desktop_nles["capcut_desktop"]
+        or artcraft_suite["installed_count"] >= 5
+    )
+
+    if core_ready and precision_4_ready and desktop_ready:
+        readiness_tier = "tier_3_super_studio_full"
+    elif core_ready and precision_4_ready:
+        readiness_tier = "tier_2_high_perf_local"
+    else:
+        readiness_tier = "tier_1_stdlib_core"
+
+    missing_recommendations: List[str] = []
+    if not core_clis["ffmpeg"] or not core_clis["ffprobe"]:
+        missing_recommendations.append("Install FFmpeg full build (winget install Gyan.FFmpeg / brew install ffmpeg).")
+    if not core_clis["node"] or not core_clis["npx"]:
+        missing_recommendations.append("Install Node.js 20+ LTS for Remotion & HyperFrames (on Windows PowerShell run: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned).")
+    if not precision_4_ready or not python_accelerators["opentimelineio"]:
+        missing_recommendations.append("Install Python precision accelerators: pip install -r requirements-high-perf.txt")
+    if not desktop_nles["davinci_resolve"] and not desktop_nles["capcut_desktop"]:
+        missing_recommendations.append("Optional: Install DaVinci Resolve Free (6-track .otio) and/or CapCut Desktop Free (draft_content.json).")
+    if not artcraft_suite["gateway_installed"]:
+        missing_recommendations.append("Optional: Install ArtCraft native Rust desktop suite (getartcraft.com) & enable [flags] AI-MCP = true in ArtCraft/flags.toml.")
+
+    return {
+        "readiness_tier": readiness_tier,
+        "core_clis": core_clis,
+        "python_accelerators": python_accelerators,
+        "hardware_video_encoders": hw_encoders,
+        "desktop_nles": desktop_nles,
+        "native_rust_artcraft_suite": artcraft_suite,
+        "missing_recommendations": missing_recommendations,
+        "setup_guide": "references/36-workstation-prerequisites-and-high-performance-setup.md",
+    }
+
+
 def probe_environment_and_media(media_path: Optional[str] = None) -> Dict[str, Any]:
     """Rule Zero capability probe + optional source media SHA-256 & stream diagnostics."""
     cli_binaries = (
@@ -299,6 +502,7 @@ def probe_environment_and_media(media_path: Optional[str] = None) -> Dict[str, A
         "missing_tools": missing_tools,
         "recommended_fallbacks": _recommend_tool_fallbacks(available_tools),
         "source_media_review": media_report,
+        "high_performance_readiness": probe_high_performance_workstation(available_tools),
     }
 
 
@@ -358,11 +562,16 @@ def plan_adaptive_silence_cuts(
     post_roll_s: float = 0.15,
     min_merge_gap_s: float = 0.18,
     min_keep_fragment_s: float = 0.30,
+    min_breath_pause_s: float = 0.35,
+    aggressive_cut: bool = False,
     input_path: str = "input.mp4",
 ) -> Dict[str, Any]:
     """
     3-Mode Adaptive Silence Cutter (`remove` | `speed_up` | `mark`):
-    - Protects Arabic initial breaths (`pre_roll_s=0.12s`) and final consonants (`post_roll_s=0.15s`).
+    - When `aggressive_cut=False` (default): enforces `eff_pre_roll_s >= 0.12` (`120ms` before onset),
+      `eff_post_roll_s >= 0.15` (`150ms` after word end), and `eff_min_breath_pause_s >= 0.35`
+      (preserving natural `< 350ms` breath pauses).
+    - When `aggressive_cut=True`: honors caller `pre_roll_s`, `post_roll_s`, and `min_breath_pause_s` without clamping.
     - Uses `-c:v copy` (never `-vn`) in the FFmpeg detection command to prevent MOV/MPEG-TS PTS drift.
     - Never emits raw `-f concat -c copy` on variable-framerate mobile clips; builds frame-accurate
       `trim + setpts + acrossfade=d=0.02:c1=tri:c2=tri` filtergraphs.
@@ -372,11 +581,31 @@ def plan_adaptive_silence_cuts(
         raise ValueError(f"Unsupported silence cut mode '{mode}'. Choose from {sorted(valid_modes)}.")
     dur = max(0.1, float(total_duration_s))
 
-    # Derive speech intervals from raw silence intervals [(s0, e0), ...]
-    sorted_silences = sorted(
+    if aggressive_cut:
+        eff_pre_roll = max(0.0, float(pre_roll_s))
+        eff_post_roll = max(0.0, float(post_roll_s))
+        eff_min_breath = max(0.0, float(min_breath_pause_s))
+        eff_min_merge_gap = min(float(min_merge_gap_s), 0.05)
+    else:
+        eff_pre_roll = max(0.12, float(pre_roll_s))
+        eff_post_roll = max(0.15, float(post_roll_s))
+        eff_min_breath = max(0.35, float(min_breath_pause_s))
+        eff_min_merge_gap = float(min_merge_gap_s)
+
+    # Derive speech intervals from raw silence intervals [(s0, e0), ...], preserving < eff_min_breath pauses
+    all_silences = sorted(
         ((max(0.0, float(s)), min(dur, float(e))) for s, e in silences if float(e) > float(s)),
         key=lambda pair: pair[0],
     )
+    preserved_breath_pauses_count = sum(
+        1 for s_start, s_end in all_silences if (s_end - s_start) < eff_min_breath - 1e-9
+    )
+    sorted_silences = [
+        (s_start, s_end)
+        for s_start, s_end in all_silences
+        if (s_end - s_start) >= eff_min_breath - 1e-9
+    ]
+
     raw_speech: List[List[float]] = []
     cursor = 0.0
     for s_start, s_end in sorted_silences:
@@ -388,16 +617,16 @@ def plan_adaptive_silence_cuts(
     if not raw_speech:
         raw_speech = [[0.0, dur]]
 
-    # Apply natural breath padding (`pre_roll_s` before speech, `post_roll_s` after speech)
+    # Apply natural breath padding (`eff_pre_roll` before speech, `eff_post_roll` after speech)
     padded: List[List[float]] = [
-        [max(0.0, seg[0] - pre_roll_s), min(dur, seg[1] + post_roll_s)]
+        [max(0.0, seg[0] - eff_pre_roll), min(dur, seg[1] + eff_post_roll)]
         for seg in raw_speech
     ]
 
-    # Merge segments separated by `< min_merge_gap_s` and drop micro-fragments `< min_keep_fragment_s`
+    # Merge segments separated by `< eff_min_merge_gap` and drop micro-fragments `< min_keep_fragment_s`
     merged: List[List[float]] = []
     for seg in padded:
-        if merged and (seg[0] - merged[-1][1]) < min_merge_gap_s:
+        if merged and (seg[0] - merged[-1][1]) < eff_min_merge_gap:
             merged[-1][1] = max(merged[-1][1], seg[1])
         else:
             merged.append(seg)
@@ -448,7 +677,7 @@ def plan_adaptive_silence_cuts(
     )
     detect_pass2_cmd = (
         f'ffmpeg -hide_banner -i "{input_path}" -c:v copy -sn -dn '
-        f'-af "silencedetect=noise=-32dB:d=0.35" -f null -'
+        f'-af "silencedetect=noise=-32dB:d={eff_min_breath:.2f}" -f null -'
     )
 
     return {
@@ -456,9 +685,15 @@ def plan_adaptive_silence_cuts(
         "original_duration_s": round(dur, 3),
         "new_duration_s": new_duration_s,
         "saved_seconds": round(max(0.0, dur - new_duration_s), 3),
-        "pre_roll_s": pre_roll_s,
-        "post_roll_s": post_roll_s,
+        "pre_roll_s": round(eff_pre_roll, 4),
+        "post_roll_s": round(eff_post_roll, 4),
+        "eff_pre_roll_s": round(eff_pre_roll, 4),
+        "eff_post_roll_s": round(eff_post_roll, 4),
+        "eff_min_breath_pause_s": round(eff_min_breath, 4),
+        "preserved_breath_pauses_count": preserved_breath_pauses_count,
+        "aggressive_cut": bool(aggressive_cut),
         "crossfade_ms": 20,
+        "kept_segments": kept_segments,
         "kept_speech_segments": kept_segments,
         "timeline_segments": timeline_segments,
         "two_pass_probe_commands": [detect_pass1_cmd, detect_pass2_cmd],
@@ -635,6 +870,8 @@ def synthesize_procedural_sfx_wav(
     for rising whooshes/risers) and enforces warm low-centroid transitions (`< 3 kHz`).
     """
     norm_kind = str(kind or "whoosh_up").strip().lower().replace("-", "_")
+    if output_path:
+        assert_not_source_archive_target(output_path)
     if norm_kind not in SUPPORTED_PROCEDURAL_SFX:
         raise ValueError(
             f"Unsupported procedural SFX '{kind}'. Supported ({len(SUPPORTED_PROCEDURAL_SFX)}): "
@@ -1658,11 +1895,21 @@ def render_silence_trimmed_clip(
     min_silence_s: float = 0.35,
     speed_factor: float = 4.0,
     fps: int = 30,
+    aggressive_cut: bool = False,
+    min_breath_pause_s: float = 0.35,
 ) -> Dict[str, Any]:
     """Detect silences, compute breath-padded cuts, and render a frame-accurate CFR H.264/AAC trimmed clip."""
-    silences, dur = detect_media_silences_ffmpeg(input_path, noise_db=noise_db, min_silence_s=min_silence_s)
+    assert_not_source_archive_target(output_path)
+    eff_min_silence = float(min_silence_s) if aggressive_cut else max(0.35, float(min_silence_s))
+    silences, dur = detect_media_silences_ffmpeg(input_path, noise_db=noise_db, min_silence_s=eff_min_silence)
     plan = plan_adaptive_silence_cuts(
-        silences, dur, mode=mode, speed_factor=speed_factor, input_path=str(input_path),
+        silences,
+        dur,
+        mode=mode,
+        speed_factor=speed_factor,
+        min_breath_pause_s=min_breath_pause_s,
+        aggressive_cut=aggressive_cut,
+        input_path=str(input_path),
     )
     out_p = Path(output_path).expanduser().resolve()
     out_p.parent.mkdir(parents=True, exist_ok=True)
@@ -1801,6 +2048,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_sc.add_argument("--mode", default="remove", choices=["remove", "speed_up", "mark"])
     p_sc.add_argument("--noise-db", type=float, default=-32.0)
     p_sc.add_argument("--min-silence", type=float, default=0.35)
+    p_sc.add_argument("--min-breath-ms", type=float, default=350.0, help="Preserve natural breath pauses shorter than this (ms, default 350.0)")
+    p_sc.add_argument("--aggressive", action="store_true", help="Allow aggressive silence trimming without 120/150/350ms breath guardrails")
     p_sc.add_argument("--speed-factor", type=float, default=4.0)
     p_sc.add_argument("--render-out", default=None, help="Optional output .mp4/.wav path to execute frame-accurate trim")
 
@@ -1875,6 +2124,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         )
         return 0
     if args.command == "silence-cut":
+        min_breath_s = float(args.min_breath_ms) / 1000.0
         if args.render_out:
             res = render_silence_trimmed_clip(
                 args.input,
@@ -1883,15 +2133,24 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 noise_db=args.noise_db,
                 min_silence_s=args.min_silence,
                 speed_factor=args.speed_factor,
+                aggressive_cut=bool(args.aggressive),
+                min_breath_pause_s=min_breath_s,
             )
         else:
+            eff_min_silence = float(args.min_silence) if args.aggressive else max(0.35, float(args.min_silence))
             sils, dur = detect_media_silences_ffmpeg(
-                args.input, noise_db=args.noise_db, min_silence_s=args.min_silence,
+                args.input, noise_db=args.noise_db, min_silence_s=eff_min_silence,
             )
             res = {
                 "silences_detected": [{"start_s": round(a, 3), "end_s": round(b, 3)} for a, b in sils],
                 "plan": plan_adaptive_silence_cuts(
-                    sils, dur, mode=args.mode, speed_factor=args.speed_factor, input_path=args.input,
+                    sils,
+                    dur,
+                    mode=args.mode,
+                    speed_factor=args.speed_factor,
+                    min_breath_pause_s=min_breath_s,
+                    aggressive_cut=bool(args.aggressive),
+                    input_path=args.input,
                 ),
                 "rendered": False,
             }

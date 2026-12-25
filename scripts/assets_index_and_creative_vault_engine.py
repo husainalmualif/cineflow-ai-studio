@@ -1,25 +1,28 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v18.2.0 — Multi-Modal Adaptive Standby Studio, Formal Logic Zero-Conflict Engine,
-Bidirectional `Project_Assets/` Resolver, Safe NVENC Probe, Two-Layer Arabic Shaping Guard,
-Uiverse / Open Motion Vault & Clean-Room Pro-Editor Visual DNA (`assets_index_and_creative_vault_engine.py`).
+"""CineFlow AI Studio v18.3.0 — Multi-Modal Adaptive Standby Studio, Formal Logic Zero-Conflict Engine,
+Bidirectional `Project_Assets/` Resolver, Immutable `00_Source_Archive` Guard, Safe NVENC Probe,
+Two-Layer Arabic Shaping Guard, Uiverse / Open Motion Vault & Clean-Room Pro-Editor Visual DNA
+(`assets_index_and_creative_vault_engine.py`).
 
 Pure-stdlib (Python 3.9+), Apache-2.0, 100% project-agnostic and creator-agnostic (`RULE #1`).
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import random
 import re
 import shutil
+import stat
 import struct
 import subprocess
 import sys
 import wave
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Set, Tuple, Union
 
 _SCRIPTS_DIR = os.path.dirname(os.path.abspath(__file__))
 if _SCRIPTS_DIR not in sys.path:
@@ -28,7 +31,7 @@ if _SCRIPTS_DIR not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "18.2.0"
+    STUDIO_VERSION = "18.5.0"
 
 ENGINE_VERSION: str = STUDIO_VERSION
 ROOT_DIR: Path = Path(__file__).resolve().parent.parent
@@ -519,6 +522,133 @@ def audit_modality_and_aesthetic_compatibility(plan: Dict[str, Any]) -> Dict[str
     }
 
 
+def _sha256_file(path: Path) -> str:
+    """Compute SHA-256 hex digest of a file."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(65536), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def assert_not_source_archive_target(target_path: Union[str, Path]) -> None:
+    """
+    Guardrail preventing any audio/media writer from overwriting or writing inside
+    `00_Source_Archive/` or targeting `vo_main_raw.wav`.
+    Raises `PermissionError` immediately on violation.
+    """
+    raw_str = str(target_path or "").strip()
+    if not raw_str:
+        return
+    p = Path(raw_str).expanduser()
+    try:
+        resolved = p.resolve()
+    except OSError:
+        resolved = p
+    parts_lower = [part.lower() for part in resolved.parts] + [part.lower() for part in p.parts]
+    if "00_source_archive" in parts_lower or resolved.name.lower() == "vo_main_raw.wav" or p.name.lower() == "vo_main_raw.wav":
+        raise PermissionError(
+            f"Refusing to write to immutable source archive target: '{resolved}'. "
+            "00_Source_Archive/vo_main_raw.wav is read-only and cannot be overwritten."
+        )
+
+
+def archive_immutable_source_audio(
+    source_audio_path: Union[str, Path],
+    project_dir: Union[str, Path],
+    *,
+    archive_filename: str = "vo_main_raw.wav",
+    overwrite: bool = False,
+    allow_existing: bool = True,
+) -> Dict[str, Any]:
+    """
+    Archive imported raw voiceover audio into `<project_dir>/00_Source_Archive/vo_main_raw.wav`
+    with read-only (`0o444`) permissions and SHA-256 manifest (`source_archive_manifest.json`).
+    - When `overwrite=True` or (`archive_path.exists()` and `not allow_existing`): raises `PermissionError`.
+    - When `archive_path.exists()` and `allow_existing=True`: leaves existing archived file 100%
+      untouched (even if working `vo_main.wav` was later cleaned/patched) and returns `already_archived=True`.
+    """
+    src = Path(source_audio_path).expanduser().resolve()
+    if not src.is_file():
+        raise FileNotFoundError(f"Source audio file not found: {src}")
+
+    proj = Path(project_dir).expanduser().resolve()
+    archive_dir = proj / "00_Source_Archive"
+    archive_dir.mkdir(parents=True, exist_ok=True)
+    archive_path = archive_dir / str(archive_filename or "vo_main_raw.wav")
+    manifest_path = archive_dir / "source_archive_manifest.json"
+
+    if overwrite:
+        raise PermissionError(
+            "00_Source_Archive/vo_main_raw.wav is immutable and cannot be overwritten (overwrite=True forbidden)."
+        )
+
+    if archive_path.exists():
+        if not allow_existing:
+            raise PermissionError(
+                f"00_Source_Archive/vo_main_raw.wav already exists at '{archive_path}' and is immutable."
+            )
+        existing_sha = _sha256_file(archive_path)
+        return {
+            "engine_version": ENGINE_VERSION,
+            "source_path": str(src),
+            "archive_path": str(archive_path),
+            "manifest_path": str(manifest_path),
+            "sha256": existing_sha,
+            "size_bytes": int(archive_path.stat().st_size),
+            "already_archived": True,
+            "protected_readonly": True,
+        }
+
+    shutil.copy2(src, archive_path)
+    try:
+        os.chmod(archive_path, stat.S_IRUSR | stat.S_IRGRP | stat.S_IROTH)
+    except OSError:
+        pass
+    sha256_hex = _sha256_file(archive_path)
+    manifest = {
+        "engine_version": ENGINE_VERSION,
+        "archive_filename": archive_path.name,
+        "archive_path": str(archive_path),
+        "original_source_path": str(src),
+        "sha256": sha256_hex,
+        "size_bytes": int(archive_path.stat().st_size),
+        "readonly_mode": "0o444",
+    }
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return {
+        "engine_version": ENGINE_VERSION,
+        "source_path": str(src),
+        "archive_path": str(archive_path),
+        "manifest_path": str(manifest_path),
+        "sha256": sha256_hex,
+        "size_bytes": int(archive_path.stat().st_size),
+        "already_archived": False,
+        "protected_readonly": True,
+    }
+
+
+def _discover_primary_voiceover(root: Path, detected_layout: str) -> Optional[Path]:
+    """Locate primary voiceover WAV inside `02_Audio/Voiceover/` or `01_Audio/`."""
+    search_dirs = (
+        [root / "01_Audio"]
+        if detected_layout == "four_pillar"
+        else [root / "02_Audio" / "Voiceover", root / "02_Audio"]
+    )
+    for d in search_dirs:
+        if not d.is_dir():
+            continue
+        preferred = d / "vo_main.wav"
+        if preferred.is_file():
+            return preferred
+        if d.name == "02_Audio":
+            continue
+        wavs = sorted(p for p in d.rglob("*.wav") if p.is_file())
+        if wavs:
+            return wavs[0]
+    return None
+
+
 def load_or_build_project_assets_index(
     project_dir: str,
     *,
@@ -527,11 +657,14 @@ def load_or_build_project_assets_index(
     aspect_ratio: str = "9:16",
     fps: int = 30,
     create_dirs: bool = False,
+    archive_source_audio: bool = True,
 ) -> Dict[str, Any]:
     """
     Bidirectional Asset Resolver supporting both `4-Pillar` (`01_Audio..04_Color_and_Brand`)
     and `Project_Assets/` (`01_Footage..06_Output`) without touching external raw directories.
     Empty `01_Footage/` is valid when `entry_modality` is Audio-First, Idea-First, or AI Cinema.
+    When `archive_source_audio=True`, archives primary voiceover into `00_Source_Archive/vo_main_raw.wav`
+    (`0o444`, leaving any existing archive untouched).
     """
     root = Path(project_dir)
     if create_dirs:
@@ -562,10 +695,24 @@ def load_or_build_project_assets_index(
         else:
             detected_layout = "project_assets_v2"
 
+    source_archive_info: Optional[Dict[str, Any]] = None
+    if archive_source_audio and root.is_dir():
+        primary_vo = _discover_primary_voiceover(root, detected_layout)
+        if primary_vo is not None:
+            source_archive_info = archive_immutable_source_audio(
+                primary_vo,
+                root,
+                allow_existing=True,
+            )
+
     existing_index = root / "05_Scripts_Data" / "assets_index.json"
     if existing_index.is_file():
         data = json.loads(existing_index.read_text(encoding="utf-8"))
         data.setdefault("resolved_layout", detected_layout)
+        if source_archive_info is not None:
+            data["source_archive_audio"] = source_archive_info
+        else:
+            data.setdefault("source_archive_audio", None)
         return data
 
     def _glob_rel(sub: str, exts: Tuple[str, ...]) -> List[str]:
@@ -608,6 +755,7 @@ def load_or_build_project_assets_index(
         "audio_files": audio_files,
         "graphics": graphic_files,
         "typography_fonts": font_files,
+        "source_archive_audio": source_archive_info,
         "valid_empty_footage_for_modality": (len(footage_files) > 0) or cloud_sink_ready,
     }
 
@@ -871,6 +1019,7 @@ def synthesize_music_free_fft_sfx(
     - Refuses execution whenever real 48kHz WAV foley is already available.
     - Uses pure filtered stochastic noise envelopes (ZERO `math.sin` musical tones).
     """
+    assert_not_source_archive_target(output_wav)
     if music_policy != "vocal_or_no_music_only":
         raise ValueError(
             "RULE #3 Quarantine: synthesize_music_free_fft_sfx is strictly forbidden on standard "

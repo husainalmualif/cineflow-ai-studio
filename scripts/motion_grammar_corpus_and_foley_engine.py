@@ -19,10 +19,11 @@ import re
 import shutil
 import struct
 import subprocess
+import wave
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
-ENGINE_VERSION: str = "18.2.0"
+ENGINE_VERSION: str = "18.5.0"
 RESOURCES_DIR: Path = Path(__file__).resolve().parent.parent / "resources"
 CORPUS_12_PATH: Path = RESOURCES_DIR / "corpus_12_choreographies.json"
 TEMPLATES_22_PATH: Path = RESOURCES_DIR / "templates_22_executable.json"
@@ -379,6 +380,294 @@ def audit_post_encode_mp4_pcm(
     }
 
 
+def _load_pcm_samples_for_audit(
+    media_path: Optional[Union[str, Path]] = None,
+    pcm_samples: Optional[Sequence[int]] = None,
+    sample_rate: int = 48000,
+) -> Tuple[int, List[int], str]:
+    """Load mono 16-bit PCM samples from raw array, WAV, or FFmpeg media decode."""
+    if pcm_samples is not None:
+        return max(8000, int(sample_rate)), [int(s) for s in pcm_samples], "offline_pcm_samples"
+
+    if media_path and Path(media_path).is_file():
+        src = Path(media_path)
+        if src.suffix.lower() == ".wav":
+            try:
+                with wave.open(str(src), "rb") as wf:
+                    sr = int(wf.getframerate())
+                    nch = int(wf.getnchannels())
+                    sw = int(wf.getsampwidth())
+                    nf = int(wf.getnframes())
+                    if sw == 2 and nf > 0 and sr > 0:
+                        raw = wf.readframes(nf)
+                        all_s = struct.unpack(f"<{nf * nch}h", raw)
+                        mono = list(all_s[0::nch]) if nch > 1 else list(all_s)
+                        return sr, mono, "wav_pcm_s16le"
+            except (wave.Error, EOFError, struct.error):
+                pass
+        ffmpeg = shutil.which("ffmpeg")
+        if ffmpeg:
+            cmd = [ffmpeg, "-v", "error", "-i", str(src), "-vn", "-ac", "1", "-ar", str(int(sample_rate)), "-f", "s16le", "-"]
+            proc = subprocess.run(cmd, capture_output=True, check=False)
+            raw_bytes = proc.stdout or b""
+            n_samp = len(raw_bytes) // 2
+            if n_samp > 0:
+                return int(sample_rate), list(struct.unpack(f"<{n_samp}h", raw_bytes[: n_samp * 2])), "ffmpeg_decoded_s16le"
+
+    return max(8000, int(sample_rate)), [], "none"
+
+
+def audit_audio_cut_and_patch_artifacts(
+    media_path: Optional[Union[str, Path]] = None,
+    *,
+    pcm_samples: Optional[Sequence[int]] = None,
+    sample_rate: int = 48000,
+    cut_timestamps_s: Optional[Sequence[float]] = None,
+    click_derivative_threshold: float = 0.18,
+    noise_floor_jump_db: float = 8.0,
+) -> Dict[str, Any]:
+    """
+    Detect:
+    1. Non-zero-crossing / micro-cut clicks scoped to `cut_timestamps_s` (±25ms windows) plus
+       global isolated 1-3 sample Dirac clicks in quiet passages (surrounding ±5ms RMS < -26 dBFS),
+       preventing false positives on legitimate drums, speech plosives, or SFX transients.
+    2. Background noise-floor jumps (> `noise_floor_jump_db`, default 8.0 dB) across quiet frames
+       (< -40 dBFS) before vs after cuts and across consecutive quiet-frame regions.
+    """
+    sr, samples, source_mode = _load_pcm_samples_for_audit(
+        media_path,
+        pcm_samples=pcm_samples,
+        sample_rate=sample_rate,
+    )
+    if len(samples) < 8:
+        return {
+            "engine_version": ENGINE_VERSION,
+            "source_mode": source_mode,
+            "sample_rate": sr,
+            "sample_count": len(samples),
+            "non_zero_crossing_cuts": [],
+            "noise_floor_jumps": [],
+            "clicks_count": 0,
+            "noise_floor_jumps_count": 0,
+            "passed": True,
+        }
+
+    norm = [max(-1.0, min(1.0, float(s) / 32768.0)) for s in samples]
+    n_len = len(norm)
+    cuts_s = sorted(max(0.0, float(t)) for t in (cut_timestamps_s or []))
+    click_findings: List[Dict[str, Any]] = []
+    seen_click_buckets: set[int] = set()
+
+    def _add_click(idx: int, kind: str, delta_val: float, detail: str) -> None:
+        bucket = int(round((idx / float(sr)) * 33.3))  # ~30ms dedup bucket
+        if bucket in seen_click_buckets:
+            return
+        seen_click_buckets.add(bucket)
+        click_findings.append(
+            {
+                "time_s": round(idx / float(sr), 4),
+                "sample_index": idx,
+                "kind": kind,
+                "derivative": round(delta_val, 4),
+                "detail": detail,
+            }
+        )
+
+    # 1a. Seam-scoped non-zero-crossing / step discontinuity detector (±25ms around declared cuts)
+    seam_rad = max(8, int(round(0.025 * sr)))
+    min_seam_dx = max(0.10, float(click_derivative_threshold) * 0.60)
+    for ct in cuts_s:
+        c_idx = int(round(ct * sr))
+        w0 = max(1, c_idx - seam_rad)
+        w1 = min(n_len, c_idx + seam_rad + 1)
+        best_idx = -1
+        best_dx = 0.0
+        best_kind = ""
+        for i in range(w0, w1):
+            dx = abs(norm[i] - norm[i - 1])
+            if dx < min_seam_dx:
+                continue
+            nb_before = [abs(norm[k] - norm[k - 1]) for k in range(max(1, i - 16), i)]
+            nb_after = [abs(norm[k] - norm[k - 1]) for k in range(i + 1, min(n_len, i + 17))]
+            nb_before_mean = (sum(nb_before) / float(len(nb_before))) if nb_before else 0.0
+            nb_after_mean = (sum(nb_after) / float(len(nb_after))) if nb_after else 0.0
+            prev_dx = abs(norm[i - 1] - norm[i - 2]) if i >= 2 else 0.0
+            next_dx = abs(norm[i + 1] - norm[i]) if (i + 1) < n_len else 0.0
+            is_one_sample_spike = (i + 1) < n_len and abs(norm[i + 1] - norm[i - 1]) < 0.25 * dx
+            is_isolated_slope = (dx > 2.2 * max(0.002, prev_dx)) and (
+                is_one_sample_spike or dx > 2.2 * max(0.002, next_dx)
+            )
+            is_splice_step = (
+                is_isolated_slope
+                and dx > 3.5 * max(0.002, nb_before_mean)
+                and dx > 3.5 * max(0.002, nb_after_mean)
+            )
+            is_zero_splice = (
+                (abs(norm[i - 1]) <= 0.002 and abs(norm[i]) >= 0.08 and nb_before_mean <= 0.003)
+                or (abs(norm[i]) <= 0.002 and abs(norm[i - 1]) >= 0.08 and nb_after_mean <= 0.003)
+            )
+            if (is_splice_step or is_zero_splice) and dx > best_dx:
+                best_dx = dx
+                best_idx = i
+                best_kind = "seam_zero_splice_cut" if (is_zero_splice and not is_splice_step) else "seam_step_discontinuity"
+        if best_idx >= 0:
+            _add_click(
+                best_idx,
+                best_kind,
+                best_dx,
+                f"Non-zero-crossing cut discontinuity ({best_dx:.3f}) near {ct:.3f}s seam",
+            )
+
+    # 1b. Global isolated 1-3 sample Dirac clicks in quiet passages (surrounding ±5ms RMS < -26 dBFS,
+    #     returning immediately to quiet pre-click level rather than sustaining a percussive/plosive transient)
+    quiet_rad = max(16, int(round(0.005 * sr)))
+    post_15ms_len = max(32, int(round(0.015 * sr)))
+    quiet_rms_thresh = 10.0 ** (-26.0 / 20.0)
+    i = 1
+    while i < n_len - 1:
+        dx = abs(norm[i] - norm[i - 1])
+        if dx >= float(click_derivative_threshold):
+            q0 = max(0, i - quiet_rad)
+            q1 = min(n_len, i + quiet_rad + 3)
+            pre_slice = norm[q0:i]
+            post_slice = norm[min(n_len, i + 4) : min(n_len, i + 4 + post_15ms_len)]
+            surr = [norm[k] for k in range(q0, max(q0, i - 1))] + [norm[k] for k in range(min(q1, i + 3), q1)]
+            if surr:
+                surr_rms = math.sqrt(sum(v * v for v in surr) / float(len(surr)))
+                if surr_rms < quiet_rms_thresh:
+                    pre_5ms_rms = math.sqrt(sum(v * v for v in pre_slice) / float(max(1, len(pre_slice)))) if pre_slice else 0.0
+                    post_15ms_rms = math.sqrt(sum(v * v for v in post_slice) / float(max(1, len(post_slice)))) if post_slice else 0.0
+                    returns_to_quiet = (post_15ms_rms < 2.5 * max(1e-5, pre_5ms_rms)) or (post_15ms_rms < quiet_rms_thresh)
+                    nb_before = [abs(norm[k] - norm[k - 1]) for k in range(max(1, i - 16), i)]
+                    nb_after_post3 = [abs(norm[k] - norm[k - 1]) for k in range(min(n_len, i + 4), min(n_len, i + 20))]
+                    nb_before_mean = (sum(nb_before) / float(len(nb_before))) if nb_before else 0.0
+                    nb_after_mean = (sum(nb_after_post3) / float(len(nb_after_post3))) if nb_after_post3 else 0.0
+                    is_isolated_dirac = (
+                        returns_to_quiet
+                        and dx > 5.5 * max(0.002, nb_before_mean)
+                        and dx > 5.5 * max(0.002, nb_after_mean)
+                    )
+                    if is_isolated_dirac:
+                        _add_click(
+                            i,
+                            "isolated_dirac_click_in_quiet",
+                            dx,
+                            f"Isolated 1-3 sample click (dx={dx:.3f}) inside quiet passage (surr RMS < -26 dBFS)",
+                        )
+                        i += 4
+                        continue
+        i += 1
+
+    # 2. Background noise-floor jump detector (200ms frame RMS, 100ms hop, strictly quiet frames < -40 dBFS)
+    total_dur_s = n_len / float(sr)
+    outro_fade_start_s = total_dur_s - min(2.5, total_dur_s * 0.25)
+    win = max(1, int(round(0.200 * sr)))
+    hop = max(1, int(round(0.100 * sr)))
+    frames: List[Tuple[float, float]] = []
+    for start in range(0, max(1, n_len - win + 1), hop):
+        chunk = norm[start : start + win]
+        rms = math.sqrt(sum(v * v for v in chunk) / float(len(chunk)))
+        db = max(-96.0, 20.0 * math.log10(max(rms, 1e-6)))
+        t_center = (start + win * 0.5) / float(sr)
+        frames.append((t_center, db))
+
+    def _median(vals: Sequence[float]) -> float:
+        s_vals = sorted(vals)
+        return float(s_vals[len(s_vals) // 2])
+
+    def _is_intentional_outro_fade(tail_start_t_s: float, pre_db: float, post_db: float) -> bool:
+        if tail_start_t_s < outro_fade_start_s or post_db >= pre_db:
+            return False
+        # Find the first quiet frame at or after tail_start_t_s where the faded floor has settled (<= post_db + 3.0 dB),
+        # then verify no subsequent quiet frame rises back up above post_db + 3.0 dB.
+        settled_idx: Optional[int] = None
+        for idx_f, (t_f, db_f) in enumerate(frames):
+            if t_f >= tail_start_t_s and db_f < -40.0 and db_f <= (post_db + 3.0):
+                settled_idx = idx_f
+                break
+        if settled_idx is None:
+            return False
+        later_quiet = [db for _, db in frames[settled_idx:] if db < -40.0]
+        if later_quiet and max(later_quiet) > (post_db + 3.0):
+            return False
+        return True
+
+    floor_jumps: List[Dict[str, Any]] = []
+    seen_jump_buckets: set[int] = set()
+
+    def _add_jump(t_s: float, pre_db: float, post_db: float, kind: str) -> None:
+        bucket = int(round(t_s * 2.0))  # 500ms dedup bucket
+        if bucket in seen_jump_buckets:
+            return
+        seen_jump_buckets.add(bucket)
+        delta_db = abs(post_db - pre_db)
+        floor_jumps.append(
+            {
+                "time_s": round(t_s, 3),
+                "kind": kind,
+                "pre_floor_db": round(pre_db, 2),
+                "post_floor_db": round(post_db, 2),
+                "delta_db": round(delta_db, 2),
+            }
+        )
+
+    # 2a. Pre vs Post cut noise-floor jumps (within ±2.0s of declared cuts)
+    for ct in cuts_s:
+        pre_q = [db for t, db in frames if (ct - 2.0) <= t <= (ct - 0.05) and db < -40.0]
+        post_q_pairs = [(t, db) for t, db in frames if (ct + 0.05) <= t <= (ct + 2.0) and db < -40.0]
+        if pre_q and post_q_pairs:
+            pre_m = _median(pre_q)
+            post_m = _median([db for _, db in post_q_pairs])
+            if abs(post_m - pre_m) > float(noise_floor_jump_db):
+                post_t0 = post_q_pairs[0][0]
+                if not _is_intentional_outro_fade(max(ct, post_t0), pre_m, post_m):
+                    _add_jump(ct, pre_m, post_m, "cut_seam_noise_floor_jump")
+
+    # 2b. Global consecutive quiet-frame region transitions
+    quiet_spans: List[List[Tuple[float, float]]] = []
+    cur_span: List[Tuple[float, float]] = []
+    for t_c, db in frames:
+        if db < -40.0:
+            cur_span.append((t_c, db))
+        else:
+            if cur_span:
+                quiet_spans.append(cur_span)
+                cur_span = []
+    if cur_span:
+        quiet_spans.append(cur_span)
+
+    for s_idx in range(len(quiet_spans) - 1):
+        sp_a = quiet_spans[s_idx]
+        sp_b = quiet_spans[s_idx + 1]
+        med_a = _median([x[1] for x in sp_a])
+        med_b = _median([x[1] for x in sp_b])
+        if abs(med_b - med_a) > float(noise_floor_jump_db):
+            t_mid = 0.5 * (sp_a[-1][0] + sp_b[0][0])
+            if not (s_idx == len(quiet_spans) - 2 and _is_intentional_outro_fade(sp_b[0][0], med_a, med_b)):
+                _add_jump(t_mid, med_a, med_b, "quiet_region_noise_floor_jump")
+
+    for s_idx, sp in enumerate(quiet_spans):
+        for k in range(len(sp) - 2):
+            if abs(sp[k + 2][1] - sp[k][1]) > float(noise_floor_jump_db):
+                if s_idx == len(quiet_spans) - 1 and _is_intentional_outro_fade(sp[k + 1][0], sp[k][1], sp[k + 2][1]):
+                    continue
+                _add_jump(sp[k + 1][0], sp[k][1], sp[k + 2][1], "intra_pause_noise_floor_jump")
+                break
+
+    passed = (len(click_findings) == 0) and (len(floor_jumps) == 0)
+    return {
+        "engine_version": ENGINE_VERSION,
+        "source_mode": source_mode,
+        "sample_rate": sr,
+        "sample_count": n_len,
+        "non_zero_crossing_cuts": click_findings,
+        "noise_floor_jumps": floor_jumps,
+        "clicks_count": len(click_findings),
+        "noise_floor_jumps_count": len(floor_jumps),
+        "passed": passed,
+    }
+
+
 def _extract_frame_diffs_ffmpeg(video_path: Path) -> List[float]:
     ffmpeg = shutil.which("ffmpeg")
     if not ffmpeg or not video_path.is_file():
@@ -433,10 +722,11 @@ def audit_rendered_motion_and_craft(
     plan: Optional[Dict[str, Any]] = None,
     frame_luma_diffs: Optional[Sequence[float]] = None,
     pcm_samples: Optional[Sequence[int]] = None,
+    cut_timestamps_s: Optional[Sequence[float]] = None,
     ad_copy: Optional[Dict[str, Any]] = None,
     fps: int = 30,
 ) -> Dict[str, Any]:
-    """Run artifact-level MP4 motion_audit (cut-aware still/hold/1-frame-flash/loop), PCM clip check, RULE #3 & Meta 6-Elements."""
+    """Run artifact-level MP4 motion_audit (cut-aware still/hold/1-frame-flash/loop), PCM clip check, cut/noise-floor QA, RULE #3 & Meta 6-Elements."""
     eff_fps = max(12, int(fps))
     diffs: List[float] = []
     sample_fps = eff_fps
@@ -448,6 +738,7 @@ def audit_rendered_motion_and_craft(
         sample_fps = 15
 
     declared_cuts_s = _collect_declared_cut_timestamps_s(plan, eff_fps)
+    eff_cuts_s = list(cut_timestamps_s) if cut_timestamps_s is not None else declared_cuts_s
     cut_tol_s = (1.5 / float(sample_fps)) + 0.05
 
     p0_blockers: List[Dict[str, str]] = []
@@ -505,6 +796,28 @@ def audit_rendered_motion_and_craft(
         p0_blockers.append({
             "code": "AUDIO_POST_ENCODE_PCM_CLIPPING",
             "message": f"Detected {pcm_report['clipped_sample_count']} clipped PCM sample(s) (peak {pcm_report['peak_dbfs']} dBFS).",
+        })
+
+    audio_cut_patch_audit = audit_audio_cut_and_patch_artifacts(
+        video_path,
+        pcm_samples=pcm_samples,
+        cut_timestamps_s=eff_cuts_s,
+    )
+    if audio_cut_patch_audit["non_zero_crossing_cuts"]:
+        p0_blockers.append({
+            "code": "AUDIO_NON_ZERO_CROSSING_CLICK",
+            "message": (
+                f"Detected {audio_cut_patch_audit['clicks_count']} non-zero-crossing cut or "
+                f"Dirac click artifact(s) (first at {audio_cut_patch_audit['non_zero_crossing_cuts'][0]['time_s']:.3f}s)."
+            ),
+        })
+    if audio_cut_patch_audit["noise_floor_jumps"]:
+        p0_blockers.append({
+            "code": "AUDIO_NOISE_FLOOR_JUMP",
+            "message": (
+                f"Detected {audio_cut_patch_audit['noise_floor_jumps_count']} background noise-floor jump(s) > 8.0 dB "
+                f"(first at {audio_cut_patch_audit['noise_floor_jumps'][0]['time_s']:.3f}s)."
+            ),
         })
 
     trinity_report = audit_trinity_anti_fallback(plan or {})
@@ -567,6 +880,7 @@ def audit_rendered_motion_and_craft(
             "verified_intentional_hard_cuts": verified_hard_cuts,
         },
         "pcm_clip_audit": pcm_report,
+        "audio_cut_patch_audit": audio_cut_patch_audit,
         "trinity_anti_fallback_audit": trinity_report,
         "meta_6_elements_audit": meta_6_report,
     }
@@ -585,5 +899,6 @@ __all__ = [
     "verify_pre_microscope_asr_roundtrip",
     "audit_trinity_anti_fallback",
     "audit_post_encode_mp4_pcm",
+    "audit_audio_cut_and_patch_artifacts",
     "audit_rendered_motion_and_craft",
 ]

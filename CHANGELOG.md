@@ -2,6 +2,37 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [18.5.0] — 2026-12-26
+### Added & Upgraded (5-Tier High-Performance Prerequisites Manual `#36`, `requirements-high-perf.txt`, Workstation Doctor Probe, 13-App Rust `ArtCraft` Registry incl. `AniCraft` & `FigCraft`, and Zero-Conflict NLE Setup)
+- **Workstation Prerequisites & High-Performance Setup Manual ([`references/36-workstation-prerequisites-and-high-performance-setup.md`](references/36-workstation-prerequisites-and-high-performance-setup.md), `requirements-high-perf.txt`, `pyproject.toml`, `README.md`, `SKILL.md`)**:
+  - Added conflict-free optional precision profile `requirements-high-perf.txt` (`faster-whisper>=1.0.0`, `opencv-python-headless>=4.8.0`, `arabic-reshaper>=3.0.0`, `python-bidi>=0.4.2`, `opentimelineio>=0.16.0`, `Pillow>=10.0.0`, `scipy>=1.11.0`, `jsonschema>=4.18.0`) plus `[project.optional-dependencies].high-perf` in `pyproject.toml` while preserving the pure-stdlib core.
+  - Documented copy-paste OS-agnostic installation instructions across Windows (`winget` + PowerShell `RemoteSigned`), macOS (`brew`), and Linux (`apt`) covering Core CLIs, Python precision libraries (with `opencv-python-headless` conflict guard), Cloud Creative Trinity, `Remotion v4.0.551`, `ArtCraft` `v0.21.2+` (`ArtCraft/flags.toml` `[flags] AI-MCP = true`), `DaVinci Resolve Free`, and `CapCut Desktop Free`.
+- **5-Tier Workstation Readiness Doctor (`scripts/post_production_engine.py`)**:
+  - Added OS-agnostic `probe_high_performance_workstation()` embedded under `probe_environment_and_media()["high_performance_readiness"]` probing core CLIs, the 8 Python precision packages, FFmpeg GPU encoders (`NVENC`/`QSV`/`AMF`/`VideoToolbox`), desktop NLEs (`DaVinci Resolve`, `CapCut Desktop`), and the 13-app native Rust `ArtCraft` suite (`craft-ai-mcp` + `flags.toml`), classifying readiness into `tier_1_stdlib_core`, `tier_2_high_perf_local`, or `tier_3_super_studio_full`.
+- **13-App Native Rust `ArtCraft` Registry & Regression Tests (`resources/open_source_21_tools_registry.json`, `tests/test_v18_5_prerequisites_and_workstation_probe.py`)**:
+  - Expanded `native_desktop_craft_suite.apps` to all `13` supported Craft desktop apps (adding `anicraft`, `figcraft`, `wordcraft`, and `gridcraft` alongside `photocraft`, `vectorcraft`, `lightcraft`, `filmcraft`, `effectcraft`, `soundcraft`, `pdfcraft`, `designcraft`, `deckcraft`) while keeping all `22` open-source registry entries unchanged and conflict-free.
+
+## [18.4.0] — 2026-12-25
+### Added & Fixed (Cue-Stability & Single-Focal-Text Forensic QA, Plosive-Release Micro-Island Absorption & Arabic Dangling-Particle Guard)
+- **Spoken Cue Stability & Anti-Overlap Guards (`scripts/audio_caption_sync_engine.py`, `tests/test_v18_4_cue_stability_and_single_focal_text.py`)**:
+  - Added `merge_plosive_release_micro_islands` (`< 165ms`) preventing trailing stop-consonant bursts from starving final spoken words.
+  - Added Arabic grammatical cohesion guard (`_AR_NO_END_PARTICLES`) and anti-orphan cue rebalancer preventing dangling prepositions and `< 0.85s` single-word flash cues, with strict `>= 1`-frame inter-cue separation (`start_s <= t_s < end_s`).
+  - Added `audit_cue_visual_stability_and_single_focus()` blocking mid-cue style/anchor jumps across B-roll cuts, simultaneous multi-cue overlaps, and competing secondary headers during spoken captions.
+
+## [18.3.0] — 2026-12-25
+### Added & Upgraded (Immutable `00_Source_Archive/vo_main_raw.wav`, Non-Destructive `silence-cut` Margins, Surgical `voice-patch-resync` + 6-Track OTIO Ripple, `peak_ms` SFX Helper, Non-Zero-Crossing Cut & Noise-Floor Jump QA, and `SKILL.md`/`GUIDE.md` Mirror Verifier)
+- **Immutable Source Audio Archive (`scripts/assets_index_and_creative_vault_engine.py`, `scripts/post_production_engine.py`, `scripts/story_lighting_sound_director.py`, `scripts/footage_montage_director.py`)**:
+  - Added `archive_immutable_source_audio` (`00_Source_Archive/vo_main_raw.wav` with `0o444` read-only mode + SHA-256 `source_archive_manifest.json`, idempotent `allow_existing=True` for re-indexing after VO cleanup) and `assert_not_source_archive_target` enforced across all audio/media writers (`PermissionError` on overwrite).
+  - Integrated automatic `source_archive_audio` archival into `load_or_build_project_assets_index(..., archive_source_audio=True)`.
+- **Non-Destructive `silence-cut` Guardrails (`scripts/post_production_engine.py`)**:
+  - Enforced `>= 120ms` pre-roll, `>= 150ms` post-roll, and `< 350ms` breath-pause preservation when `aggressive_cut=False` (`--min-breath-ms 350.0` / `--aggressive`), returning clamped `eff_*` fields, `preserved_breath_pauses_count`, and breath-aware `two_pass_probe_commands`.
+- **Surgical `voice-patch-resync` & SFX `peak_ms` (`scripts/audio_caption_sync_engine.py`, `scripts/lint_package.py`, `mcp/craft_stdio_server.py`)**:
+  - Added `voice_patch_resync` with 3-band spectral/RMS/room-tone matching, guarded `0.95x–1.08x` formant-preserving `rubberband` stretch (auto-fallback to Ripple `Δt`; disabled on `audio_first`), `20ms` equal-power `qsin` crossfade with `0ms` seam shrinkage, start/end boundary support, and full ripple across `.srt`, `package.json`, and all 6 tracks of `.otio`.
+  - Added `measure_sfx_transient_peak_ms`, CLI `voice-patch-resync`, `--max-onset-mae-ms`, and `cineflow_align_audio_captions(action="voice_patch_resync" | "audit" | "align")` in the 51-tool Craft MCP.
+- **Non-Zero-Crossing Cut & Noise-Floor Jump Forensic QA (`scripts/motion_grammar_corpus_and_foley_engine.py`, `scripts/collage_25d_aesthetics_and_12point_qa_engine.py`, `scripts/verify_skill_references.py`)**:
+  - Added `audit_audio_cut_and_patch_artifacts` catching seam non-zero-crossing clicks (`AUDIO_NON_ZERO_CROSSING_CLICK`), isolated quiet-passage Dirac clicks, and `> 8.0 dB` quiet-frame noise-floor jumps (`AUDIO_NOISE_FLOOR_JUMP`) without false positives on drums/plosives/SFX transients, wired into `audit_rendered_motion_and_craft` and 12-Point QA Check #7.
+  - Updated `verify_skill_references.py` to accept `SKILL.md` OR `GUIDE.md` for installed skill mirrors.
+
 ## [18.2.0] — 2026-12-24
 ### Added & Upgraded (Multi-Modal Adaptive Standby Studio `I1..I9`, Formal Logic Zero-Conflict Firewall `384/384` States, Bidirectional `Project_Assets/` + `6-Track OTIO`, Safe `>= 320px` NVENC Probe, Two-Layer Arabic Shaping Guard, Clean-Room `Uiverse` / Open Motion Vault, Pro-Editor 4-Archetype Visual DNA & `51`-Tool Craft MCP)
 - **Adaptive Multi-Modal Standby Studio & Formal Logic Zero-Conflict Engine (`scripts/assets_index_and_creative_vault_engine.py`, [`references/35-adaptive-multimodal-standby-studio-6track-otio-uiverse-and-pro-editor-dna.md`](references/35-adaptive-multimodal-standby-studio-6track-otio-uiverse-and-pro-editor-dna.md))**:

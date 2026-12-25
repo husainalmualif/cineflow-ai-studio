@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v18.0.0 — Living Video Design Sheet, 5-Stage Lifecycle & Creative Trinity Engine.
+"""CineFlow AI Studio v18.3.0 — Custom/Bespoke Living Video Design Sheet, Stage-3 Approval Gate & Creative Trinity Engine.
 
 Pure-stdlib (Python 3.9+) autonomous Art Director & Post-Production Look-Development engine:
 - Enforces the sequential 5-Stage Production Lifecycle with a strict Stage-3 Look-Dev Lock
@@ -45,9 +45,30 @@ if _SCRIPTS_DIR not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "18.0.0"
+    STUDIO_VERSION = "18.5.0"
 
 ENGINE_VERSION: str = STUDIO_VERSION
+
+# Field-proven deterministic rendering guardrails for Arabic banners & zero-drift video spines (v18.2.0)
+DEFAULT_RENDER_ENGINEERING_GUARDRAILS: Dict[str, Any] = {
+    "arabic_banner_layout_engine": "css_flexbox_inline_flex_auto_stretch",
+    "forbid_js_width_measure_before_font_ready": True,
+    "zero_drift_concat_policy": "exact_integer_frames_v_with_timescale_30000",
+    "ffmpeg_per_segment_flags": ["-frames:v", "<n_frames>", "-video_track_timescale", "30000"],
+    "setpts_reset_per_segment": "setpts=PTS-STARTPTS",
+}
+
+BESPOKE_DESIGN_SHEET_9_SECTIONS: Tuple[str, ...] = (
+    "01_style_master_board",
+    "02_layered_component_geometry_table",
+    "03_lettering_hierarchy_by_position",
+    "04_canvas_pixel_placement_map",
+    "05_cover_card_variants",
+    "06_sequential_motion_and_land_hold_rules",
+    "07_strict_prohibitions_negative_prompt",
+    "08_transparent_reusable_asset_kit",
+    "09_four_mandatory_style_frames_for_approval",
+)
 
 # ---------------------------------------------------------------------------
 # 1. 5-Stage Production Pipeline Specification (v3.0 Creative Trinity)
@@ -85,8 +106,9 @@ FIVE_STAGE_PIPELINE_SPEC: List[Dict[str, Any]] = [
         "gate_rule": "MUST_COMPLETE_BEFORE_TIMELINE_EDIT",
         "ai_fallback_actions_when_missing": [
             "AI_Studio_Run_Media_ASR_and_LUFS_Forensics",
-            "AI_Studio_Synthesize_JSON_Palette_Typography_and_Safe_Zones",
-            "Google_Flow_Generate_4_Zero_Credit_Style_Frames_and_Consistency_Anchors",
+            "AI_Studio_Synthesize_Bespoke_Visual_Design_Sheet_9_Sections",
+            "Google_Flow_Generate_4_Flagship_Style_Frames_and_Consistency_Anchors",
+            "Pause_for_Explicit_User_Approval_Before_Stage_4_Timeline_Edit",
             "Flow_Music_Lyria4_Generate_BPM_Song_Plan_and_4_Way_Stem_Split",
         ],
         "tasks": [
@@ -789,10 +811,14 @@ def build_5stage_pipeline_tracker(
     current_stage: str = "3_Living_Design_Sheet_and_Look_Dev",
     design_sheet_locked: bool = False,
     completed_stages: Optional[Sequence[str]] = None,
+    sheet_source_mode: str = "ai_bespoke_pending_approval",
+    awaiting_user_approval: bool = False,
+    approved_by_user: bool = False,
 ) -> Dict[str, Any]:
-    """Create a Production Pipeline Tracker JSON v3.0 governing all 5 sequential stages."""
+    """Create a Production Pipeline Tracker JSON v3.1 governing all 5 sequential stages & Stage-3 approval gate."""
     done_set = set(completed_stages or [])
-    if design_sheet_locked:
+    effective_locked = bool(design_sheet_locked) and not bool(awaiting_user_approval)
+    if effective_locked:
         done_set.add("3_Living_Design_Sheet_and_Look_Dev")
     if current_stage not in FIVE_STAGE_PIPELINE_ORDER:
         current_stage = "3_Living_Design_Sheet_and_Look_Dev"
@@ -804,7 +830,7 @@ def build_5stage_pipeline_tracker(
         if st_name in done_set:
             entry["status"] = "completed"
         elif st_name == current_stage:
-            entry["status"] = "in_progress"
+            entry["status"] = "awaiting_user_approval" if (st_name == "3_Living_Design_Sheet_and_Look_Dev" and awaiting_user_approval) else "in_progress"
         else:
             entry["status"] = "pending"
         stages_out.append(entry)
@@ -812,10 +838,13 @@ def build_5stage_pipeline_tracker(
     return {
         "engine_version": ENGINE_VERSION,
         "project_name": project_name,
-        "pipeline_version": "3.0_Creative_Trinity_Autonomous",
+        "pipeline_version": "3.1_Custom_Sheet_Supremacy_and_Approval_Gate",
         "autonomous_mode_if_design_sheet_missing": True,
+        "sheet_source_mode": sheet_source_mode,
+        "awaiting_user_approval": bool(awaiting_user_approval),
+        "approved_by_user": bool(approved_by_user),
         "current_stage": current_stage,
-        "design_sheet_locked": bool(design_sheet_locked),
+        "design_sheet_locked": effective_locked,
         "stage_3_gate_rule": "MUST_COMPLETE_BEFORE_TIMELINE_EDIT",
         "production_pipeline": stages_out,
     }
@@ -826,24 +855,42 @@ def advance_5stage_pipeline_tracker(
     target_stage: str,
     *,
     design_sheet_locked: Optional[bool] = None,
+    approved_by_user: Optional[bool] = None,
     strict: bool = False,
 ) -> Dict[str, Any]:
-    """Advance pipeline tracker while strictly blocking Stage 4/5 if Stage 3 Look-Dev is unlocked."""
+    """Advance pipeline tracker while strictly blocking Stage 4/5 if Stage 3 Look-Dev is unlocked or awaiting approval."""
     if target_stage not in FIVE_STAGE_PIPELINE_ORDER:
         raise ValueError(f"Unknown pipeline stage: {target_stage}. Valid: {FIVE_STAGE_PIPELINE_ORDER}")
 
     updated = json.loads(json.dumps(tracker))
+    if approved_by_user is True:
+        updated["approved_by_user"] = True
+        updated["awaiting_user_approval"] = False
+        if updated.get("sheet_source_mode") == "ai_bespoke_pending_approval":
+            updated["sheet_source_mode"] = "ai_bespoke_approved"
+        if design_sheet_locked is None:
+            design_sheet_locked = True
+    elif approved_by_user is False:
+        updated["approved_by_user"] = False
+
+    awaiting = bool(updated.get("awaiting_user_approval", False))
     locked = bool(updated.get("design_sheet_locked", False)) if design_sheet_locked is None else bool(design_sheet_locked)
+    if awaiting and approved_by_user is not True:
+        locked = False
     updated["design_sheet_locked"] = locked
 
     target_idx = FIVE_STAGE_PIPELINE_ORDER.index(target_stage)
     stage3_idx = FIVE_STAGE_PIPELINE_ORDER.index("3_Living_Design_Sheet_and_Look_Dev")
 
     if target_idx > stage3_idx and not locked:
+        reason = (
+            "Bespoke Design Sheet is still awaiting explicit user approval (`approved_by_user=True`)."
+            if awaiting
+            else "3_Living_Design_Sheet_and_Look_Dev is not locked with design_sheet.json and 4 Style Frames."
+        )
         msg = (
-            "Stage-3 Gate Violation (MUST_COMPLETE_BEFORE_TIMELINE_EDIT): "
-            "Cannot enter 4_Post_Production or 5_Forensic_QC_and_Final_Delivery before "
-            "3_Living_Design_Sheet_and_Look_Dev is locked with design_sheet.json and 4 Style Frames."
+            f"Stage-3 Gate Violation (MUST_COMPLETE_BEFORE_TIMELINE_EDIT): "
+            f"Cannot enter 4_Post_Production or 5_Forensic_QC_and_Final_Delivery: {reason}"
         )
         if strict:
             raise ValueError(msg)
@@ -1400,7 +1447,7 @@ def _build_creative_trinity_handoff(
         "google_flow": {
             "url": "https://flow.google.com/",
             "role": "Live Nano Banana 3 2K 4 Style Frames & Consistency Anchors",
-            "style_frame_generator": "Nano_Banana_3_2K_Zero_Credit",
+            "style_frame_generator": "Nano_Banana_3_2K_Flagship",
             "golden_separation_law": {
                 "speaking_and_character_shots": "Video -> Ingredients (@Character with bound Voice Profile, <= 8% scale drift)",
                 "locked_geometry_and_silent_inserts": "Video -> Frames (Start -> End keyframe continuity, Match Cuts, silent foley)",
@@ -1455,29 +1502,84 @@ def compile_living_video_design_sheet(
     reference_style_dna: Optional[Dict[str, Any]] = None,
     art_style_id: str = "auto",
     editor_taste_profile: Optional[Dict[str, Any]] = None,
+    custom_sheet_spec: Optional[Dict[str, Any]] = None,
+    require_user_approval: bool = False,
+    approved_by_user: bool = False,
 ) -> Dict[str, Any]:
-    """Execute the 7-Step Autonomous Art Director engine to build & lock a Living Video Design Sheet v3.0."""
-    fmt = target_format if target_format in FORMAT_DIMENSIONS else "9:16"
+    """Execute Stage-3 Design Sheet compilation supporting Case A (Attached Custom Sheet Supremacy) & Case B (Bespoke AI Sheet + User Approval Gate)."""
+    has_custom_sheet = isinstance(custom_sheet_spec, dict) and len(custom_sheet_spec) > 0
+    cs: Dict[str, Any] = dict(custom_sheet_spec) if has_custom_sheet else {}
+    if has_custom_sheet:
+        sheet_source_mode = "attached_custom_sheet"
+        awaiting_approval = False
+        user_approved = True
+    elif require_user_approval and not approved_by_user:
+        sheet_source_mode = "ai_bespoke_pending_approval"
+        awaiting_approval = True
+        user_approved = False
+    elif require_user_approval and approved_by_user:
+        sheet_source_mode = "ai_bespoke_approved"
+        awaiting_approval = False
+        user_approved = True
+    else:
+        sheet_source_mode = "ai_bespoke_autonomous_legacy"
+        awaiting_approval = False
+        user_approved = bool(approved_by_user)
+
+    fmt_raw = str(cs.get("aspect_ratio") or target_format)
+    fmt = fmt_raw if fmt_raw in FORMAT_DIMENSIONS else "9:16"
     media_probe = probe_raw_media_for_design_sheet(input_dir=input_dir, inputs=inputs)
 
     resolved_arch = infer_archetype_from_context(brief=brief, script_text=script_text, profile_hint=archetype)
     arch_cfg = ARCHETYPE_INFERENCE_MATRIX[resolved_arch]
 
-    palette = ensure_wcag_aaa_palette(
-        primary_bg=primary_hex or arch_cfg["primary_60_bg"],
-        secondary_surface=secondary_hex or arch_cfg["secondary_30_surface"],
-        accent_focal=accent_hex or arch_cfg["accent_10_focal"],
-        primary_text=arch_cfg["primary_text"],
-        min_ratio=7.0,
-    )
+    cs_colors = cs.get("colors") if isinstance(cs.get("colors"), dict) else {}
+    p_hex_in = str(cs_colors.get("primary_60_bg") or primary_hex or arch_cfg["primary_60_bg"])
+    s_hex_in = str(cs_colors.get("secondary_30_surface") or secondary_hex or arch_cfg["secondary_30_surface"])
+    a_hex_in = str(cs_colors.get("accent_10_focal") or accent_hex or arch_cfg["accent_10_focal"])
+    t_hex_in = str(cs_colors.get("primary_text") or arch_cfg["primary_text"])
+
+    if has_custom_sheet and cs_colors:
+        # Case A Supremacy: preserve exact client-attached hex codes verbatim (zero default-theme override!)
+        r_prim = compute_wcag_contrast_ratio(t_hex_in, p_hex_in)
+        r_sec = compute_wcag_contrast_ratio(t_hex_in, s_hex_in)
+        palette = {
+            "primary_60_bg": p_hex_in,
+            "secondary_30_surface": s_hex_in,
+            "accent_10_focal": a_hex_in,
+            "primary_text": t_hex_in,
+            "contrast_ratio_primary": r_prim,
+            "contrast_ratio_secondary": r_sec,
+            "min_contrast_ratio": 7.0,
+            "wcag_aaa_passed": r_prim >= 7.0 and r_sec >= 7.0,
+            "auto_adjusted": False,
+            "client_exact_hexes_preserved": True,
+        }
+    else:
+        palette = ensure_wcag_aaa_palette(
+            primary_bg=p_hex_in,
+            secondary_surface=s_hex_in,
+            accent_focal=a_hex_in,
+            primary_text=t_hex_in,
+            min_ratio=7.0,
+        )
 
     safe_zone = dict(PLATFORM_SAFE_ZONES_PX[fmt])
     eff_dur = max(6.0, float(duration_s or media_probe.get("total_video_duration_s") or 30.0))
     eff_fps = int(fps) if int(fps) in (24, 25, 30, 50, 60) else 30
     target_lufs = -23.0 if broadcast_tv else -14.0
-    hl_font = headline_font or arch_cfg["headline_font"]
-    bd_font = body_font or arch_cfg["body_font"]
+    cs_typo = cs.get("typography") if isinstance(cs.get("typography"), dict) else {}
+    hl_font = str(cs_typo.get("headline_font") or headline_font or arch_cfg["headline_font"])
+    bd_font = str(cs_typo.get("body_font") or body_font or arch_cfg["body_font"])
     bpm = int(arch_cfg["bpm"])
+
+    cs_prohibitions = [str(p).strip() for p in (cs.get("prohibitions") or []) if str(p).strip()]
+    prohib_lower = {p.lower() for p in cs_prohibitions}
+    forbid_blur = any(tok in prohib_lower for tok in ("no_blur", "zero_blur", "no_backdrop_blur"))
+    forbid_dimming = any(tok in prohib_lower for tok in ("no_video_dimming", "zero_video_dimming"))
+    forbid_shadow = any(tok in prohib_lower for tok in ("no_soft_shadow", "no_drop_shadow", "zero_drop_shadow"))
+    forbid_glow = any(tok in prohib_lower for tok in ("no_glow", "zero_glow"))
+    forbid_3d = any(tok in prohib_lower for tok in ("no_3d_tilt", "no_3d", "flat_2d_only"))
 
     trinity_handoff = _build_creative_trinity_handoff(
         project_name=project_name,
@@ -1490,18 +1592,50 @@ def compile_living_video_design_sheet(
     doubt_ledger = extract_spelling_doubt_ledger(script_text or brief, auto_asr_used=bool(media_probe["video_clip_count"]))
 
     w, h = FORMAT_DIMENSIONS[fmt]
-    headline_px = 76 if fmt == "9:16" else (84 if fmt == "16:9" else 70)
-    body_px = 56 if fmt == "9:16" else (52 if fmt == "16:9" else 50)
+    headline_px = int(cs_typo.get("headline_size_px") or (76 if fmt == "9:16" else (84 if fmt == "16:9" else 70)))
+    body_px = int(cs_typo.get("body_size_px") or (56 if fmt == "9:16" else (52 if fmt == "16:9" else 50)))
+
+    container_style_obj: Dict[str, Any] = {
+        "type": str(cs.get("container_type") or ("flat_two_layer_custom_sheet" if has_custom_sheet else arch_cfg["container_type"])),
+        "background_rgba": str(cs.get("container_rgba") or arch_cfg["container_rgba"]),
+        "backdrop_blur_px": 0 if (forbid_blur or has_custom_sheet) else arch_cfg["backdrop_blur_px"],
+        "border_radius_px": int(cs.get("border_radius_px") or arch_cfg["border_radius_px"]),
+        "active_word_highlight": str(cs.get("active_word_highlight") or ("none_static_banner_hold" if has_custom_sheet else "scale_1.08_or_accent_pill")),
+        "dynamic_width_engine": DEFAULT_RENDER_ENGINEERING_GUARDRAILS["arabic_banner_layout_engine"],
+    }
+    merged_prohibitions = list(dict.fromkeys(list(PROHIBITED_VISUAL_ANTI_PATTERNS) + cs_prohibitions))
 
     design_sheet: Dict[str, Any] = {
         "engine_version": ENGINE_VERSION,
         "project_meta": {
             "project_name": project_name,
-            "design_sheet_mode": "living_executable_trinity",
+            "design_sheet_mode": "attached_custom_sheet_supremacy" if has_custom_sheet else "living_executable_trinity",
+            "sheet_source_mode": sheet_source_mode,
             "archetype": resolved_arch,
             "archetype_label_ar": arch_cfg["label_ar"],
-            "visual_mood": arch_cfg["visual_mood"],
+            "visual_mood": str(cs.get("visual_mood") or arch_cfg["visual_mood"]),
             "target_platforms": list(safe_zone["target_platforms"]),
+        },
+        "custom_sheet_governance": {
+            "sheet_source_mode": sheet_source_mode,
+            "attached_sheet_overrides_defaults": has_custom_sheet,
+            "default_studio_theme_bleed_blocked": has_custom_sheet,
+            "approval_gate": {
+                "requires_user_approval_before_stage4": bool(require_user_approval) and not has_custom_sheet,
+                "awaiting_user_approval": awaiting_approval,
+                "approved_by_user": user_approved,
+                "bespoke_sheet_sections_required": list(BESPOKE_DESIGN_SHEET_9_SECTIONS),
+            },
+            "enforced_prohibitions": {
+                "declared": cs_prohibitions,
+                "no_blur": forbid_blur,
+                "no_soft_shadow": forbid_shadow,
+                "no_glow": forbid_glow,
+                "no_3d_tilt": forbid_3d,
+                "no_video_dimming": forbid_dimming,
+            },
+            "attached_sheet_contract": cs if has_custom_sheet else None,
+            "render_engineering_guardrails": dict(DEFAULT_RENDER_ENGINEERING_GUARDRAILS),
         },
         "creative_trinity_orchestration": {
             "brain_and_architect": {
@@ -1514,7 +1648,7 @@ def compile_living_video_design_sheet(
             },
             "visual_look_dev": {
                 "platform": "Google_Flow",
-                "style_frame_generator": "Nano_Banana_3_2K_Zero_Credit",
+                "style_frame_generator": "Nano_Banana_3_2K_Flagship",
                 "video_generation_routing": {
                     "speaking_and_character_shots": "Video_Ingredients_Mode_with_Bound_Character_Voice_Profile",
                     "exact_geometry_transitions_and_silent_inserts": "Video_Frames_Start_to_End_Mode",
@@ -1578,13 +1712,7 @@ def compile_living_video_design_sheet(
             "body_size_px": body_px,
             "line_height": 1.4,
             "animation_unit": "word_or_phrase_only_never_character",
-            "container_style": {
-                "type": arch_cfg["container_type"],
-                "background_rgba": arch_cfg["container_rgba"],
-                "backdrop_blur_px": arch_cfg["backdrop_blur_px"],
-                "border_radius_px": arch_cfg["border_radius_px"],
-                "active_word_highlight": "scale_1.08_or_accent_pill",
-            },
+            "container_style": container_style_obj,
         },
         "style_frames_required": [sf["id"] for sf in MANDATORY_STYLE_FRAMES],
         "motion_and_pacing": {
@@ -1595,7 +1723,7 @@ def compile_living_video_design_sheet(
             "easing_primary": arch_cfg["easing_primary"],
             "easing_accent_pop": arch_cfg["easing_accent_pop"],
             "approved_transitions": list(arch_cfg["approved_transitions"]),
-            "prohibited_effects": list(PROHIBITED_VISUAL_ANTI_PATTERNS),
+            "prohibited_effects": merged_prohibitions,
             "visual_calm_limits": {
                 "no_graphic_before_sec": 1.5,
                 "min_speaker_rest_between_graphics_sec": 2.0,
@@ -1696,11 +1824,15 @@ def compile_living_video_design_sheet(
             style_frames_dir=(style_frames_res["style_frames_dir"] if style_frames_res else None),
             broadcast_mode=broadcast_tv,
         )
+        stage3_unlocked = bool(qc_res["passed"]) and not awaiting_approval
         pipeline_tracker = build_5stage_pipeline_tracker(
             project_name=project_name,
             current_stage="3_Living_Design_Sheet_and_Look_Dev",
-            design_sheet_locked=bool(qc_res["passed"]),
-            completed_stages=["1_Pre_Production", "2_Production"] + (["3_Living_Design_Sheet_and_Look_Dev"] if qc_res["passed"] else []),
+            design_sheet_locked=stage3_unlocked,
+            completed_stages=["1_Pre_Production", "2_Production"] + (["3_Living_Design_Sheet_and_Look_Dev"] if stage3_unlocked else []),
+            sheet_source_mode=sheet_source_mode,
+            awaiting_user_approval=awaiting_approval,
+            approved_by_user=user_approved,
         )
 
         ds_path = out_p / "design_sheet.json"
@@ -1714,16 +1846,34 @@ def compile_living_video_design_sheet(
         artifacts_written["trinity_handoff_bundle_json"] = str(th_path)
     else:
         qc_res = audit_design_sheet_10_point_qc(design_sheet, broadcast_mode=broadcast_tv)
+        stage3_unlocked = bool(qc_res["passed"]) and not awaiting_approval
         pipeline_tracker = build_5stage_pipeline_tracker(
             project_name=project_name,
             current_stage="3_Living_Design_Sheet_and_Look_Dev",
-            design_sheet_locked=bool(qc_res["passed"]),
-            completed_stages=["1_Pre_Production", "2_Production"] + (["3_Living_Design_Sheet_and_Look_Dev"] if qc_res["passed"] else []),
+            design_sheet_locked=stage3_unlocked,
+            completed_stages=["1_Pre_Production", "2_Production"] + (["3_Living_Design_Sheet_and_Look_Dev"] if stage3_unlocked else []),
+            sheet_source_mode=sheet_source_mode,
+            awaiting_user_approval=awaiting_approval,
+            approved_by_user=user_approved,
         )
+
+    if awaiting_approval:
+        final_status = "AWAITING_USER_APPROVAL"
+    elif has_custom_sheet and (qc_res["passed"] or bool(palette.get("client_exact_hexes_preserved"))):
+        final_status = "ATTACHED_SHEET_LOCKED"
+    elif qc_res["passed"]:
+        final_status = "STAGE_3_LOCKED"
+    else:
+        final_status = "NEEDS_LOOK_DEV_FIX"
+
+    if has_custom_sheet and final_status == "ATTACHED_SHEET_LOCKED":
+        pipeline_tracker["design_sheet_locked"] = True
 
     return {
         "engine_version": ENGINE_VERSION,
-        "status": "STAGE_3_LOCKED" if qc_res["passed"] else "NEEDS_LOOK_DEV_FIX",
+        "status": final_status,
+        "sheet_source_mode": sheet_source_mode,
+        "awaiting_user_approval": awaiting_approval,
         "media_probe": media_probe,
         "design_sheet": design_sheet,
         "pipeline_tracker": pipeline_tracker,
@@ -1734,10 +1884,28 @@ def compile_living_video_design_sheet(
     }
 
 
+def compile_custom_or_bespoke_design_sheet(
+    *,
+    project_name: str = "Bespoke_Video_Design_Sheet",
+    custom_sheet_spec: Optional[Dict[str, Any]] = None,
+    approved_by_user: bool = False,
+    **kwargs: Any,
+) -> Dict[str, Any]:
+    """v18.3.0 convenience entry point enforcing Case A (Attached Sheet Supremacy) & Case B (Approval Gate before Stage 4)."""
+    has_custom = isinstance(custom_sheet_spec, dict) and len(custom_sheet_spec) > 0
+    return compile_living_video_design_sheet(
+        project_name=project_name,
+        custom_sheet_spec=custom_sheet_spec,
+        require_user_approval=not has_custom,
+        approved_by_user=True if has_custom else bool(approved_by_user),
+        **kwargs,
+    )
+
+
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entry point for `video_design_sheet_engine.py` (`compile`, `tracker`, `qc`)."""
     parser = argparse.ArgumentParser(
-        description="CineFlow AI Studio v18.0.0 — Living Video Design Sheet & 5-Stage Production Lifecycle Engine."
+        description="CineFlow AI Studio v18.3.0 — Custom/Bespoke Living Video Design Sheet & Stage-3 Approval Gate Engine."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -1752,6 +1920,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_comp.add_argument("--fps", type=int, default=30)
     p_comp.add_argument("--duration", type=float, default=30.0)
     p_comp.add_argument("--broadcast", action="store_true")
+    p_comp.add_argument("--custom-sheet-json", default=None)
+    p_comp.add_argument("--require-approval", action="store_true")
+    p_comp.add_argument("--approved", action="store_true")
     p_comp.add_argument("--no-style-frames", action="store_true")
     p_comp.add_argument("--out-dir", default=None)
     p_comp.add_argument("--out", default=None)
@@ -1773,6 +1944,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     args = parser.parse_args(argv)
     if args.command == "compile":
+        custom_spec = json.loads(Path(args.custom_sheet_json).read_text(encoding="utf-8")) if args.custom_sheet_json else None
         res = compile_living_video_design_sheet(
             project_name=args.project_name,
             input_dir=args.input_dir,
@@ -1786,6 +1958,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             broadcast_tv=bool(args.broadcast),
             out_dir=args.out_dir,
             render_style_frames=not bool(args.no_style_frames),
+            custom_sheet_spec=custom_spec,
+            require_user_approval=bool(args.require_approval),
+            approved_by_user=bool(args.approved),
         )
     elif args.command == "tracker":
         if args.tracker_json and Path(args.tracker_json).is_file():

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v18.1.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v18.3.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
-Exposes CineFlow's 50 deterministic tools: Algorithmic Soviet/Murch Montage Theory, Zero-Drift Beat Math,
+Exposes CineFlow's 51 deterministic tools: Algorithmic Soviet/Murch Montage Theory, Zero-Drift Beat Math,
 Spatial Eye-Trace (x,y) & Cross-Cut 400-800% Peak Speed-Ramps, 5-Archetype Multi-Layer Collage (V1-V7),
 Visual Design Aesthetics & Strict Super-8 vs VHS Separation, Asset-Scarcity Adaptation, Standardized
 AI JSON Montage Specification, Cut-Aware 12-Point Forensic Montage QA, Reference Style Reverse-Engineering & Editor-Apprentice
@@ -117,6 +117,7 @@ from audio_caption_sync_engine import (  # noqa: E402  # pylint: disable=wrong-i
     align_script_words_to_audio,
     audit_audio_caption_sync,
     build_synced_kinetic_caption_cues,
+    voice_patch_resync,
 )
 from video_design_sheet_engine import (  # noqa: E402  # pylint: disable=wrong-import-position
     advance_5stage_pipeline_tracker,
@@ -864,19 +865,40 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_align_audio_captions",
-        "description": "Force-align verbatim spoken script words against an audio WAV/MP3/MP4 waveform at 5ms precision (<=50ms island-onset MAE, 0% silence linger), build word-timestamped kinetic caption cues, or audit existing cues for audio-caption drift.",
+        "description": "Force-align verbatim spoken script words against an audio WAV/MP3/MP4 waveform at 5ms precision (<=50ms island-onset MAE, 0% silence linger), audit existing cues, or surgically patch a VO line with spectral/RMS matching, 20ms qsin crossfade & 6-track OTIO/SRT/JSON ripple (`action='voice_patch_resync'`).",
         "inputSchema": {
             "type": "object",
             "properties": {
+                "action": {
+                    "type": "string",
+                    "enum": ["align", "audit", "voice_patch_resync"],
+                    "default": "align",
+                },
                 "audio_path": {"type": "string"},
+                "original_vo_path": {"type": "string"},
+                "patched_line_path": {"type": "string"},
+                "patch_start_s": {"type": "number"},
+                "patch_end_s": {"type": "number"},
+                "output_vo_path": {"type": "string"},
+                "crossfade_ms": {"type": "number", "default": 20.0},
+                "min_stretch_ratio": {"type": "number", "default": 0.95},
+                "max_stretch_ratio": {"type": "number", "default": 1.08},
+                "entry_modality": {"type": "string", "default": "idea_or_script_first"},
+                "srt_path": {"type": "string"},
+                "package_json_path": {"type": "string"},
+                "otio_path": {"type": "string"},
+                "out_srt_path": {"type": "string"},
+                "out_package_json_path": {"type": "string"},
+                "out_otio_path": {"type": "string"},
+                "allow_time_stretch": {"type": "boolean", "default": True},
                 "script_text": {"type": "string", "default": ""},
                 "whisper_json": {"type": "string"},
                 "audit_cues": {"type": "array", "items": {"type": "object"}},
+                "max_onset_mae_ms": {"type": "number", "default": 55.0},
                 "target_format": {"type": "string", "enum": ["9:16", "16:9", "1:1"], "default": "9:16"},
                 "min_words": {"type": "integer", "default": 2},
                 "max_words": {"type": "integer", "default": 4},
             },
-            "required": ["audio_path"],
         },
     },
     {
@@ -1614,14 +1636,46 @@ def _handle_route_21_opensource_tools(a: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def _handle_align_audio_captions(a: Dict[str, Any]) -> Dict[str, Any]:
-    audio_path = str(a.get("audio_path") or "").strip()
+    action = str(a.get("action") or ("audit" if a.get("audit_cues") is not None else "align")).strip().lower()
+    if action == "voice_patch_resync":
+        orig_vo = str(a.get("original_vo_path") or a.get("audio_path") or "").strip()
+        patched_line = str(a.get("patched_line_path") or "").strip()
+        out_vo = str(a.get("output_vo_path") or "").strip()
+        if not orig_vo or not patched_line or not out_vo:
+            raise ValueError(
+                "original_vo_path (or audio_path), patched_line_path, and output_vo_path are required for action='voice_patch_resync'."
+            )
+        if a.get("patch_start_s") is None or a.get("patch_end_s") is None:
+            raise ValueError("patch_start_s and patch_end_s are required for action='voice_patch_resync'.")
+        return voice_patch_resync(
+            orig_vo,
+            patched_line,
+            float(a["patch_start_s"]),
+            float(a["patch_end_s"]),
+            out_vo,
+            crossfade_ms=float(a.get("crossfade_ms", 20.0)),
+            min_stretch_ratio=float(a.get("min_stretch_ratio", 0.95)),
+            max_stretch_ratio=float(a.get("max_stretch_ratio", 1.08)),
+            entry_modality=str(a.get("entry_modality", "idea_or_script_first")),
+            srt_path=a.get("srt_path"),
+            package_json_path=a.get("package_json_path"),
+            otio_path=a.get("otio_path"),
+            out_srt_path=a.get("out_srt_path"),
+            out_package_json_path=a.get("out_package_json_path"),
+            out_otio_path=a.get("out_otio_path"),
+            allow_time_stretch=bool(a.get("allow_time_stretch", True)),
+        )
+
+    audio_path = str(a.get("audio_path") or a.get("original_vo_path") or "").strip()
     if not audio_path:
         raise ValueError("audio_path is required for cineflow_align_audio_captions.")
-    if a.get("audit_cues") is not None:
+    max_mae_ms = float(a.get("max_onset_mae_ms", 55.0))
+    if action == "audit" or a.get("audit_cues") is not None:
         return audit_audio_caption_sync(
             list(a.get("audit_cues") or []),
             audio_path,
             expected_script=str(a.get("script_text", "")),
+            max_onset_mae_ms=max_mae_ms,
         )
     script_txt = str(a.get("script_text") or "").strip()
     aligned = align_script_words_to_audio(
@@ -1635,7 +1689,12 @@ def _handle_align_audio_captions(a: Dict[str, Any]) -> Dict[str, Any]:
         max_words=int(a.get("max_words", 4)),
         target_format=str(a.get("target_format", "9:16")),
     )
-    audit = audit_audio_caption_sync(cues, audio_path, expected_script=script_txt)
+    audit = audit_audio_caption_sync(
+        cues,
+        audio_path,
+        expected_script=script_txt,
+        max_onset_mae_ms=max_mae_ms,
+    )
     return {"alignment": aligned, "subtitle_events": cues, "sync_audit": audit}
 
 

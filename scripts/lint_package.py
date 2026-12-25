@@ -1132,13 +1132,19 @@ def _cmd_audio_caption_sync(args: argparse.Namespace) -> int:
         audit_audio_caption_sync,
         build_synced_kinetic_caption_cues,
     )
+    max_mae_ms = float(getattr(args, "max_onset_mae_ms", 55.0))
     if args.audit_cues:
         cues_raw = _load_json(args.audit_cues)
         cues_list = cues_raw if isinstance(cues_raw, list) else cues_raw.get("subtitle_events", [])
         exp_raw = str(args.script or "")
         ep = Path(exp_raw) if exp_raw else None
         exp_txt = ep.read_text(encoding="utf-8") if (ep and ep.is_file()) else exp_raw
-        res = audit_audio_caption_sync(cues_list, args.audio, expected_script=exp_txt)
+        res = audit_audio_caption_sync(
+            cues_list,
+            args.audio,
+            expected_script=exp_txt,
+            max_onset_mae_ms=max_mae_ms,
+        )
     else:
         if not args.script:
             print("FAIL: --script is required unless --audit-cues is set.", file=sys.stderr)
@@ -1152,11 +1158,47 @@ def _cmd_audio_caption_sync(args: argparse.Namespace) -> int:
             max_words=args.max_words,
             target_format=args.format,
         )
-        audit = audit_audio_caption_sync(cues, args.audio, expected_script=script_txt)
+        audit = audit_audio_caption_sync(
+            cues,
+            args.audio,
+            expected_script=script_txt,
+            max_onset_mae_ms=max_mae_ms,
+        )
         res = {"alignment": aligned, "subtitle_events": cues, "sync_audit": audit}
     txt = json.dumps(res, ensure_ascii=False, indent=2)
     if args.out:
         Path(args.out).expanduser().resolve().write_text(txt, encoding="utf-8")
+    print(txt)
+    return 0
+
+
+def _cmd_voice_patch_resync(args: argparse.Namespace) -> int:
+    from audio_caption_sync_engine import voice_patch_resync
+    target_vo = args.out_vo or args.out
+    if not target_vo:
+        print("FAIL: --out-vo (or --out) is required for voice-patch-resync.", file=sys.stderr)
+        return 2
+    json_out = args.out if args.out_vo else None
+    res = voice_patch_resync(
+        args.original_vo,
+        args.patched_line,
+        args.patch_start,
+        args.patch_end,
+        target_vo,
+        crossfade_ms=args.crossfade_ms,
+        min_stretch_ratio=args.min_stretch_ratio,
+        max_stretch_ratio=args.max_stretch_ratio,
+        entry_modality=args.entry_modality,
+        srt_path=args.srt,
+        package_json_path=args.package_json,
+        otio_path=args.otio,
+        out_srt_path=args.out_srt,
+        out_package_json_path=args.out_package_json,
+        out_otio_path=args.out_otio,
+        allow_time_stretch=not bool(args.no_time_stretch),
+    )
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(json_out, txt)
     print(txt)
     return 0
 
@@ -2197,8 +2239,29 @@ def build_parser() -> argparse.ArgumentParser:
     acs_p.add_argument("--format", default="9:16", choices=["9:16", "16:9", "1:1"])
     acs_p.add_argument("--min-words", type=int, default=2)
     acs_p.add_argument("--max-words", type=int, default=4)
+    acs_p.add_argument("--max-onset-mae-ms", type=float, default=55.0)
     acs_p.add_argument("--out", default=None)
     acs_p.set_defaults(func=_cmd_audio_caption_sync)
+
+    vpr_p = sub.add_parser("voice-patch-resync", help="surgically patch a VO line with spectral/RMS match, 20ms qsin crossfade & 6-track OTIO/SRT/JSON ripple")
+    vpr_p.add_argument("--original-vo", required=True)
+    vpr_p.add_argument("--patched-line", required=True)
+    vpr_p.add_argument("--patch-start", type=float, required=True)
+    vpr_p.add_argument("--patch-end", type=float, required=True)
+    vpr_p.add_argument("--out-vo", default=None)
+    vpr_p.add_argument("--crossfade-ms", type=float, default=20.0)
+    vpr_p.add_argument("--min-stretch-ratio", type=float, default=0.95)
+    vpr_p.add_argument("--max-stretch-ratio", type=float, default=1.08)
+    vpr_p.add_argument("--entry-modality", default="idea_or_script_first")
+    vpr_p.add_argument("--srt", default=None)
+    vpr_p.add_argument("--package-json", default=None)
+    vpr_p.add_argument("--otio", default=None)
+    vpr_p.add_argument("--out-srt", default=None)
+    vpr_p.add_argument("--out-package-json", default=None)
+    vpr_p.add_argument("--out-otio", default=None)
+    vpr_p.add_argument("--no-time-stretch", action="store_true")
+    vpr_p.add_argument("--out", default=None)
+    vpr_p.set_defaults(func=_cmd_voice_patch_resync)
 
     ds_p = sub.add_parser("design-sheet", help="synthesize Stage-3 Living Video Design Sheet v3.0, 4 PNG Style Frames, HTML board & Creative Trinity bundle")
     ds_p.add_argument("--project-name", default="Living_Video_Design_Sheet_v3")

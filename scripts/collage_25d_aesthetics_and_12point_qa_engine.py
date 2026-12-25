@@ -22,7 +22,7 @@ from motion_grammar_corpus_and_foley_engine import (
     audit_rendered_motion_and_craft,
 )
 
-ENGINE_VERSION = "18.2.0"
+ENGINE_VERSION = "18.5.0"
 
 _RESOURCES_DIR = Path(__file__).resolve().parent.parent / "resources"
 _PRESETS_PATH = _RESOURCES_DIR / "collage_and_aesthetics_presets.json"
@@ -564,6 +564,8 @@ def audit_12point_forensic_montage_qa(
     measured_lufs: Optional[float] = None,
     measured_dbtp: Optional[float] = None,
     frame_luma_diffs: Optional[Sequence[float]] = None,
+    pcm_samples: Optional[Sequence[int]] = None,
+    cut_timestamps_s: Optional[Sequence[float]] = None,
     fps: int = 30,
 ) -> Dict[str, Any]:
     """Execute the complete Section 9 12-Point Forensic Pre/Post-Render Montage QA Gate."""
@@ -588,6 +590,8 @@ def audit_12point_forensic_montage_qa(
         video_path,
         plan=spec_or_plan,
         frame_luma_diffs=frame_luma_diffs,
+        pcm_samples=pcm_samples,
+        cut_timestamps_s=cut_timestamps_s,
         fps=eff_fps,
     )
     flash_count = int(motion_res["motion_audit"]["one_frame_flashes"])
@@ -626,10 +630,12 @@ def audit_12point_forensic_montage_qa(
     beat_check = compute_zero_drift_beat_frames(bpm, fps=eff_fps, duration_s=10.0)
     c6_pass = bool(beat_check["zero_cumulative_drift"])
 
-    # 7. Micro Audio Crossfade (2-4f) & Continuous A2 Room Tone
+    # 7. Micro Audio Crossfade (2-4f), Continuous A2 Room Tone & Zero Cut/Noise-Floor Artifacts
     micro_xf = int(audio_m.get("micro_crossfade_frames", 3))
     room_tone_ok = bool(audio_m.get("room_tone_continuous", True))
-    c7_pass = (2 <= micro_xf <= 6 and room_tone_ok)
+    audio_cut_audit = motion_res.get("audio_cut_patch_audit") or {}
+    audio_cut_ok = bool(audio_cut_audit.get("passed", True))
+    c7_pass = (2 <= micro_xf <= 6 and room_tone_ok and audio_cut_ok)
 
     # 8. Dialogue Dominance (10-14 dB ducking margin)
     duck_db = abs(float(audio_m.get("voiceover_ducking_db", -14.0)))
@@ -660,7 +666,7 @@ def audit_12point_forensic_montage_qa(
         {"id": 4, "name": "rtl_arabic_and_golden_safe_box", "passed": c4_pass, "detail": f"letter_spacing={at.get('letter_spacing', 0)}, safe_zone={sz}"},
         {"id": 5, "name": "collage_crop_and_single_focus", "passed": c5_pass, "detail": f"bad_shrink_crop={bad_crop}"},
         {"id": 6, "name": "zero_drift_beat_and_speedramp", "passed": c6_pass, "detail": f"drift_f={beat_check['cumulative_drift_frames']}"},
-        {"id": 7, "name": "micro_audio_crossfade_and_room_tone", "passed": c7_pass, "detail": f"xf_f={micro_xf}, room_tone={room_tone_ok}"},
+        {"id": 7, "name": "micro_audio_crossfade_and_room_tone", "passed": c7_pass, "detail": f"xf_f={micro_xf}, room_tone={room_tone_ok}, clicks={audio_cut_audit.get('clicks_count', 0)}, floor_jumps={audio_cut_audit.get('noise_floor_jumps_count', 0)}"},
         {"id": 8, "name": "dialogue_10_14db_dominance", "passed": c8_pass, "detail": f"duck_margin_db={duck_db}"},
         {"id": 9, "name": "axis_180_and_30_degree_intentionality", "passed": c9_pass, "detail": "axis_verified"},
         {"id": 10, "name": "tonal_and_v7_mixed_media_cohesion", "passed": c10_pass, "detail": f"grain={gbl.get('paper_or_film_grain_opacity', 0.05)}"},

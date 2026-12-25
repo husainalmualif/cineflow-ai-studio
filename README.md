@@ -1,4 +1,10 @@
-# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v18.2.0`)
+# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v18.5.0`)
+
+**الإصدار `18.5.0`** — يضيف **دليل التثبيت الشامل للأداء العالي والبيئة الخماسية (`5-Tier High-Performance Workstation Prerequisites`)** عبر المرجع التدريجي **`#36`** ([`references/36-workstation-prerequisites-and-high-performance-setup.md`](references/36-workstation-prerequisites-and-high-performance-setup.md)) وملف حزمة الدقة الاختياري `requirements-high-perf.txt` (`faster-whisper`، `opencv-python-headless`، `arabic-reshaper`، `python-bidi`، `opentimelineio`، `Pillow`، `scipy`، `jsonschema`) مع حارس منع تضارب `opencv-python-headless`، و**فاحص جاهزية محطة العمل الذكي (`probe_high_performance_workstation`)** المدمج داخل `scripts/post_production_engine.py` (`probe`) لتصنيف البيئة تلقائياً (`tier_1_stdlib_core` ➔ `tier_2_high_perf_local` ➔ `tier_3_super_studio_full`) وفحص ترميز GPU (`NVENC`/`QSV`/`AMF`/`VideoToolbox`) وتكامل **`DaVinci Resolve Free`** و**`CapCut Desktop Free`** ومجموعة **`ArtCraft` بلغة Rust (`13` تطبيقاً تشمل `AniCraft` و`FigCraft` عبر بوابة `craft-ai-mcp --stdio`)** بصفر تضارب.
+
+**الإصدار `18.4.0`** — يضيف **بوابة ثبات البطاقات النصية وبؤرة التركيز الواحدة (`audit_cue_visual_stability_and_single_focus`)** داخل [`scripts/audio_caption_sync_engine.py`](scripts/audio_caption_sync_engine.py) مع امتصاص جزيرات الإطلاق الانفجاري (`merge_plosive_release_micro_islands` < `165ms`) وحارس تماسك حروف الجر العربية (`_AR_NO_END_PARTICLES`) ومنع البطاقات اليتيمة الخاطفة (`< 0.85s`) وضمان فصل إطار كامل بين البطاقات (`start_s <= t_s < end_s`) لمنع تداخل أو تكرار النصوص في نفس الثانية.
+
+**الإصدار `18.3.0`** — يضيف **حماية الأرشيف الصوتي الأصلي غير القابلة للكتابة (`00_Source_Archive/vo_main_raw.wav` بصلاحية `0o444` وفهرس SHA-256)**، و**حماية القص غير المدمّر للصمت (`silence-cut`: `120ms` pre-roll، `150ms` post-roll، وحفظ وقفات التنفّس `< 350ms` افتراضياً)**، و**محرك الترقيع الصوتي الدقيق ومزامنة المسارات الستة (`voice-patch-resync`)** بمطابقة طيفية ثلاثية النطاق + RMS + مزج ضوضاء الغرفة + `20ms` تلاشي `qsin` متساوي القدرة بلا انكماش زمني + مطّ نبرة `rubberband` (`0.95x–1.08x`) مع ارتداد تلقائي لترحيل `Δt` عبر `.srt` و`package.json` و`6-Track .otio`، و**قياس ذروة المؤثر الصوتي الحقيقية (`measure_sfx_transient_peak_ms`)**، و**كاشف قطوع غير نقطة الصفر وقفزات أرضية الضجيج `> 8 dB` (`audit_audio_cut_and_patch_artifacts`)** المدمج في بوابة الـ `12` نقطة.
 
 **الإصدار `18.2.0`** — يضيف **الاستوديو المتكامل متعدد الطبقات في وضعية الاستعداد الشرطي (`Adaptive Multi-Modal Standby Studio`) المُثبَت بعلم المنطق (`384` حالة مركّبة — `0` تضارب — `9` قواعد حماية `I1..I9`)** مع المرجع التدريجي **`#35`** ([`references/35-adaptive-multimodal-standby-studio-6track-otio-uiverse-and-pro-editor-dna.md`](references/35-adaptive-multimodal-standby-studio-6track-otio-uiverse-and-pro-editor-dna.md)) والمحرك النقي [`scripts/assets_index_and_creative_vault_engine.py`](scripts/assets_index_and_creative_vault_engine.py): (أ) التوجيه الموحّد عبر مسارات الإدخال الأربعة (**ملف صوتي `audio_first`**، **مجموعة فيديوهات خام `raw_footage_folder`**، **كتابة فكرة/نص `idea_or_script_first`**، **توليد فيديو بالذكاء الاصطناعي `ai_generative_cinema`**) مع نواة الثالوث السحابي (`Google AI Studio + Google Flow + Flow Music Lyria 4`)، (ب) تعامد الأبعاد مع صيغة التسليم وترقية مصدّر `.otio` إلى **`6` مسارات مفصولة لـ DaVinci Resolve (`V1_Primary_Footage`, `V2_B_Roll`, `V3_Typography_and_Icons`, `A1_Voiceover`, `A2_Music_Ducked`, `A3_SFX` مع `Gap.1`)** وفحص عتادي آمن لـ `h264_nvenc` عند `>= 320×320`، (ج) محوّل مجلدات ثنائي الاتجاه (`4-Pillar <-> Project_Assets/`) وتراتبية خطوط ثلاثية وحارس تشكيل عربي ثنائي الطبقة، (د) جدار الحماية الدلالي (`Eligibility Firewall`) لمخزن **`Uiverse.io` والمستودعات الخمسة المفتوحة (`resources/open_creative_assets_registry.json`)** ومخزن **أسس المونتيرين العرب النظيفة (`resources/arabic_pro_editor_visual_presets.json` — `6` أسس و`4` أنماط تطبيقية بصفر أسماء شخصية)** وحصر `FFT-Bandpass` الصوتي في وضع «بلا موسيقى» الاحتياطي حمايةً لـ `Lyria 4`، مع أمر CLI الجديد (`assets-index-route`) وتوسيع `cineflow-craft-mcp` إلى **`51` أداة MCP**.
 
@@ -28,15 +34,38 @@
 
 ---
 
-## 1. التثبيت السريع (Installation & Setup)
+## 1. التثبيت السريع ومتطلبات الأداء العالي (Installation & High-Performance Prerequisites)
+
+> 📖 **الدليل التفصيلي الكامل لجميع أنظمة التشغيل (Windows / macOS / Linux):** راجع [`references/36-workstation-prerequisites-and-high-performance-setup.md`](references/36-workstation-prerequisites-and-high-performance-setup.md).
+
+تعمل نواة المهارة (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالمكتبة القياسية لبايثون (`Python 3.9+`) بدون اعتماديات إلزامية، **ولتحقيق الأداء العالي الكامل (`tier_3_super_studio_full`) لأي مستخدم يقوم بتنزيل المهارة، ثبّت الطبقات الخمس التالية:**
+
+| الطبقة | الأدوات والحزم المطلوبة | الغرض الأساسي |
+| :--- | :--- | :--- |
+| **1. النواة الأساسية (إلزامي)** | `Python 3.10–3.12+` • `FFmpeg (full_build)` • `Node.js 20+ LTS` (`npm`/`npx`) • `Git` | الريندر الدقيق، تسريع GPU (`NVENC`/`QSV`/`AMF`/`VideoToolbox`)، `HDR10 -> Rec.709`، وتشغيل `Remotion` و`HyperFrames`. |
+| **2. حزمة الدقة لبايثون (أداء عالٍ)** | `pip install -r requirements-high-perf.txt` (`faster-whisper`, `opencv-python-headless`, `arabic-reshaper`, `python-bidi`, `opentimelineio`, `Pillow`, `scipy`, `jsonschema`) | توقيت الكلمة العربية بالمللي ثانية (`<= 50ms` Tri-Lock)، كشف الوجوه ومناطق الأمان، تشكيل العربي، والتحقق من `.otio` ذي الـ 6 مسارات. *(لا تثبّت `opencv-python` مع `opencv-python-headless` لتجنب التضارب).* |
+| **3. الثالوث السحابي (`RULE #3`)** | حسابات فعالة على `flow.google.com` (`Nano Banana 3` + `Omni 1.2`/`Veo 3.1`) + `flowmusic.app` (`Lyria 4 48kHz`) + `aistudio.google.com` (`Gemini 3.8 Flash TTS`) | توليد السينما والموسيقى والتعليق الصوتي الاحترافي دون بدائل إجرائية بدائية. |
+| **4. الموشن وتطبيقات Rust المحلية** | `Remotion v4.0.551` + مجموعة `ArtCraft` (`13` تطبيق Rust عبر بوابة `craft-ai-mcp --stdio`: `PhotoCraft`, `VectorCraft`, `AniCraft`, `FigCraft`, `LightCraft`, `SoundCraft`, `PdfCraft`, `DesignCraft`, `DeckCraft`, `WordCraft`, `GridCraft`, `FilmCraft`, `EffectCraft`) | معالجة الصور والفيكتور وتحريك الـ 2D والـ UI والـ RAW محلياً بسرعة Rust؛ على `ArtCraft v0.21.2+` فعّل `[flags] AI-MCP = true` في `ArtCraft/flags.toml` ثم فعّل `Settings > MCP connections > Allow MCP connections to Craft apps`. |
+| **5. برامج المونتاج المجانية (اختياري)** | `DaVinci Resolve Free 18.5+` (للمشاريع الطويلة `.otio`/`FCP7 XML`) و/أو `CapCut Desktop Free` (للريلز `draft_content.json`) | استقبال خطوط CineFlow الزمنية المفتوحة للتلوين والمكساج أو التعديل اليدوي. |
 
 ```bash
-# تثبيت المهارة وتسجيل خادم MCP
+# 1. تثبيت المهارة وتسجيل خادم MCP
 bash mcp/project-setup.sh --global
 
-# تثبيت مكتبات التشغيل والاختبار الاختيارية
+# 2. تثبيت حزمة الدقة العالية لبايثون (داخل بيئة venv نظيفة)
+pip install -r requirements-high-perf.txt
+
+# 3. تثبيت مكتبات خادم FastMCP والاختبار الاختيارية
 pip install -r requirements.txt
 pip install -r requirements-dev.txt
+
+# 4. على Windows PowerShell فقط: السماح بتشغيل npm/npx مباشرة
+# Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+
+# 5. فحص جاهزية محطة العمل والتأكد من صفر تضارب (الهدف: tier_3_super_studio_full)
+python scripts/post_production_engine.py probe
+python scripts/verify_skill_references.py
+python scripts/lint_package.py audit-collisions
 ```
 
 ---

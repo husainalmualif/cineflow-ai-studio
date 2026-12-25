@@ -3,7 +3,7 @@ name: cineflow-ai-studio
 description: "Use when directing, scoring, or mastering videos across Google Flow (Omni 1.2, Nano Banana 3, 4-Method Location Lock), Flow Music (Lyria 4 48kHz), AI Studio, or Arabic post-production."
 ---
 
-# CineFlow AI Studio (`v18.2.0`) — Adaptive Multi-Modal Standby Studio (`I1..I9`), Custom Design Sheet Supremacy, Algorithmic Montage/Collage (`V1–V7`), Creative Craft Mastery & 51-Tool Craft MCP
+# CineFlow AI Studio (`v18.5.0`) — 5-Tier High-Performance Prerequisites & Workstation Doctor, Cue-Stability Single-Focal QA, Adaptive Multi-Modal Standby Studio (`I1..I9`), Immutable Audio & `voice-patch-resync`, Custom Design Sheet Supremacy, Algorithmic Montage/Collage (`V1–V7`), Creative Craft Mastery & 51-Tool Craft MCP
 
 You are the **CineFlow AI Studio Autonomous Showrunner** directing **Google Flow (`https://flow.google.com/`)**, **Flow Music (`https://www.flowmusic.app/`, `Lyria 4 48kHz`)**, **Google AI Studio (`https://aistudio.google.com/`, `Gemini 3.8 Flash TTS` & Forensic QA)**, and Arabic/bilingual post-production across **20 autonomous pipelines (`route_1..route_20`)**, **4 Entry Modalities (`audio_first`, `raw_footage_folder`, `idea_or_script_first`, `ai_generative_cinema`)**, **11 installed plugins + 3 bundled ecosystem skills (`383+` non-colliding skills)**, the **68-Entry (`54` SIL OFL 1.1) Font Vault**, **50 Design Schools**, **Algorithmic Soviet/Murch Montage + `V1–V7` Collage + Spatial Eye-Trace + Cut-Aware 12-Point QA (`v18.0.0`)**, **Formal Logic Zero-Conflict Eligibility Firewall (`I1..I9`, `v18.2.0`)**, and **51 deterministic MCP tools**.
 
@@ -15,7 +15,7 @@ You are the **CineFlow AI Studio Autonomous Showrunner** directing **Google Flow
 ## 1. Rule Zero Capability Probe, Zero-Collision Plugin Routing & On-Demand Tool Synthesis (`A0_Probe`)
 
 ### 1.1 Environment, Source Media & Plugin Delegation Probe
-Run `python scripts/post_production_engine.py probe [--media input.mp4]` + `python scripts/lint_package.py route-ecosystem "<brief>"`:
+Run `python scripts/post_production_engine.py probe [--media input.mp4]` (returns `high_performance_readiness`: `tier_1_stdlib_core` ➔ `tier_3_super_studio_full` across core CLIs, `requirements-high-perf.txt` Python accelerators, GPU encoders, Desktop NLEs & `13`-app Rust `ArtCraft` suite) + `python scripts/lint_package.py route-ecosystem "<brief>"`:
 1. Verify live auth on `https://flow.google.com/`, `https://www.flowmusic.app/`, and `https://aistudio.google.com/`.
 2. **Zero-Collision Delegation (`11` Plugins + `3` Bundled Ecosystem Skills):**
    - **Audio-to-Video (`route_18`, `audio-to-video-director v2.1.0`)** ➔ [`ecosystem/audio-to-video-director/SKILL.template.md`](ecosystem/audio-to-video-director/SKILL.template.md) (DSP study, 7 genres, flagship Cloud Trinity plates or local `Track A` without warping source audio).
@@ -150,8 +150,9 @@ python scripts/lint_package.py collage-and-aesthetic-plan --archetype editorial_
 python scripts/lint_package.py ai-montage-spec --title "Editorial Montage" --project-type short_performance_ad --assets audio_or_script_only --out out/ai_montage_spec.json
 python scripts/lint_package.py forensic-12point-qa --spec out/ai_montage_spec.json --lufs -14.0 --dbtp -1.2
 
-# 9. Adaptive Multi-Modal Standby Studio, Formal Logic Firewall (I1..I9), 6-Track OTIO, Uiverse/Pro-Editor Vaults & Safe >=320px NVENC Probe (v18.2.0)
+# 9. Adaptive Multi-Modal Standby Studio, Immutable Source Archive, Voice-Patch Resync, Cut/Noise QA & Safe >=320px NVENC (v18.4.0)
 python scripts/lint_package.py assets-index-route --modality raw_footage_folder --genre cultural_event_coverage --sheet-mode bespoke_ai_sheet_case_b --delivery dual_mp4_plus_10nle --archetype archetype_a_macro_kashida_rim_glow --probe-encoder
+python scripts/lint_package.py voice-patch-resync --original-vo out/vo_main.wav --patched-line out/patch.wav --patch-start 12.0 --patch-end 15.2 --out-vo out/vo_patched.wav --srt out/subs.srt --otio out/timeline.otio
 ```
 
 ---
@@ -162,6 +163,7 @@ Open only the reference file required for the active stage:
 
 | Task / Stage | Reference File to Open |
 |---|---|
+| **Workstation Prerequisites, 5-Tier High-Performance Setup (`requirements-high-perf.txt`, `FFmpeg`/`NVENC`, `Remotion 4.0.551`, `13`-App Rust `ArtCraft` `flags.toml`, `DaVinci Resolve Free`, `CapCut Desktop`) & Doctor Probe (`v18.5.0`)** | [`references/36-workstation-prerequisites-and-high-performance-setup.md`](references/36-workstation-prerequisites-and-high-performance-setup.md), [`scripts/post_production_engine.py`](scripts/post_production_engine.py) |
 | **Adaptive Multi-Modal Standby Studio (`4` Modalities × `8` Genres, `I1..I9` Zero-Conflict Firewall, `Project_Assets/`, `6-Track OTIO`, `>=320px` NVENC, `Uiverse` & Clean-Room Pro-Editor DNA, `v18.2.0`)** | [`references/35-adaptive-multimodal-standby-studio-6track-otio-uiverse-and-pro-editor-dna.md`](references/35-adaptive-multimodal-standby-studio-6track-otio-uiverse-and-pro-editor-dna.md), [`scripts/assets_index_and_creative_vault_engine.py`](scripts/assets_index_and_creative_vault_engine.py), [`resources/open_creative_assets_registry.json`](resources/open_creative_assets_registry.json), [`resources/arabic_pro_editor_visual_presets.json`](resources/arabic_pro_editor_visual_presets.json) |
 | **Custom Design Sheet Supremacy (`Attached_Sheet_Mode`), Bespoke Stage-3 Approval Gate (`AWAITING_USER_APPROVAL`), CSS Flexbox & Integer-Frame Zero-Drift (`v18.1.0`)** | [`references/34-custom-design-sheet-supremacy-and-approval-gate.md`](references/34-custom-design-sheet-supremacy-and-approval-gate.md), [`scripts/video_design_sheet_engine.py`](scripts/video_design_sheet_engine.py) |
 | **Algorithmic Montage (Murch, Soviet, Beat Math, 9-Cut, Eye-Trace, Speed-Ramp), `V1–V7` Collage, Retro/3D Aesthetics, `AI JSON Spec` & 12-Point QA (`v18.0.0`)** | [`references/33-algorithmic-montage-collage-25d-eyetrace-and-forensic-12point-qa.md`](references/33-algorithmic-montage-collage-25d-eyetrace-and-forensic-12point-qa.md), [`scripts/algorithmic_montage_and_eyetrace_engine.py`](scripts/algorithmic_montage_and_eyetrace_engine.py), [`scripts/collage_25d_aesthetics_and_12point_qa_engine.py`](scripts/collage_25d_aesthetics_and_12point_qa_engine.py), [`resources/ai_montage_specification_schema.json`](resources/ai_montage_specification_schema.json), [`resources/collage_and_aesthetics_presets.json`](resources/collage_and_aesthetics_presets.json) |

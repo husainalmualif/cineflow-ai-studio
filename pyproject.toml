@@ -4,11 +4,27 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cineflow-ai-studio"
-version = "18.2.0"
-description = "Master Autonomous Video Production Showrunner (v18.2.0): Multi-Modal Adaptive Standby Studio (I1..I9 Formal Logic Zero-Conflict Firewall across 4 Entry Modalities & 8 Genres), Bidirectional 4-Pillar/Project_Assets Resolver, 6-Track DaVinci Resolve OTIO, Safe >=320px NVENC Probe, Two-Layer Arabic Shaping Guard, MIT/Apache-2.0 Uiverse & Open Motion Vault, Clean-Room Pro-Editor 4-Archetype Visual DNA, Custom Design Sheet Supremacy & Stage-3 Approval Gate, Algorithmic Montage/Collage V1-V7, 400-Tool Arsenal, 68-Entry Font Vault, Google Flow v3.9.0, Lyria 4 (48kHz 4-Way Stems), and 51-Tool Craft MCP."
+version = "18.5.0"
+description = "Master Autonomous Video Production Showrunner (v18.5.0): 5-Tier High-Performance Workstation Doctor & Prerequisites Pack, 13-App Native Rust ArtCraft Suite Integration, Cue-Stability & Single-Focal-Text QA, Multi-Modal Adaptive Standby Studio (I1..I9), Immutable 00_Source_Archive Guard, Non-Destructive Silence-Cut, Surgical Voice-Patch Resync (6-Track OTIO), Custom Design Sheet Supremacy, Algorithmic Montage/Collage V1-V7, 400-Tool Arsenal, 68-Entry Font Vault, Google Flow v3.9.0, Lyria 4 (48kHz 4-Way Stems), and 51-Tool Craft MCP."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"
+
+[project.optional-dependencies]
+mcp = [
+    "google-genai",
+    "mcp",
+]
+high-perf = [
+    "faster-whisper>=1.0.0",
+    "opencv-python-headless>=4.8.0",
+    "arabic-reshaper>=3.0.0",
+    "python-bidi>=0.4.2",
+    "opentimelineio>=0.16.0",
+    "Pillow>=10.0.0",
+    "scipy>=1.11.0",
+    "jsonschema>=4.18.0",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

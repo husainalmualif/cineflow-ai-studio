@@ -1,0 +1,25 @@
+# CineFlow AI Studio v18.5.0 — High-Performance Local Precision Accelerators
+# Core CLI scripts (`scripts/*.py`) remain 100% pure Python 3.9+ stdlib.
+# Install this optional profile for maximum accuracy and speed:
+#   pip install -r requirements-high-perf.txt
+#
+# CONFLICT GUARD: Install `opencv-python-headless` ONLY; do NOT co-install `opencv-python`
+# in the same virtual environment to prevent `cv2` binary/GUI namespace collisions.
+
+# 1. Word-level offline Arabic/multilingual ASR (`<= 50ms` Audio-Caption Tri-Lock)
+faster-whisper>=1.0.0
+
+# 2. Headless computer vision (face/subject safe-zone & optical-flow motion QA)
+opencv-python-headless>=4.8.0
+
+# 3. Arabic connected glyph shaping & Unicode BiDi UAX #9 companion libraries
+arabic-reshaper>=3.0.0
+python-bidi>=0.4.2
+
+# 4. ASWF OpenTimelineIO 6-track `.otio` timeline validation & NLE round-trip
+opentimelineio>=0.16.0
+
+# 5. High-bit-depth RGBA Style Frame, keyframe audit & DSP spectral/schema validation
+Pillow>=10.0.0
+scipy>=1.11.0
+jsonschema>=4.18.0

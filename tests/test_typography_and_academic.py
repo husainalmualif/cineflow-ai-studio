@@ -649,7 +649,7 @@ class TestEcosystemAcademicSyncAndInterfaces(unittest.TestCase):
 
     def test_audio_to_video_director_repo_integration_and_precedence(self) -> None:
         """Verify route_18, existing-audio routing precedence, byte-identical evals, and CLI subcommands."""
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.2.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.5.0")
         self.assertEqual(len(studio_config.AUTONOMOUS_17_PIPELINES), 17)
         self.assertEqual(len(studio_config.AUTONOMOUS_18_PIPELINES), 18)
         self.assertEqual(studio_config.AUTONOMOUS_18_PIPELINES[-1], "route_18_audio_to_video_director")

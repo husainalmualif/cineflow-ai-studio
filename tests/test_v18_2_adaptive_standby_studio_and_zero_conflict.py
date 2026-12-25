@@ -32,15 +32,17 @@ class TestV182AdaptiveStandbyStudioAndZeroConflict(unittest.TestCase):
     """Verify all v18.2.0 formal-logic invariants, registries, 6-Track OTIO, CLI & 51 MCP tools."""
 
     def test_version_reference_35_and_51_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.2.0")
-        self.assertEqual(aicv.ENGINE_VERSION, "18.2.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.5.0")
+        self.assertEqual(aicv.ENGINE_VERSION, "18.5.0")
         self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 51)
         names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}
         self.assertIn("cineflow_assets_index_and_creative_vault", names)
         ref35 = ROOT_DIR / "references" / "35-adaptive-multimodal-standby-studio-6track-otio-uiverse-and-pro-editor-dna.md"
         self.assertTrue(ref35.is_file())
-        skill_bytes = (ROOT_DIR / "SKILL.md").stat().st_size
-        self.assertLess(skill_bytes, 45000, f"SKILL.md exceeded 45KB budget: {skill_bytes}")
+        manifest_path = ROOT_DIR / "SKILL.md" if (ROOT_DIR / "SKILL.md").is_file() else ROOT_DIR / "GUIDE.md"
+        self.assertTrue(manifest_path.is_file(), f"Missing root manifest: {manifest_path}")
+        skill_bytes = manifest_path.stat().st_size
+        self.assertLess(skill_bytes, 45000, f"{manifest_path.name} exceeded 45KB budget: {skill_bytes}")
 
     def test_384_cartesian_formal_logic_states_zero_conflicts(self) -> None:
         total = 0

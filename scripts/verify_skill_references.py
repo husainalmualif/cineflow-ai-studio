@@ -73,18 +73,22 @@ def verify_repository_references(root: Path = ROOT_DIR) -> List[str]:
     errors: List[str] = []
 
     skill_md = root / "SKILL.md"
+    if not skill_md.is_file():
+        guide_md = root / "GUIDE.md"
+        if guide_md.is_file():
+            skill_md = guide_md
+        else:
+            errors.append("Missing required SKILL.md or GUIDE.md at repository root.")
+            return errors
     readme_md = root / "README.md"
 
-    if not skill_md.is_file():
-        errors.append("Missing required SKILL.md at repository root.")
-        return errors
     if not readme_md.is_file():
         errors.append("Missing required README.md at repository root.")
         return errors
 
     skill_text = skill_md.read_text(encoding="utf-8")
     if "name: cineflow-ai-studio" not in skill_text:
-        errors.append("SKILL.md frontmatter is missing `name: cineflow-ai-studio`.")
+        errors.append(f"{skill_md.name} frontmatter is missing `name: cineflow-ai-studio`.")
 
     for doc_path in (skill_md, readme_md):
         text = doc_path.read_text(encoding="utf-8")
@@ -96,15 +100,21 @@ def verify_repository_references(root: Path = ROOT_DIR) -> List[str]:
                     f"{doc_path.name} references non-existent path: '{rel_path}'"
                 )
 
-    # Verify every top-level markdown file in references/*.md is referenced in SKILL.md (no orphan references)
+    # Verify every top-level markdown file in references/*.md is referenced in SKILL.md / GUIDE.md (no orphan references)
     skill_refs = extract_referenced_paths(skill_text)
+    if skill_md.name == "GUIDE.md":
+        full_manual = root / "references" / "cineflow-full-manual.md"
+        if full_manual.is_file():
+            skill_refs |= extract_referenced_paths(full_manual.read_text(encoding="utf-8"))
     refs_dir = root / "references"
     if refs_dir.is_dir():
         for ref_file in sorted(refs_dir.glob("*.md")):
+            if skill_md.name == "GUIDE.md" and ref_file.name == "cineflow-full-manual.md":
+                continue
             rel_ref = f"references/{ref_file.name}"
             if rel_ref not in skill_refs:
                 errors.append(
-                    f"Orphan reference file not listed in SKILL.md routing table: '{rel_ref}'"
+                    f"Orphan reference file not listed in {skill_md.name} routing table: '{rel_ref}'"
                 )
 
     # Verify version consistency across pyproject.toml, README.md, and CHANGELOG.md
@@ -149,6 +159,9 @@ def verify_repository_references(root: Path = ROOT_DIR) -> List[str]:
                     continue
                 resolved = (md_file.parent / clean_link).resolve()
                 if not resolved.exists():
+                    # Installed skill mirrors (GUIDE.md) intentionally omit nested SKILL.md files to avoid skill collisions
+                    if skill_md.name == "GUIDE.md" and clean_link.endswith("SKILL.md") and resolved.parent.is_dir():
+                        continue
                     rel_md = md_file.relative_to(root).as_posix()
                     errors.append(f"{rel_md} has broken relative link: '{clean_link}'")
 

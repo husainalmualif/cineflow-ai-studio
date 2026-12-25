@@ -57,6 +57,7 @@ if str(_THIS_DIR) not in sys.path:
 
 from arabic_helpers import auto_vocalize_arabic_for_tts  # noqa: E402
 import art_direction_compositor as art_comp  # noqa: E402
+from assets_index_and_creative_vault_engine import assert_not_source_archive_target  # noqa: E402
 from ecosystem_audio_hub import (  # noqa: E402
     build_aistudio_workflow,
     build_flowmusic_prompt,
@@ -2306,6 +2307,7 @@ def render_omni_footage_montage(
     - Composites 32-bit RGBA Arabic kinetic captions, Lower Third, and 32-bit RGBA vector stickers
     - Mixes 4-bus 48kHz audio (A-Roll/VO + lookahead-ducked music/groove + choreographed SFX -> broadcast LUFS)
     """
+    assert_not_source_archive_target(out_dir)
     out_p = Path(out_dir).expanduser().resolve()
     out_p.mkdir(parents=True, exist_ok=True)
     has_ext_music = bool(music_path and Path(music_path).expanduser().is_file())

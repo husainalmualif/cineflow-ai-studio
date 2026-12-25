@@ -784,5 +784,139 @@
       "standard": "ai-antigravity-video-skill script.json (Kokoro + Whisper + SFX + FFmpeg)",
       "target_tools": ["ai_antigravity_video_skill", "whisper_faster_whisper", "ffmpeg_ffprobe", "orkas_videostudio"]
     }
-  ]
+  ],
+  "native_desktop_craft_suite": {
+    "suite_name": "ArtCraft Desktop Suite",
+    "mcp_gateway": "craft-ai-mcp.exe --stdio (4 meta-tools: craft_list_apps, craft_find_tools, craft_describe_tool, craft_call_tool)",
+    "launcher_toggle_required": "On ArtCraft v0.21.2+: set `[flags] AI-MCP = true` in `<LocalAppData>/ArtCraft/flags.toml`, restart ArtCraft Launcher, then enable Settings > MCP connections > Allow MCP connections to Craft apps.",
+    "banned_conflicts": [
+      "ArtCraft Studio (Seedance 2.5 / Nano Banana 2) conflicts with Rule #3 Cloud Creative Trinity",
+      "FilmCraft tts.* banned for Arabic/dialect VO (use AI Studio Gemini 3.8 Flash TTS + 0.65x QA)",
+      "LoopCraft nightly conflicts with Rule #3 Flow Music Lyria 4 48kHz",
+      "Unrelated naming collision: PHP craft-mcp-cms is NOT ArtCraft"
+    ],
+    "apps": [
+      {
+        "id": "photocraft",
+        "status": "keep",
+        "formats": [".pcraft", ".psd", ".psb", ".exr", ".png", ".webp"],
+        "cli_mcp": "photocraft-cli (20 tools via craft-ai-mcp)",
+        "role": "Layered raster retouching, alpha masks, Smart Objects & CSV thumbnail datasets",
+        "keywords": ["photocraft", "psd", "mask", "retouch", "thumbnail", "تعديل صور", "ثامبنيل", "ماسك"]
+      },
+      {
+        "id": "vectorcraft",
+        "status": "keep",
+        "formats": [".svg", ".png"],
+        "cli_mcp": "vectorcraft-cli (34 tools via craft-ai-mcp)",
+        "role": "Pure-Rust vector illustration for crisp SVG icons, brand marks & RGBA stickers",
+        "keywords": ["vectorcraft", "svg", "vector", "icon", "logo", "فيكتور", "أيقونة", "شعار"]
+      },
+      {
+        "id": "anicraft",
+        "status": "keep",
+        "formats": [".anicraft", ".svg", ".mp4", ".png"],
+        "cli_mcp": "anicraft-cli (via craft-ai-mcp)",
+        "role": "Native Rust 2D vector animation for symbolic icon motion synchronized with VO narration",
+        "keywords": ["anicraft", "2d animation", "vector animation", "animated icon", "rig", "تحريك أيقونات", "انيميشن 2d", "رسوم متجهة"]
+      },
+      {
+        "id": "figcraft",
+        "status": "keep",
+        "formats": [".figcraft", ".svg", ".png"],
+        "cli_mcp": "figcraft-cli (via craft-ai-mcp)",
+        "role": "Native Rust UI/card layout & prototyping for bespoke study badges, callout cards & SaaS overlays",
+        "keywords": ["figcraft", "ui card", "callout", "prototype", "figma", "interface", "بطاقة دراسة", "تصميم واجهة", "بطاقات"]
+      },
+      {
+        "id": "lightcraft",
+        "status": "keep",
+        "formats": [".dng", ".raw", ".tif", ".png"],
+        "cli_mcp": "lightcraft-cli (27 tools via craft-ai-mcp)",
+        "role": "Non-destructive RAW/DNG pre-grading prior to Scale-to-COVER / Rec.709 CST",
+        "keywords": ["lightcraft", "raw", "dng", "photo grade", "معالجة صور خام"]
+      },
+      {
+        "id": "filmcraft",
+        "status": "keep_scoped",
+        "formats": [".fcproj", ".otio", ".fcpxml", ".xml", ".edl", ".aaf", ".omf"],
+        "otio_direction": "export_only",
+        "otio_notes": "Has file.exportOtio/fcpxml/fcp7Xml/edl/importAaf; NO importOtio/importFcpxml. Normalize Custom_Transition before Remotion open-timeline import. Ban tts.* for Arabic VO.",
+        "cli_mcp": "filmcraft-cli (17 tools via craft-ai-mcp)",
+        "role": "Native Rust NLE assembly and OTIO/FCPXML/AAF export",
+        "keywords": ["filmcraft", "fcproj", "nle", "otio", "fcpxml", "aaf", "فيلم كرافت"]
+      },
+      {
+        "id": "effectcraft",
+        "status": "keep_scoped",
+        "formats": [".ecproj", ".ectemplate", ".jsx"],
+        "cli_mcp": "effectcraft-cli (28 tools + SAM2/MobileSAM roto + 259 GPU effects)",
+        "role": "VFX plates, ExtendScript automation & SAM2 rotoscoping (verify RTL shaping before Arabic text)",
+        "keywords": ["effectcraft", "roto", "sam2", "vfx", "jsx", "after effects", "روتوسكوب", "مؤثرات"]
+      },
+      {
+        "id": "soundcraft",
+        "status": "keep",
+        "formats": [".scraft", ".wav", ".flac"],
+        "cli_mcp": "soundcraft-cli (17 tools, bounce_mix LUFS/dBFS)",
+        "role": "Multitrack DAW stem repair, LUFS/dBFS bounce & voice-patch-resync companion",
+        "keywords": ["soundcraft", "daw", "lufs", "mix", "stem", "audio", "مكساج", "صوت"]
+      },
+      {
+        "id": "pdfcraft",
+        "status": "keep",
+        "formats": [".pdf"],
+        "cli_mcp": "pdfcraft-cli (217 tools via craft-ai-mcp compact mode)",
+        "role": "Parse Case A client-attached PDF Design Sheets cleanly (OCR/split/audit)",
+        "keywords": ["pdfcraft", "pdf", "design sheet", "ocr", "ديزاين شيت", "بي دي إف"]
+      },
+      {
+        "id": "designcraft",
+        "status": "keep",
+        "formats": [".designcraft", ".pdf", ".png"],
+        "cli_mcp": "designcraft-cli (via craft-ai-mcp, PDF/X-4 validation)",
+        "role": "Stage-3 Living Design Sheet layout boards & print-ready PDFs",
+        "keywords": ["designcraft", "layout", "board", "print", "pdf/x-4", "تصميم", "بورد"]
+      },
+      {
+        "id": "deckcraft",
+        "status": "keep",
+        "formats": [".deckcraft", ".pptx", ".png"],
+        "cli_mcp": "deckcraft-cli (25 tools via craft-ai-mcp)",
+        "role": "Editable PPTX decks and slide PNG export when requested by client",
+        "keywords": ["deckcraft", "pptx", "slides", "presentation", "عرض", "شرائح"]
+      },
+      {
+        "id": "wordcraft",
+        "status": "keep",
+        "formats": [".wordcraft", ".docx", ".md", ".pdf"],
+        "cli_mcp": "wordcraft-cli (via craft-ai-mcp)",
+        "role": "Production script formatting, client shot-list briefs & voiceover document exports",
+        "keywords": ["wordcraft", "docx", "script", "document", "مستند", "سيناريو"]
+      },
+      {
+        "id": "gridcraft",
+        "status": "keep",
+        "formats": [".gridcraft", ".xlsx", ".csv"],
+        "cli_mcp": "gridcraft-cli (via craft-ai-mcp)",
+        "role": "Structured CSV/spreadsheet datasets for batch campaign reels, cue sheets & asset manifests",
+        "keywords": ["gridcraft", "csv", "xlsx", "spreadsheet", "table", "جدول", "بيانات"]
+      }
+    ]
+  },
+  "remotion_otio_consumer": {
+    "target_version": "4.0.551",
+    "cli_import_command": "npx remotion open-timeline import out/timeline.otio --composition CineFlowImport --width 1080 --height 1920 --fps 30 --dry-run",
+    "packages": [
+      "remotion",
+      "@remotion/cli",
+      "@remotion/captions",
+      "@remotion/transitions",
+      "@remotion/layout-utils",
+      "@remotion/media",
+      "mediabunny"
+    ],
+    "arabic_rtl_guard": "Use word-level animation in Chromium; avoid per-letter U+200D ZWJ spans with Cairo/Amiri.",
+    "license_note": "Free for individuals and teams <= 3; commercial license required for teams >= 4."
+  }
 }
