@@ -1,5 +1,5 @@
 {
-  "registry_version": "18.7.0",
+  "registry_version": "18.8.0",
   "license": "Apache-2.0",
   "scope": "Project-agnostic clean-room registry for tactile two-layer Paper-World collage, 48 whole-layer HarfBuzz-shaped Arabic canvas text moves, 6 deterministic seek(t) motion grammars, parallel CDP srgb->bt709 rendering, and Dual-Pass Post-Mix ASR Intelligibility QA.",
   "total_arabic_text_moves": 48,
@@ -173,5 +173,12 @@
     "ffmpeg_vf_bt709": "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709",
     "ffmpeg_color_flags": ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"],
     "post_mix_asr_min_intelligibility_ratio": 0.60
+  },
+  "frame_exact_compositing_and_zero_loop_spec": {
+    "overlay_pts_lock_filter": "[0:v]settb=1/{fps},setpts=N[sp];[1:v]settb=1/{fps},setpts=N[ov];[sp][ov]overlay=0:0:shortest=1:format=auto",
+    "graphic_window_dispatch_rule": "exact_integer_frame_index_matching_edl_cuts",
+    "short_broll_policy": "forbid_stream_loop_on_visible_broll_use_trim_clamp_or_setpts_slowmo",
+    "destination_out_cutout_rule": "forbid_canvas_global_alpha_zoom_over_destination_out_cutout",
+    "safe_whisper_decode_pipe": "ffmpeg -ac 1 -ar 16000 -f f32le pipe:1 -> faster-whisper device=cpu compute_type=int8"
   }
 }

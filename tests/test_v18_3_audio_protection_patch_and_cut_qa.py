@@ -166,10 +166,10 @@ class TestV183AudioProtectionPatchAndCutQA(unittest.TestCase):
     """Black-box acceptance & regression suite for CineFlow AI Studio v18.3.0."""
 
     def test_version_manifest_and_mcp_parity(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.7.0")
-        self.assertEqual(aicv.ENGINE_VERSION, "18.7.0")
-        self.assertEqual(mgf.ENGINE_VERSION, "18.7.0")
-        self.assertEqual(cae.ENGINE_VERSION, "18.7.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.8.0")
+        self.assertEqual(aicv.ENGINE_VERSION, "18.8.0")
+        self.assertEqual(mgf.ENGINE_VERSION, "18.8.0")
+        self.assertEqual(cae.ENGINE_VERSION, "18.8.0")
         self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 53)
         manifest = REPO_ROOT / "SKILL.md" if (REPO_ROOT / "SKILL.md").is_file() else REPO_ROOT / "GUIDE.md"
         self.assertTrue(manifest.is_file(), f"Missing root manifest: {manifest}")

@@ -290,7 +290,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
 
     def test_v8_1_precision_qa_gates_bidi_decision_log_and_omni_1_2_blocks(self) -> None:
         """Verify v8.1.0 BiDi ranges, Omni 1.2 native partitioning, B Studio 21-25 gates, cover/<29MB, and DecisionLog."""
-        self.assertEqual(STUDIO_VERSION, "18.7.0")
+        self.assertEqual(STUDIO_VERSION, "18.8.0")
         self.assertEqual(len(AUTONOMOUS_17_PIPELINES), 17)
         self.assertIn("route_17_academic_project_video", AUTONOMOUS_17_PIPELINES)
         self.assertEqual(len(HYPERFRAMES_9_OFFICIAL_SKILLS), 9)
@@ -814,7 +814,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
         """Verify v9.6.0 Voice-Consistency Iron Law, Compound Cinematography Blueprint, and Full-Video Acting/Anatomy Gate."""
         # 1. Master Director Blueprint routes 100% of speaking shots via Ingredients + @Character and isolates Frames to silent Foley
         bp = compile_flow_director_blueprint("Artisan Studio Sequence v11.0", characters=[])
-        self.assertEqual(bp["engine_version"], "18.7.0")
+        self.assertEqual(bp["engine_version"], "18.8.0")
         self.assertTrue(bp["flow_agent_and_extend_orchestration"]["turn_on_flow_agent"])
         self.assertEqual(len(bp["sequence_execution"]), 5)
         frames_shots = [s for s in bp["sequence_execution"] if "frames" in s["flow_execution_mode"].lower()]
@@ -875,7 +875,7 @@ class TestCineFlowV8Engines(unittest.TestCase):
             "cineflow_director_blueprint",
             {"project_title": "Director Blueprint MCP Test", "camera_profile": "drama_anamorphic_warm"},
         )
-        self.assertEqual(mcp_bp["engine_version"], "18.7.0")
+        self.assertEqual(mcp_bp["engine_version"], "18.8.0")
 
     def test_v9_7_prompt_linter_seam_audit_motion_takes_and_hybrid_packs(self) -> None:
         """Verify v9.7.0 7-cause Flow prompt linter, cut-seam/tail-snap auditor, natural-pause take cutter, and TVC/MotionLock packs."""

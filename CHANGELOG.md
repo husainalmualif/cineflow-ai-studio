@@ -2,6 +2,16 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [18.8.0] — 2026-12-26
+### Added & Upgraded (Frame-Exact `setpts=N` Overlay Sync, Zero-Loop Short B-Roll Guard, Integer Cut-Frame Dispatch, Haze-Free `destination-out` Cutout Rule, Safe `16kHz f32le` CPU-`int8` ASR Pipe & Visual GitHub Showcase)
+- **Frame-Exact `12/12` Production Safeguards (`scripts/tactile_collage_and_48moves_engine.py`, `resources/arabic_48_text_moves_and_6_motion_grammars.json`, [`references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md`](references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md))**:
+  - Added `build_frame_exact_overlay_mux_spec` locking H.264 B-frame video spines and intra-only RGBA overlays to exact zero-based decoded frame indices via `[0:v]settb=1/{fps},setpts=N[sp];[1:v]settb=1/{fps},setpts=N[ov];[sp][ov]overlay=0:0` with explicit `BT.709` tags (eliminating `+1-frame` `33.3ms` B-frame edit-list `PTS` drift).
+  - Added `plan_zero_loop_broll_segment` banning `-stream_loop -1` on visible B-roll clips (automatically clamping `trim_start_s` back or applying smooth `setpts` slow-motion before `fps=30` to eliminate mid-shot and 1-frame-before-cut loop-back flashes).
+  - Added `audit_integer_window_boundaries_and_cutout_haze` enforcing exact integer EDL cut-frame dispatch (`f >= start_frame && f < end_frame`, catching `±1-frame` float-rounding leaks) and forbidding `globalAlpha < 1.0` full-canvas zoom directly over `destination-out` live-video cutouts.
+  - Added `build_safe_whisper_f32le_decode_spec` codifying the deadlock-free `ffmpeg -ac 1 -ar 16000 -f f32le pipe:1` -> `faster-whisper` (`device="cpu"`, `compute_type="int8"`) Dual-Pass Post-Mix ASR pipeline (bypassing PyAV `metadata_errors` incompatibilities and multi-instance Windows CTranslate2 CUDA deadlocks).
+- **Visual Showcase Assets, Reorganized `README.md` & CI Asset Verification (`assets/`, `README.md`, `scripts/verify_skill_references.py`, `tests/test_tactile_collage_and_48moves.py`)**:
+  - Added `4` high-resolution studio visual showcase & illustrated usage guides in `assets/` (`cineflow_hero_banner.png`, `cineflow_how_to_use_3steps.png`, `cineflow_4worlds_style_gallery.png`, `cineflow_5stage_architecture.png`), restructured `README.md` with badges, 4-mode step-by-step usage workflows, MCP setup, and collapsible release archive, and extended `verify_skill_references.py` to validate `assets/` links automatically in CI.
+
 ## [18.7.0] — 2026-12-26
 ### Added & Upgraded (Tactile Two-Layer Paper-World Collage, 48 Whole-Layer Shaped-Arabic Canvas Moves, 6 Deterministic `seek(t)` Motion Grammars, CDP `sRGB -> BT.709` Pipe, Dual-Pass Post-Mix ASR Intelligibility QA & `53`-Tool Craft MCP)
 - **Tactile Paper-World, 48-Move & 6-Grammar Clean-Room Registry & Engine (`resources/arabic_48_text_moves_and_6_motion_grammars.json`, `scripts/tactile_collage_and_48moves_engine.py`, [`references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md`](references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md))**:

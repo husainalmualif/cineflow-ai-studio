@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Regression tests for CineFlow AI Studio v18.7.0 — Tactile Two-Layer Paper-World Collage,
+"""Regression tests for CineFlow AI Studio v18.8.0 — Tactile Two-Layer Paper-World Collage,
 48 Whole-Layer HarfBuzz-Shaped Arabic Canvas Moves, 6 Deterministic seek(t) Motion Grammars,
+Frame-Exact setpts=N Overlay Sync, Zero-Loop B-Roll Guard, Safe f32le ASR Pipe,
 CDP sRGB->BT.709 Pipe, Dual-Pass Post-Mix ASR Intelligibility QA, CLI & 53-Tool Craft MCP."""
 
 from __future__ import annotations
@@ -26,11 +27,11 @@ import tactile_collage_and_48moves_engine as tac  # noqa: E402
 
 
 class TestTactileCollageAnd48MovesV1870(unittest.TestCase):
-    """Verify v18.7.0 registry, 48 Arabic moves, 6 grammars, firewall, BT.709, ASR QA, CLI & MCP #53."""
+    """Verify v18.8.0 registry, 48 Arabic moves, 6 grammars, firewall, frame-exact sync, BT.709, ASR QA, CLI & MCP #53."""
 
     def test_version_reference_38_and_53_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.7.0")
-        self.assertEqual(tac.ENGINE_VERSION, "18.7.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.8.0")
+        self.assertEqual(tac.ENGINE_VERSION, "18.8.0")
         self.assertTrue((ROOT / "references" / "38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md").is_file())
         self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 53)
         names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}
@@ -38,7 +39,7 @@ class TestTactileCollageAnd48MovesV1870(unittest.TestCase):
 
     def test_48_arabic_moves_and_6_grammars_completeness(self) -> None:
         reg = tac.load_tactile_and_48moves_registry()
-        self.assertEqual(reg["registry_version"], "18.7.0")
+        self.assertEqual(reg["registry_version"], "18.8.0")
         self.assertEqual(reg["total_arabic_text_moves"], 48)
         self.assertEqual(reg["total_motion_grammars"], 6)
 
@@ -198,6 +199,72 @@ class TestTactileCollageAnd48MovesV1870(unittest.TestCase):
         self.assertTrue(mcp_data["valid"])
         self.assertEqual(mcp_data["selected_grammar"]["grammar_id"], "02_bento_grid")
         self.assertTrue(mcp_data["post_mix_asr_audit"]["passed"])
+        self.assertIn("frame_exact_overlay_mux", mcp_data)
+        self.assertIn("safe_whisper_asr_pipe", mcp_data)
+
+    def test_v18_8_frame_exact_overlay_zero_loop_broll_window_audit_and_safe_asr(self) -> None:
+        mux = tac.build_frame_exact_overlay_mux_spec(fps=30)
+        self.assertIn("[0:v]settb=1/30,setpts=N[sp];", mux["filter_complex"])
+        self.assertIn("[1:v]settb=1/30,setpts=N[ov];", mux["filter_complex"])
+        self.assertIn("-colorspace", mux["ffmpeg_cmd"])
+        self.assertTrue(mux["eliminates_bframe_rgba_pts_offset"])
+
+        # Direct clean B-roll
+        b_ok = tac.plan_zero_loop_broll_segment(5.0, 0.5, 90, fps=30)
+        self.assertFalse(b_ok["allow_stream_loop"])
+        self.assertEqual(b_ok["strategy"], "direct_trim_clean")
+        self.assertEqual(b_ok["slow_pts_factor"], 1.0)
+
+        # Sufficient total duration, trim_start too late -> clamp trim_start back
+        b_clamp = tac.plan_zero_loop_broll_segment(4.99, 2.85, 64, fps=30)
+        self.assertFalse(b_clamp["allow_stream_loop"])
+        self.assertEqual(b_clamp["strategy"], "trim_start_clamped_zero_loop")
+        self.assertLess(b_clamp["adjusted_trim_start_s"], 2.85)
+        self.assertGreaterEqual(b_clamp["effective_avail_s"], b_clamp["needed_s"])
+
+        # Short source clip -> smooth setpts slow-mo instead of -stream_loop -1
+        b_slow = tac.plan_zero_loop_broll_segment(2.87, 0.20, 102, fps=30)
+        self.assertFalse(b_slow["allow_stream_loop"])
+        self.assertEqual(b_slow["strategy"], "smooth_setpts_slowmo_zero_loop")
+        self.assertEqual(b_slow["adjusted_trim_start_s"], 0.0)
+        self.assertGreater(b_slow["slow_pts_factor"], 1.15)
+        self.assertIn("setpts=", b_slow["ffmpeg_pts_prefix"])
+
+        # Hidden opaque backdrop allows loop safely
+        b_bg = tac.plan_zero_loop_broll_segment(5.5, 0.4, 325, fps=30, is_opaque_covered_backdrop=True)
+        self.assertTrue(b_bg["allow_stream_loop"])
+
+        # Window boundary float-rounding leak + destination-out alpha-zoom haze audit
+        edl = [
+            {"start_frame": 0, "end_frame": 148},
+            {"start_frame": 840, "end_frame": 911},
+            {"start_frame": 1649, "end_frame": 1974},
+        ]
+        bad_wins = [
+            {"window_id": "hook", "start_frame": 0, "end_frame": 148, "destination_out_with_canvas_alpha_zoom": True},
+            {"window_id": "cta", "start_s": 54.97, "end_s": 65.80},
+        ]
+        aud_bad = tac.audit_integer_window_boundaries_and_cutout_haze(edl, bad_wins, fps=30)
+        self.assertFalse(aud_bad["passed"])
+        codes = {f["code"] for f in aud_bad["findings"]}
+        self.assertIn("CUTOUT_ALPHA_ZOOM_GRAY_HAZE_FORBIDDEN", codes)
+        self.assertIn("FLOAT_ROUNDING_ONE_FRAME_LEAK", codes)
+
+        good_wins = [
+            {"window_id": "hook", "start_frame": 0, "end_frame": 148},
+            {"window_id": "chapter", "start_frame": 840, "end_frame": 911},
+            {"window_id": "cta", "start_frame": 1649, "end_frame": 1974},
+        ]
+        aud_good = tac.audit_integer_window_boundaries_and_cutout_haze(edl, good_wins, fps=30)
+        self.assertTrue(aud_good["passed"])
+        self.assertEqual(aud_good["finding_count"], 0)
+
+        # Safe FFmpeg 16kHz f32le -> faster-whisper CPU int8 spec
+        asr_spec = tac.build_safe_whisper_f32le_decode_spec("mix.mp4", model_size="small", cpu_threads=4)
+        self.assertIn("f32le", asr_spec["ffmpeg_decode_cmd"])
+        self.assertEqual(asr_spec["whisper_model_kwargs"]["device"], "cpu")
+        self.assertEqual(asr_spec["whisper_model_kwargs"]["compute_type"], "int8")
+        self.assertTrue(asr_spec["avoid_windows_ctranslate2_cuda_deadlock"])
 
 
 if __name__ == "__main__":

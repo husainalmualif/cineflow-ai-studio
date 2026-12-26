@@ -26,6 +26,7 @@ from typography_engine import scan_privacy_leaks  # noqa: E402  # pylint: disabl
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CHECKED_PREFIXES = (
+    "assets/",
     "scripts/",
     "references/",
     "templates/",

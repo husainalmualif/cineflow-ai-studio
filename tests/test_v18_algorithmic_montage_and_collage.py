@@ -34,10 +34,10 @@ class TestV18AlgorithmicMontageAndCollage(unittest.TestCase):
     """Verify every v18.0.0 engine, schema, preset, cut-aware flash fix, CLI & 50 MCP tools."""
 
     def test_version_skill_size_and_50_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.7.0")
-        self.assertEqual(ame.ENGINE_VERSION, "18.7.0")
-        self.assertEqual(cae.ENGINE_VERSION, "18.7.0")
-        self.assertEqual(mgf.ENGINE_VERSION, "18.7.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.8.0")
+        self.assertEqual(ame.ENGINE_VERSION, "18.8.0")
+        self.assertEqual(cae.ENGINE_VERSION, "18.8.0")
+        self.assertEqual(mgf.ENGINE_VERSION, "18.8.0")
 
         manifest_path = ROOT / "SKILL.md" if (ROOT / "SKILL.md").is_file() else ROOT / "GUIDE.md"
         self.assertTrue(manifest_path.is_file(), f"Missing root manifest: {manifest_path}")

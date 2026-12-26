@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """Tactile Two-Layer Paper-World Collage, 48 Whole-Layer Arabic Canvas Moves,
-6 Deterministic seek(t) Motion Grammars, CDP sRGB->BT.709 Pipe & Dual-Pass
-Post-Mix ASR Intelligibility QA Engine (CineFlow AI Studio v18.7.0).
+6 Deterministic seek(t) Motion Grammars, Frame-Exact setpts=N Overlay Sync,
+Zero-Loop B-Roll Guard, CDP sRGB->BT.709 Pipe & Dual-Pass Post-Mix ASR
+Intelligibility QA Engine (CineFlow AI Studio v18.8.0).
 
 Clean-room Apache-2.0 pure-stdlib implementation enforcing:
 - Authentic 2-layer 3-octave value-noise fibrous paper + 40-tick Sun + perforated stamps
@@ -50,7 +51,7 @@ _GRAMMAR_KEYWORDS: Dict[str, Sequence[str]] = {
 
 
 def load_tactile_and_48moves_registry() -> Dict[str, Any]:
-    """Load the clean-room v18.7.0 tactile collage, 48-move, and 6-grammar registry."""
+    """Load the clean-room v18.8.0 tactile collage, 48-move, and 6-grammar registry."""
     raw = _REGISTRY_PATH.read_text(encoding="utf-8")
     return json.loads(raw)
 
@@ -252,6 +253,8 @@ def select_tactile_world_and_moves(
             "selected_grammar": None,
             "validated_moves": [],
             "cdp_bt709": build_cdp_bt709_ffmpeg_args(fps=fps),
+            "frame_exact_overlay_mux": build_frame_exact_overlay_mux_spec(fps=fps),
+            "safe_whisper_asr_pipe": build_safe_whisper_f32le_decode_spec(),
         }
 
     grammars = {g["grammar_id"]: g for g in list_6_motion_grammars()}
@@ -296,6 +299,8 @@ def select_tactile_world_and_moves(
         "selected_grammar": selected_grammar,
         "moves_validation": move_check,
         "cdp_bt709": build_cdp_bt709_ffmpeg_args(fps=fps),
+        "frame_exact_overlay_mux": build_frame_exact_overlay_mux_spec(fps=fps),
+        "safe_whisper_asr_pipe": build_safe_whisper_f32le_decode_spec(),
     }
     if resolved_gid == "03_paper_collage":
         out["paper_world_spec"] = compile_paper_world_canvas_spec(brief, aspect_ratio=aspect_ratio, fps=fps)
@@ -408,4 +413,255 @@ def audit_post_mix_asr_intelligibility(
         "mixed_word_count": len(mix_words),
         "masked_window_count": len(masked_windows),
         "masked_windows": masked_windows,
+    }
+
+
+def build_frame_exact_overlay_mux_spec(
+    fps: int = 30,
+    *,
+    spine_input: str = "spine_rec709.mp4",
+    overlay_input: str = "overlay_rgba.mov",
+    audio_input: str = "master_48k.wav",
+    output_mp4: str = "final_master.mp4",
+    prefer_nvenc: bool = True,
+) -> Dict[str, Any]:
+    """Return frame-locked setpts=N overlay filter_complex and explicit BT.709 mux args.
+
+    Normalizes both the H.264 B-frame spine and intra-only RGBA overlay to exact
+    zero-based decoded frame index PTS (`settb=1/{fps},setpts=N`) prior to `overlay`,
+    eliminating +1-frame edit-list PTS offsets across graphic cut seams.
+    """
+    eff_fps = max(12, int(fps))
+    fc = (
+        f"[0:v]settb=1/{eff_fps},setpts=N[sp];"
+        f"[1:v]settb=1/{eff_fps},setpts=N[ov];"
+        "[sp][ov]overlay=0:0:shortest=1:format=auto,"
+        "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,"
+        "setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709[vout]"
+    )
+    video_enc = (
+        ["-c:v", "h264_nvenc", "-preset", "p5", "-cq", "19", "-b:v", "0"]
+        if prefer_nvenc
+        else ["-c:v", "libx264", "-preset", "medium", "-crf", "17"]
+    )
+    fallback_enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "17"]
+    common_tail = [
+        "-pix_fmt", "yuv420p",
+        "-colorspace", "bt709",
+        "-color_primaries", "bt709",
+        "-color_trc", "bt709",
+        "-color_range", "tv",
+        "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2",
+        "-movflags", "+faststart", "-shortest",
+        str(output_mp4),
+    ]
+    cmd = [
+        "ffmpeg", "-y", "-v", "error",
+        "-i", str(spine_input), "-i", str(overlay_input), "-i", str(audio_input),
+        "-filter_complex", fc,
+        "-map", "[vout]", "-map", "2:a:0",
+        *video_enc,
+        *common_tail,
+    ]
+    return {
+        "engine_version": ENGINE_VERSION,
+        "fps": eff_fps,
+        "pts_lock_mode": f"settb=1/{eff_fps},setpts=N",
+        "eliminates_bframe_rgba_pts_offset": True,
+        "filter_complex": fc,
+        "ffmpeg_cmd": cmd,
+        "software_fallback_video_args": fallback_enc,
+    }
+
+
+def plan_zero_loop_broll_segment(
+    src_duration_s: float,
+    trim_start_s: float,
+    target_frames: int,
+    *,
+    fps: int = 30,
+    safety_pad_s: float = 0.08,
+    is_opaque_covered_backdrop: bool = False,
+) -> Dict[str, Any]:
+    """Plan a B-roll spine segment without mid-shot `-stream_loop -1` jump-back flashes.
+
+    For visible B-roll (`is_opaque_covered_backdrop=False`), never uses `-stream_loop -1`:
+    clamps `trim_start_s` back when source length suffices, or applies smooth `setpts`
+    slow-motion when the source clip is shorter than the target frame duration.
+    """
+    eff_fps = max(12, int(fps))
+    n_frames = max(1, int(target_frames))
+    need_s = n_frames / float(eff_fps)
+    src_dur = max(0.2, float(src_duration_s))
+    req_trim = max(0.0, float(trim_start_s))
+    pad = max(0.0, float(safety_pad_s))
+    avail_s = src_dur - req_trim
+
+    if is_opaque_covered_backdrop:
+        return {
+            "engine_version": ENGINE_VERSION,
+            "strategy": "opaque_covered_backdrop_loop_allowed",
+            "allow_stream_loop": True,
+            "adjusted_trim_start_s": round(req_trim, 4),
+            "slow_pts_factor": 1.0,
+            "ffmpeg_pts_prefix": "",
+            "needed_s": round(need_s, 4),
+            "effective_avail_s": round(max(avail_s, need_s), 4),
+            "loop_jump_risk": False,
+        }
+
+    if avail_s >= need_s + pad:
+        return {
+            "engine_version": ENGINE_VERSION,
+            "strategy": "direct_trim_clean",
+            "allow_stream_loop": False,
+            "adjusted_trim_start_s": round(req_trim, 4),
+            "slow_pts_factor": 1.0,
+            "ffmpeg_pts_prefix": "",
+            "needed_s": round(need_s, 4),
+            "effective_avail_s": round(avail_s, 4),
+            "loop_jump_risk": False,
+        }
+
+    if src_dur >= need_s + pad:
+        clamped_trim = max(0.0, round(src_dur - need_s - pad - 0.04, 4))
+        return {
+            "engine_version": ENGINE_VERSION,
+            "strategy": "trim_start_clamped_zero_loop",
+            "allow_stream_loop": False,
+            "adjusted_trim_start_s": clamped_trim,
+            "slow_pts_factor": 1.0,
+            "ffmpeg_pts_prefix": "",
+            "needed_s": round(need_s, 4),
+            "effective_avail_s": round(src_dur - clamped_trim, 4),
+            "loop_jump_risk": False,
+        }
+
+    slow_pts = round((need_s + pad + 0.07) / src_dur, 4)
+    return {
+        "engine_version": ENGINE_VERSION,
+        "strategy": "smooth_setpts_slowmo_zero_loop",
+        "allow_stream_loop": False,
+        "adjusted_trim_start_s": 0.0,
+        "slow_pts_factor": slow_pts,
+        "ffmpeg_pts_prefix": f"setpts={slow_pts:.4f}*PTS,",
+        "needed_s": round(need_s, 4),
+        "effective_avail_s": round(src_dur * slow_pts, 4),
+        "loop_jump_risk": False,
+    }
+
+
+def audit_integer_window_boundaries_and_cutout_haze(
+    edl_segments: Sequence[Dict[str, Any]],
+    graphic_windows: Sequence[Dict[str, Any]],
+    *,
+    fps: int = 30,
+) -> Dict[str, Any]:
+    """Audit full-screen graphic windows for ±1-frame float-rounding leaks and destination-out haze."""
+    eff_fps = max(12, int(fps))
+    cut_frames: List[int] = [0]
+    for seg in edl_segments:
+        for fk in ("start_frame", "end_frame"):
+            if fk in seg and seg[fk] is not None:
+                cut_frames.append(int(seg[fk]))
+        for sk in ("tl_start_s", "tl_end_s"):
+            if sk in seg and seg[sk] is not None and "start_frame" not in seg:
+                cut_frames.append(int(round(float(seg[sk]) * eff_fps)))
+    unique_cuts = sorted(set(cut_frames))
+
+    findings: List[Dict[str, Any]] = []
+    for win in graphic_windows:
+        wid = str(win.get("window_id") or win.get("name") or "unnamed_window")
+        if bool(win.get("destination_out_with_canvas_alpha_zoom", False)):
+            findings.append(
+                {
+                    "window_id": wid,
+                    "code": "CUTOUT_ALPHA_ZOOM_GRAY_HAZE_FORBIDDEN",
+                    "detail": (
+                        "Never apply globalAlpha < 1.0 + full-canvas zoom directly on a "
+                        "destination-out cutout canvas; cut cleanly on integer EDL frames or composite offscreen."
+                    ),
+                }
+            )
+
+        for key_f, key_s in (("start_frame", "start_s"), ("end_frame", "end_s")):
+            if key_f in win and win[key_f] is not None:
+                w_frame = int(win[key_f])
+                nearest = min(unique_cuts, key=lambda cf, target=w_frame: abs(cf - target))
+                if nearest != w_frame:
+                    findings.append(
+                        {
+                            "window_id": wid,
+                            "code": "WINDOW_BOUNDARY_OFF_EDL_CUT_FRAME",
+                            "boundary": key_f,
+                            "window_frame": w_frame,
+                            "nearest_edl_cut_frame": nearest,
+                            "delta_frames": w_frame - nearest,
+                        }
+                    )
+            elif key_s in win and win[key_s] is not None:
+                val_s = float(win[key_s])
+                nearest = min(unique_cuts, key=lambda cf, target=val_s: abs((cf / float(eff_fps)) - target))
+                exact_s = nearest / float(eff_fps)
+                # Float check: would t = f/fps miss the exact integer cut frame?
+                leaks_cut = (
+                    (key_s == "start_s" and exact_s < val_s - 1e-6)
+                    or (key_s == "end_s" and exact_s > val_s + 1e-6)
+                    or (key_s == "end_s" and (nearest / float(eff_fps)) < val_s - 1e-6)
+                )
+                if leaks_cut or abs(exact_s - val_s) > 0.002:
+                    findings.append(
+                        {
+                            "window_id": wid,
+                            "code": "FLOAT_ROUNDING_ONE_FRAME_LEAK",
+                            "boundary": key_s,
+                            "window_s": val_s,
+                            "exact_edl_cut_frame": nearest,
+                            "exact_edl_cut_s": round(exact_s, 4),
+                            "detail": (
+                                "Dispatch graphic windows by exact integer frame index "
+                                "(f >= start_frame && f < end_frame), never rounded float seconds."
+                            ),
+                        }
+                    )
+
+    return {
+        "engine_version": ENGINE_VERSION,
+        "passed": len(findings) == 0,
+        "fps": eff_fps,
+        "windows_checked": len(graphic_windows),
+        "finding_count": len(findings),
+        "findings": findings,
+    }
+
+
+def build_safe_whisper_f32le_decode_spec(
+    media_path: str = "audio.wav",
+    *,
+    model_size: str = "small",
+    cpu_threads: int = 4,
+) -> Dict[str, Any]:
+    """Return deadlock-free FFmpeg 16kHz f32le -> faster-whisper CPU int8 decode specification.
+
+    Prevents PyAV `metadata_errors` TypeErrors on path-based decode and avoids
+    multi-instance CTranslate2 CUDA deadlocks on Windows workstations during QA.
+    """
+    eff_threads = max(1, int(cpu_threads))
+    return {
+        "engine_version": ENGINE_VERSION,
+        "ffmpeg_decode_cmd": [
+            "ffmpeg", "-v", "error", "-i", str(media_path),
+            "-ac", "1", "-ar", "16000", "-f", "f32le", "pipe:1",
+        ],
+        "numpy_dtype": "float32",
+        "sample_rate_hz": 16000,
+        "channels": 1,
+        "whisper_model_kwargs": {
+            "model_size_or_path": str(model_size),
+            "device": "cpu",
+            "compute_type": "int8",
+            "cpu_threads": eff_threads,
+        },
+        "avoid_direct_path_pyav_decode": True,
+        "avoid_windows_ctranslate2_cuda_deadlock": True,
     }

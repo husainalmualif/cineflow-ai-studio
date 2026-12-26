@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v18.7.0 — 27-Style 4D Visual & Editing Taxonomy Director.
+"""CineFlow AI Studio v18.8.0 — 27-Style 4D Visual & Editing Taxonomy Director.
 
 Pure-stdlib (Python 3.9+), Apache-2.0, 100% project-agnostic (`RULE #1`).
 Breaks Stage-3 Case-B Design Sheet monotony (dark-obsidian rounded UI pills) by
@@ -29,7 +29,7 @@ if _SCRIPTS_DIR not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "18.7.0"
+    STUDIO_VERSION = "18.8.0"
 
 ENGINE_VERSION: str = STUDIO_VERSION
 ROOT_DIR: Path = Path(__file__).resolve().parent.parent

@@ -1,7 +1,7 @@
-# Reference 38 — Tactile Two-Layer Paper-World Collage, 48 Whole-Layer Shaped-Arabic Canvas Moves, 6 Deterministic `seek(t)` Motion Grammars & Dual-Pass Post-Mix ASR QA (`CineFlow AI Studio v18.7.0`)
+# Reference 38 — Tactile Two-Layer Paper-World Collage, 48 Whole-Layer Shaped-Arabic Canvas Moves, 6 Deterministic `seek(t)` Motion Grammars, Frame-Exact `setpts=N` Compositing & Dual-Pass Post-Mix ASR QA (`CineFlow AI Studio v18.8.0`)
 
 ## 1. Purpose & Clean-Room Architecture (`Apache-2.0`)
-`CineFlow AI Studio v18.7.0` replaces flat digital CSS polygon cutouts and ad-hoc text animations with mathematically grounded tactile materiality, HarfBuzz-safe Arabic canvas motion, deterministic pure-function `seek(t)` rendering, explicit `sRGB -> BT.709` color piping, and Dual-Pass Post-Mix ASR Intelligibility verification.
+`CineFlow AI Studio v18.8.0` replaces flat digital CSS polygon cutouts and ad-hoc text animations with mathematically grounded tactile materiality, HarfBuzz-safe Arabic canvas motion, deterministic pure-function `seek(t)` rendering, frame-exact `setpts=N` overlay locking, zero-loop B-roll guards, explicit `sRGB -> BT.709` color piping, and Dual-Pass Post-Mix ASR Intelligibility verification.
 
 - **Registry:** `resources/arabic_48_text_moves_and_6_motion_grammars.json`
 - **Engine:** `scripts/tactile_collage_and_48moves_engine.py` (pure Python 3.9+ stdlib, zero third-party deps)
@@ -44,9 +44,12 @@ Zero `setTimeout`, zero CSS `@keyframes`, and zero runtime `Math.random()`:
 
 ---
 
-## 5. Parallel CDP `sRGB -> BT.709` Pipe & Dual-Pass Post-Mix ASR QA
-- Launch headless Chrome with `--force-color-profile=srgb` and pipe frames to FFmpeg with explicit `scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709` and `-colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv`.
-- Run **`audit_post_mix_asr_intelligibility(raw_transcript, mixed_transcript, min_ratio=0.60)`** (also wired directly into `audit_12point_forensic_montage_qa` Check `#8`) to detect any SFX or music peak masking spoken dialogue after mixing.
+## 5. Parallel CDP `sRGB -> BT.709` Pipe, Frame-Exact `setpts=N` Sync & Dual-Pass Post-Mix ASR QA (`v18.8.0`)
+- Launch headless Chrome (`4` parallel CDP workers) with `--force-color-profile=srgb` and pipe frames to FFmpeg with explicit `scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709` and `-colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv`.
+- **Frame-Exact `settb=1/30,setpts=N` Overlay Lock (`build_frame_exact_overlay_mux_spec`):** Always normalize both the H.264 B-frame spine and intra-only RGBA overlay streams (`[0:v]settb=1/30,setpts=N[sp];[1:v]settb=1/30,setpts=N[ov];[sp][ov]overlay=0:0`) to eliminate `+1-frame` (`33.3ms`) edit-list PTS drift across graphic cuts.
+- **Integer Cut-Frame Dispatch & Haze-Free `destination-out` (`audit_integer_window_boundaries_and_cutout_haze`):** Dispatch full-screen graphic windows strictly by integer EDL cut frames (`f >= start_frame && f < end_frame`), never rounded float seconds, and never apply `globalAlpha < 1.0` + full-canvas zoom directly over a `destination-out` live-video cutout.
+- **Zero-Loop-Jump Short B-Roll Guard (`plan_zero_loop_broll_segment`):** Never use `-stream_loop -1` on visible B-roll clips (prevents mid-shot or 1-frame-before-cut loop-back flashes); pull `trim_start_s` earlier when source duration allows or apply gentle `setpts` slow-motion before `fps=30`.
+- **Deadlock-Free Dual-Pass Post-Mix ASR (`build_safe_whisper_f32le_decode_spec` + `audit_post_mix_asr_intelligibility`):** Decode audio through `ffmpeg -ac 1 -ar 16000 -f f32le pipe:1` into `np.float32` and run `faster-whisper` with `device="cpu", compute_type="int8"` (bypassing PyAV `metadata_errors` incompatibilities and multi-instance Windows CTranslate2 CUDA hangs), passing Check `#8` (`ratio >= 0.60`, `0` masked windows).
 
 ---
 
