@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Regression tests for CineFlow AI Studio v18.8.0 — Tactile Two-Layer Paper-World Collage,
+"""Regression tests for CineFlow AI Studio v18.8.1 — Tactile Two-Layer Paper-World Collage,
 48 Whole-Layer HarfBuzz-Shaped Arabic Canvas Moves, 6 Deterministic seek(t) Motion Grammars,
 Frame-Exact setpts=N Overlay Sync, Zero-Loop B-Roll Guard, Safe f32le ASR Pipe,
 CDP sRGB->BT.709 Pipe, Dual-Pass Post-Mix ASR Intelligibility QA, CLI & 53-Tool Craft MCP."""
@@ -27,11 +27,11 @@ import tactile_collage_and_48moves_engine as tac  # noqa: E402
 
 
 class TestTactileCollageAnd48MovesV1870(unittest.TestCase):
-    """Verify v18.8.0 registry, 48 Arabic moves, 6 grammars, firewall, frame-exact sync, BT.709, ASR QA, CLI & MCP #53."""
+    """Verify v18.8.1 registry, 48 Arabic moves, 6 grammars, firewall, frame-exact sync, BT.709, ASR QA, CLI & MCP #53."""
 
     def test_version_reference_38_and_53_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.8.0")
-        self.assertEqual(tac.ENGINE_VERSION, "18.8.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.8.1")
+        self.assertEqual(tac.ENGINE_VERSION, "18.8.1")
         self.assertTrue((ROOT / "references" / "38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md").is_file())
         self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 53)
         names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}
@@ -39,7 +39,7 @@ class TestTactileCollageAnd48MovesV1870(unittest.TestCase):
 
     def test_48_arabic_moves_and_6_grammars_completeness(self) -> None:
         reg = tac.load_tactile_and_48moves_registry()
-        self.assertEqual(reg["registry_version"], "18.8.0")
+        self.assertEqual(reg["registry_version"], "18.8.1")
         self.assertEqual(reg["total_arabic_text_moves"], 48)
         self.assertEqual(reg["total_motion_grammars"], 6)
 

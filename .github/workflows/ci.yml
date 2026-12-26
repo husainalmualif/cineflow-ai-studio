@@ -1,4 +1,4 @@
-name: CineFlow AI Studio CI v18.8.0 (Tactile Paper-World, 48 Arabic Canvas Moves, 6 seek(t) Grammars, Post-Mix ASR QA, 27-Style 4D Taxonomy, Adaptive Studio & 53-Tool MCP)
+name: CineFlow AI Studio CI v18.8.1 (Tactile Paper-World, 48 Arabic Canvas Moves, 6 seek(t) Grammars, Post-Mix ASR QA, 27-Style 4D Taxonomy, Adaptive Studio & 53-Tool MCP)
 
 on:
   push:
@@ -12,7 +12,7 @@ env:
 
 jobs:
   validate-skill-and-compiler:
-    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v18.8.0 CLI/MCP
+    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v18.8.1 CLI/MCP
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false

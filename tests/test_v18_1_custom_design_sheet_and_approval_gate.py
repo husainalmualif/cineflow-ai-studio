@@ -28,8 +28,8 @@ class TestV181CustomDesignSheetAndApprovalGate(unittest.TestCase):
     """Verify Case A (Attached Sheet Supremacy), Case B (Bespoke Approval Gate), CLI/MCP parity & privacy."""
 
     def test_version_and_reference_34_present(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.8.0")
-        self.assertEqual(vds.ENGINE_VERSION, "18.8.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.8.1")
+        self.assertEqual(vds.ENGINE_VERSION, "18.8.1")
         self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 53)
         ref34 = REPO_ROOT / "references" / "34-custom-design-sheet-supremacy-and-approval-gate.md"
         self.assertTrue(ref34.is_file())

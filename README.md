@@ -1,73 +1,134 @@
 <div align="center">
 
-![CineFlow AI Studio v18.8.0](assets/cineflow_hero_banner.png)
+![CineFlow AI Studio v18.8.1](assets/cineflow_hero_banner.png)
 
-# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v18.8.0`)
+# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v18.8.1`)
 
-[![Release](https://img.shields.io/badge/Release-v18.8.0-E63950?style=for-the-badge)](https://github.com/husainalmualif/cineflow-ai-studio/releases/tag/v18.8.0)
+[![Release](https://img.shields.io/badge/Release-v18.8.1-E63950?style=for-the-badge)](https://github.com/husainalmualif/cineflow-ai-studio/releases/tag/v18.8.1)
 [![CI](https://img.shields.io/github/actions/workflow/status/husainalmualif/cineflow-ai-studio/ci.yml?branch=main&style=for-the-badge&label=CI%20Tests)](https://github.com/husainalmualif/cineflow-ai-studio/actions)
 [![License](https://img.shields.io/badge/License-Apache--2.0-10B981?style=for-the-badge)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.9%20%7C%203.11%20%7C%203.12-3B82F6?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
+[![ArtCraft](https://img.shields.io/badge/Rust%20ArtCraft-13%20Apps-DEA584?style=for-the-badge&logo=rust&logoColor=black)](#-2-تطبيقات-rust-المحلية-الـ-13-artcraft--remotion--davinci-resolve)
 [![Craft MCP](https://img.shields.io/badge/Craft%20MCP-53%20Tools-A855F7?style=for-the-badge)](mcp/craft_stdio_server.py)
-[![4D Styles](https://img.shields.io/badge/Visual%20Styles-27%20(4D%20Lock)-F59E0B?style=for-the-badge)](references/37-visual-and-editing-27-styles-4d-taxonomy-and-hybrid-recipes.md)
+[![4D Styles](https://img.shields.io/badge/Visual%20Styles-27%20(4D%20Lock)-F59E0B?style=for-the-badge)](#-4-دليل-الأساليب-الـ-27-والعناصر-الإبداعية-الكاملة)
 [![Arabic Moves](https://img.shields.io/badge/Arabic%20Moves-48%20Whole--Layer-0F766E?style=for-the-badge)](references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md)
 
-**الإصدار `18.8.0`** — المنسّق الأعلى والمستقل بالكامل لإخراج ومونتاج وهندسة صوت الفيديوهات السينمائية والإعلانية والريلز والمشاريع الأكاديمية (`9:16` / `16:9` / `4:5` / `1:1`) بدمج **الثالوث السحابي الرائد** (`Google Flow NB3 + Omni 1.2 / Veo 3.1` • `Flow Music Lyria 4 48kHz` • `Google AI Studio Gemini 3.8 TTS & QA`) مع **`27` أسلوباً بصرياً رباعي الأبعاد**، و**`48` حركة نص عربي متّصل عبر HarfBuzz**، و**`6` قواعد حركة حتمية `seek(t)`**، وقفل إطارات **`settb=1/30,setpts=N`**، ومصدّر **`10` صيغ NLE**، وبوابة الفحص الجنائي **`12/12`**.
+**الإصدار `18.8.1`** — المنسّق الأعلى والمستقل بالكامل لإخراج ومونتاج وهندسة صوت الفيديوهات السينمائية والإعلانية والريلز والمشاريع الأكاديمية (`9:16` / `16:9` / `4:5` / `1:1`) بدمج **الثالوث السحابي الرائد** (`Google Flow NB3 + Omni 1.2 / Veo 3.1` • `Flow Music Lyria 4 48kHz` • `Google AI Studio Gemini 3.8 TTS & QA`) مع **`13` تطبيق Rust محلي (`ArtCraft`)**، و**`27` أسلوباً بصرياً رباعي الأبعاد**، و**`48` حركة نص عربي متّصل عبر HarfBuzz**، و**`6` قواعد حركة حتمية `seek(t)`**، وقفل إطارات **`settb=1/30,setpts=N`**، ومصدّر **`10` صيغ NLE**، وبوابة الفحص الجنائي **`12/12`**.
 
-[🚀 التثبيت السريع](#-1-التثبيت-السريع-ومتطلبات-الأداء-العالي) • [🧭 طريقة الاستخدام بالصور](#-2-طريقة-الاستخدام-بالصور-خطوة-بخطوة) • [🎨 معرض الأساليب الـ 27](#-3-معرض-العوالم-البصرية-والأساليب-الـ-27) • [🏗️ معمارية المراحل الـ 5](#-4-معمارية-المراحل-الخمس-وبوابة-الفحص-الجنائي-1212) • [⚡ أوامر CLI و MCP](#-5-التشغيل-السريع-عبر-cli-وإعداد-mcp) • [📁 هيكل المستودع](#-6-هيكل-ملفات-المستودع-v1880)
+[🚀 التثبيت والتفعيل الفوري](#-1-التثبيت-وخطوات-التفعيل-الفوري-للأداء-العالي) • [🦀 تطبيقات ArtCraft الـ 13](#-2-تطبيقات-rust-المحلية-الـ-13-artcraft--remotion--davinci-resolve) • [🧭 طريقة الاستخدام بالصور](#-3-طريقة-الاستخدام-بالصور-خطوة-بخطوة) • [🎨 الأساليب الـ 27 والعناصر](#-4-دليل-الأساليب-الـ-27-والعناصر-الإبداعية-الكاملة) • [🏗️ معمارية المراحل الـ 5](#-5-معمارية-المراحل-الخمس-وبوابة-الفحص-الجنائي-1212) • [⚡ أوامر CLI و MCP](#-6-التشغيل-السريع-عبر-cli-وإعداد-mcp) • [📁 هيكل المستودع](#-7-هيكل-ملفات-المستودع-v1881)
 
 </div>
 
 ---
 
-## ✨ أبرز ما يضيفه الإصدار `v18.8.0` (مُثبَت عملياً بنتيجة `12/12 PASS`)
-
-| الحارس الهندسي الجديد | المشكلة التي يعالجها نهائياً | الدالة والمرجع |
-| :--- | :--- | :--- |
-| **1. قفل تزامن الإطارات `settb=1/30,setpts=N`** | يمنع إزاحة `+1 frame` (`33.3ms`) الناتجة عن B-frames في مسار `H.264` مقابل طبقات الشفافية `RGBA` عند حدود القطع. | `build_frame_exact_overlay_mux_spec` في [`scripts/tactile_collage_and_48moves_engine.py`](scripts/tactile_collage_and_48moves_engine.py) |
-| **2. حارس اللقطات القصيرة بلا قفزة تكرار** | يحظر `-stream_loop -1` على لقطات B-Roll المرئية؛ يُعدّل نقطة البداية تلقائياً أو يطبّق `setpts` ناعم بدون قفزة للإطار `0`. | `plan_zero_loop_broll_segment` في [`scripts/tactile_collage_and_48moves_engine.py`](scripts/tactile_collage_and_48moves_engine.py) |
-| **3. فصل حدود النوافذ بأرقام الإطارات الصحيحة ومنع ضباب `destination-out`** | يمنع تسرب ومضة إطار واحد بسبب تقريب الثواني العشرية، ويمنع تطبيق `globalAlpha < 1` مع زوم مباشر فوق فتحات الفيديو الحية. | `audit_integer_window_boundaries_and_cutout_haze` في [`scripts/tactile_collage_and_48moves_engine.py`](scripts/tactile_collage_and_48moves_engine.py) |
-| **4. أنبوب `16kHz f32le` الآمن لـ `faster-whisper` (`CPU int8`)** | يتفادى تعارض `PyAV metadata_errors` وتعليق `CTranslate2 CUDA` على ويندوز أثناء فحص وضوح الكلام بعد الدمج `Post-Mix ASR`. | `build_safe_whisper_f32le_decode_spec` + [`references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md`](references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md) |
-
----
-
-## 🚀 1. التثبيت السريع ومتطلبات الأداء العالي
+## 🚀 1. التثبيت وخطوات التفعيل الفوري للأداء العالي
 
 > 📖 **الدليل التفصيلي الكامل لجميع أنظمة التشغيل (Windows / macOS / Linux):** راجع [`references/36-workstation-prerequisites-and-high-performance-setup.md`](references/36-workstation-prerequisites-and-high-performance-setup.md).
 
-تعمل نواة الاستوديو (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالمكتبة القياسية لبايثون (`Python 3.9+`) بلا اعتماديات إلزامية، **وللانتقال إلى مستوى الأداء الفائق الكامل (`tier_3_super_studio_full`) ثبّت الطبقات الخمس التالية:**
+تعمل نواة الاستوديو (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالمكتبة القياسية لبايثون (`Python 3.9+`) بلا اعتماديات إلزامية، **ولتشغيل المهارة بالأداء الخارق الكامل (`tier_3_super_studio_full`) فور تنزيلها، اتّبع الخطوات الأربع بالترتيب:**
 
-| الطبقة | الأدوات والحزم الموصى بها | الغرض الأساسي |
-| :--- | :--- | :--- |
-| **1. النواة الأساسية (إلزامي)** | `Python 3.10–3.12+` • `FFmpeg (full_build)` • `Node.js 20+ LTS` (`npm`/`npx`) • `Git` • `Google Chrome / Chromium` | الرندر الدقيق، تسريع GPU (`NVENC`/`QSV`/`AMF`/`VideoToolbox`)، تحويل `HDR10 -> Rec.709`، ورندر Canvas 2D الحتمي عبر CDP (`--force-color-profile=srgb`). |
-| **2. حزمة الدقة لبايثون** | `pip install -r requirements-high-perf.txt` (`faster-whisper`, `opencv-python-headless`, `arabic-reshaper`, `python-bidi`, `opentimelineio`, `Pillow`, `scipy`, `jsonschema`) | توقيت الكلمة العربية بالمللي ثانية (`<= 50ms` Tri-Lock)، كشف الوجوه ومناطق الأمان، التشكيل العربي، والتحقق من `.otio` ذي الـ `6` مسارات. *(لا تثبّت `opencv-python` مع `opencv-python-headless` لتفادي التضارب).* |
-| **3. الثالوث السحابي الرائد (`RULE #3`)** | حسابات فعّالة على [`flow.google.com`](https://flow.google.com/) (`Nano Banana 3` + `Omni 1.2`/`Veo 3.1`) + [`flowmusic.app`](https://www.flowmusic.app/) (`Lyria 4 48kHz`) + [`aistudio.google.com`](https://aistudio.google.com/) (`Gemini 3.8 Flash TTS` & QA) | إنتاج المشاهد السينمائية ثلاثية الأبعاد، الموسيقى المفصولة `4-Way Stems` بتردد `48kHz`، والتعليق الصوتي باللهجات العربية دون بدائل بدائية. |
-| **4. الموشن وتطبيقات Rust المحلية** | `Remotion v4.0.551` + مجموعة `ArtCraft` (`13` تطبيق Rust عبر `craft-ai-mcp --stdio`: `PhotoCraft`, `VectorCraft`, `AniCraft`, `FigCraft`, `LightCraft`, `SoundCraft`, `PdfCraft`, `DesignCraft`, `DeckCraft`, `WordCraft`, `GridCraft`, `FilmCraft`, `EffectCraft`) | معالجة الصور والفيكتور وتحريك الـ 2D والواجهات محلياً بسرعة Rust؛ على `ArtCraft v0.21.2+` فعّل `[flags] AI-MCP = true` في `flags.toml` ثم فعّل `Settings > MCP connections`. |
-| **5. برامج المونتاج المجانية (اختياري)** | `DaVinci Resolve Free 18.5+` (ملفات `6-Track .otio` و`FCP7 XML`) و/أو `CapCut Desktop Free` (`draft_content.json`) | فتح خطوط CineFlow الزمنية الجاهزة للتلوين أو التعديل اليدوي الفوري في أي وقت. |
+<div align="center">
 
-```bash
-# 1. استنساخ المستودع وتثبيت المهارة والخطوط الـ 54 مفتوحة المصدر وتسجيل MCP
+![مجموعة تطبيقات Rust المحلية الـ 13 وطبقات الأداء العالي الخمس](assets/cineflow_13rust_and_5tier_stack.png)
+
+</div>
+
+### الخطوة (أ): تثبيت المهارة وتفعيل خوادم MCP تلقائياً
+
+- **على Windows PowerShell:**
+```powershell
+# 1. استنساخ المستودع
 git clone https://github.com/husainalmualif/cineflow-ai-studio.git
 cd cineflow-ai-studio
+
+# 2. السماح بتشغيل npm و npx مباشرة في PowerShell دون قيود التوقيع
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+
+# 3. تثبيت المهارة عالمياً + الخطوط الـ 54 مفتوحة المصدر + حزمة الدقة العالية + فحص الجاهزية التلقائي
+.\mcp\Install-CineFlowStudio.ps1 -Global -InstallHighPerf
+```
+
+- **على macOS / Linux (`Bash`):**
+```bash
+git clone https://github.com/husainalmualif/cineflow-ai-studio.git
+cd cineflow-ai-studio
+
+# تثبيت المهارة والـ 54 خطاً ومهارات النظام البيئي + طباعة قائمة التفعيل وفحص الجاهزية
 bash mcp/project-setup.sh --global
+```
 
-# 2. تثبيت حزمة الدقة العالية لبايثون (داخل بيئة venv نظيفة)
+### الخطوة (ب): تثبيت حزمة الدقة العالية لبايثون (`requirements-high-perf.txt`)
+
+```bash
 pip install -r requirements-high-perf.txt
-pip install -r requirements.txt
+```
 
-# 3. على Windows PowerShell فقط: السماح بتشغيل npm/npx مباشرة
-# Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+| الحزمة | الدور داخل `CineFlow AI Studio` | تحذير منع التضارب |
+| :--- | :--- | :--- |
+| **`faster-whisper>=1.0.0`** | استخراج توقيت الكلمة العربية بالمللي ثانية (`<= 50ms` Tri-Lock) وفحص وضوح الكلام بعد الدمج (`Post-Mix ASR` عبر أنبوب `16kHz f32le` على `CPU int8`). | آمنة على Windows/macOS/Linux بدون تعليق `PyAV/CUDA`. |
+| **`opencv-python-headless>=4.8.0`** | كشف الوجوه، مناطق الأمان، وتدفق الحركة (`Optical Flow`) لمنع حجب الوجوه أو الجمود البصري. | **ممنوع تثبيت `opencv-python` مع `opencv-python-headless` في نفس البيئة.** |
+| **`arabic-reshaper>=3.0.0`** | تشكيل وربط الحروف العربية كطبقة مساندة لمحرك `HarfBuzz/Raqm`. | لا تستخدمها لتقسيم النص حرفاً بحرف. |
+| **`python-bidi>=0.4.2`** | ضبط الاتجاه الثنائي (`RTL/LTR`) وعزل الأرقام والمصطلحات الإنجليزية. | تحمي الأقواس والعلامات والترقيم. |
+| **`opentimelineio>=0.16.0`** + `Pillow` + `scipy` + `jsonschema` | بناء وفحص ملفات **`6-Track timeline.otio`**، توليد إطارات الأسلوب (`Style Frames`)، تحليل `DSP`، والتحقق من مخططات `JSON`. | متوافقة بالكامل مع Python `3.9–3.12+`. |
 
-# 4. فحص جاهزية محطة العمل والتأكد من صفر تضارب وصفر تسريب
-python scripts/post_production_engine.py probe
-python scripts/verify_skill_references.py
-python scripts/lint_package.py audit-collisions
-python scripts/lint_package.py privacy-scan
+---
+
+## 🦀 2. تطبيقات Rust المحلية الـ 13 (`ArtCraft`) + `Remotion` + `DaVinci Resolve`
+
+لتحقيق أقصى سرعة ومعالجة محلية احترافية **بجانب الثالوث السحابي الرائد** (`Google Flow` + `Lyria 4` + `Google AI Studio`):
+
+### أ. جميع تطبيقات **`ArtCraft`** الـ `13` (عبر بوابة MCP واحدة `craft-ai-mcp --stdio`)
+
+| # | التطبيق (`App ID`) | الاستخدام المخصّص داخل `CineFlow AI Studio` |
+| :-: | :--- | :--- |
+| 1 | **`PhotoCraft` (`photocraft`)** | تعديل الصور، تفريغ العناصر، تجهيز طبقات الكولاج الممزق والـ PNG الشفافة. |
+| 2 | **`VectorCraft` (`vectorcraft`)** | تصميم الشعارات، الأيقونات، الأقواس والشارات الفيكتورية الحادة. |
+| 3 | **`FilmCraft` (`filmcraft`)** | مونتاج محلي سريع وتصدير `exportOtio` (تجنّب `tts.*` العربي واستخدم `AI Studio`). |
+| 4 | **`LightCraft` (`lightcraft`)** | تطوير صور `RAW` وتوحيد التباين والتدرج اللوني قبل إدخالها للفيديو. |
+| 5 | **`PdfCraft` (`pdfcraft`)** | قراءة وفحص ملفات الديزاين شيت المرفقة من العميل (`Case A PDF`). |
+| 6 | **`EffectCraft` (`effectcraft`)** | مؤثرات `VFX`، خامات `VHS`، توهج `Halation` ودمج بصري محلي. |
+| 7 | **`DesignCraft` (`designcraft`)** | تنضيد لوحات الديزاين شيت، الإطارات التحريرية، وبوسترات الغلاف. |
+| 8 | **`WordCraft` (`wordcraft`)** | تحرير السكربتات الطويلة ومراجعة الصياغة والنصوص التحريرية. |
+| 9 | **`SoundCraft` (`soundcraft`)** | تنظيف الصوت، موازنة الـ EQ، وتجهيز المؤثرات الصوتية اللمسية `48kHz`. |
+| 10 | **`DeckCraft` (`deckcraft`)** | بناء عروض المشروع، الستوريبورد، وعروض التخرج الأكاديمية (`16:9`). |
+| 11 | **`GridCraft` (`gridcraft`)** | جداول التوقيت (`EDL`)، قوائم اللقطات، وتحليل ميزانية الأرصدة. |
+| 12 | **`AniCraft` (`anicraft`)** | تحريك الفيكتور ثنائي الأبعاد `2D` والستيكرات والشخصيات المبسّطة. |
+| 13 | **`FigCraft` (`figcraft`)** | تصميم بطاقات الواجهات (`UI/HUD`) وشاشات `Bento` والنماذج التفاعلية. |
+
+#### خطوات تفعيل ربط **`ArtCraft v0.21.2+`** بصفر تضخم أدوات:
+1. ثبّت `ArtCraft Launcher` من [`https://getartcraft.com/`](https://getartcraft.com/) ثم ثبّت التطبيقات الـ `13` (أو ما تحتاجه لمشروعك).
+2. أنشئ ملف **`flags.toml`** في مسار إعدادات نظامك:
+   - **Windows:** `%LOCALAPPDATA%\ArtCraft\flags.toml`
+   - **macOS:** `~/Library/Application Support/ArtCraft/flags.toml`
+   - **Linux:** `~/.config/ArtCraft/flags.toml`
+   وضع فيه:
+   ```toml
+   [flags]
+   AI-MCP = true
+   ```
+3. أعد تشغيل `ArtCraft Launcher` وفعّل الخيار يدوياً من: **`Settings > MCP connections > Allow MCP connections to Craft apps`**.
+4. اربط خادم MCP **واحد فقط** (`craft-ai-mcp --stdio`) الذي يكشف `4` أدوات ميتا (`craft_list_apps`, `craft_find_tools`, `craft_describe_tool`, `craft_call_tool`).
+5. **مهم بعد تثبيت أي تطبيق جديد (مثل `AniCraft` أو `FigCraft`):** اضغط **Refresh / Reload** لخادم `artcraft` داخل قائمة MCP Servers في عميلك لأن قائمة التطبيقات تُقرأ عند بدء التشغيل.
+
+### ب. **`Remotion v4.0.551`** و **`DaVinci Resolve Free`** و **`CapCut Desktop Free`**
+- **`Remotion v4.0.551` (موثّق بـ `14` مهارة رسمية داخل `references/remotion_skills_official/`):**
+  ```bash
+  npm install remotion@4.0.551 @remotion/cli@4.0.551 @remotion/captions@4.0.551 @remotion/transitions@4.0.551 @remotion/layout-utils@4.0.551 @remotion/media@4.0.551 mediabunny
+  ```
+- **`DaVinci Resolve Free 18.5+`:** يستقبل ملف `timeline.otio` ذي المسارات الستة (`V1/V2/V3 + A1/A2/A3`) أو `davinci_fcp7.xml` عبر `File > Import > Timeline`.
+- **`CapCut Desktop Free`:** يستقبل `capcut_draft/draft_content.json` بالميكروثانية (فعّل خادم `capcut-drafts` وأبقِ `capcut-pro-api` معطّلاً ما لم يعمل `VectCutAPI` على المنفذ `9001`).
+
+### ج. التحقق الفوري بأمر واحد (`Workstation Doctor`)
+```bash
+python scripts/post_production_engine.py probe      # الهدف: tier_3_super_studio_full
+python scripts/verify_skill_references.py           # التحقق من الروابط والصور والخصوصية
+python scripts/lint_package.py audit-collisions     # التأكد من 0 تضارب مهارات
+python scripts/lint_package.py privacy-scan         # التأكد من 0 تسريب خصوصية أو مسارات محلية
 ```
 
 ---
 
-## 🧭 2. طريقة الاستخدام بالصور خطوة بخطوة
+## 🧭 3. طريقة الاستخدام بالصور خطوة بخطوة
 
 <div align="center">
 
@@ -77,37 +138,20 @@ python scripts/lint_package.py privacy-scan
 
 يتكيّف الاستوديو تلقائياً مع **4 مسارات إدخال رئيسية** بدون تضارب (محمية بقواعد المنطق التسع `I1..I9`):
 
-### المسار 1 — مجلد مقاطع فيديو خام (`Raw Footage Folder`)
-أرفق مسار مجلد المقاطع مباشرة في محادثتك مع الوكيل (مثلاً `@[path/to/raw_clips]`):
-1. يفحص الوكيل المقاطع خاماً (**للقراءة فقط — لا يعدّل ملفاتك الأصلية أبداً**) ويحلّل `6` إشارات فيزيائية (الإضاءة، الحركة، الحدة، `HDR10`، وجود الوجوه، والصوت الواقعي).
-2. يقترح **`3` اتجاهات بصرية متباينة** من موسوعة الـ `27` أسلوباً، ويرسم **`4` إطارات مرجعية حقيقية (`Stage 3`)** ويتوقف لطلب موافقتك (`Proceed`) قبل قص إطار واحد.
-3. بعد موافقتك، يُنجز التعليق الصوتي (`0.65x` Phoneme Audit)، ومكساج `Lyria 4` (`-14 LUFS`)، والكاريوكي المتزامن (`<= 50ms`)، ويسلّمك `reels_final.mp4` + `draft_preview.mp4` + `10` صيغ NLE.
-
-### المسار 2 — تحويل ملف صوتي جاهز إلى فيديو (`Audio-to-Video`)
-```bash
-python scripts/lint_package.py audio-study out/input_audio.wav --out out/audio_study.json
-python scripts/lint_package.py audio-to-video out/input_audio.wav --formats 16:9 9:16 --out-dir out/a2v_render
-```
-يحافظ على ملف الصوت الأصلي **غير معدّل بنسبة `100%`**، ويصنّف العمل تلقائياً ضمن `7` أنماط، ويبني مونتاجاً بصرياً متزامناً مع الجمل اللحنية ونبضات الإيقاع.
-
-### المسار 3 — من فكرة أو سكربت إلى إنتاج سحابي كامل (`Idea / Script to AI Cinema`)
-```bash
-python scripts/cineflow_compiler.py \
-  --idea "إعلان عطر شرقي فاخر في صحراء ذهبية وقت الغروب /dollyin /warmgold /ar 9:16" \
-  --purpose "Commercials & TVCs" \
-  --format "Live-Action" \
-  --style-variant "Commercial Promo" \
-  --dialogue "عبيرٌ يَروي حِكايةَ الفَخامةِ الأصيلةِ في كُلِّ لَحظة." \
-  --runtime 16 \
-  --output examples/generated_perfume_ad.json
-```
-
-### المسار 4 — الالتزام الصارم بديزاين شيت مرفق (`Case A — Custom Sheet Supremacy`)
-أرفق ملف الديزاين شيت الخاص بعلامتك (`PDF / PNG / JSON`) أو مرّره عبر `--custom-sheet-json` فيلتزم الاستوديو بنسبة **`100%`** بألوانك وخطوطك وممنوعاتك دون أي تسرب للثيم الافتراضي.
+1. **مجلد مقاطع فيديو خام (`Raw Footage Folder`):** أرفق مسار المجلد `@[path/to/raw_clips]` ➔ يفحص المقاطع **للقراءة فقط** بـ `6` إشارات فيزيائية، يقترح **`3` عوالم بصرية متباينة** + **`4` إطارات مرجعية (`Stage 3`)**، وينتظر موافقتك (`Proceed`) قبل قص إطار واحد.
+2. **ملف صوتي جاهز (`Audio-to-Video`):** `python scripts/lint_package.py audio-to-video input.wav --formats 16:9 9:16` ➔ يحافظ على الصوت الأصلي **دون أي تعديل `100%`** ويصنّف العمل ضمن `7` أنماط.
+3. **فكرة أو سكربت (`Idea / Script -> AI Cinema`):** `python scripts/cineflow_compiler.py --idea "..." --purpose "Commercials & TVCs" --runtime 16` ➔ يبني خطة الإنتاج السحابية عبر الثالوث الرائد.
+4. **ديزاين شيت مرفق (`Case A — Custom Sheet Supremacy`):** مرّر `--custom-sheet-json` أو أرفق ملف PDF/PNG لعلامتك فيلتزم الاستوديو بنسبة **`100%`** بألوانك وخطوطك وممنوعاتك.
 
 ---
 
-## 🎨 3. معرض العوالم البصرية والأساليب الـ 27
+## 🎨 4. دليل الأساليب الـ 27 والعناصر الإبداعية الكاملة
+
+<div align="center">
+
+![خريطة القدرات والأساليب الـ 27 والعناصر الإبداعية الكاملة](assets/cineflow_27styles_and_elements_map.png)
+
+</div>
 
 <div align="center">
 
@@ -115,13 +159,95 @@ python scripts/cineflow_compiler.py \
 
 </div>
 
-لكسر رتابة التصاميم الداكنة المتكررة، يوفر الاستوديو **موسوعة من `27` أسلوباً رباعي الأبعاد** ([`references/37-visual-and-editing-27-styles-4d-taxonomy-and-hybrid-recipes.md`](references/37-visual-and-editing-27-styles-4d-taxonomy-and-hybrid-recipes.md)) + **عالم الكولاج الورقي الحقيقي و`48` حركة عربية متّصلة و`6` قواعد حركة `seek(t)`** ([`references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md`](references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md)):
-- **قفل الأبعاد الأربعة (`4D Lock`):** خامة الجرافيك (`WCAG AAA >= 7:1`) + إيقاع الحركة ومعدل الإطارات + خطان عربيان كحد أقصى من الخزنة المدمجة (`54` خط `SIL OFL 1.1`) + مؤثرات فولي `peak_ms` ونوع موسيقى `Lyria 4`.
-- **حماية الهوية الدينية والأكاديمية (`I5 Firewall`):** تمنع تلقائياً المؤثرات الصاخبة أو الرسوم الكرتونية أو بطاقات الأسعار في المحتوى الديني والأكاديمي والوثائقي، وتفصل بصرامة بين `Super 8/16mm` و`VHS/Hi8`.
+### أ. موسوعة الأساليب البصرية والمونتاجية الـ `27` رباعية الأبعاد (`5` فئات)
+
+يُقفل كل أسلوب الأبعاد الأربعة معاً (**خامة الجرافيك وتباين `WCAG AAA >= 7:1` + حركة الفيديو ومعدل الإطارات + خطان عربيان كحد أقصى من الخزنة المدمجة + مؤثرات الفولي `peak_ms` وموسيقى `Lyria 4`**):
+
+<details>
+<summary><strong>1. الأساليب الفنية والتاريخية — Artistic & Vintage (7 أساليب)</strong></summary>
+
+| ID | الأسلوب | خامة الجرافيك وحركة الفيديو | الخطوط العربية المدمجة | الصوت وSFX |
+| :--- | :--- | :--- | :--- | :--- |
+| `collage_mixed_media` | **الكولاج والميديا المختلطة** | قصاصات ورق ممزق بطبقتين + `Stop-Motion 8–12fps` | `Rakkas` + `Cairo` | تمزيق ورق، تقليب صفحات، Lo-Fi جاز |
+| `retro` | **الريترو (VHS)** | ألوان السبعينيات/الثمانينيات + فلاتر `VHS / Hi8` (`!= Super 8`) | `Kufam` + `Cairo` | إدخال شريط VHS، `Tape Hiss`، Synthwave |
+| `vintage` | **الفينتاج (Super 8)** | ورق متآكل + `Super 8 / 16mm` و`Film Burn` (`!= VHS`) | `Amiri` + `Markazi Text` | بروجيكتور فيلم، فينيل، بيانو كلاسيكي |
+| `pop_art` | **البوب آرت** | حدود سميكة + نقاط شبكية + تقسيم قصص مصورة | `Lalezar` + `Marhey` | `Whoosh`, `Pop`, `Zap` وإيقاعات مرحة |
+| `bauhaus` | **الباوهاوس** | أشكال هندسية وألوان أولية بتناغم رياضي | `Noto Kufi Arabic` + `Tajawal` | نقرات ميكانيكية نظيفة وإلكترونيك هادئ |
+| `art_deco` | **الآرت ديكو** | زوايا حادة + ذهب وأسود فاخر + كشف متناظر | `El Messiri` + `Readex Pro` | رنين معدني ناعم وجاز كلاسيكي راقي |
+| `surrealism` | **السريالية** | مشاهد حالمة + `Morphing` *(يتطلب الثالوث السحابي)* | `Aref Ruqaa` + `Scheherazade New` | `Ambient Pads` وصدى عميق |
+
+</details>
+
+<details>
+<summary><strong>2. الأساليب العصرية والرقمية — Modern & Digital (7 أساليب)</strong></summary>
+
+| ID | الأسلوب | خامة الجرافيك وحركة الفيديو | الخطوط العربية المدمجة | الصوت وSFX |
+| :--- | :--- | :--- | :--- | :--- |
+| `minimalism` | **المينيماليزم** | مساحات فارغة واسعة `45–65%` + انتقالات ناعمة جداً | `IBM Plex Sans Arabic` + `Tajawal` | نقرات خافتة وبيانو `Ambient` |
+| `brutalism` | **البروتاليزم** | حدود سوداء ثقيلة + نصوص ضخمة + مونتاج سريع خام | `Cairo` (`Black`) + `Alexandria` | نقر ميكانيكي قاسٍ وBass قوي |
+| `cyberpunk` | **السايبربانك** | ليلي مظلم + نيون حاد وهولوغرام *(الثالوث السحابي)* | `Changa` + `Kufam` | طنين كهربائي، ليزر، Dark Synthwave |
+| `vaporwave` | **الفيبربانك / الفيبر ويف** | باستيل وردي/تركواز + شبكة ثلاثية الأبعاد + VHS ناعم | `Readex Pro` + `Cairo` | رنات تشغيل قديمة و`Slowed + Reverb` |
+| `glitch_art` | **الجليتش** | انزياح لوني `RGB Split` وتقطعات رقمية سريعة | `Alexandria` + `Changa` | تشويش رقمي و`Audio Stutter` |
+| `glassmorphism` | **الجلاسمورفيزم** | بطاقات زجاجية مصنفرة + تغبيش خلفية حقيقي | `IBM Plex Sans Arabic` + `Readex Pro` | رنين زجاجي ناعم وموسيقى هادئة |
+| `neumorphism` | **النيومورفيزم** | أزرار بارزة/غائرة بظلال ناعمة ملموسة | `Almarai` + `Mada` *(بدون `Rubik`)* | نقرات مطاطية ناعمة (`Soft Pop/Click`) |
+
+</details>
+
+<details>
+<summary><strong>3. أساليب الرسوم والأبعاد — Illustration & Dimensional (5 أساليب)</strong></summary>
+
+| ID | الأسلوب | خامة الجرافيك وحركة الفيديو | الخطوط العربية المدمجة | الصوت وSFX |
+| :--- | :--- | :--- | :--- | :--- |
+| `flat_design` | **الفلات ديزاين** | رسوم `2D` مسطحة نظيفة لشرح الأفكار والبيانات | `Cairo` + `Tajawal` | `Pop`, `Swoosh`, `Ding` وUpbeat |
+| `3d_and_claymorphism` | **ثلاثي الأبعاد والصلصال** | مجسمات مضاءة أو صلصال *(يتطلب الثالوث السحابي)* | `Marhey` + `Readex Pro` | `Squish`, `Bounce`, `Deep Swoosh` |
+| `isometric` | **الآيزومترك** | بناء عوالم بزاوية ثابتة `30°` *(الثالوث السحابي)* | `IBM Plex Sans Arabic` + `Noto Kufi Arabic` | نقرات بناء وتركيب ميكانيكية |
+| `line_art` | **الخط الواحد** | خطوط مستمرة + كشف `Trim Paths / Stroke Reveal` | `Harmattan` + `Amiri` | صوت قلم على ورق وأكوستيك هادئ |
+| `pixel_art` | **البكسل آرت** | رسوم مربعات `8-Bit / 16-Bit` وإطارات متقطعة | `Vazirmatn` + `Kufam` | مؤثرات ألعاب كلاسيكية و`Chiptune` |
+
+</details>
+
+<details>
+<summary><strong>4. الأساليب التعبيرية والحرة — Expressive & Gritty (4 أساليب)</strong></summary>
+
+| ID | الأسلوب | خامة الجرافيك وحركة الفيديو | الخطوط العربية المدمجة | الصوت وSFX |
+| :--- | :--- | :--- | :--- | :--- |
+| `grunge` | **الجرانج** | خدوش وبقع خشنة + قطع حاد وإضاءة وميضية | `Lalezar` + `Changa` | ضربات ثقيلة واحتكاك معدني |
+| `street_art_graffiti` | **فن الشارع والجرافيتي** | بخاخات طلاء ورسومات `Scribble` متوهجة `7Hz` | `Rakkas` + `Alexandria` | رج ورش البخاخ و`Hip-Hop / Trap` |
+| `typographic` | **التايبوغرافيك** | النص بطل الشاشة بتباين `1:2.5` وكوريوكي حركي | `Alexandria` + `IBM Plex Sans Arabic` | `Fast Swooshes`, `Pops`, `Bass Drops` |
+| `psychedelic` | **السايكديلك** | خطوط متموجة وتكرار مرآتي *(الثالوث السحابي)* | `Gulzar` + `Marhey` | `Phaser/Flanger` وإلكترونيك تجريبي |
+
+</details>
+
+<details>
+<summary><strong>5. أساليب المونتاج الحصرية للفيديو — Video-Exclusive Editing Styles (4 محركات قابلة للدمج)</strong></summary>
+
+| ID | الأسلوب المونتاجي | الفيزياء الزمنية داخل الاستوديو |
+| :--- | :--- | :--- |
+| `hyperlapse_timelapse` | **الهايبرلابس والتايم لابس** | تسريع الزمن مع تتبّع حركة الكاميرا و`Fast Wind Whooshes`. |
+| `match_cut` | **القطع المتطابق** | ربط لقطتين بتطابق الشكل/الحركة/اللون مع `Audio Match Cut`. |
+| `speed_ramping` | **تغيير السرعة المفاجئ** | منحنى سرعة `400%–800%` (`6–10f`) عبر ذروة القطع مع `Tape Stop` + `Riser` + `Bass Hit`. |
+| `faceless_broll_montage` | **مونتاج اللقطات المتتابعة بلا متحدث** | تعليق صوتي رئيسي + لقطات متتابعة + كاريوكي `<= 50ms` ومؤثرات فولي لكل لقطة. |
+
+</details>
+
+### ب. خزنة العناصر والمحركات الجاهزة للاستدعاء الفوري
+
+| الفئة | العدد | الوصف والملف المرجعي |
+| :--- | :---: | :--- |
+| **حركات النص العربي المتّصل (`Whole-Layer`)** | **`48`** | `4 × 12` (`kinetic`, `mask`, `fx`, `shape`) عبر `HarfBuzz` على لوحة خارجية بدون تقطيع حروف — [`Reference 38`](references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md). |
+| **قواعد الحركة الحتمية `seek(t)`** | **`6`** | `kinetic_typography`, `bento_grid`, `paper_collage`, `documentary_map`, `glass_3d` (`5–8s` واجهات), `doodle_sketch` (`44` نقطة + `7Hz` boil). |
+| **موسوعة الأدوات والقوالب** | **`400 / 300`** | `100` صندوق نصي + `100` فلتر VFX + `100` مؤثر صوتي/إيقاعي + `100` انتقالة + `300` قالب — [`Reference 25`](references/25-400-tools-encyclopedia-and-300-template-catalog.md). |
+| **ستيكرات وشارات `32-bit RGBA`** | **`12`** | شارات زجاجية مصنفرة (`live_event_pill`, `speaker_tag_dual`, `stat_metric_counter`, `cta_action_pill`...) — [`Reference 23`](references/23-omni-footage-montage-stickers-rhythm-and-trinity-gap-director.md). |
+| **مؤثرات الفولي اللمسية (`peak_ms`)** | **`42`** | مؤثرات بمحاذاة الذروة الفيزيائية `target_cut_s + 1f - peak_ms` — `resources/tactile_foley_42_catalog.json`. |
+| **خزنة الخطوط العربية واللاتينية** | **`68` (`54 OFL`)** | `54` خطاً مفتوح المصدر (`SIL OFL 1.1`) مرفقاً داخل `resources/arabic-studio/` + `14` خطاً محلياً اختيارياً. |
+| **اللهجات العربية ومكافحة الكليشيهات** | **`15` / `54`** | `15` لهجة عربية + حظر `54` عبارة كليشيه مكررة + `7` كواشف `Anti-AI-Tells`. |
+| **هياكل الشعارات والأساليب الفنية السحابية** | **`17` / `18`** | `Zhang-Suen` + `Dijkstra RTL` للشعار العربي + `18` أسلوباً فنياً لـ `Nano Banana 3 2K`. |
+| **أدوات مفتوحة ومخازن أصول `Uiverse`** | **`22` / `5`** | سجل `22` أداة فيديو مفتوحة المصدر + مخازن `Uiverse.io` و`5` مستودعات (محمية بجدار `I5`). |
+| **مصدّرات الـ `NLE` وأدوات `Craft MCP`** | **`10` / `53`** | `6-Track .otio`, `FCP7 XML`, `FCPXML`, `EDL`, `CapCut`, `Resolve`, `AE`, `Blender`, `capcut-cli`, `antigravity_script.json` + **`53` أداة MCP**. |
 
 ---
 
-## 🏗️ 4. معمارية المراحل الخمس وبوابة الفحص الجنائي `12/12`
+## 🏗️ 5. معمارية المراحل الخمس وبوابة الفحص الجنائي `12/12`
 
 <div align="center">
 
@@ -129,18 +255,16 @@ python scripts/cineflow_compiler.py \
 
 </div>
 
-لا يُعتمد أي فيديو نهائي قبل اجتياز **كافة البوابات الجنائية**:
-1. **حماية الأرشيف الأصلي:** نسخ التعليق الصوتي الخام فوراً إلى `00_Source_Archive/vo_main_raw.wav` بصلاحية قراءة فقط (`0o444`) وبصمة `SHA-256`.
-2. **مجهر الفونيمات `0.65x` (`atempo=0.65`):** الاستماع الكامل لكل جملة عربية للتحقق من الحركات الأولى، الشدّة، المخارج (`[g]/[q]/[k]`)، تليين الوقف، وصفر مقاطع مبتورة.
-3. **فحص وضوح الكلام بعد الدمج (`Dual-Pass Post-Mix ASR`):** مقارنة النص الخام مع تفريغ الفيديو النهائي الممزوج (`ratio >= 0.60`, `0` نوافذ مطموسة بالموسيقى أو المؤثرات).
-4. **بوابة الـ `12` نقطة الجنائية:** صفر إطارات يتيمة (`< 4f`)، صفر ومضات إطار واحد، تزامن إطارات `settb=1/30,setpts=N`، وسوم `bt709` الصريحة، `-14.0 LUFS` / `<= -1.0 dBTP`، وصفر عينات `PCM Clipping`.
+**الحراس الأربعة المضافة في `v18.8.x` (مُثبَتة عملياً بنتيجة `12/12 PASS`):**
+1. **`build_frame_exact_overlay_mux_spec`:** قفل المسارين بـ `[0:v]settb=1/30,setpts=N[sp];[1:v]settb=1/30,setpts=N[ov];[sp][ov]overlay=0:0` لمنع إزاحة إطار واحد (`33.3ms`).
+2. **`plan_zero_loop_broll_segment`:** حظر `-stream_loop -1` على لقطات `B-Roll` المرئية؛ تعديل `trim_start_s` أو تطبيق `setpts` ناعم تلقائياً.
+3. **`audit_integer_window_boundaries_and_cutout_haze`:** فصل النوافذ على أرقام الإطارات الصحيحة ومنع `globalAlpha < 1` + زوم فوق فتحات `destination-out`.
+4. **`build_safe_whisper_f32le_decode_spec`:** تفريغ `16kHz f32le` إلى `np.float32` على `faster-whisper` (`CPU int8`) لتفادي أخطاء `PyAV/CUDA`.
 
 ---
 
-## ⚡ 5. التشغيل السريع عبر CLI وإعداد خادم MCP (`53` أداة)
+## ⚡ 6. التشغيل السريع عبر CLI وإعداد MCP (`53` أداة)
 
-### ربط خادم `cineflow-craft-mcp` (Antigravity / Claude / Cursor)
-يعمل [`mcp/craft_stdio_server.py`](mcp/craft_stdio_server.py) بالمكتبة القياسية لبايثون فقط (`0` اعتماديات خارجية) ويوفر **`53` أداة حتمية**:
 ```json
 {
   "mcpServers": {
@@ -152,144 +276,72 @@ python scripts/cineflow_compiler.py \
 }
 ```
 
-### أبرز أوامر سطر الأوامر (`Quickstart CLI`)
 ```bash
-# 1. فحص جاهزية محطة العمل + بوابة جدوى اللقطة (GATE 1B) + شبكة الإيقاع
+# فحص الجاهزية الخماسية، جدوى اللقطة، و3 أساليب متباينة من الـ 27
 python scripts/post_production_engine.py probe
-python scripts/lint_package.py shot-feasibility --duration 8 --mode frames --dialogue "افصل المفتاح الرئيسي وثبت الغطاء المعدني بهدوء" --actions "turns off flame" "grips and places metal lid"
-python scripts/beat_grid.py --bpm 120 --time-signature 4/4 --fps 30 --duration 15 --pattern build_up
+python scripts/lint_package.py style-taxonomy-route --brief "Editorial cultural showcase" --genre cultural_event_coverage --recommend-top-3
+python scripts/lint_package.py tactile-motion-craft --brief "Paper cutout reel" --grammar 03_paper_collage --bt709-args
 
-# 2. اختيار 3 أساليب متباينة (27-Style 4D) وتوجيه عالم الورق والـ 48 حركة عربية
-python scripts/lint_package.py style-taxonomy-route --brief "Editorial cultural showcase reel" --genre cultural_event_coverage --recommend-top-3
-python scripts/lint_package.py tactile-motion-craft --brief "Paper cutout showcase" --grammar 03_paper_collage --bt709-args
-
-# 3. تجميع مخطط إنتاج وتدقيقه وحساب الأرصدة وتصدير 10 صيغ NLE
+# تجميع مخطط إنتاج + تدقيق + تصدير 10 صيغ NLE
+python scripts/cineflow_compiler.py --idea "إعلان عطر شرقي فاخر /dollyin /warmgold /ar 9:16" --purpose "Commercials & TVCs" --runtime 16 --output examples/generated_perfume_ad.json
 python scripts/validate_package.py examples/example_03_showrunner_package.json
-python scripts/estimate_cost.py examples/example_03_showrunner_package.json 10 1
-python scripts/make_srt.py examples/example_03_showrunner_package.json examples/out_subtitles.srt
-python scripts/lint_package.py check examples/example_03_showrunner_package.json
 python scripts/nle_project_exporters.py export-all examples/example_03_showrunner_package.json --output out/nle_exports
 
-# 4. التوجيه عبر الثالوث السحابي (Google Flow / Lyria 4 / AI Studio) ومجلس الحرفة
-python scripts/lint_package.py google-flow-plan "FPV camera soaring through ancient sandstone arches into an illuminated modern skyline" --mode flow-text-to-video --model omni-flash --aspect-ratio 9:16 --duration 5
-python scripts/lint_package.py flowmusic-prompt "موسيقى إعلانية فاخرة لعطر عربي" --mode instrumental_bed --bpm 120 --duration 30
-python scripts/lint_package.py aistudio-plan tts_single "عَبيرٌ يَروي حِكايةَ الفَخامَة الأصيلَهْ." --dialect "Gulf Arabic"
-python scripts/lint_package.py plan-beat-edl --bpm 120 --duration 24 --finish-style white_flash_montage
-python scripts/lint_package.py font-pairing "ريل تراثي عربي عن العمارة الأصيلة"
-python scripts/lint_package.py route-ecosystem "ريل 9:16 إيقاعي مع موسيقى أصلية وتعليق صوتي"
-
-# 5. التحقق الكامل من المراجع والاختبارات والخصوصية قبل أي إصدار
+# الفحص الكامل للمراجع، الخصوصية، التضارب، والاختبارات
 python scripts/verify_skill_references.py
 python scripts/lint_package.py privacy-scan
 python scripts/lint_package.py audit-collisions
 python -m unittest discover -s tests -p "test_*.py" -v
-python -m unittest discover -s ecosystem/audio-to-video-director/tests -p "test_*.py" -v
 ```
 
 ---
 
-## 📁 6. هيكل ملفات المستودع (`v18.8.0`)
+## 📁 7. هيكل ملفات المستودع (`v18.8.1`)
 
 ```text
 cineflow-ai-studio/
-├── SKILL.md                                     # الدستور الرئيسي للمهارة (name: cineflow-ai-studio — v18.8.0)
-├── README.md                                    # الواجهة المرئية ودليل الاستخدام والتثبيت الشامل
+├── SKILL.md                                     # الدستور الرئيسي للمهارة (v18.8.1)
+├── README.md                                    # الواجهة المرئية ودليل التثبيت والـ 13 تطبيق Rust والـ 27 أسلوباً
 ├── CHANGELOG.md                                 # سجل تغييرات الإصدارات الكامل
 ├── LICENSE                                      # رخصة Apache-2.0
-├── pyproject.toml                               # إعدادات المشروع الموحدة (v18.8.0 + optional-dependencies)
+├── pyproject.toml                               # إعدادات المشروع الموحدة (v18.8.1)
 ├── requirements-high-perf.txt                   # حزمة الدقة العالية (faster-whisper, opencv-headless, arabic-reshaper, bidi, otio)
-├── assets/                                      # الصور التوضيحية ومعرض العوالم البصرية ومعمارية المراحل الـ 5
+├── assets/                                      # 6 صور توضيحية ومخططات عالية الدقة
 │   ├── cineflow_hero_banner.png
+│   ├── cineflow_13rust_and_5tier_stack.png
 │   ├── cineflow_how_to_use_3steps.png
+│   ├── cineflow_27styles_and_elements_map.png
 │   ├── cineflow_4worlds_style_gallery.png
 │   └── cineflow_5stage_architecture.png
-├── templates/
-│   ├── package.template.json                    # قالب حزمة الإنتاج القياسي (06_package.json)
-│   └── flow_agent_project_init.template.json    # قالب تهيئة وكيل Google Flow بصيغة JSON
-├── ecosystem/
-│   ├── academic-project-videos/                 # مهارة فيديوهات المشاريع المدرسية والجامعية والأبحاث (16:9 و 9:16 — v1.1.0)
-│   ├── audio-to-video-director/                 # مهارة تحويل الملفات الصوتية إلى فيديو بتحليل DSP وتصنيف 7 أنماط (v2.1.0)
-│   └── psychological-metaphor-reels/            # مهارة ريلات الاستعارات الـ 9 الآمنة (v2.2.0)
 ├── mcp/
-│   ├── server.py                                # خادم FastMCP بـ 8 أدوات لتوليد وتعديل الفيديو عبر Gemini Omni 1.2
-│   ├── craft_stdio_server.py                    # خادم Craft MCP المدمج (53 أداة حتمية بدون اعتماديات خارجية)
-│   ├── requirements.txt                         # متطلبات خادم FastMCP
-│   └── project-setup.sh                         # سكربت تثبيت المهارة والـ 54 خطاً مفتوحاً ومهارات النظام البيئي وتسجيل الخادم
-├── scripts/
-│   ├── studio_config.py                         # المصدر الموحد للثوابت وسجل النماذج والـ 20 مساراً وخريطة الإضافات (v18.8.0)
-│   ├── tactile_collage_and_48moves_engine.py    # عالم الورق الممزق، 48 حركة عربية، 6 قواعد seek(t)، قفل setpts=N وحارس B-Roll
-│   ├── visual_styles_27_director.py             # موجّه موسوعة الأساليب الـ 27 رباعية الأبعاد واقتراح 3 اتجاهات متباينة ومنع التضارب
-│   ├── typography_engine.py                     # مدقق التايبوغرافي العربي (12 قاعدة)، الـ 50 مدرسة تصميم، والمخرج المعرفي وفاحص الخصوصية
-│   ├── sync_ecosystem_skills.py                 # مزامن مهارات النظام البيئي، نواة الاستوديو، والـ 54 خطاً مفتوح المصدر (SIL OFL 1.1)
-│   ├── post_production_engine.py                # محرك ما بعد الإنتاج، فاحص الجاهزية الخماسي (Workstation Doctor)، قص الصمت الآمن، وSFX 48kHz
-│   ├── audio_caption_sync_engine.py             # محرك القفل الثلاثي (<= 50ms)، ثبات البطاقات، voice-patch-resync و6-Track OTIO ripple
-│   ├── assets_index_and_creative_vault_engine.py # الاستوديو المتكامل متعدد الطبقات (I1..I9)، أرشيف 00_Source_Archive المحمي، ومخازن Uiverse النظيفة
-│   ├── video_design_sheet_engine.py             # سيادة الديزاين شيت المخصص وبوابة الاعتماد للمرحلة الثالثة (4 Style Frames)
-│   ├── algorithmic_montage_and_eyetrace_engine.py # نظرية ميرش وآيزنشتاين وحساب الإطارات بلا انحراف وتتبع العين المكاني
-│   ├── collage_25d_aesthetics_and_12point_qa_engine.py # الكولاج متعدد الطبقات (V1–V7)، الجماليات الصارمة، وبوابة الفحص الـ 12 نقطة
-│   ├── open_source_video_tools_hub.py           # موجّه الـ 22 أداة مفتوحة المصدر + مجموعة ArtCraft بلغة Rust (13 تطبيقاً)
-│   ├── nle_project_exporters.py                 # مصدّر التايم لاين لـ 10 صيغ (6-Track OTIO, FCP7 XML, FCPXML, EDL, CapCut, Resolve, AE, Blender)
-│   ├── standalone_craft_engines.py              # محركات Beat-EDL وخفض الموسيقى الاستباقي وفحص الكابشن و22 خطافاً ومجلس الحرفة
-│   ├── ecosystem_audio_hub.py                   # محرك Flow Music (Lyria 4 48kHz) وGoogle AI Studio وتنسيق الإضافات بلا تضارب
-│   ├── arabic_helpers.py                        # اللهجات الـ 15، الكشيدة خلف الرأس (headGap)، ترقيع الرقعة (ZWJ)، عزل BiDi وباني أوامر Omni 1.2
-│   ├── verify_skill_references.py               # مدقق الروابط والصور والمراجع والخصوصية وتطابق الإصدارات للـ CI
-│   ├── sync_remotion_skills.py                  # أداة تحديث ومزامنة 14 مهارة Remotion الرسمية (v4.0.551)
-│   └── lint_package.py                          # واجهة سطر الأوامر الموحدة لجميع محركات الاستوديو
-├── references/
-│   ├── 38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md # عالم الورق، 48 حركة، 6 قواعد، قفل setpts=N وPost-Mix ASR
-│   ├── 37-visual-and-editing-27-styles-4d-taxonomy-and-hybrid-recipes.md # موسوعة الأساليب الـ 27 رباعية الأبعاد والوصفات الهجينة
-│   ├── 36-workstation-prerequisites-and-high-performance-setup.md # دليل متطلبات الأداء العالي (5 طبقات + 13 تطبيق Rust + DaVinci/CapCut)
-│   ├── 35-adaptive-multimodal-standby-studio-6track-otio-uiverse-and-pro-editor-dna.md # دليل I1..I9 و6-Track OTIO ومخازن Uiverse
-│   ├── 34-custom-design-sheet-supremacy-and-approval-gate.md # دليل سيادة الديزاين شيت المخصص وبوابة المرحلة الثالثة
-│   ├── 33-algorithmic-montage-collage-25d-eyetrace-and-forensic-12point-qa.md # دليل المونتاج الخوارزمي والكولاج V1–V7 وبوابة الـ 12 نقطة
-│   ├── 01-team-and-roles.md .. 32-rtl-motion-grammar-12-choreographies-22-templates-and-42-peak-foley.md
-│   └── remotion_skills_official/                # مكتبة 14 مهارة Remotion v4.0.551 المرجعية الرسمية (مع UPSTREAM_ATTRIBUTION.md)
-├── resources/
-│   ├── arabic-studio/                           # 54 خطاً عربياً ولاتينياً مفتوح المصدر (SIL OFL 1.1) + font_registry.json (68 مدخلاً) + fonts.css
-│   └── *.json & evals/ & examples/              # مخططات JSON Schema وسجل 48 حركة و27 أسلوباً و22 أداة + 13 تطبيق ArtCraft
-└── tests/
-    ├── test_cineflow_compiler.py .. test_v18_5_prerequisites_and_workstation_probe.py
-    ├── test_visual_styles_27_taxonomy.py        # اختبارات الأساليب الـ 27 رباعية الأبعاد وجدار منع التضارب وأداة MCP #52
-    └── test_tactile_collage_and_48moves.py      # اختبارات عالم الورق والـ 48 حركة وقفل setpts=N وحارس B-Roll وPost-Mix ASR وأداة MCP #53
+│   ├── project-setup.sh                         # مثبّت macOS / Linux + فحص الجاهزية الفوري
+│   ├── Install-CineFlowStudio.ps1               # مثبّت Windows PowerShell + فحص ArtCraft flags.toml
+│   ├── craft_stdio_server.py                    # خادم Craft MCP المدمج (53 أداة حتمية)
+│   └── server.py                                # خادم FastMCP لـ Gemini Omni 1.2
+├── scripts/                                     # جميع المحركات النقية (Apache-2.0, Python 3.9+ stdlib)
+├── references/                                  # المراجع التدريجية 01..38 + 14 مهارة Remotion v4.0.551
+├── resources/                                   # خزنة 54 خطاً مفتوحاً + السجلات المعيارية JSON Schema
+├── ecosystem/                                   # 3 مهارات مدمجة (academic, audio-to-video, metaphor-reels)
+├── templates/ examples/ evals/ tests/           # القوالب والأمثلة و273 اختباراً آلياً
 ```
 
 ---
 
-## 📜 7. سجل تطوّر الإصدارات التفصيلي (`v11.0.0 ➔ v18.8.0`)
+## 📜 8. سجل تطوّر الإصدارات (`v11.0.0 ➔ v18.8.1`) & نسب المصادر والترخيص
 
 <details>
-<summary><strong>اضغط لعرض التفاصيل الهندسية الكاملة لجميع الإصدارات من v11.0.0 حتى v18.8.0</strong></summary>
+<summary><strong>اضغط لعرض سجل الإصدارات التفصيلي (v11.0.0 ➔ v18.8.1)</strong></summary>
 
-<br/>
-
-- **الإصدار `18.8.0`:** يضيف حراس الإنتاج الحقيقي الأربعة (`settb=1/30,setpts=N`، حارس اللقطات القصيرة `plan_zero_loop_broll_segment`، تدقيق حدود الإطارات الصحيحة ومنع ضباب `destination-out`، وأنبوب `16kHz f32le` لـ `faster-whisper` `CPU int8`) + `4` صور توضيحية مرئية في `assets/` + توسيع `verify_skill_references.py` لتدقيق `assets/`.
-- **الإصدار `18.7.0`:** يضيف عالم الكولاج الورقي بطبقتين (`3-octave value noise` + `420` ليفة + طوابع مثقبة `destination-out` + شمس بـ `40` شرطة)، و`48` حركة نص عربي متّصل عبر HarfBuzz، و`6` قواعد حركة حتمية `seek(t)`، و`Dual-Pass Post-Mix ASR Intelligibility QA` في الفحص `#8`، وأمر `tactile-motion-craft` وأداة MCP `#53`.
-- **الإصدار `18.6.0`:** يضيف موسوعة الأساليب البصرية والمونتاجية الـ `27` رباعية الأبعاد (`23` أسلوباً بصرياً + `4` محركات مونتاج فيديو)، واقتراح `3` اتجاهات متباينة تلقائياً، وجدار منع التضارب، وأمر `style-taxonomy-route` وأداة MCP `#52`.
-- **الإصدار `18.5.1`:** ترقية حزمة مهارات `Remotion` المرفقة إلى `v4.0.551` (`14` مهارة رسمية) وتثبيت لقطة تحقق حيّة لـ `11` أداة مفتوحة المصدر في `resources/open_source_21_tools_registry.json`.
-- **الإصدار `18.5.0`:** دليل التثبيت للأداء العالي (`5-Tier`) و`requirements-high-perf.txt` وفاحص جاهزية محطة العمل الذكي (`probe_high_performance_workstation`) وتكامل `ArtCraft` (`13` تطبيق Rust) و`DaVinci Resolve Free` و`CapCut`.
-- **الإصدار `18.4.0`:** بوابة ثبات البطاقات النصية وبؤرة التركيز الواحدة (`audit_cue_visual_stability_and_single_focus`) وامتصاص الجزيرات الانفجارية (`< 165ms`) وحارس تماسك حروف الجر العربية.
-- **الإصدار `18.3.0`:** أرشيف الصوت الأصلي المحمي (`00_Source_Archive/vo_main_raw.wav` `0o444` + `SHA-256`)، وقص الصمت غير المدمّر، ومحرك `voice-patch-resync` بمزامنة `6-Track .otio`، وقياس ذروة المؤثرات `peak_ms`، وكاشف قطوع غير نقطة الصفر.
-- **الإصدار `18.2.0`:** الاستوديو المتكامل متعدد الطبقات في وضعية الاستعداد (`I1..I9` — `384` حالة بلا تضارب)، وتصدير `6-Track OTIO` لـ DaVinci Resolve، وجدار حماية `Uiverse.io` ومخازن المونتيرين العرب النظيفة.
-- **الإصدار `18.1.0`:** سيادة الديزاين شيت المخصص (`Case A`) وبوابة الاعتماد الإلزامية (`Case B` — `AWAITING_USER_APPROVAL`) قبل قص المرحلة الرابعة.
-- **الإصدار `18.0.0`:** نظرية ميرش وآيزنشتاين الخمس، معادلة الإيقاع خالية الانحراف، تتبع العين المكاني، الكولاج `V1–V7`، الفصل الصارم `Super 8 != VHS`، وبوابة الفحص الجنائي الـ `12` نقطة الواعية بالقطعات.
-- **الإصدار `17.1.0`:** ترسيخ عقيدة الجودة السحابية الاحترافية أولاً (`RULE #3: Flagship Creative Quality First`) عبر المهارة الأم ومهارات النظام البيئي الثلاث.
-- **الإصدار `17.0.0`:** الهندسة العكسية للمراجع وتعلّم بصمة المونتير (`style_bible.json`), هياكل الشعارات الـ `17`، الأساليب الفنية الـ `18`، السرد البشري وكاشف بصمات AI، وقواعد الحركة العربية والـ `42` فولي لمسي.
-- **الإصدار `16.0.0`:** محرك الديزاين شيت الحي (`design_sheet.json` + `4` Style Frames + `design_sheet_board.html`) وبوابة الإنتاج الخماسية وتوازن `60-30-10` و`WCAG AAA >= 7:1`.
-- **الإصدار `15.1.0`:** محرك القفل الثلاثي الإجباري بين الصوت والنص والصورة (`<= 50ms` Tri-Lock + Karaoke Word Pop).
-- **الإصدار `15.0.0`:** علم التايبوجرافي الحركي (`No Center-Slab Law`)، طاقة اللهجات الـ `15`، حصاد الصوت الواقعي `Nat-Sound Pop`، الترسانة المفتوحة (`22` أداة)، ومصدّر الـ `10` صيغ NLE.
-- **الإصدار `14.0.0`:** موسوعة الـ `400` أداة ومنظومة الـ `300` قالب ([`references/25-400-tools-encyclopedia-and-300-template-catalog.md`](references/25-400-tools-encyclopedia-and-300-template-catalog.md)).
-- **الإصدار `13.0.0`:** المخرج الشامل متعدد المدخلات (`route_19_omni_footage_montage`) بفرز `6` إشارات فيزيائية و`12` ستيكر `32-bit RGBA` وبنك `30` SFX.
-- **الإصدار `12.0.0`:** الإخراج الفني الشامل (`8` ثيمات + `3D .cube LUT` + انتقالات بلا شرائح + تايبوجرافي `32-bit RGBA` + صوت مكاني `48kHz`).
-- **الإصدار `11.0.0`:** مدقق التايبوغرافي العربي (`12` قاعدة)، `50` مدرسة تصميم، المشاريع الأكاديمية (`academic-project-videos`)، مخرج الصوت إلى فيديو (`audio-to-video-director`)، `Google Flow v3.9.0`، و`Lyria 4 48kHz`.
+- **`v18.8.1`:** مثبّت `mcp/Install-CineFlowStudio.ps1` + ترقية `mcp/project-setup.sh` + مخطط `13` تطبيق Rust `ArtCraft` + خريطة `27` أسلوباً وعناصرها الكاملة على واجهة GitHub.
+- **`v18.8.0`:** حراس الإنتاج الأربعة (`settb=1/30,setpts=N`، حارس `zero-loop` للـ B-Roll، تدقيق حدود الإطارات الصحيحة ومنع ضباب `destination-out`، أنبوب `16kHz f32le` لـ `faster-whisper`) + واجهة الصور التوضيحية.
+- **`v18.7.0`:** عالم الورق الممزق بطبقتين + `48` حركة نص عربي متّصل عبر `HarfBuzz` + `6` قواعد حركة `seek(t)` + `Dual-Pass Post-Mix ASR QA` + أداة MCP `#53`.
+- **`v18.6.0`:** موسوعة الأساليب البصرية والمونتاجية الـ `27` رباعية الأبعاد + جدار منع التضارب + أداة MCP `#52`.
+- **`v18.5.1` / `v18.5.0`:** ترقية مهارات `Remotion` إلى `v4.0.551` + دليل التثبيت الخماسي و`requirements-high-perf.txt` وفاحص جاهزية المحطة (`Workstation Doctor`).
+- **`v18.4.0`–`v18.0.0`:** ثبات البطاقات النصية، الأرشيف الصوتي المحمي `0o444`، `voice-patch-resync`، الاستوديو المتكامل `I1..I9`، سيادة الديزاين شيت `Case A/B`، المونتاج الخوارزمي `V1–V7`، وبوابة الفحص الـ `12` نقطة.
+- **`v17.1.0`–`v11.0.0`:** عقيدة الجودة السحابية `RULE #3`، الهندسة العكسية للمراجع، هياكل الشعارات الـ `17`، الديزاين شيت الحي `v16`، القفل الثلاثي `<= 50ms`، موسوعة `400/300`، `route_19`، `8` ثيمات + `3D LUT`، `academic-project-videos` و`audio-to-video-director`.
 
 </details>
 
----
-
-## 📜 8. نسب المصادر الخارجية والإصدارات المرجعية والترخيص (Attribution & License)
-
-- **الدستور الكامل والمعمارية المرجعية:** راجع [`SKILL.md`](SKILL.md) ومكتبة المراجع التدريجية في `references/` (`01` حتى `38` + [`references/architecture-and-pipelines.md`](references/architecture-and-pipelines.md) + [`references/b-studio-and-video-edit-mastery.md`](references/b-studio-and-video-edit-mastery.md)).
-- **مكتبة قواعد `Remotion` الرسمية ([`references/remotion_skills_official/`](references/remotion_skills_official/UPSTREAM_ATTRIBUTION.md)):** منسوخة ومحدّثة من [`remotion-dev/remotion`](https://github.com/remotion-dev/remotion/tree/v4.0.551/packages/skills/skills) (**`v4.0.551`** — `14` مهارة رسمية تشمل `remotion-elements` و`opentimeline.md` و`markers.md` و`video-matting.md`).
-- **لقطة الإصدارات الخارجية الموثّقة حيّاً (`2026-12-26` — مسجّلة في `resources/open_source_21_tools_registry.json`):** `remotion-dev/remotion` (`v4.0.551`) • `storytold/craft-launcher` (`ArtCraft` `v0.21.3` — `13` تطبيق Rust) • `heygen-com/hyperframes` (`v0.10.72`) • `SYSTRAN/faster-whisper` (`v1.2.1`) • `AcademySoftwareFoundation/OpenTimelineIO` (`v0.18.1`) • `yt-dlp/yt-dlp` (`2026.12.12`) • `Orkas-AI/Orkas-VideoStudio` (`v2026.12.24`) • `ZSeven-W/craft-flow` (`v0.5.8`) • `openfilm/openfilm` (`v0.5.8`) • `renezander030/capcut-cli` (`v0.39.3`) • `qualixar/antigravity-studio` (`v0.3.3`).
-- **إلهامات المعايير الحرفية المفتوحة (`Clean-Room Apache-2.0 Synthesis`):** جميع المحركات مكتوبة بالكامل كشيفرة أصلية نظيفة (`Apache-2.0`) مع تقدير المفاهيم المجتمعية المفتوحة من `heygen-com/hyperframes` (`Apache-2.0`) و`vidmoat/skills` (`Apache-2.0 / CC-BY-4.0`) و`ZiadAbdelkarim/beat-synced-edit` (`MIT`) و`majedphotos/video-ad-editor` (`MIT`) و`Melvynx/video-agent-skills` (`MIT`) و`nexu-io/motion-anything` (`v0.1.0`, `Apache-2.0`) و`sudadom/arabic-motion-graphics-skill` (`MIT`) و`SultanAlfaifi/mashhad-video` (`v1.2.0`, `MIT`) و`Uiverse.io` (`MIT`).
-- **ترخيص المستودع:** مرخص بموجب رخصة [**Apache License 2.0**](LICENSE).
+- **مكتبة قواعد `Remotion` الرسمية ([`references/remotion_skills_official/`](references/remotion_skills_official/UPSTREAM_ATTRIBUTION.md)):** من [`remotion-dev/remotion`](https://github.com/remotion-dev/remotion/tree/v4.0.551/packages/skills/skills) (**`v4.0.551`**).
+- **الإصدارات الخارجية الموثّقة حيّاً (`2026-12-26`):** `remotion` (`v4.0.551`) • `storytold/craft-launcher` (`ArtCraft v0.21.3` — `13` تطبيق Rust) • `hyperframes` (`v0.10.72`) • `faster-whisper` (`v1.2.1`) • `OpenTimelineIO` (`v0.18.1`) • `yt-dlp` (`2026.12.12`) • `Orkas-VideoStudio` (`v2026.12.24`) • `craft-flow` (`v0.5.8`) • `openfilm` (`v0.5.8`) • `capcut-cli` (`v0.39.3`) • `antigravity-studio` (`v0.3.3`).
+- **الترخيص:** مرخص بالكامل بموجب رخصة [**Apache License 2.0**](LICENSE).

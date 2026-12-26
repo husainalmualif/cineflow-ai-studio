@@ -1,5 +1,5 @@
 {
-  "registry_version": "18.8.0",
+  "registry_version": "18.8.1",
   "license": "Apache-2.0",
   "scope": "Project-agnostic clean-room registry for tactile two-layer Paper-World collage, 48 whole-layer HarfBuzz-shaped Arabic canvas text moves, 6 deterministic seek(t) motion grammars, parallel CDP srgb->bt709 rendering, and Dual-Pass Post-Mix ASR Intelligibility QA.",
   "total_arabic_text_moves": 48,

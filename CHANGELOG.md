@@ -2,6 +2,14 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [18.8.1] — 2026-12-26
+### Added & Upgraded (Complete Post-Install High-Performance Activation Guide, Windows PowerShell Installer, Full 13-App Rust `ArtCraft` Matrix, Complete 27-Style & Elements GitHub Showcase)
+- **Automated Post-Install Activation (`mcp/project-setup.sh`, `mcp/Install-CineFlowStudio.ps1`)**:
+  - Added cross-platform `mcp/Install-CineFlowStudio.ps1` (supports `-Global`, `-Target`, `-InstallHighPerf`, checks PowerShell `RemoteSigned`, checks `%LOCALAPPDATA%\ArtCraft\flags.toml` for `[flags] AI-MCP = true`, syncs `54` SIL OFL fonts & ecosystem skills, and runs `post_production_engine.py probe`).
+  - Upgraded `mcp/project-setup.sh` to copy `requirements-high-perf.txt` and `references/remotion_skills_official/`, print the immediate bilingual post-install checklist (`13` Rust `ArtCraft` apps, `faster-whisper`, `opencv-python-headless` without `opencv-python`, `arabic-reshaper`, `python-bidi`, `opentimelineio`, `Remotion v4.0.551`, `DaVinci Resolve Free`, `CapCut Desktop Free`), and execute the live Workstation Doctor probe.
+- **Complete Visual GitHub Front-Page Showcase (`assets/`, `README.md`)**:
+  - Added `assets/cineflow_13rust_and_5tier_stack.png` (visualizing all `13` Rust `ArtCraft` apps, `flags.toml`, `craft-ai-mcp --stdio`, Python high-perf pack, `Remotion v4.0.551`, `DaVinci Resolve Free`, and `CapCut`) and `assets/cineflow_27styles_and_elements_map.png` (mapping all `5` categories / `27` styles + creative elements inventory), updated hero & profile banners to `v18.8.1`, and expanded `README.md` with full tables for all `13` `ArtCraft` apps, all `27` styles, and all studio elements.
+
 ## [18.8.0] — 2026-12-26
 ### Added & Upgraded (Frame-Exact `setpts=N` Overlay Sync, Zero-Loop Short B-Roll Guard, Integer Cut-Frame Dispatch, Haze-Free `destination-out` Cutout Rule, Safe `16kHz f32le` CPU-`int8` ASR Pipe & Visual GitHub Showcase)
 - **Frame-Exact `12/12` Production Safeguards (`scripts/tactile_collage_and_48moves_engine.py`, `resources/arabic_48_text_moves_and_6_motion_grammars.json`, [`references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md`](references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md))**:

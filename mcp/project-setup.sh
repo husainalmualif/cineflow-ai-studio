@@ -71,10 +71,12 @@ fi
 
 mkdir -p "$DEST/mcp" "$DEST/references" "$DEST/scripts" "$DEST/templates" "$DEST/resources/arabic-studio" "$DEST/ecosystem"
 cp "$SKILL_SRC/SKILL.md" "$DEST/SKILL.md"
+[ -f "$SKILL_SRC/requirements-high-perf.txt" ] && cp "$SKILL_SRC/requirements-high-perf.txt" "$DEST/requirements-high-perf.txt" || true
 cp "$SKILL_SRC/mcp/server.py" "$DEST/mcp/server.py"
 cp "$SKILL_SRC/mcp/craft_stdio_server.py" "$DEST/mcp/craft_stdio_server.py"
 cp "$SKILL_SRC/mcp/requirements.txt" "$DEST/mcp/requirements.txt"
 cp "$SKILL_SRC/mcp/project-setup.sh" "$DEST/mcp/project-setup.sh"
+[ -f "$SKILL_SRC/mcp/Install-CineFlowStudio.ps1" ] && cp "$SKILL_SRC/mcp/Install-CineFlowStudio.ps1" "$DEST/mcp/Install-CineFlowStudio.ps1" || true
 chmod +x "$DEST/mcp/project-setup.sh" 2>/dev/null || true
 cp "$SKILL_SRC"/scripts/*.py "$DEST/scripts/"
 cp "$SKILL_SRC"/templates/*.json "$DEST/templates/"
@@ -86,6 +88,10 @@ if [ -d "$SKILL_SRC/ecosystem" ]; then
     cp -R "$SKILL_SRC"/ecosystem/* "$DEST/ecosystem/"
 fi
 cp "$SKILL_SRC"/references/*.md "$DEST/references/"
+if [ -d "$SKILL_SRC/references/remotion_skills_official" ]; then
+    mkdir -p "$DEST/references/remotion_skills_official"
+    cp -R "$SKILL_SRC"/references/remotion_skills_official/* "$DEST/references/remotion_skills_official/"
+fi
 if [ "$GLOBAL" -eq 1 ] && [ -f "$DEST/scripts/sync_ecosystem_skills.py" ]; then
     python3 "$DEST/scripts/sync_ecosystem_skills.py" --target-config "${GEMINI_CONFIG_DIR:-$HOME/.gemini/config}" >/dev/null 2>&1 || true
 elif [ -d "$DEST/ecosystem" ]; then
@@ -172,6 +178,26 @@ fi
 
 echo ""
 echo "Done. Restart Antigravity CLI in the target project and approve the server;"
-echo "/mcp should list '$SERVER_NAME' (model: $MODEL_NAME)."
-echo "Note: generated videos are saved to the directory the server runs from"
-echo "(the project directory)."
+echo "/mcp should list '$SERVER_NAME' (model: $MODEL_NAME) and 'cineflow-craft-mcp' (53 tools)."
+echo ""
+echo "================================================================================"
+echo "  IMMEDIATE POST-INSTALL HIGH-PERFORMANCE CHECKLIST (tier_3_super_studio_full)"
+echo "  الخطوات الفورية لتفعيل الأداء العالي فور التثبيت (بصفر تضارب):"
+echo "================================================================================"
+echo "  1) High-Precision Python Pack (do NOT mix with opencv-python!):"
+echo "     pip install -r $DEST/requirements-high-perf.txt"
+echo "     (faster-whisper, opencv-python-headless, arabic-reshaper, python-bidi, opentimelineio, Pillow, scipy, jsonschema)"
+echo "  2) Rust ArtCraft Suite (13 Apps via single craft-ai-mcp --stdio gateway):"
+echo "     PhotoCraft, VectorCraft, FilmCraft, LightCraft, PdfCraft, EffectCraft,"
+echo "     DesignCraft, WordCraft, SoundCraft, DeckCraft, GridCraft, AniCraft, FigCraft"
+echo "     -> Set '[flags]' / 'AI-MCP = true' in ArtCraft/flags.toml, then enable:"
+echo "        Settings > MCP connections > Allow MCP connections to Craft apps"
+echo "     -> After installing new apps (e.g. AniCraft / FigCraft), Refresh/Reload the artcraft MCP server."
+echo "  3) Motion & Free Desktop NLE Receivers:"
+echo "     Remotion v4.0.551 + DaVinci Resolve Free (6-track .otio / FCP7 XML) + CapCut Desktop Free"
+echo "  4) Verify Zero Conflicts & Workstation Tier:"
+echo "     python3 $DEST/scripts/lint_package.py audit-collisions"
+echo ""
+echo "--- Live Workstation Readiness Probe ---"
+python3 "$DEST/scripts/post_production_engine.py" probe 2>/dev/null | head -n 45 || true
+echo "Note: generated videos are saved to the directory the server runs from."

@@ -3,7 +3,7 @@
 """Tactile Two-Layer Paper-World Collage, 48 Whole-Layer Arabic Canvas Moves,
 6 Deterministic seek(t) Motion Grammars, Frame-Exact setpts=N Overlay Sync,
 Zero-Loop B-Roll Guard, CDP sRGB->BT.709 Pipe & Dual-Pass Post-Mix ASR
-Intelligibility QA Engine (CineFlow AI Studio v18.8.0).
+Intelligibility QA Engine (CineFlow AI Studio v18.8.1).
 
 Clean-room Apache-2.0 pure-stdlib implementation enforcing:
 - Authentic 2-layer 3-octave value-noise fibrous paper + 40-tick Sun + perforated stamps
@@ -51,7 +51,7 @@ _GRAMMAR_KEYWORDS: Dict[str, Sequence[str]] = {
 
 
 def load_tactile_and_48moves_registry() -> Dict[str, Any]:
-    """Load the clean-room v18.8.0 tactile collage, 48-move, and 6-grammar registry."""
+    """Load the clean-room v18.8.1 tactile collage, 48-move, and 6-grammar registry."""
     raw = _REGISTRY_PATH.read_text(encoding="utf-8")
     return json.loads(raw)
 

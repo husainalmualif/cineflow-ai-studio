@@ -55,7 +55,7 @@ class TestV151AudioCaptionTriLock(unittest.TestCase):
     """End-to-end verification of v15.1.0 Forced Audio-Caption-Visual Tri-Lock sync."""
 
     def test_forced_alignment_and_sync_audit_pass_vs_fail(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.8.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.8.1")
         script = "يا جماعه شوفوا الجوّ!\n\nماكينة الفشار تشتغل، وعطور وبوثات جميلة!\n\nبخار الجدر الفضّي ونودلز حار!"
         # 3 distinct macro acts with exact 1.4s and 1.2s silent pauses, plus 0.5s internal clause pause
         intervals = [
