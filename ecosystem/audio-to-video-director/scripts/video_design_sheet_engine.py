@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v18.5.1 — Custom/Bespoke Living Video Design Sheet, Stage-3 Approval Gate & Creative Trinity Engine.
+"""CineFlow AI Studio v18.6.0 — Custom/Bespoke Living Video Design Sheet, Stage-3 Approval Gate & Creative Trinity Engine.
 
 Pure-stdlib (Python 3.9+) autonomous Art Director & Post-Production Look-Development engine:
 - Enforces the sequential 5-Stage Production Lifecycle with a strict Stage-3 Look-Dev Lock
@@ -45,7 +45,7 @@ if _SCRIPTS_DIR not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "18.5.1"
+    STUDIO_VERSION = "18.6.0"
 
 ENGINE_VERSION: str = STUDIO_VERSION
 
@@ -1505,6 +1505,10 @@ def compile_living_video_design_sheet(
     custom_sheet_spec: Optional[Dict[str, Any]] = None,
     require_user_approval: bool = False,
     approved_by_user: bool = False,
+    style_id: Optional[str] = None,
+    secondary_style_id: Optional[str] = None,
+    editing_style_id: Optional[str] = None,
+    genre: str = "cultural_event_coverage",
 ) -> Dict[str, Any]:
     """Execute Stage-3 Design Sheet compilation supporting Case A (Attached Custom Sheet Supremacy) & Case B (Bespoke AI Sheet + User Approval Gate)."""
     has_custom_sheet = isinstance(custom_sheet_spec, dict) and len(custom_sheet_spec) > 0
@@ -1531,7 +1535,52 @@ def compile_living_video_design_sheet(
     media_probe = probe_raw_media_for_design_sheet(input_dir=input_dir, inputs=inputs)
 
     resolved_arch = infer_archetype_from_context(brief=brief, script_text=script_text, profile_hint=archetype)
-    arch_cfg = ARCHETYPE_INFERENCE_MATRIX[resolved_arch]
+    arch_cfg = dict(ARCHETYPE_INFERENCE_MATRIX[resolved_arch])
+
+    style_4d_result: Optional[Dict[str, Any]] = None
+    explicit_style_active = False
+    if not has_custom_sheet:
+        try:
+            from visual_styles_27_director import route_visual_and_editing_style
+
+            style_4d_result = route_visual_and_editing_style(
+                brief or script_text,
+                style_id=style_id or "auto",
+                secondary_style_id=secondary_style_id,
+                editing_style_id=editing_style_id or "auto",
+                genre=genre,
+                sheet_mode="bespoke_ai_sheet_case_b",
+            )
+            if (
+                style_id
+                and str(style_id).strip().lower() != "auto"
+                and style_4d_result.get("valid")
+                and isinstance(style_4d_result.get("resolved_4d_blueprint"), dict)
+            ):
+                explicit_style_active = True
+                bp4d = style_4d_result["resolved_4d_blueprint"]
+                mat = bp4d["dimension_1_graphic_materiality"]
+                pal4d = mat["palette_60_30_10"]
+                typo4d = bp4d["dimension_3_typography_vault"]
+                aud4d = bp4d["dimension_4_audio_and_sfx"]
+                arch_cfg["primary_60_bg"] = pal4d["primary_60"]
+                arch_cfg["secondary_30_surface"] = pal4d["secondary_30"]
+                arch_cfg["accent_10_focal"] = pal4d["accent_10"]
+                arch_cfg["primary_text"] = pal4d["primary_text"]
+                arch_cfg["headline_font"] = typo4d["arabic_headline"]
+                arch_cfg["body_font"] = typo4d["arabic_body"]
+                arch_cfg["container_type"] = mat["container_archetype"]
+                arch_cfg["border_radius_px"] = int(mat["border_radius_px"])
+                arch_cfg["visual_mood"] = (
+                    f"{bp4d['visual_style']['name_en']} ({bp4d['visual_style']['name_ar']}) "
+                    f"x {bp4d['video_editing_engine']['name_en']}"
+                )
+                bpm_rng = aud4d.get("bpm_range") or [108, 124]
+                arch_cfg["bpm"] = int(round((bpm_rng[0] + bpm_rng[1]) / 2.0))
+                arch_cfg["bpm_range"] = list(bpm_rng)
+                arch_cfg["music_feel"] = str(aud4d.get("lyria4_genre") or arch_cfg["music_feel"])
+        except ImportError:
+            style_4d_result = None
 
     cs_colors = cs.get("colors") if isinstance(cs.get("colors"), dict) else {}
     p_hex_in = str(cs_colors.get("primary_60_bg") or primary_hex or arch_cfg["primary_60_bg"])
@@ -1784,6 +1833,16 @@ def compile_living_video_design_sheet(
         "doubt_ledger": doubt_ledger,
     }
 
+    if not has_custom_sheet and isinstance(style_4d_result, dict):
+        design_sheet["visual_and_editing_4d_style_lock"] = {
+            "explicit_style_applied": explicit_style_active,
+            "status": style_4d_result.get("status"),
+            "valid": bool(style_4d_result.get("valid")),
+            "conflicts": list(style_4d_result.get("conflicts") or []),
+            "resolved_4d_blueprint": style_4d_result.get("resolved_4d_blueprint"),
+            "top3_contrasting_directions": style_4d_result.get("top3_contrasting_directions") or [],
+        }
+
     if reference_style_dna or editor_taste_profile or str(art_style_id or "auto") != "auto":
         design_sheet["v17_creative_craft_extensions"] = {
             "reference_style_dna": dict(reference_style_dna) if isinstance(reference_style_dna, dict) else None,
@@ -1905,7 +1964,7 @@ def compile_custom_or_bespoke_design_sheet(
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entry point for `video_design_sheet_engine.py` (`compile`, `tracker`, `qc`)."""
     parser = argparse.ArgumentParser(
-        description="CineFlow AI Studio v18.5.1 — Custom/Bespoke Living Video Design Sheet & Stage-3 Approval Gate Engine."
+        description="CineFlow AI Studio v18.6.0 — Custom/Bespoke Living Video Design Sheet & Stage-3 Approval Gate Engine."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -1921,6 +1980,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_comp.add_argument("--duration", type=float, default=30.0)
     p_comp.add_argument("--broadcast", action="store_true")
     p_comp.add_argument("--custom-sheet-json", default=None)
+    p_comp.add_argument("--style-id", default=None)
+    p_comp.add_argument("--secondary-style", default=None)
+    p_comp.add_argument("--editing-style", default=None)
+    p_comp.add_argument("--genre", default="cultural_event_coverage")
     p_comp.add_argument("--require-approval", action="store_true")
     p_comp.add_argument("--approved", action="store_true")
     p_comp.add_argument("--no-style-frames", action="store_true")
@@ -1961,6 +2024,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             custom_sheet_spec=custom_spec,
             require_user_approval=bool(args.require_approval),
             approved_by_user=bool(args.approved),
+            style_id=getattr(args, "style_id", None),
+            secondary_style_id=getattr(args, "secondary_style", None),
+            editing_style_id=getattr(args, "editing_style", None),
+            genre=str(getattr(args, "genre", "cultural_event_coverage")),
         )
     elif args.command == "tracker":
         if args.tracker_json and Path(args.tracker_json).is_file():

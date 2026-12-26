@@ -2,6 +2,16 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [18.6.0] — 2026-12-26
+### Added & Upgraded (27-Style 5-Category 4D Visual & Editing Taxonomy, Anti-Monotony Stage-3 Design Sheet Composer, Top-3 Contrasting Directions, Zero-Conflict Hybrid Firewall & 52-Tool Craft MCP)
+- **27-Style 4D Registry & Director (`resources/visual_and_editing_styles_27_registry.json`, `scripts/visual_styles_27_director.py`, [`references/37-visual-and-editing-27-styles-4d-taxonomy-and-hybrid-recipes.md`](references/37-visual-and-editing-27-styles-4d-taxonomy-and-hybrid-recipes.md))**:
+  - Integrated all `27` cohesive styles across `5` categories (`7` Artistic/Vintage, `7` Modern/Digital, `5` Illustration/Dimensional, `4` Expressive/Gritty, and `4` composable Video-Exclusive Editing Engines: `hyperlapse_timelapse`, `match_cut`, `speed_ramping`, `faceless_broll_montage`).
+  - Locked all `4` aesthetic dimensions per style: (1) graphic materiality & `WCAG AAA >= 7.0:1` `60-30-10` palette, (2) motion/FPS cadence (`8-12fps` cutout/scribble vs `24/30/60fps`), (3) bundled 68-Font Vault Arabic/Latin pairs (`<= 2` Arabic families, zero `Rubik`), and (4) `peak_ms` Foley + `Lyria 4` musical genre.
+  - Enforced the formal zero-conflict firewall (`Case A` client supremacy, `I5` genre bans, strict `retro VHS != vintage Super 8` separation, `RULE #3` Cloud Creative Trinity mandate for `3d_and_claymorphism`/`surrealism`/`cyberpunk`/`isometric`/`psychedelic`, and `recommend_top3_contrasting_styles` drawing from 3 distinct categories).
+- **Stage-3 Design Sheet Integration, CLI, `52`-Tool Craft MCP & Sync (`scripts/video_design_sheet_engine.py`, `scripts/lint_package.py`, `mcp/craft_stdio_server.py`, `scripts/sync_ecosystem_skills.py`, `tests/test_visual_styles_27_taxonomy.py`)**:
+  - Wired `--style-id`, `--secondary-style`, `--editing-style`, and `--genre` into `compile_living_video_design_sheet` and `lint_package.py design-sheet` so Stage-3 `Case B` outputs genuinely distinct surface materiality instead of dark-obsidian rounded pills.
+  - Added CLI subcommand `style-taxonomy-route`, expanded `cineflow-craft-mcp` to **`52` tools** (`cineflow_route_27_visual_editing_styles`), mirrored `visual_styles_27_director.py` via `sync_ecosystem_skills.py`, and added full regression tests in `tests/test_visual_styles_27_taxonomy.py`.
+
 ## [18.5.1] — 2026-12-26
 ### Changed & Fixed (Upstream External Sources Refresh: `Remotion v4.0.551` 14-Skill Bundle, Moved External Repo Link Fix, Live Verified Upstream Snapshot, Font/MCP Doc Alignment & GitHub Metadata Sync)
 - **Official Remotion Skills Upgraded (`v4.0.539` -> `v4.0.551`, `14` Skills)**:

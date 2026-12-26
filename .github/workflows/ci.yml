@@ -1,4 +1,4 @@
-name: CineFlow AI Studio CI v18.5.1 (5-Tier Prerequisites & Workstation Doctor, Cue-Stability QA, Immutable Audio Archive, Adaptive Multi-Modal Studio & 51-Tool MCP)
+name: CineFlow AI Studio CI v18.6.0 (27-Style 4D Visual & Editing Taxonomy, 5-Tier Prerequisites & Workstation Doctor, Cue-Stability QA, Immutable Audio Archive, Adaptive Multi-Modal Studio & 52-Tool MCP)
 
 on:
   push:
@@ -12,7 +12,7 @@ env:
 
 jobs:
   validate-skill-and-compiler:
-    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v18.5.1 CLI/MCP
+    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v18.6.0 CLI/MCP
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false

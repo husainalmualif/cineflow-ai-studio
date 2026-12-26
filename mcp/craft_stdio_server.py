@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v18.5.1 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v18.6.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
-Exposes CineFlow's 51 deterministic tools: Algorithmic Soviet/Murch Montage Theory, Zero-Drift Beat Math,
+Exposes CineFlow's 52 deterministic tools: 27-Style 5-Category 4D Visual & Editing Taxonomy Director, Algorithmic Soviet/Murch Montage Theory, Zero-Drift Beat Math,
 Spatial Eye-Trace (x,y) & Cross-Cut 400-800% Peak Speed-Ramps, 5-Archetype Multi-Layer Collage (V1-V7),
 Visual Design Aesthetics & Strict Super-8 vs VHS Separation, Asset-Scarcity Adaptation, Standardized
 AI JSON Montage Specification, Cut-Aware 12-Point Forensic Montage QA, Reference Style Reverse-Engineering & Editor-Apprentice
@@ -1188,6 +1188,23 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "cineflow_route_27_visual_editing_styles",
+        "description": "Route projects across the 27-Style 5-Category 4D Visual & Editing Taxonomy (7 Artistic/Vintage, 7 Modern/Digital, 5 Illustration/Dimensional, 4 Expressive/Gritty + 4 Video-Exclusive Editing Engines), locking graphic materiality, motion/FPS, Vault Arabic/Latin fonts (<=2 Arabic families, WCAG >=7:1), matched Foley/Lyria 4 audio, top-3 contrasting Stage-3 directions, and the formal zero-conflict firewall (Case A, I5, Super 8 != VHS, Rule #3 Cloud Trinity).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "brief": {"type": "string", "default": ""},
+                "style_id": {"type": "string", "default": "auto"},
+                "secondary_style_id": {"type": "string"},
+                "editing_style_id": {"type": "string", "default": "auto"},
+                "genre": {"type": "string", "default": "cultural_event_coverage"},
+                "sheet_mode": {"type": "string", "default": "bespoke_ai_sheet_case_b"},
+                "recommend_top_3": {"type": "boolean", "default": False},
+                "list_category": {"type": "string"},
+            },
+        },
+    },
 ]
 
 
@@ -1410,6 +1427,7 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         "cineflow_ai_montage_json_spec": _handle_ai_montage_json_spec,
         "cineflow_forensic_12point_montage_qa": _handle_forensic_12point_montage_qa,
         "cineflow_assets_index_and_creative_vault": _handle_assets_index_and_creative_vault,
+        "cineflow_route_27_visual_editing_styles": _handle_route_27_visual_editing_styles,
     }
     if name not in handlers:
         raise KeyError(f"Unknown MCP tool: {name}")
@@ -2042,6 +2060,32 @@ def _handle_assets_index_and_creative_vault(a: Dict[str, Any]) -> Dict[str, Any]
     if a.get("probe_encoder"):
         out["encoder_probe"] = probe_hardware_video_encoder(dry_run=bool(a.get("dry_run_probe", True)))
     return out
+
+
+def _handle_route_27_visual_editing_styles(a: Dict[str, Any]) -> Dict[str, Any]:
+    from visual_styles_27_director import (
+        list_all_27_styles,
+        recommend_top3_contrasting_styles,
+        route_visual_and_editing_style,
+    )
+    if a.get("list_category"):
+        cat = None if str(a["list_category"]) == "all" else str(a["list_category"])
+        items = list_all_27_styles(cat)
+        return {"engine_version": STUDIO_VERSION, "count": len(items), "styles": items}
+    if a.get("recommend_top_3"):
+        return recommend_top3_contrasting_styles(
+            str(a.get("brief", "")),
+            genre=str(a.get("genre", "cultural_event_coverage")),
+            sheet_mode=str(a.get("sheet_mode", "bespoke_ai_sheet_case_b")),
+        )
+    return route_visual_and_editing_style(
+        str(a.get("brief", "")),
+        style_id=str(a.get("style_id", "auto")),
+        secondary_style_id=a.get("secondary_style_id"),
+        editing_style_id=str(a.get("editing_style_id", "auto")),
+        genre=str(a.get("genre", "cultural_event_coverage")),
+        sheet_mode=str(a.get("sheet_mode", "bespoke_ai_sheet_case_b")),
+    )
 
 
 def handle_jsonrpc_message(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:

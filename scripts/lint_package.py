@@ -1224,6 +1224,10 @@ def _cmd_design_sheet(args: argparse.Namespace) -> int:
         custom_sheet_spec=_load_json(args.custom_sheet_json) if getattr(args, "custom_sheet_json", None) else None,
         require_user_approval=bool(getattr(args, "require_approval", False)),
         approved_by_user=bool(getattr(args, "approved", False)),
+        style_id=getattr(args, "style_id", None),
+        secondary_style_id=getattr(args, "secondary_style", None),
+        editing_style_id=getattr(args, "editing_style", None),
+        genre=str(getattr(args, "genre", "cultural_event_coverage")),
     )
     txt = json.dumps(res, ensure_ascii=False, indent=2)
     if args.out:
@@ -1682,6 +1686,44 @@ def _cmd_assets_index_route(args: argparse.Namespace) -> int:
     _write_optional_out(args.out, txt)
     print(txt)
     return 0 if routed["formal_logic_audit"]["passed"] else 1
+
+
+def _cmd_style_taxonomy_route(args: argparse.Namespace) -> int:
+    from visual_styles_27_director import (
+        list_all_27_styles,
+        recommend_top3_contrasting_styles,
+        route_visual_and_editing_style,
+    )
+    if args.list_category:
+        cat = None if args.list_category == "all" else str(args.list_category)
+        items = list_all_27_styles(cat)
+        payload: Dict[str, Any] = {"count": len(items), "category": args.list_category, "styles": items}
+        txt = json.dumps(payload, ensure_ascii=False, indent=2)
+        _write_optional_out(args.out, txt)
+        print(txt)
+        return 0
+    if args.recommend_top_3:
+        res = recommend_top3_contrasting_styles(
+            str(args.brief or ""),
+            genre=str(args.genre),
+            sheet_mode=str(args.sheet_mode),
+        )
+        txt = json.dumps(res, ensure_ascii=False, indent=2)
+        _write_optional_out(args.out, txt)
+        print(txt)
+        return 0
+    res = route_visual_and_editing_style(
+        str(args.brief or ""),
+        style_id=str(args.style_id or "auto"),
+        secondary_style_id=args.secondary_style,
+        editing_style_id=str(args.editing_style or "auto"),
+        genre=str(args.genre),
+        sheet_mode=str(args.sheet_mode),
+    )
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0 if res.get("valid", False) else 1
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -2275,6 +2317,10 @@ def build_parser() -> argparse.ArgumentParser:
     ds_p.add_argument("--duration", type=float, default=30.0)
     ds_p.add_argument("--broadcast", action="store_true")
     ds_p.add_argument("--custom-sheet-json", default=None, help="Optional attached custom Design Sheet JSON spec (Case A supremacy)")
+    ds_p.add_argument("--style-id", default=None, help="Optional 27-style taxonomy visual style ID (breaks dark-pill monotony in Case B)")
+    ds_p.add_argument("--secondary-style", default=None, help="Optional compatible secondary visual style accent ID")
+    ds_p.add_argument("--editing-style", default=None, help="Optional video-exclusive editing engine ID (hyperlapse_timelapse, match_cut, speed_ramping, faceless_broll_montage)")
+    ds_p.add_argument("--genre", default="cultural_event_coverage", help="Project genre for I5 firewall validation")
     ds_p.add_argument("--require-approval", action="store_true", help="Case B: pause at AWAITING_USER_APPROVAL before Stage 4 until approved")
     ds_p.add_argument("--approved", action="store_true", help="Mark bespoke Design Sheet explicitly approved by user")
     ds_p.add_argument("--render-style-frames", action="store_true")
@@ -2466,6 +2512,21 @@ def build_parser() -> argparse.ArgumentParser:
     air_p.add_argument("--dry-run-probe", action="store_true")
     air_p.add_argument("--out", default=None)
     air_p.set_defaults(func=_cmd_assets_index_route)
+
+    str_p = sub.add_parser(
+        "style-taxonomy-route",
+        help="route 27-style 5-category 4D Visual & Editing Taxonomy (graphic materiality + motion/FPS + Vault fonts + peak_ms Foley/Lyria 4) with top-3 contrasting directions and zero-conflict firewall",
+    )
+    str_p.add_argument("--brief", default="")
+    str_p.add_argument("--style-id", default="auto")
+    str_p.add_argument("--secondary-style", default=None)
+    str_p.add_argument("--editing-style", default="auto")
+    str_p.add_argument("--genre", default="cultural_event_coverage")
+    str_p.add_argument("--sheet-mode", default="bespoke_ai_sheet_case_b", choices=["attached_client_sheet_case_a", "bespoke_ai_sheet_case_b", "domain_locked_preset"])
+    str_p.add_argument("--recommend-top-3", action="store_true")
+    str_p.add_argument("--list-category", default=None, help="List styles in one category or 'all'")
+    str_p.add_argument("--out", default=None)
+    str_p.set_defaults(func=_cmd_style_taxonomy_route)
     return parser
 
 

@@ -1,6 +1,8 @@
-# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v18.5.1`)
+# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v18.6.0`)
 
-**الإصدار `18.5.1`** — يحدّث **جميع المصادر الخارجية والإصدارات المرجعية الحيّة (`2026-12-26`)**: ترقية حزمة مهارات **`Remotion` الرسمية المرفقة إلى `v4.0.551` (`14` مهارة تشمل `remotion-elements` و`opentimeline.md` و`markers.md` و`video-matting.md`)**، إصلاح رابط المستودع الخارجي المنتقل إلى **`majedphotos/video-ad-editor`**، تثبيت لقطة تحقق حيّة لـ `11` أداة مفتوحة المصدر في `resources/open_source_21_tools_registry.json` (`upstream_verified_snapshot`)، وتحديث وصف وموضوعات GitHub وشجرة المستودع وأعداد الخطوط (`54` خطاً مفتوحاً) وأدوات MCP (`51` أداة) بالكامل.
+**الإصدار `18.6.0`** — يضيف **موسوعة الأساليب البصرية والمونتاجية الـ `27` رباعية الأبعاد (`27-Style 5-Category 4D Visual & Editing Taxonomy` — `23` أسلوباً بصرياً + `4` محركات مونتاج حصرية للفيديو)** لكسر رتابة الديزاين شيت الداكن في المرحلة الثالثة (`Case B`) عبر المرجع **`#37`** ([`references/37-visual-and-editing-27-styles-4d-taxonomy-and-hybrid-recipes.md`](references/37-visual-and-editing-27-styles-4d-taxonomy-and-hybrid-recipes.md)) والسجل المعياري `resources/visual_and_editing_styles_27_registry.json` والمحرك النقي [`scripts/visual_styles_27_director.py`](scripts/visual_styles_27_director.py): يقفل كل أسلوب الأبعاد الأربعة معاً (**خامة الجرافيك `CSS/SVG` وتباين `WCAG AAA >= 7:1` + حركة الفيديو ومعدل الإطارات + خطوط الخزنة المدمجة `<= 2` عائلة عربية + مؤثرات الفولي `peak_ms` ونوع موسيقى `Lyria 4`**)، مع اقتراح `3` اتجاهات متباينة تلقائياً، وجدار منع التضارب (`Case A`، و`I5`، والفصل الصارم `Super 8 != VHS`، وفرض الثالوث السحابي للـ `3D` والسريالية)، وربط مباشر بـ `video_design_sheet_engine.py` وأمر CLI (`style-taxonomy-route`) وتوسيع `cineflow-craft-mcp` إلى **`52` أداة MCP**.
+
+**الإصدار `18.5.1`** — يحدّث **جميع المصادر الخارجية والإصدارات المرجعية الحيّة (`2026-12-26`)**: ترقية حزمة مهارات **`Remotion` الرسمية المرفقة إلى `v4.0.551` (`14` مهارة تشمل `remotion-elements` و`opentimeline.md` و`markers.md` و`video-matting.md`)**، إصلاح رابط المستودع الخارجي المنتقل إلى **`majedphotos/video-ad-editor`**، تثبيت لقطة تحقق حيّة لـ `11` أداة مفتوحة المصدر في `resources/open_source_21_tools_registry.json` (`upstream_verified_snapshot`)، وتحديث وصف وموضوعات GitHub وشجرة المستودع وأعداد الخطوط (`54` خطاً مفتوحاً) بالكامل.
 
 **الإصدار `18.5.0`** — يضيف **دليل التثبيت الشامل للأداء العالي والبيئة الخماسية (`5-Tier High-Performance Workstation Prerequisites`)** عبر المرجع التدريجي **`#36`** ([`references/36-workstation-prerequisites-and-high-performance-setup.md`](references/36-workstation-prerequisites-and-high-performance-setup.md)) وملف حزمة الدقة الاختياري `requirements-high-perf.txt` (`faster-whisper`، `opencv-python-headless`، `arabic-reshaper`، `python-bidi`، `opentimelineio`، `Pillow`، `scipy`، `jsonschema`) مع حارس منع تضارب `opencv-python-headless`، و**فاحص جاهزية محطة العمل الذكي (`probe_high_performance_workstation`)** المدمج داخل `scripts/post_production_engine.py` (`probe`) لتصنيف البيئة تلقائياً (`tier_1_stdlib_core` ➔ `tier_2_high_perf_local` ➔ `tier_3_super_studio_full`) وفحص ترميز GPU (`NVENC`/`QSV`/`AMF`/`VideoToolbox`) وتكامل **`DaVinci Resolve Free`** و**`CapCut Desktop Free`** ومجموعة **`ArtCraft` بلغة Rust (`13` تطبيقاً تشمل `AniCraft` و`FigCraft` عبر بوابة `craft-ai-mcp --stdio`)** بصفر تضارب.
 
@@ -136,11 +138,11 @@ python -m unittest discover -s ecosystem/audio-to-video-director/tests -p "test_
 
 ```text
 cineflow-ai-studio/
-├── SKILL.md                                     # الدستور الرئيسي للمهارة (name: cineflow-ai-studio — v18.5.1)
+├── SKILL.md                                     # الدستور الرئيسي للمهارة (name: cineflow-ai-studio — v18.6.0)
 ├── README.md                                    # المدخل السريع للتثبيت ومتطلبات الأداء العالي والمصادر الخارجية
 ├── CHANGELOG.md                                 # سجل تغييرات الإصدارات
 ├── LICENSE                                      # رخصة Apache-2.0
-├── pyproject.toml                               # إعدادات المشروع الموحدة (v18.5.1 + optional-dependencies)
+├── pyproject.toml                               # إعدادات المشروع الموحدة (v18.6.0 + optional-dependencies)
 ├── requirements-high-perf.txt                   # حزمة الدقة العالية (faster-whisper, opencv-headless, arabic-reshaper, bidi, otio)
 ├── templates/
 │   ├── package.template.json                    # قالب حزمة الإنتاج القياسي (06_package.json)
@@ -151,11 +153,12 @@ cineflow-ai-studio/
 │   └── psychological-metaphor-reels/            # مهارة ريلات الاستعارات الـ 9 الآمنة (v2.2.0)
 ├── mcp/
 │   ├── server.py                                # خادم FastMCP بـ 8 أدوات لتوليد وتعديل الفيديو عبر Gemini Omni 1.2
-│   ├── craft_stdio_server.py                    # خادم Craft MCP المدمج (51 أداة حتمية بدون اعتماديات خارجية)
+│   ├── craft_stdio_server.py                    # خادم Craft MCP المدمج (52 أداة حتمية بدون اعتماديات خارجية)
 │   ├── requirements.txt                         # متطلبات خادم FastMCP
 │   └── project-setup.sh                         # سكربت تثبيت المهارة والـ 54 خطاً مفتوحاً ومهارات النظام البيئي وتسجيل الخادم
 ├── scripts/
-│   ├── studio_config.py                         # المصدر الموحد للثوابت وسجل النماذج والـ 20 مساراً وخريطة الإضافات (v18.5.1)
+│   ├── studio_config.py                         # المصدر الموحد للثوابت وسجل النماذج والـ 20 مساراً وخريطة الإضافات (v18.6.0)
+│   ├── visual_styles_27_director.py             # موجّه موسوعة الأساليب الـ 27 رباعية الأبعاد واقتراح 3 اتجاهات متباينة ومنع التضارب
 │   ├── typography_engine.py                     # مدقق التايبوغرافي العربي (12 قاعدة)، الـ 50 مدرسة تصميم، والمخرج المعرفي (4 طبقات + 70/20/10) وفاحص الخصوصية
 │   ├── sync_ecosystem_skills.py                 # مزامن مهارات النظام البيئي، نواة الاستوديو، والـ 54 خطاً مفتوح المصدر (SIL OFL 1.1)
 │   ├── post_production_engine.py                # محرك ما بعد الإنتاج، فاحص الجاهزية الخماسي (Workstation Doctor)، قص الصمت الآمن، SFX 48kHz، والمعايرة المزدوجة
@@ -173,6 +176,7 @@ cineflow-ai-studio/
 │   ├── sync_remotion_skills.py                  # أداة تحديث ومزامنة 14 مهارة Remotion الرسمية (v4.0.551)
 │   └── lint_package.py                          # واجهة سطر الأوامر الموحدة لجميع محركات الاستوديو
 ├── references/
+│   ├── 37-visual-and-editing-27-styles-4d-taxonomy-and-hybrid-recipes.md # موسوعة الأساليب الـ 27 رباعية الأبعاد والوصفات الهجينة
 │   ├── 36-workstation-prerequisites-and-high-performance-setup.md # دليل متطلبات الأداء العالي (5 طبقات + 13 تطبيق Rust + DaVinci/CapCut)
 │   ├── 35-adaptive-multimodal-standby-studio-6track-otio-uiverse-and-pro-editor-dna.md # دليل I1..I9 و6-Track OTIO ومخازن Uiverse
 │   ├── 34-custom-design-sheet-supremacy-and-approval-gate.md # دليل سيادة الديزاين شيت المخصص وبوابة المرحلة الثالثة
@@ -185,7 +189,8 @@ cineflow-ai-studio/
 │   └── *.json & evals/ & examples/              # مخططات JSON Schema وسجل 22 أداة + 13 تطبيق ArtCraft وحالات التقييم
 └── tests/
     ├── test_cineflow_compiler.py .. test_v18_4_cue_stability_and_single_focal_text.py
-    └── test_v18_5_prerequisites_and_workstation_probe.py # اختبارات متطلبات v18.5.1، فاحص الجاهزية، ومزامنة Remotion v4.0.551
+    ├── test_v18_5_prerequisites_and_workstation_probe.py # اختبارات متطلبات v18.5.1، فاحص الجاهزية، ومزامنة Remotion v4.0.551
+    └── test_visual_styles_27_taxonomy.py        # اختبارات الأساليب الـ 27 رباعية الأبعاد، جدار منع التضارب، وأداة MCP رقم 52
 ```
 
 ---

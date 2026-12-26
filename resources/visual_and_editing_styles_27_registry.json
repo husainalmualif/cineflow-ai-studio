@@ -1,0 +1,1492 @@
+{
+  "schema_version": "18.6.0",
+  "license": "Apache-2.0",
+  "registry_id": "cineflow_visual_and_editing_styles_27_registry",
+  "description": "4-Dimensional taxonomy of 27 graphic design, motion graphics, and video-exclusive editing styles across 5 categories, unifying materiality, motion/FPS, bundled Arabic/Latin Vault typography (<=2 Arabic families), WCAG AAA (>=7.0:1) 60-30-10 palettes, peak_ms Foley/Lyria 4 audio, ArtCraft/Cloud Trinity routing, and formal zero-conflict invariants.",
+  "total_categories": 5,
+  "total_styles": 27,
+  "visual_style_count": 23,
+  "video_exclusive_editing_style_count": 4,
+  "privacy_and_ip_hygiene": "100% project-agnostic, location-agnostic, and creator-agnostic (RULE #1).",
+  "global_invariants": {
+    "super8_vintage_never_mixes_with_vhs_retro": true,
+    "three_d_and_surrealism_require_cloud_creative_trinity_no_primitive_threejs": true,
+    "attached_client_sheet_case_a_overrides_all_auto_styles": true,
+    "max_arabic_font_families": 2,
+    "min_wcag_contrast_ratio": 7.0,
+    "forbid_rubik_arabic_font": true
+  },
+  "categories": [
+    {
+      "category_id": "artistic_and_vintage",
+      "name_ar": "الأساليب الفنية والتاريخية",
+      "name_en": "Artistic & Vintage",
+      "style_kind": "visual_style",
+      "styles": [
+        {
+          "id": "collage_mixed_media",
+          "name_ar": "الكولاج والميديا المختلطة",
+          "name_en": "Collage & Mixed Media",
+          "graphic_design_traits": "دمج قصاصات الصور الورقية، الخامات الممزقة، والرسومات اليدوية مع عناصر رقمية.",
+          "video_motion_traits": "Motion Collage: تحريك القصاصات الورقية بمعدل إطارات منخفض (Stop-Motion 8-12fps).",
+          "typography": {
+            "arabic": "خطوط يدوية حرة أو خطوط جرائد ومجلات قديمة (مثل: خط الرقعة اليدوي، أو خطوط الديواني الحرة المقطعة).",
+            "english": "Cutout Ransom Fonts, Typewriter, Hand-drawn Script."
+          },
+          "audio_and_sfx": "أصوات تمزيق الورق (Paper Tear)، تقليب الصفحات (Page Flip)، نقرات آلة كاتبة، وموسيقى Lo-Fi أو جاز خفيف.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "torn_cotton_paper_cutout_with_masking_tape",
+              "border_radius_px": 0,
+              "border_css": "2px solid #141414",
+              "shadow_css": "6px 8px 0px rgba(20, 20, 20, 0.45)",
+              "surface_texture": "warm_cotton_newsprint_halftone_grain",
+              "palette_60_30_10": {
+                "primary_60": "#F6EFE2",
+                "secondary_30": "#E6DAC3",
+                "accent_10": "#C8102E",
+                "primary_text": "#141414"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 10,
+              "cadence_mode": "stop_motion_cutout_8_to_12fps_over_30fps_plate",
+              "recommended_cuts": ["match_cut", "cut_on_action", "j_cut"],
+              "compatible_editing_styles": ["speed_ramping", "match_cut", "faceless_broll_montage", "hyperlapse_timelapse"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Rakkas",
+              "arabic_body": "Cairo",
+              "latin_bdi": "Playfair Display",
+              "expressive_title_word_cap": 5
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["page_flip_crisp", "paper_settle_tick", "shutter_snap_clean", "wax_stamp_thump"],
+              "lyria4_genre": "Warm tactile lo-fi acoustic groove with crisp wood percussion and subtle jazz chords, instrumental only",
+              "bpm_range": [96, 124]
+            },
+            "execution_routing": {
+              "primary_owner": "ArtCraft_Rust_PhotoCraft_VectorCraft_AniCraft_and_Remotion",
+              "artcraft_apps": ["photocraft", "vectorcraft", "anicraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["minimalism", "glassmorphism", "neumorphism", "flat_design"],
+              "hard_ban_genres": ["sacred_elegy_or_khutbah"]
+            }
+          }
+        },
+        {
+          "id": "retro",
+          "name_ar": "الريترو",
+          "name_en": "Retro",
+          "graphic_design_traits": "استلهام ألوان وخطوط السبعينيات والثمانينيات والتسعينيات بأسلوب دافئ وحنين للماضي.",
+          "video_motion_traits": "Retro / VHS: فلاتر أشرطة الفيديو القديمة، تشويش الشاشة التناظري، واهتزاز الإطار.",
+          "typography": {
+            "arabic": "خطوط عريضة مستديرة الحواف مستوحاة من إعلانات السبعينيات والثمانينيات (مثل: الكوفي العريض المستدير).",
+            "english": "Groovy Display, 70s Serif, Retro Script (e.g., Cooper Black, Avant Garde)."
+          },
+          "audio_and_sfx": "صوت إدخال شريط فيديو (VHS Tape Insert)، تشويش أشرطة الكاسيت (Tape Hiss)، وموسيقى Synthwave أو Funk قديم.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "analog_vhs_osd_bar_with_warm_stripe",
+              "border_radius_px": 4,
+              "border_css": "2px solid #F59E0B",
+              "shadow_css": "3px 3px 0px rgba(236, 72, 153, 0.55)",
+              "surface_texture": "vhs_interlaced_scanlines_chroma_bleed",
+              "palette_60_30_10": {
+                "primary_60": "#1A1423",
+                "secondary_30": "#2D1E38",
+                "accent_10": "#F59E0B",
+                "primary_text": "#FFF7E6"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 30,
+              "cadence_mode": "analog_vhs_hi8_30_60fps_strict_no_super8_mix",
+              "recommended_cuts": ["hard_flow", "smash_cut", "match_cut"],
+              "compatible_editing_styles": ["speed_ramping", "match_cut", "faceless_broll_montage"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Kufam",
+              "arabic_body": "Cairo",
+              "latin_bdi": "Bebas Neue",
+              "expressive_title_word_cap": 6
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["digital_sync_blip", "mic_switch_soft", "whoosh_rtl_crisp", "sub_lock_thud"],
+              "lyria4_genre": "Warm 80s analog synthwave and vintage funk groove with cassette warmth, instrumental only",
+              "bpm_range": [104, 124]
+            },
+            "execution_routing": {
+              "primary_owner": "ArtCraft_EffectCraft_and_Remotion",
+              "artcraft_apps": ["effectcraft", "photocraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["vintage", "glassmorphism", "neumorphism", "minimalism"],
+              "hard_ban_genres": ["sacred_elegy_or_khutbah", "academic_stem_capstone"]
+            }
+          }
+        },
+        {
+          "id": "vintage",
+          "name_ar": "الفينتاج",
+          "name_en": "Vintage",
+          "graphic_design_traits": "محاكاة التصاميم القديمة جداً (بدايات القرن العشرين) مع إظهار تأثير الورق المتآكل والألوان الباهتة.",
+          "video_motion_traits": "Super 8 / Old Film: حبيبات الفيلم السينمائي القديم، خدوش الشريط، وتأثير حرق الفيلم (Film Burn).",
+          "typography": {
+            "arabic": "الخطوط الكلاسيكية العريقة ذات الزخارف البسيطة (مثل: النسخ الكلاسيكي، الثلث المبسّط، أو الفارسي).",
+            "english": "Classic Serif, Engraved Display, Vintage Letterpress."
+          },
+          "audio_and_sfx": "صوت بروجيكتور سينمائي قديم (Film Projector)، خشخشة أسطوانات الفينيل (Vinyl Crackle)، وموسيقى أوركسترالية أو بيانو كلاسيكي دافئ.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "archival_letterpress_film_gate_frame",
+              "border_radius_px": 2,
+              "border_css": "1.5px solid #B45309",
+              "shadow_css": "0 8px 24px rgba(18, 14, 10, 0.55)",
+              "surface_texture": "super8_silver_grain_warm_parchment_halation",
+              "palette_60_30_10": {
+                "primary_60": "#1C1712",
+                "secondary_30": "#2E261E",
+                "accent_10": "#D97706",
+                "primary_text": "#F7EFE1"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 24,
+              "cadence_mode": "optical_super8_16mm_18_24fps_strict_no_vhs_mix",
+              "recommended_cuts": ["l_cut", "j_cut", "match_cut"],
+              "compatible_editing_styles": ["match_cut", "faceless_broll_montage"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Amiri",
+              "arabic_body": "Markazi Text",
+              "latin_bdi": "Instrument Serif",
+              "expressive_title_word_cap": 6
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["film_gate_click", "paper_grain_settle", "wax_stamp_thump", "ambient_air_swell"],
+              "lyria4_genre": "Warm classical acoustic piano and intimate chamber strings with archival warmth, instrumental only",
+              "bpm_range": [70, 92]
+            },
+            "execution_routing": {
+              "primary_owner": "ArtCraft_LightCraft_and_Cloud_Trinity_Lyria4",
+              "artcraft_apps": ["lightcraft", "photocraft", "filmcraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["retro", "cyberpunk", "glitch_art", "vaporwave", "glassmorphism"],
+              "hard_ban_genres": []
+            }
+          }
+        },
+        {
+          "id": "pop_art",
+          "name_ar": "البوب آرت",
+          "name_en": "Pop Art",
+          "graphic_design_traits": "ألوان فاقعة متباينة، خطوط عريضة، ونقاط شبكية مستوحاة من القصص المصورة (Comics).",
+          "video_motion_traits": "Comic Motion: تقسيم الشاشة لإطارات قصص مصورة، وظهور نصوص صوتية مرسومة.",
+          "typography": {
+            "arabic": "خطوط كرتونية عريضة وسميكة بحدود سوداء خارجية.",
+            "english": "Comic Book Display, Bold Halftone Fonts (e.g., Badaboom, Komika)."
+          },
+          "audio_and_sfx": "مؤثرات كرتونية حادة (Whoosh, Pop, Punch, Zap) وإيقاعات موسيقية سريعة ومرحة.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "comic_halftone_panel_thick_ink_border",
+              "border_radius_px": 0,
+              "border_css": "4.5px solid #0A0A0A",
+              "shadow_css": "8px 8px 0px #0A0A0A",
+              "surface_texture": "ben_day_halftone_dots_high_contrast",
+              "palette_60_30_10": {
+                "primary_60": "#FFE600",
+                "secondary_30": "#FFFDF7",
+                "accent_10": "#FF1E42",
+                "primary_text": "#0A0A0A"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 24,
+              "cadence_mode": "snappy_comic_panel_split_and_overshoot_pop",
+              "recommended_cuts": ["smash_cut", "cut_on_action", "match_cut"],
+              "compatible_editing_styles": ["speed_ramping", "match_cut", "hyperlapse_timelapse"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Lalezar",
+              "arabic_body": "Marhey",
+              "latin_bdi": "Bebas Neue",
+              "expressive_title_word_cap": 5
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["ui_crisp_pop", "impact_stinger_hit", "whoosh_rtl_crisp", "sub_lock_thud"],
+              "lyria4_genre": "Upbeat punchy funk-pop percussion with crisp brass stabs and energetic rhythm, instrumental only",
+              "bpm_range": [118, 134]
+            },
+            "execution_routing": {
+              "primary_owner": "ArtCraft_VectorCraft_AniCraft_and_Remotion",
+              "artcraft_apps": ["vectorcraft", "anicraft", "photocraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["minimalism", "vintage", "neumorphism", "glassmorphism"],
+              "hard_ban_genres": ["sacred_elegy_or_khutbah", "academic_stem_capstone", "narrative_cinema_drama"]
+            }
+          }
+        },
+        {
+          "id": "bauhaus",
+          "name_ar": "الباوهاوس",
+          "name_en": "Bauhaus",
+          "graphic_design_traits": "التركيز على الأشكال الهندسية الأساسية والألوان الأولية (أحمر، أصفر، أزرق) ببساطة وظيفية.",
+          "video_motion_traits": "Geometric Motion: تحريك الأشكال الهندسية وتداخلها بتناغم رياضي منتظم.",
+          "typography": {
+            "arabic": "الخط الكوفي الهندسي الصرف الخالي من الزوائد (مثل: كوفي مبسط أو خطوط هندسية حديثة عريضة).",
+            "english": "Geometric Sans-Serif (e.g., Futura, Bauhaus 93)."
+          },
+          "audio_and_sfx": "مؤثرات نقر ميكانيكية نظيفة (Clean Clicks)، أصوات انزلاق هندسي ناعم، وموسيقى إلكترونية تجريبية هادئة.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "bauhaus_zero_radius_primary_geometric_grid",
+              "border_radius_px": 0,
+              "border_css": "3px solid #10131A",
+              "shadow_css": "none",
+              "surface_texture": "matte_architectural_drafting_ivory",
+              "palette_60_30_10": {
+                "primary_60": "#F5F0E6",
+                "secondary_30": "#E5DEC9",
+                "accent_10": "#E11D48",
+                "primary_text": "#10131A"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 30,
+              "cadence_mode": "orthogonal_mathematical_axis_slide_out_expo",
+              "recommended_cuts": ["match_cut", "hard_flow", "axial_progression"],
+              "compatible_editing_styles": ["match_cut", "hyperlapse_timelapse", "faceless_broll_montage"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Reem Kufi",
+              "arabic_body": "Tajawal",
+              "latin_bdi": "Space Grotesk",
+              "expressive_title_word_cap": 6
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["swiss_micro_tick", "magnetic_slide_rtl", "ui_snap_confirm", "typo_micro_click"],
+              "lyria4_genre": "Clean minimalist geometric electronic pulse with precise wooden and metallic percussive clicks, instrumental only",
+              "bpm_range": [105, 120]
+            },
+            "execution_routing": {
+              "primary_owner": "ArtCraft_VectorCraft_and_Remotion_HyperFrames",
+              "artcraft_apps": ["vectorcraft", "designcraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["grunge", "psychedelic", "street_art_graffiti", "vaporwave"],
+              "hard_ban_genres": []
+            }
+          }
+        },
+        {
+          "id": "art_deco",
+          "name_ar": "الآرت ديكو",
+          "name_en": "Art Deco",
+          "graphic_design_traits": "خطوط هندسية فاخرة، زوايا حادة، واستخدام مكثف للون الذهبي والأسود لإعطاء طابع الفخامة.",
+          "video_motion_traits": "Luxury Geometric Reveal: انتقالات متناظرة، إطارات ذهبية لامعة، وإضاءة درامية فاخرة.",
+          "typography": {
+            "arabic": "خطوط هندسية رفيعة وطويلة ذات زوايا حادة توحي بالفخامة.",
+            "english": "High-Contrast Art Deco Display, Inline Geometric Fonts (e.g., Broadway, Poiret One)."
+          },
+          "audio_and_sfx": "رنين معدني ذهبي ناعم (Metallic Shimmer)، انتقالات هوائية فخمة (Deep Whoosh)، وموسيقى جاز كلاسيكي راقي.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "art_deco_sharp_double_gold_hairline_frame",
+              "border_radius_px": 0,
+              "border_css": "1.5px solid #D4AF37",
+              "shadow_css": "0 14px 36px rgba(0, 0, 0, 0.72)",
+              "surface_texture": "honed_obsidian_brushed_brass_specular",
+              "palette_60_30_10": {
+                "primary_60": "#0B0D12",
+                "secondary_30": "#171C26",
+                "accent_10": "#D4AF37",
+                "primary_text": "#FBF6EC"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 24,
+              "cadence_mode": "symmetrical_luxury_iris_and_gold_line_reveal",
+              "recommended_cuts": ["match_cut", "l_cut", "axial_progression"],
+              "compatible_editing_styles": ["match_cut", "faceless_broll_montage", "hyperlapse_timelapse"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Kufam",
+              "arabic_body": "IBM Plex Sans Arabic",
+              "latin_bdi": "Playfair Display",
+              "expressive_title_word_cap": 6
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["specular_shimmer_sweep", "whoosh_rtl_heavy", "foil_press_click", "logo_settle_chime"],
+              "lyria4_genre": "Refined luxury jazz quartet with warm upright bass, brushed snare, and rich orchestral swells, instrumental only",
+              "bpm_range": [86, 108]
+            },
+            "execution_routing": {
+              "primary_owner": "ArtCraft_VectorCraft_and_Cloud_Trinity_Flow_NB3",
+              "artcraft_apps": ["vectorcraft", "designcraft", "lightcraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["grunge", "brutalism", "pixel_art", "pop_art", "street_art_graffiti"],
+              "hard_ban_genres": []
+            }
+          }
+        },
+        {
+          "id": "surrealism",
+          "name_ar": "السريالية",
+          "name_en": "Surrealism",
+          "graphic_design_traits": "دمج عناصر غير منطقية في مشاهد خيالية تشبه الأحلام لكسر الواقعية.",
+          "video_motion_traits": "Dreamscape VFX: تحولات بصرية غير متوقعة (Morphing)، تغيير أحجام العناصر، وحركة كاميرا عائمة.",
+          "typography": {
+            "arabic": "خطوط تجريبية متموجة أو متداخلة تكسر القواعد التقليدية للقراءة.",
+            "english": "Experimental Serif, Distorted / Fluid Display Fonts."
+          },
+          "audio_and_sfx": "أصوات محيطية حالمة (Ambient Pads)، صدى صوتي عميق (Reverb)، ومؤثرات تحول مائية أو هوائية.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "floating_dreamscape_borderless_optical_halo",
+              "border_radius_px": 24,
+              "border_css": "1px solid rgba(251, 191, 36, 0.35)",
+              "shadow_css": "0 18px 42px rgba(9, 12, 24, 0.65)",
+              "surface_texture": "ethereal_velvet_atmospheric_haze",
+              "palette_60_30_10": {
+                "primary_60": "#0E101E",
+                "secondary_30": "#1F223B",
+                "accent_10": "#F472B6",
+                "primary_text": "#F8FAFC"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 24,
+              "cadence_mode": "flagship_cloud_dreamscape_morphing_and_floating_camera",
+              "recommended_cuts": ["match_cut", "l_cut", "j_cut"],
+              "compatible_editing_styles": ["match_cut", "faceless_broll_montage"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Gulzar",
+              "arabic_body": "El Messiri",
+              "latin_bdi": "Instrument Serif",
+              "expressive_title_word_cap": 4
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["ambient_air_swell", "ink_wash_bloom", "sand_shimmer_riser", "lens_aperture_glide"],
+              "lyria4_genre": "Dreamlike ethereal cinematic ambient pads with deep spatial reverb and delicate glass harmonics, instrumental only",
+              "bpm_range": [68, 88]
+            },
+            "execution_routing": {
+              "primary_owner": "Cloud_Creative_Trinity_Google_Flow_NB3_and_Omni_1_2",
+              "artcraft_apps": ["photocraft", "effectcraft"],
+              "cloud_trinity_required": true
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["flat_design", "bauhaus", "pixel_art"],
+              "hard_ban_genres": ["academic_stem_capstone"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "category_id": "modern_and_digital",
+      "name_ar": "الأساليب العصرية والرقمية",
+      "name_en": "Modern & Digital",
+      "style_kind": "visual_style",
+      "styles": [
+        {
+          "id": "minimalism",
+          "name_ar": "المينيماليزم",
+          "name_en": "Minimalism",
+          "graphic_design_traits": "البساطة المطلقة، المساحات الفارغة الواسعة، والاكتفاء بأقل قدر من العناصر والنصوص.",
+          "video_motion_traits": "Minimalist Video: لقطات ثابتة أو بطيئة الحركة، خلفيات نظيفة، وانتقالات ناعمة جداً.",
+          "typography": {
+            "arabic": "خطوط حديثة نظيفة وبسيطة جداً بأوزان خفيفة إلى متوسطة (مثل: IBM Plex Sans Arabic، تجوال، أو القاهرة).",
+            "english": "Clean Neo-Grotesque Sans-Serif (e.g., Helvetica, Inter, SF Pro)."
+          },
+          "audio_and_sfx": "مؤثرات صوتية خفيفة جداً (Subtle Soft Ticks, Gentle Air Whoosh) وموسيقى بيانو هادئة أو Ambient.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "boxless_negative_space_hairline_editorial",
+              "border_radius_px": 2,
+              "border_css": "1px solid rgba(15, 23, 42, 0.16)",
+              "shadow_css": "none",
+              "surface_texture": "clean_gallery_matte_45_to_65_pct_whitespace",
+              "palette_60_30_10": {
+                "primary_60": "#FAF8F5",
+                "secondary_30": "#ECE9E2",
+                "accent_10": "#1D4ED8",
+                "primary_text": "#111827"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 24,
+              "cadence_mode": "calm_deliberate_land_and_hold_breathing_pace",
+              "recommended_cuts": ["hard_flow", "l_cut", "match_cut"],
+              "compatible_editing_styles": ["match_cut", "faceless_broll_montage"]
+            },
+            "typography_vault": {
+              "arabic_headline": "IBM Plex Sans Arabic",
+              "arabic_body": "Mada",
+              "latin_bdi": "Space Grotesk",
+              "expressive_title_word_cap": 7
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["typo_soft_tick", "whoosh_rtl_silk", "ambient_air_swell", "ink_dot_tap"],
+              "lyria4_genre": "Minimalist solo felt piano and airy modern ambient texture with generous silence, instrumental only",
+              "bpm_range": [72, 92]
+            },
+            "execution_routing": {
+              "primary_owner": "Remotion_HyperFrames_and_ArtCraft_DesignCraft",
+              "artcraft_apps": ["designcraft", "lightcraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["brutalism", "pop_art", "grunge", "street_art_graffiti", "psychedelic", "glitch_art", "collage_mixed_media"],
+              "hard_ban_genres": []
+            }
+          }
+        },
+        {
+          "id": "brutalism",
+          "name_ar": "البروتاليزم",
+          "name_en": "Brutalism / Neo-Brutalism",
+          "graphic_design_traits": "تصاميم جريئة، حدود سوداء سميكة، خطوط ضخمة، وتوزيع عشوائي مقصود يرفض القواعد الناعمة.",
+          "video_motion_traits": "Brutalist Editing: مونتاج سريع وعشوائي، نصوص ضخمة تغطي الشاشة، وقوالب خام.",
+          "typography": {
+            "arabic": "خطوط ثقيلة جداً (Heavy/Black) وعريضة تملأ الشاشة بدون زخرفة.",
+            "english": "Ultra-Bold Grotesk, Monospace, Stretched Display Fonts (e.g., Impact, Druk)."
+          },
+          "audio_and_sfx": "أصوات ضغط أزرار ميكانيكية قاسية، تنبيهات نظام قديمة (System Error Beeps)، وإيقاعات Bass قوية.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "neo_brutalist_hard_offset_ink_box",
+              "border_radius_px": 0,
+              "border_css": "4px solid #0A0A0A",
+              "shadow_css": "8px 8px 0px #0A0A0A",
+              "surface_texture": "raw_poster_stock_zero_blur",
+              "palette_60_30_10": {
+                "primary_60": "#FFFDF7",
+                "secondary_30": "#FEF08A",
+                "accent_10": "#EF4444",
+                "primary_text": "#0A0A0A"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 30,
+              "cadence_mode": "hard_stepped_cut_impact_zero_soft_fade",
+              "recommended_cuts": ["smash_cut", "hard_flow", "jump_cut"],
+              "compatible_editing_styles": ["speed_ramping", "hyperlapse_timelapse", "match_cut"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Alexandria",
+              "arabic_body": "Cairo",
+              "latin_bdi": "JetBrains Mono",
+              "expressive_title_word_cap": 5
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["mouse_tap_crisp", "digital_sync_blip", "sub_cinema_hit", "impact_stinger_hit"],
+              "lyria4_genre": "Hard-hitting industrial bass-driven rhythmic beat with sharp mechanical percussion, instrumental only",
+              "bpm_range": [122, 140]
+            },
+            "execution_routing": {
+              "primary_owner": "HyperFrames_Remotion_and_ArtCraft_FigCraft",
+              "artcraft_apps": ["figcraft", "vectorcraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["minimalism", "neumorphism", "glassmorphism", "art_deco", "vintage"],
+              "hard_ban_genres": ["sacred_elegy_or_khutbah", "academic_stem_capstone", "narrative_cinema_drama"]
+            }
+          }
+        },
+        {
+          "id": "cyberpunk",
+          "name_ar": "السايبربانك",
+          "name_en": "Cyberpunk",
+          "graphic_design_traits": "أجواء مستقبلية مظلمة، أضواء نيون ساطعة (وردي، أزرق، بنفسجي)، وتأثيرات تكنولوجية.",
+          "video_motion_traits": "Cyberpunk VFX: تصوير ليلي بألوان النيون، مؤثرات هولوغرام، وإضاءة حادة عالية التباين.",
+          "typography": {
+            "arabic": "خطوط تقنية مستقبلية بزوايا حادة أو مقطعة توحي بالخيال العلمي.",
+            "english": "Sci-Fi Tech Fonts, Cyberpunk Display, Angular Sans-Serif (e.g., Orbitron)."
+          },
+          "audio_and_sfx": "طنين كهربائي (Electric Hum)، أصوات ليزر وهولوغرام، وموسيقى Dark Synthwave أو Cyberpunk Industrial.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "cyber_chamfered_neon_hud_chassis",
+              "border_radius_px": 2,
+              "border_css": "1.5px solid #22D3EE",
+              "shadow_css": "0 0 18px rgba(34, 211, 238, 0.45)",
+              "surface_texture": "dark_wet_obsidian_holographic_grid",
+              "palette_60_30_10": {
+                "primary_60": "#070914",
+                "secondary_30": "#13172B",
+                "accent_10": "#22D3EE",
+                "primary_text": "#F8FAFC"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 30,
+              "cadence_mode": "high_contrast_neon_hud_and_chromatic_pulse",
+              "recommended_cuts": ["smash_cut", "cut_on_action", "match_cut"],
+              "compatible_editing_styles": ["speed_ramping", "hyperlapse_timelapse", "match_cut"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Changa",
+              "arabic_body": "IBM Plex Sans Arabic",
+              "latin_bdi": "JetBrains Mono",
+              "expressive_title_word_cap": 6
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["digital_sync_blip", "specular_shimmer_sweep", "sub_cinema_hit", "whoosh_rtl_heavy"],
+              "lyria4_genre": "Dark cyberpunk industrial synthwave with pulsing analog arpeggios and gritty sub-bass, instrumental only",
+              "bpm_range": [116, 136]
+            },
+            "execution_routing": {
+              "primary_owner": "Cloud_Creative_Trinity_Google_Flow_and_EffectCraft",
+              "artcraft_apps": ["effectcraft", "figcraft"],
+              "cloud_trinity_required": true
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["vintage", "minimalism", "neumorphism"],
+              "hard_ban_genres": ["sacred_elegy_or_khutbah"]
+            }
+          }
+        },
+        {
+          "id": "vaporwave",
+          "name_ar": "الفيبربانك / الفيبر ويف",
+          "name_en": "Vaporwave",
+          "graphic_design_traits": "مزيج من رسومات الكمبيوتر القديمة في التسعينيات، تماثيل إغريقية، وألوان الباستيل الوردي والتركواز.",
+          "video_motion_traits": "Vaporwave Aesthetic: خلفيات شبكية ثلاثية الأبعاد متحركة، ومؤثرات VHS ناعمة.",
+          "typography": {
+            "arabic": "خطوط بيكسل عربية أو خطوط التسعينيات الرقمية متباعدة الأحرف.",
+            "english": "80s/90s Windows UI Fonts, Spaced-out Serif, Retro Sci-Fi."
+          },
+          "audio_and_sfx": "أصوات إقلاع أنظمة التشغيل القديمة (Windows 95 Chime)، وموسيقى بطيئة مع صدى (Slowed + Reverb).",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "retro_90s_bevel_window_pastel_grid",
+              "border_radius_px": 0,
+              "border_css": "2px solid #2DD4BF",
+              "shadow_css": "6px 6px 0px rgba(244, 114, 182, 0.65)",
+              "surface_texture": "sunset_wireframe_grid_soft_vhs_glow",
+              "palette_60_30_10": {
+                "primary_60": "#1A1230",
+                "secondary_30": "#2A1B4D",
+                "accent_10": "#2DD4BF",
+                "primary_text": "#FDF4FF"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 30,
+              "cadence_mode": "dreamy_90s_wireframe_drift_and_soft_vhs",
+              "recommended_cuts": ["l_cut", "match_cut", "hard_flow"],
+              "compatible_editing_styles": ["match_cut", "faceless_broll_montage"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Changa",
+              "arabic_body": "Vazirmatn",
+              "latin_bdi": "JetBrains Mono",
+              "expressive_title_word_cap": 5
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["logo_settle_chime", "ambient_air_swell", "digital_sync_blip", "whoosh_rtl_silk"],
+              "lyria4_genre": "Lush slowed-and-reverb 90s vaporwave synth pads with nostalgic mallsoft chords, instrumental only",
+              "bpm_range": [76, 96]
+            },
+            "execution_routing": {
+              "primary_owner": "Cloud_Creative_Trinity_Google_Flow_and_EffectCraft",
+              "artcraft_apps": ["effectcraft", "photocraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["vintage", "bauhaus", "minimalism"],
+              "hard_ban_genres": ["sacred_elegy_or_khutbah", "academic_stem_capstone", "narrative_cinema_drama"]
+            }
+          }
+        },
+        {
+          "id": "glitch_art",
+          "name_ar": "الجليتش",
+          "name_en": "Glitch Art",
+          "graphic_design_traits": "محاكاة التشويش الرقمي، تقطع الإشارة، وانزياح الألوان (RGB Split).",
+          "video_motion_traits": "Glitch Editing: تقطعات بصرية سريعة، تشويش رقمي، ومؤثرات كهربائية عند الانتقال.",
+          "typography": {
+            "arabic": "خطوط حديثة مشوهة رقمياً أو مقطعة أفقياً.",
+            "english": "Distorted Sans-Serif, Cyberpunk Glitch Fonts."
+          },
+          "audio_and_sfx": "تشويش رقمي حاد (Digital Static, Data Corruption, Electric Zap) وتقطعات صوتية مفاجئة (Audio Stutter).",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "rgb_split_sliced_signal_bar",
+              "border_radius_px": 0,
+              "border_css": "2px solid #06B6D4",
+              "shadow_css": "-3px 0px 0px #EF4444, 3px 0px 0px #06B6D4",
+              "surface_texture": "digital_scan_tear_chromatic_offset",
+              "palette_60_30_10": {
+                "primary_60": "#05070D",
+                "secondary_30": "#121827",
+                "accent_10": "#06B6D4",
+                "primary_text": "#F8FAFC"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 30,
+              "cadence_mode": "2_to_4_frame_rgb_chromatic_glitch_seam_only",
+              "recommended_cuts": ["smash_cut", "hard_flow", "jump_cut"],
+              "compatible_editing_styles": ["speed_ramping", "hyperlapse_timelapse", "match_cut"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Changa",
+              "arabic_body": "Alexandria",
+              "latin_bdi": "JetBrains Mono",
+              "expressive_title_word_cap": 5
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["digital_sync_blip", "impact_stinger_hit", "sub_lock_thud", "whoosh_rtl_crisp"],
+              "lyria4_genre": "High-energy glitch-hop and modern electronic breakbeat with crisp stutter accents, instrumental only",
+              "bpm_range": [124, 145]
+            },
+            "execution_routing": {
+              "primary_owner": "ArtCraft_EffectCraft_and_FFmpeg_Shader_Transitions",
+              "artcraft_apps": ["effectcraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["minimalism", "vintage", "neumorphism", "line_art"],
+              "hard_ban_genres": ["sacred_elegy_or_khutbah", "academic_stem_capstone", "narrative_cinema_drama"]
+            }
+          }
+        },
+        {
+          "id": "glassmorphism",
+          "name_ar": "الجلاسمورفيزم",
+          "name_en": "Glassmorphism",
+          "graphic_design_traits": "عناصر شفافة تشبه الزجاج الضبابي مع حواف مضيئة وتدرجات لونية ناعمة في الخلفية.",
+          "video_motion_traits": "Frosted UI Motion: بطاقات شفافة متحركة فوق الفيديو مع تغبيش الخلفية.",
+          "typography": {
+            "arabic": "خطوط واجهات المستخدم الحديثة (مثل: IBM Plex Sans Arabic، أو خط SF Arabic).",
+            "english": "Modern UI Sans-Serif (e.g., SF Pro Display, Plus Jakarta Sans)."
+          },
+          "audio_and_sfx": "رنين زجاجي ناعم جداً (Soft Glass Chime)، انتقالات انسيابية هادئة، وموسيقى إلكترونية ناعمة.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "frosted_optical_glass_specular_edge",
+              "border_radius_px": 18,
+              "border_css": "1.5px solid rgba(255, 255, 255, 0.28)",
+              "shadow_css": "0 16px 40px rgba(8, 12, 24, 0.45)",
+              "surface_texture": "backdrop_blur_16px_translucent_specular",
+              "palette_60_30_10": {
+                "primary_60": "#0B1220",
+                "secondary_30": "#1A2438",
+                "accent_10": "#38BDF8",
+                "primary_text": "#F8FAFC"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 60,
+              "cadence_mode": "silky_60fps_frosted_ui_spring_and_specular_sweep",
+              "recommended_cuts": ["hard_flow", "match_cut", "j_cut"],
+              "compatible_editing_styles": ["match_cut", "hyperlapse_timelapse", "faceless_broll_montage"]
+            },
+            "typography_vault": {
+              "arabic_headline": "IBM Plex Sans Arabic",
+              "arabic_body": "Readex Pro",
+              "latin_bdi": "Space Grotesk",
+              "expressive_title_word_cap": 7
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["touch_glass_tap", "logo_settle_chime", "whoosh_rtl_silk", "slider_glide_tick"],
+              "lyria4_genre": "Silky modern downtempo electronic ambient with shimmering glass plucks and warm sub-bass, instrumental only",
+              "bpm_range": [96, 114]
+            },
+            "execution_routing": {
+              "primary_owner": "ArtCraft_FigCraft_and_Remotion_HyperFrames",
+              "artcraft_apps": ["figcraft", "effectcraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["retro", "vintage", "brutalism", "grunge", "pop_art", "collage_mixed_media"],
+              "hard_ban_genres": []
+            }
+          }
+        },
+        {
+          "id": "neumorphism",
+          "name_ar": "النيومورفيزم",
+          "name_en": "Neumorphism",
+          "graphic_design_traits": "عناصر تبدو بارزة أو غائرة من نفس خامة ولون الخلفية باستخدام الظلال الناعمة.",
+          "video_motion_traits": "Soft Tactile UI: تحريك الأزرار بحيث تبدو وكأنها تضغط أو تبرز بنعومة.",
+          "typography": {
+            "arabic": "خطوط مستديرة ناعمة ومريحة للعين (مثل: خط المراعي أو Readex Pro؛ مع استبعاد Rubik لغياب الحروف العربية).",
+            "english": "Rounded Geometric Sans-Serif (e.g., Nunito, Quicksand, Plus Jakarta Sans)."
+          },
+          "audio_and_sfx": "أصوات نقر ملموسة ناعمة (Soft Tactile Pop/Click) تحاكي لمس الأزرار المطاطية.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "soft_extruded_dual_shadow_matte_pill",
+              "border_radius_px": 22,
+              "border_css": "1px solid rgba(255, 255, 255, 0.7)",
+              "shadow_css": "8px 8px 16px rgba(163, 177, 198, 0.6), -8px -8px 16px rgba(255, 255, 255, 0.85)",
+              "surface_texture": "soft_matte_ceramic_extruded_surface",
+              "palette_60_30_10": {
+                "primary_60": "#E8ECF2",
+                "secondary_30": "#DCE3EC",
+                "accent_10": "#2563EB",
+                "primary_text": "#0F172A"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 60,
+              "cadence_mode": "soft_tactile_press_94pct_3frame_rebound",
+              "recommended_cuts": ["hard_flow", "match_cut"],
+              "compatible_editing_styles": ["faceless_broll_montage", "match_cut"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Almarai",
+              "arabic_body": "Readex Pro",
+              "latin_bdi": "Space Grotesk",
+              "expressive_title_word_cap": 7
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["ui_crisp_pop", "toggle_switch_on", "slider_glide_tick", "typo_soft_tick"],
+              "lyria4_genre": "Clean soft tactile acoustic-electronic chill pulse with gentle marimba notes, instrumental only",
+              "bpm_range": [94, 110]
+            },
+            "execution_routing": {
+              "primary_owner": "ArtCraft_FigCraft_and_HyperFrames",
+              "artcraft_apps": ["figcraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["brutalism", "grunge", "retro", "glitch_art", "cyberpunk", "pop_art", "collage_mixed_media"],
+              "hard_ban_genres": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "category_id": "illustration_and_dimensional",
+      "name_ar": "أساليب الرسوم والأبعاد",
+      "name_en": "Illustration & Dimensional",
+      "style_kind": "visual_style",
+      "styles": [
+        {
+          "id": "flat_design",
+          "name_ar": "الفلات ديزاين",
+          "name_en": "Flat Design",
+          "graphic_design_traits": "رسوم مسطحة ثنائية الأبعاد خالية تماماً من الظلال أو التدرجات الواقعية.",
+          "video_motion_traits": "2D Flat Motion Graphics: تحريك الرسومات المسطحة بسلاسة لشرح الأفكار والبيانات.",
+          "typography": {
+            "arabic": "خطوط هندسية نظيفة وواضحة جداً للقراءة السريعة (مثل: خط القاهرة، أو خط تجوال).",
+            "english": "Clean Geometric Sans-Serif (e.g., Montserrat, Poppins, Open Sans)."
+          },
+          "audio_and_sfx": "مؤثرات موشن جرافيك نظيفة (Pop, Swoosh, Ding) وموسيقى خلفية إيجابية ومحفزة (Corporate Upbeat).",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "zero_shadow_crisp_2d_vector_block",
+              "border_radius_px": 10,
+              "border_css": "none",
+              "shadow_css": "none",
+              "surface_texture": "solid_flat_matte_vector_color",
+              "palette_60_30_10": {
+                "primary_60": "#F8FAFC",
+                "secondary_30": "#E2E8F0",
+                "accent_10": "#2563EB",
+                "primary_text": "#0F172A"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 60,
+              "cadence_mode": "smooth_2d_vector_overshoot_and_icon_morph",
+              "recommended_cuts": ["hard_flow", "match_cut", "cut_on_action"],
+              "compatible_editing_styles": ["match_cut", "faceless_broll_montage", "hyperlapse_timelapse"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Cairo",
+              "arabic_body": "Tajawal",
+              "latin_bdi": "Space Grotesk",
+              "expressive_title_word_cap": 7
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["ui_crisp_pop", "whoosh_rtl_crisp", "ui_snap_confirm", "counter_tick_roll"],
+              "lyria4_genre": "Bright upbeat modern corporate-explainer groove with light plucked guitar and crisp claps, instrumental only",
+              "bpm_range": [110, 124]
+            },
+            "execution_routing": {
+              "primary_owner": "ArtCraft_VectorCraft_AniCraft_and_Remotion",
+              "artcraft_apps": ["vectorcraft", "anicraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["3d_and_claymorphism", "grunge", "surrealism", "collage_mixed_media"],
+              "hard_ban_genres": []
+            }
+          }
+        },
+        {
+          "id": "3d_and_claymorphism",
+          "name_ar": "ثلاثي الأبعاد والصلصال",
+          "name_en": "3D & Claymorphism",
+          "graphic_design_traits": "مجسمات ذات عمق وإضاءة واقعية، أو مجسمات تبدو مصنوعة من الصلصال الناعم.",
+          "video_motion_traits": "3D Animation: تحريك المجسمات في فضاء ثلاثي الأبعاد مع إضاءة ديناميكية.",
+          "typography": {
+            "arabic": "خطوط منتفخة ومستديرة (Bubbly/Puffy) أو خطوط ثلاثية الأبعاد ذات عمق.",
+            "english": "Rounded Bold Sans-Serif, 3D Extruded Fonts (e.g., Fredoka One)."
+          },
+          "audio_and_sfx": "أصوات مطاطية ناعمة (Squish, Bounce)، انتقالات عميقة (Deep Swoosh)، وموسيقى عصرية حيوية.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "flagship_cloud_3d_sculpted_clay_badge",
+              "border_radius_px": 26,
+              "border_css": "2px solid rgba(255, 255, 255, 0.35)",
+              "shadow_css": "0 18px 34px rgba(15, 23, 42, 0.42)",
+              "surface_texture": "matte_subsurface_clay_pbr_lighting",
+              "palette_60_30_10": {
+                "primary_60": "#FFF7ED",
+                "secondary_30": "#FFEDD5",
+                "accent_10": "#EA580C",
+                "primary_text": "#1E293B"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 30,
+              "cadence_mode": "flagship_cloud_3d_squash_stretch_never_primitive_threejs",
+              "recommended_cuts": ["match_cut", "cut_on_action", "j_cut"],
+              "compatible_editing_styles": ["match_cut", "speed_ramping", "faceless_broll_montage"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Marhey",
+              "arabic_body": "Cairo",
+              "latin_bdi": "Bebas Neue",
+              "expressive_title_word_cap": 5
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["ui_crisp_pop", "whoosh_rtl_heavy", "sub_lock_thud", "logo_settle_chime"],
+              "lyria4_genre": "Playful modern dimensional electro-pop with warm bouncy bass and tactile percussion, instrumental only",
+              "bpm_range": [112, 128]
+            },
+            "execution_routing": {
+              "primary_owner": "Cloud_Creative_Trinity_Google_Flow_NB3_and_Omni_1_2",
+              "artcraft_apps": ["photocraft", "lightcraft"],
+              "cloud_trinity_required": true
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["flat_design", "line_art", "grunge"],
+              "hard_ban_genres": []
+            }
+          }
+        },
+        {
+          "id": "isometric",
+          "name_ar": "الآيزومترك",
+          "name_en": "Isometric",
+          "graphic_design_traits": "رسم العناصر والمباني ثلاثية الأبعاد بزاوية ميلان ثابتة (30 درجة) دون نقطة تلاشي.",
+          "video_motion_traits": "Isometric World Building: بناء المشاهد والمدن بزاوية ثابتة كأنها مجسم مصغر.",
+          "typography": {
+            "arabic": "خطوط تقنية منظمة أو مائلة بنفس زاوية الرسم (30 درجة).",
+            "english": "Technical Sans-Serif, Isometric Grid Fonts."
+          },
+          "audio_and_sfx": "أصوات بناء وتركيب سريعة (Building Blocks Clicks, Mechanical assembly) وموسيقى تقنية خفيفة.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "isometric_30deg_technical_callout_plate",
+              "border_radius_px": 4,
+              "border_css": "1.5px solid #14B8A6",
+              "shadow_css": "6px 10px 0px rgba(15, 23, 42, 0.55)",
+              "surface_texture": "orthographic_30deg_drafting_grid",
+              "palette_60_30_10": {
+                "primary_60": "#0E1726",
+                "secondary_30": "#1B2940",
+                "accent_10": "#14B8A6",
+                "primary_text": "#F8FAFC"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 30,
+              "cadence_mode": "staggered_30deg_modular_block_assembly_dolly",
+              "recommended_cuts": ["match_cut", "axial_progression", "hard_flow"],
+              "compatible_editing_styles": ["match_cut", "hyperlapse_timelapse", "faceless_broll_montage"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Changa",
+              "arabic_body": "IBM Plex Sans Arabic",
+              "latin_bdi": "JetBrains Mono",
+              "expressive_title_word_cap": 6
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["step_cascade_tick", "ui_cascade_ticks", "magnetic_slide_rtl", "swiss_micro_tick"],
+              "lyria4_genre": "Crisp minimalist technical marimba and modular synth architecture pulse, instrumental only",
+              "bpm_range": [108, 122]
+            },
+            "execution_routing": {
+              "primary_owner": "Cloud_Creative_Trinity_Google_Flow_NB3_and_VectorCraft",
+              "artcraft_apps": ["vectorcraft", "figcraft"],
+              "cloud_trinity_required": true
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["grunge", "psychedelic", "street_art_graffiti"],
+              "hard_ban_genres": []
+            }
+          }
+        },
+        {
+          "id": "line_art",
+          "name_ar": "الخط الواحد",
+          "name_en": "Line Art",
+          "graphic_design_traits": "الاعتماد على الخطوط المستمرة البسيطة لرسم الأشكال والوجوه دون تلوين معقد.",
+          "video_motion_traits": "Trim Paths Animation: رسم الخطوط تدريجياً على الشاشة (Stroke Reveal).",
+          "typography": {
+            "arabic": "خطوط رفيعة جداً (Thin/Light) أو خطوط تحاكي الرسم بالقلم الحبر.",
+            "english": "Monoline Script, Thin Minimalist Sans-Serif."
+          },
+          "audio_and_sfx": "صوت كتابة بالقلم على الورق (Pen Scribble / Pencil Sketching) وموسيقى أكوستيك هادئة.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "monoline_svg_stroke_trim_path_frame",
+              "border_radius_px": 0,
+              "border_css": "1.5px solid #1C1917",
+              "shadow_css": "none",
+              "surface_texture": "fine_sketchbook_cotton_grain",
+              "palette_60_30_10": {
+                "primary_60": "#FAF6EE",
+                "secondary_30": "#EFE8DA",
+                "accent_10": "#B45309",
+                "primary_text": "#1C1917"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 30,
+              "cadence_mode": "svg_pathlength_0_to_1_continuous_trim_paths",
+              "recommended_cuts": ["match_cut", "l_cut", "hard_flow"],
+              "compatible_editing_styles": ["match_cut", "faceless_broll_montage"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Mada",
+              "arabic_body": "Tajawal",
+              "latin_bdi": "Instrument Serif",
+              "expressive_title_word_cap": 7
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["pen_nib_glide", "reed_qalam_stroke", "paper_settle_tick", "ink_dot_tap"],
+              "lyria4_genre": "Warm intimate acoustic guitar and delicate fingerstyle piano sketchbook mood, instrumental only",
+              "bpm_range": [82, 102]
+            },
+            "execution_routing": {
+              "primary_owner": "ArtCraft_VectorCraft_AniCraft_and_Remotion",
+              "artcraft_apps": ["vectorcraft", "anicraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["3d_and_claymorphism", "glitch_art", "brutalism", "psychedelic"],
+              "hard_ban_genres": []
+            }
+          }
+        },
+        {
+          "id": "pixel_art",
+          "name_ar": "البكسل آرت",
+          "name_en": "Pixel Art",
+          "graphic_design_traits": "رسوم مكونة من مربعات صغيرة واضحة تحاكي ألعاب الفيديو الكلاسيكية.",
+          "video_motion_traits": "8-Bit / 16-Bit Animation: تحريك الشخصيات والمشاهد بإطارات متقطعة تحاكي الألعاب القديمة.",
+          "typography": {
+            "arabic": "خطوط بيكسل عربية مربعة (8-Bit Arabic Pixel Fonts).",
+            "english": "8-Bit / Arcade Pixel Fonts (e.g., Press Start 2P)."
+          },
+          "audio_and_sfx": "مؤثرات ألعاب الفيديو الكلاسيكية (8-Bit Coin, Jump, Power-up) وموسيقى Chiptune.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "stepped_8bit_arcade_dialog_box",
+              "border_radius_px": 0,
+              "border_css": "4px solid #22C55E",
+              "shadow_css": "6px 6px 0px #052E16",
+              "surface_texture": "nearest_neighbor_pixel_grid_crisp_edges",
+              "palette_60_30_10": {
+                "primary_60": "#0B1120",
+                "secondary_30": "#172554",
+                "accent_10": "#22C55E",
+                "primary_text": "#F8FAFC"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 12,
+              "cadence_mode": "stepped_8bit_12fps_sprite_cut_zero_antialias",
+              "recommended_cuts": ["hard_flow", "smash_cut", "match_cut"],
+              "compatible_editing_styles": ["speed_ramping", "match_cut", "faceless_broll_montage"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Changa",
+              "arabic_body": "Vazirmatn",
+              "latin_bdi": "JetBrains Mono",
+              "expressive_title_word_cap": 5
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["digital_sync_blip", "counter_tick_roll", "ui_snap_confirm", "typo_micro_click"],
+              "lyria4_genre": "Nostalgic 16-bit chiptune arcade synth melody with punchy retro drum machine, instrumental only",
+              "bpm_range": [124, 146]
+            },
+            "execution_routing": {
+              "primary_owner": "Cloud_Creative_Trinity_NB3_and_ArtCraft_AniCraft",
+              "artcraft_apps": ["anicraft", "photocraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["art_deco", "vintage", "surrealism", "glassmorphism"],
+              "hard_ban_genres": ["sacred_elegy_or_khutbah", "narrative_cinema_drama"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "category_id": "expressive_and_gritty",
+      "name_ar": "الأساليب التعبيرية والحرة",
+      "name_en": "Expressive & Gritty",
+      "style_kind": "visual_style",
+      "styles": [
+        {
+          "id": "grunge",
+          "name_ar": "الجرانج",
+          "name_en": "Grunge",
+          "graphic_design_traits": "تصاميم خشنة مليئة بالخدوش، البقع، الخطوط غير المنتظمة، والألوان الداكنة.",
+          "video_motion_traits": "Gritty Overlay Editing: إضافة خامات خشنة متحركة، إضاءة وميضية، وقطع حاد وسريع.",
+          "typography": {
+            "arabic": "خطوط متآكلة الحواف أو خطوط فرشاة خشنة ذات تلطيخ حر.",
+            "english": "Distressed / Eroded Fonts, Rough Brush Fonts."
+          },
+          "audio_and_sfx": "ضربات ثقيلة (Heavy Impacts)، صوت احتكاك معدني أو خشن، وموسيقى روك أو إيقاعات مظلمة.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "distressed_ink_brush_torn_tape_plate",
+              "border_radius_px": 0,
+              "border_css": "2px solid #DC2626",
+              "shadow_css": "5px 6px 0px rgba(0, 0, 0, 0.78)",
+              "surface_texture": "scratched_concrete_dark_ink_grit",
+              "palette_60_30_10": {
+                "primary_60": "#141210",
+                "secondary_30": "#26221E",
+                "accent_10": "#DC2626",
+                "primary_text": "#F5F2EB"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 24,
+              "cadence_mode": "gritty_texture_boil_flicker_and_hard_impact_cuts",
+              "recommended_cuts": ["smash_cut", "cut_on_action", "jump_cut"],
+              "compatible_editing_styles": ["speed_ramping", "match_cut", "faceless_broll_montage"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Aref Ruqaa",
+              "arabic_body": "El Messiri",
+              "latin_bdi": "Bebas Neue",
+              "expressive_title_word_cap": 5
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["sub_cinema_hit", "impact_stinger_hit", "whoosh_rtl_heavy", "film_gate_click"],
+              "lyria4_genre": "Gritty dark alternative rock and heavy percussive cinematic industrial pulse, instrumental only",
+              "bpm_range": [110, 134]
+            },
+            "execution_routing": {
+              "primary_owner": "ArtCraft_PhotoCraft_EffectCraft_and_FFmpeg",
+              "artcraft_apps": ["photocraft", "effectcraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["minimalism", "flat_design", "glassmorphism", "neumorphism", "bauhaus", "art_deco"],
+              "hard_ban_genres": ["sacred_elegy_or_khutbah", "academic_stem_capstone"]
+            }
+          }
+        },
+        {
+          "id": "street_art_graffiti",
+          "name_ar": "فن الشارع والجرافيتي",
+          "name_en": "Street Art & Graffiti",
+          "graphic_design_traits": "استلهام رسومات الجدران، بخاخات الطلاء، والخطوط الحرة المتمردة.",
+          "video_motion_traits": "Urban Street Motion: ظهور النصوص وكأنها تُرش بالبخاخ، ودمج رسومات متوهجة (Scribble Effect 12fps).",
+          "typography": {
+            "arabic": "خطوط السنبلي الحرة أو خطوط الجرافيتي العربي المرسومة بالفرشاة العريضة.",
+            "english": "Graffiti Tagging, Spray Paint Stencil, Urban Street Fonts."
+          },
+          "audio_and_sfx": "صوت رج علبة البخاخ ورش الطلاء (Spray Paint Can Shake & Spray)، وموسيقى Hip-Hop أو Trap.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "neon_scribble_spray_stencil_sticker",
+              "border_radius_px": 2,
+              "border_css": "3px solid #FBBF24",
+              "shadow_css": "0 0 14px rgba(251, 191, 36, 0.55)",
+              "surface_texture": "urban_spray_stencil_neon_chalk_glow",
+              "palette_60_30_10": {
+                "primary_60": "#121318",
+                "secondary_30": "#232530",
+                "accent_10": "#FBBF24",
+                "primary_text": "#FFFDF7"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 12,
+              "cadence_mode": "12fps_twos_hand_drawn_glowing_scribble_over_30fps_action",
+              "recommended_cuts": ["cut_on_action", "smash_cut", "match_cut"],
+              "compatible_editing_styles": ["speed_ramping", "hyperlapse_timelapse", "match_cut"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Rakkas",
+              "arabic_body": "Cairo",
+              "latin_bdi": "Bebas Neue",
+              "expressive_title_word_cap": 5
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["cloth_whip_pass", "sub_lock_thud", "whoosh_rtl_crisp", "impact_stinger_hit"],
+              "lyria4_genre": "Energetic modern urban hip-hop and percussive trap-fusion street groove, instrumental only",
+              "bpm_range": [116, 136]
+            },
+            "execution_routing": {
+              "primary_owner": "ArtCraft_VectorCraft_AniCraft_and_Lyria4",
+              "artcraft_apps": ["vectorcraft", "anicraft", "effectcraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["minimalism", "bauhaus", "art_deco", "neumorphism"],
+              "hard_ban_genres": ["sacred_elegy_or_khutbah", "academic_stem_capstone", "narrative_cinema_drama"]
+            }
+          }
+        },
+        {
+          "id": "typographic",
+          "name_ar": "التايبوغرافيك",
+          "name_en": "Typographic",
+          "graphic_design_traits": "الاعتماد الكلي على النصوص والخطوط كعنصر بصري رئيسي وبطل للتصميم بدلاً من الصور.",
+          "video_motion_traits": "Kinetic Typography: تحريك النصوص وتكبيرها وتصغيرها بتزامن دقيق مع إيقاع الصوت.",
+          "typography": {
+            "arabic": "تنويع جريء بين الخطوط الهندسية الثقيلة والخطوط الحرة لإبراز التباين البصري (1.8x-3.0x).",
+            "english": "Variable Fonts, Bold Display Mixed with Editorial Serif."
+          },
+          "audio_and_sfx": "مؤثرات حركة سريعة متزامنة مع ظهور الكلمات (Fast Swooshes, Pops, Bass Drops) وإيقاع موسيقي واضح.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "boxless_scale_contrast_1_8x_to_3x_kinetic_stage",
+              "border_radius_px": 0,
+              "border_css": "none",
+              "shadow_css": "0 8px 26px rgba(0, 0, 0, 0.72)",
+              "surface_texture": "high_contrast_editorial_type_stage",
+              "palette_60_30_10": {
+                "primary_60": "#0E1015",
+                "secondary_30": "#1E222D",
+                "accent_10": "#F59E0B",
+                "primary_text": "#FFFFFF"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 60,
+              "cadence_mode": "rtl_waterfall_cut_the_curve_and_word_scale_pop",
+              "recommended_cuts": ["hard_flow", "match_cut", "cut_on_action"],
+              "compatible_editing_styles": ["speed_ramping", "match_cut", "faceless_broll_montage", "hyperlapse_timelapse"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Alexandria",
+              "arabic_body": "Cairo",
+              "latin_bdi": "Playfair Display",
+              "expressive_title_word_cap": 6
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["whoosh_rtl_crisp", "ui_crisp_pop", "sub_lock_thud", "typo_micro_click"],
+              "lyria4_genre": "Crisp rhythm-forward modern kinetic percussion with punchy bass drops and clean pauses, instrumental only",
+              "bpm_range": [114, 132]
+            },
+            "execution_routing": {
+              "primary_owner": "Remotion_4_0_551_and_HyperFrames",
+              "artcraft_apps": ["designcraft", "vectorcraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": [],
+              "hard_ban_genres": []
+            }
+          }
+        },
+        {
+          "id": "psychedelic",
+          "name_ar": "السايكديلك",
+          "name_en": "Psychedelic",
+          "graphic_design_traits": "خطوط متموجة ومتداخلة بكثافة مع ألوان متوهجة تخلق وهماً بصرياً بالحركة.",
+          "video_motion_traits": "Trippy / Kaleidoscope VFX: تشويه بصري متموج، تكرار مرآتي، وتدرجات لونية متغيرة.",
+          "typography": {
+            "arabic": "خطوط مائعة ومتموجة تملأ الفراغات بانحناءات عضوية.",
+            "english": "60s Psychedelic Wavy Display, Liquid / Melted Fonts."
+          },
+          "audio_and_sfx": "أصوات ذات ترددات متغيرة (Phaser/Flanger Effects)، صدى متكرر، وموسيقى إلكترونية تجريبية.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "liquid_organic_wave_high_chroma_ribbon",
+              "border_radius_px": 28,
+              "border_css": "2.5px solid #FDE047",
+              "shadow_css": "0 0 22px rgba(244, 63, 94, 0.55)",
+              "surface_texture": "kaleidoscope_liquid_chromatic_wave",
+              "palette_60_30_10": {
+                "primary_60": "#1A0B2E",
+                "secondary_30": "#311054",
+                "accent_10": "#FDE047",
+                "primary_text": "#FFFBEB"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 30,
+              "cadence_mode": "flagship_cloud_kaleidoscope_wave_warp_morph",
+              "recommended_cuts": ["match_cut", "smash_cut"],
+              "compatible_editing_styles": ["match_cut", "speed_ramping"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Lalezar",
+              "arabic_body": "Gulzar",
+              "latin_bdi": "Bebas Neue",
+              "expressive_title_word_cap": 4
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["sand_shimmer_riser", "ambient_air_swell", "specular_shimmer_sweep", "sub_cinema_hit"],
+              "lyria4_genre": "Experimental psychedelic analog synth swirl with phaser textures and hypnotic pulse, instrumental only",
+              "bpm_range": [100, 128]
+            },
+            "execution_routing": {
+              "primary_owner": "Cloud_Creative_Trinity_Google_Flow_Omni_1_2_and_EffectCraft",
+              "artcraft_apps": ["effectcraft"],
+              "cloud_trinity_required": true
+            },
+            "conflict_firewall": {
+              "incompatible_styles": ["minimalism", "bauhaus", "line_art", "isometric"],
+              "hard_ban_genres": ["sacred_elegy_or_khutbah", "academic_stem_capstone", "narrative_cinema_drama"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "category_id": "video_exclusive_editing_styles",
+      "name_ar": "أساليب مونتاج حصرية للفيديو",
+      "name_en": "Video-Exclusive Editing Styles",
+      "style_kind": "video_editing_engine",
+      "styles": [
+        {
+          "id": "hyperlapse_timelapse",
+          "name_ar": "الهايبرلابس والتايم لابس",
+          "name_en": "Hyperlapse & Timelapse",
+          "graphic_design_traits": "غير متاح في الصور الثابتة — يُركَّب مع أسلوب بصري من الفئات الأربع الأولى.",
+          "video_motion_traits": "تسريع الزمن مع تحريك الكاميرا لمسافات طويلة لخلق انتقالات بصرية ديناميكية.",
+          "typography": {
+            "arabic": "خطوط نظيفة وعصرية تندمج مع حركة المشهد (Motion Tracked Text).",
+            "english": "Clean Sans-Serif with 3D Camera Tracking."
+          },
+          "audio_and_sfx": "أصوات رياح سريعة (Fast Wind Whooshes)، أصوات مدينة مسرّعة، وموسيقى حماسية متصاعدة.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "motion_tracked_minimal_pin_callout",
+              "border_radius_px": 4,
+              "border_css": "1.5px solid #38BDF8",
+              "shadow_css": "0 8px 20px rgba(0, 0, 0, 0.55)",
+              "surface_texture": "directional_optical_motion_blur_plate",
+              "palette_60_30_10": {
+                "primary_60": "#0B111E",
+                "secondary_30": "#182235",
+                "accent_10": "#38BDF8",
+                "primary_text": "#F8FAFC"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 30,
+              "cadence_mode": "accelerated_spatial_hyperlapse_with_motion_tracked_pins",
+              "recommended_cuts": ["match_cut", "cut_on_action", "hard_flow"],
+              "compatible_editing_styles": ["hyperlapse_timelapse"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Cairo",
+              "arabic_body": "IBM Plex Sans Arabic",
+              "latin_bdi": "Space Grotesk",
+              "expressive_title_word_cap": 6
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["whoosh_rtl_heavy", "whoosh_rtl_crisp", "chart_bar_riser", "sub_lock_thud"],
+              "lyria4_genre": "Driving progressive cinematic momentum beat with escalating string ostinato and rhythmic pulse, instrumental only",
+              "bpm_range": [120, 136]
+            },
+            "execution_routing": {
+              "primary_owner": "FFmpeg_OpticalFlow_and_ArtCraft_EffectCraft_FilmCraft",
+              "artcraft_apps": ["filmcraft", "effectcraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": [],
+              "hard_ban_genres": ["sacred_elegy_or_khutbah"]
+            }
+          }
+        },
+        {
+          "id": "match_cut",
+          "name_ar": "القطع المتطابق",
+          "name_en": "Match Cut",
+          "graphic_design_traits": "غير متاح في الصور الثابتة — يُركَّب مع أسلوب بصري من الفئات الأربع الأولى.",
+          "video_motion_traits": "الانتقال من مشهد لآخر عن طريق تطابق شكل أو حركة أو لون عنصرين مختلفين (Eye-Trace <= 0.12).",
+          "typography": {
+            "arabic": "نصوص بسيطة لا تشتت الانتباه عن نقطة التطابق البصري في منتصف الشاشة.",
+            "english": "Minimalist Editorial Sans-Serif."
+          },
+          "audio_and_sfx": "دمج صوتي متطابق (Audio Match Cut) حيث يكمل صوت اللقطة الثانية صوت اللقطة الأولى بسلاسة.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "lower_safe_pocket_non_distracting_editorial",
+              "border_radius_px": 0,
+              "border_css": "1px solid rgba(255, 255, 255, 0.25)",
+              "shadow_css": "0 6px 18px rgba(0, 0, 0, 0.55)",
+              "surface_texture": "clean_eye_trace_locked_continuity",
+              "palette_60_30_10": {
+                "primary_60": "#0F141E",
+                "secondary_30": "#1E2738",
+                "accent_10": "#F59E0B",
+                "primary_text": "#F8FAFC"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 30,
+              "cadence_mode": "graphic_action_audio_match_cut_focal_delta_le_0_12",
+              "recommended_cuts": ["match_cut", "j_cut", "l_cut"],
+              "compatible_editing_styles": ["match_cut"]
+            },
+            "typography_vault": {
+              "arabic_headline": "IBM Plex Sans Arabic",
+              "arabic_body": "Mada",
+              "latin_bdi": "Space Grotesk",
+              "expressive_title_word_cap": 6
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["whoosh_rtl_silk", "shutter_snap_clean", "lens_aperture_glide", "typo_soft_tick"],
+              "lyria4_genre": "Seamless rhythmic editorial score with clean phrasing bridges for audio match cuts, instrumental only",
+              "bpm_range": [96, 122]
+            },
+            "execution_routing": {
+              "primary_owner": "CineFlow_Algorithmic_EyeTrace_and_FFmpeg",
+              "artcraft_apps": ["filmcraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": [],
+              "hard_ban_genres": []
+            }
+          }
+        },
+        {
+          "id": "speed_ramping",
+          "name_ar": "تغيير السرعة المفاجئ",
+          "name_en": "Speed Ramping",
+          "graphic_design_traits": "غير متاح في الصور الثابتة — يُركَّب مع أسلوب بصري من الفئات الأربع الأولى.",
+          "video_motion_traits": "التلاعب بالمنحنى الزمني داخل اللقطة الواحدة (بطء شديد ثم سرعة فائقة 400%-800% عبر ذروة القطع).",
+          "typography": {
+            "arabic": "خطوط رياضية مائلة وعريضة توحي بالسرعة والحركة.",
+            "english": "Italic Bold Sans-Serif, Sport Display Fonts."
+          },
+          "audio_and_sfx": "تأثير تباطؤ الصوت (Tape Stop / Pitch Down) مع تسارع مفاجئ (Riser + Whoosh + Bass Hit).",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "slanted_velocity_kinetic_callout_strip",
+              "border_radius_px": 2,
+              "border_css": "2px solid #F59E0B",
+              "shadow_css": "6px 6px 0px rgba(10, 10, 10, 0.72)",
+              "surface_texture": "velocity_streak_directional_blur",
+              "palette_60_30_10": {
+                "primary_60": "#0D1017",
+                "secondary_30": "#1C212E",
+                "accent_10": "#F59E0B",
+                "primary_text": "#FFFFFF"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 30,
+              "cadence_mode": "cross_cut_400_to_800pct_peak_velocity_ramp_6_to_10f",
+              "recommended_cuts": ["cut_on_action", "smash_cut", "match_cut"],
+              "compatible_editing_styles": ["speed_ramping"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Changa",
+              "arabic_body": "Alexandria",
+              "latin_bdi": "Bebas Neue",
+              "expressive_title_word_cap": 5
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["chart_bar_riser", "whoosh_rtl_heavy", "sub_cinema_hit", "impact_stinger_hit"],
+              "lyria4_genre": "High-impact kinetic percussion and bass-drop rhythmic pulse engineered for speed-ramp peaks, instrumental only",
+              "bpm_range": [120, 138]
+            },
+            "execution_routing": {
+              "primary_owner": "CineFlow_SpeedRamp_Engine_FFmpeg_and_FilmCraft",
+              "artcraft_apps": ["filmcraft", "effectcraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": [],
+              "hard_ban_genres": ["sacred_elegy_or_khutbah", "academic_stem_capstone"]
+            }
+          }
+        },
+        {
+          "id": "faceless_broll_montage",
+          "name_ar": "مونتاج اللقطات المتتابعة بدون متحدث",
+          "name_en": "Faceless / B-Roll Montage",
+          "graphic_design_traits": "غير متاح في الصور الثابتة — يُركَّب مع أسلوب بصري من الفئات الأربع الأولى.",
+          "video_motion_traits": "الاعتماد على لقطات سينمائية متتابعة مع تعليق صوتي ونصوص ديناميكية دون ظهور متحدث.",
+          "typography": {
+            "arabic": "خطوط مقروءة بوضوح عالٍ في الجيب السفلي مع تظليل بصري نظيف (مثل: IBM Plex Arabic أو القاهرة أو Readex Pro).",
+            "english": "High-Legibility Sans-Serif (e.g., Montserrat, Inter) for dynamic captions."
+          },
+          "audio_and_sfx": "مؤثرات محيطية واقعية (Foley SFX + Nat-Sound Pop) تتماشى مع كل لقطة، مع تعليق صوتي واضح وموسيقى خلفية متدرجة.",
+          "4d_lock": {
+            "graphic_materiality": {
+              "container_archetype": "boxless_lower_pocket_optical_halo_karaoke",
+              "border_radius_px": 8,
+              "border_css": "none",
+              "shadow_css": "0 6px 20px rgba(0, 0, 0, 0.85)",
+              "surface_texture": "clean_sensory_broll_tri_lock_le_50ms",
+              "palette_60_30_10": {
+                "primary_60": "#0E131D",
+                "secondary_30": "#1C2434",
+                "accent_10": "#F59E0B",
+                "primary_text": "#FBF6EC"
+              }
+            },
+            "video_motion": {
+              "cadence_fps": 30,
+              "cadence_mode": "vo_word_locked_broll_cuts_with_nat_sound_pop_breaths",
+              "recommended_cuts": ["j_cut", "l_cut", "hard_flow", "match_cut"],
+              "compatible_editing_styles": ["faceless_broll_montage"]
+            },
+            "typography_vault": {
+              "arabic_headline": "Cairo",
+              "arabic_body": "Readex Pro",
+              "latin_bdi": "Space Grotesk",
+              "expressive_title_word_cap": 6
+            },
+            "audio_and_sfx_lock": {
+              "foley_event_ids": ["whoosh_rtl_silk", "shutter_snap_clean", "paper_settle_tick", "sub_lock_thud"],
+              "lyria4_genre": "Dynamic narrative storytelling underscore with 4-way stem ducking pocket for voiceover and live foley, instrumental only",
+              "bpm_range": [98, 124]
+            },
+            "execution_routing": {
+              "primary_owner": "CineFlow_TriLock_FasterWhisper_and_Diegetic_Harvester",
+              "artcraft_apps": ["filmcraft", "soundcraft"],
+              "cloud_trinity_required": false
+            },
+            "conflict_firewall": {
+              "incompatible_styles": [],
+              "hard_ban_genres": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

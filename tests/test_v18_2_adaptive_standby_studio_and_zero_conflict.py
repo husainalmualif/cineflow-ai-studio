@@ -32,9 +32,9 @@ class TestV182AdaptiveStandbyStudioAndZeroConflict(unittest.TestCase):
     """Verify all v18.2.0 formal-logic invariants, registries, 6-Track OTIO, CLI & 51 MCP tools."""
 
     def test_version_reference_35_and_51_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.5.1")
-        self.assertEqual(aicv.ENGINE_VERSION, "18.5.1")
-        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 51)
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.6.0")
+        self.assertEqual(aicv.ENGINE_VERSION, "18.6.0")
+        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 52)
         names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}
         self.assertIn("cineflow_assets_index_and_creative_vault", names)
         ref35 = ROOT_DIR / "references" / "35-adaptive-multimodal-standby-studio-6track-otio-uiverse-and-pro-editor-dna.md"
