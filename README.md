@@ -1,4 +1,6 @@
-# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v18.6.0`)
+# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v18.7.0`)
+
+**الإصدار `18.7.0`** — يضيف **محرك عالم الكولاج الورقي الحقيقي بطبقتين و`48` حركة نص عربي متّصل و`6` قواعد حركة حتمية `seek(t)` وفحص وضوح الكلام بعد المزج المزدوج (`Tactile Paper-World, 48 Whole-Layer Arabic Canvas Moves, 6 seek(t) Grammars & Post-Mix ASR QA`)** عبر المرجع **`#38`** ([`references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md`](references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md)) والسجل المعياري `resources/arabic_48_text_moves_and_6_motion_grammars.json` والمحرك النقي [`scripts/tactile_collage_and_48moves_engine.py`](scripts/tactile_collage_and_48moves_engine.py): يمنع حواف `CSS polygon` المتكررة ويستبدلها بتمزيق طبقتين بضوضاء ثلاثية الأوكتاف و`420` ليفة وشمس بـ `40` شرطة وطوابع مثقبة (`destination-out`)، ويفرض **القانون الحديدي للرسم الكامل عبر `HarfBuzz` على لوحة خارجية** عبر `48` حركة رياضية عربية (`4 × 12`) مع `6` قواعد حركة حتمية (`01_kinetic_typography`, `02_bento_grid` بالإحداثيات الحقيقية، `03_paper_collage`, `04_documentary_map`, `05_glass_3d` المحصور في `5–8s` للواجهات وفق `RULE #3`, و`06_doodle_sketch` بـ `44` نقطة وغليان `7Hz`)، وأنابيب `sRGB -> BT.709` الصريحة، ودمج `audit_post_mix_asr_intelligibility` في فحص الـ `12` نقطة وأمر CLI (`tactile-motion-craft`) وتوسيع `cineflow-craft-mcp` إلى **`53` أداة MCP**.
 
 **الإصدار `18.6.0`** — يضيف **موسوعة الأساليب البصرية والمونتاجية الـ `27` رباعية الأبعاد (`27-Style 5-Category 4D Visual & Editing Taxonomy` — `23` أسلوباً بصرياً + `4` محركات مونتاج حصرية للفيديو)** لكسر رتابة الديزاين شيت الداكن في المرحلة الثالثة (`Case B`) عبر المرجع **`#37`** ([`references/37-visual-and-editing-27-styles-4d-taxonomy-and-hybrid-recipes.md`](references/37-visual-and-editing-27-styles-4d-taxonomy-and-hybrid-recipes.md)) والسجل المعياري `resources/visual_and_editing_styles_27_registry.json` والمحرك النقي [`scripts/visual_styles_27_director.py`](scripts/visual_styles_27_director.py): يقفل كل أسلوب الأبعاد الأربعة معاً (**خامة الجرافيك `CSS/SVG` وتباين `WCAG AAA >= 7:1` + حركة الفيديو ومعدل الإطارات + خطوط الخزنة المدمجة `<= 2` عائلة عربية + مؤثرات الفولي `peak_ms` ونوع موسيقى `Lyria 4`**)، مع اقتراح `3` اتجاهات متباينة تلقائياً، وجدار منع التضارب (`Case A`، و`I5`، والفصل الصارم `Super 8 != VHS`، وفرض الثالوث السحابي للـ `3D` والسريالية)، وربط مباشر بـ `video_design_sheet_engine.py` وأمر CLI (`style-taxonomy-route`) وتوسيع `cineflow-craft-mcp` إلى **`52` أداة MCP**.
 
@@ -153,7 +155,7 @@ cineflow-ai-studio/
 │   └── psychological-metaphor-reels/            # مهارة ريلات الاستعارات الـ 9 الآمنة (v2.2.0)
 ├── mcp/
 │   ├── server.py                                # خادم FastMCP بـ 8 أدوات لتوليد وتعديل الفيديو عبر Gemini Omni 1.2
-│   ├── craft_stdio_server.py                    # خادم Craft MCP المدمج (52 أداة حتمية بدون اعتماديات خارجية)
+│   ├── craft_stdio_server.py                    # خادم Craft MCP المدمج (53 أداة حتمية بدون اعتماديات خارجية)
 │   ├── requirements.txt                         # متطلبات خادم FastMCP
 │   └── project-setup.sh                         # سكربت تثبيت المهارة والـ 54 خطاً مفتوحاً ومهارات النظام البيئي وتسجيل الخادم
 ├── scripts/

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v18.6.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v18.7.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
-Exposes CineFlow's 52 deterministic tools: 27-Style 5-Category 4D Visual & Editing Taxonomy Director, Algorithmic Soviet/Murch Montage Theory, Zero-Drift Beat Math,
+Exposes CineFlow's 53 deterministic tools: Tactile Two-Layer Paper-World Collage, 48 Whole-Layer HarfBuzz-Shaped Arabic Canvas Moves, 6 Deterministic seek(t) Motion Grammars, CDP sRGB->BT.709 Pipe & Dual-Pass Post-Mix ASR Intelligibility QA, 27-Style 5-Category 4D Visual & Editing Taxonomy Director, Algorithmic Soviet/Murch Montage Theory, Zero-Drift Beat Math,
 Spatial Eye-Trace (x,y) & Cross-Cut 400-800% Peak Speed-Ramps, 5-Archetype Multi-Layer Collage (V1-V7),
 Visual Design Aesthetics & Strict Super-8 vs VHS Separation, Asset-Scarcity Adaptation, Standardized
 AI JSON Montage Specification, Cut-Aware 12-Point Forensic Montage QA, Reference Style Reverse-Engineering & Editor-Apprentice
@@ -1205,6 +1205,31 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "cineflow_tactile_collage_and_48_text_moves",
+        "description": "Compile and audit tactile 2-layer 3-octave Paper-World collage specs, all 48 whole-layer HarfBuzz-shaped Arabic canvas text moves (4x12; banning per-char DOM splitting & CSS zig-zag polygons), 6 deterministic pure-function seek(t) motion grammars (coordinate-driven Bento, 7Hz feTurbulence doodle boil, Rule #3-scoped 3D glass UI), explicit sRGB->BT.709 FFmpeg args, and Dual-Pass Post-Mix ASR Intelligibility QA.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "brief": {"type": "string", "default": ""},
+                "grammar_id": {"type": "string", "default": "auto"},
+                "move_ids": {"type": "array", "items": {"type": "string"}},
+                "list_family": {"type": "string"},
+                "list_grammars": {"type": "boolean", "default": False},
+                "genre": {"type": "string", "default": "cultural_event_coverage"},
+                "sheet_mode": {"type": "string", "default": "bespoke_ai_sheet_case_b"},
+                "aspect_ratio": {"type": "string", "default": "9:16"},
+                "fps": {"type": "integer", "default": 30},
+                "raw_transcript": {"type": "string"},
+                "mixed_transcript": {"type": "string"},
+                "min_asr_ratio": {"type": "number", "default": 0.60},
+                "per_char_dom_split": {"type": "boolean", "default": False},
+                "uses_css_zigzag_polygon": {"type": "boolean", "default": False},
+                "uses_css_scale_on_bento": {"type": "boolean", "default": False},
+                "glass_3d_used_for_cinema": {"type": "boolean", "default": False},
+            },
+        },
+    },
 ]
 
 
@@ -1428,6 +1453,7 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         "cineflow_forensic_12point_montage_qa": _handle_forensic_12point_montage_qa,
         "cineflow_assets_index_and_creative_vault": _handle_assets_index_and_creative_vault,
         "cineflow_route_27_visual_editing_styles": _handle_route_27_visual_editing_styles,
+        "cineflow_tactile_collage_and_48_text_moves": _handle_tactile_collage_and_48_text_moves,
     }
     if name not in handlers:
         raise KeyError(f"Unknown MCP tool: {name}")
@@ -2086,6 +2112,57 @@ def _handle_route_27_visual_editing_styles(a: Dict[str, Any]) -> Dict[str, Any]:
         genre=str(a.get("genre", "cultural_event_coverage")),
         sheet_mode=str(a.get("sheet_mode", "bespoke_ai_sheet_case_b")),
     )
+
+
+def _handle_tactile_collage_and_48_text_moves(a: Dict[str, Any]) -> Dict[str, Any]:
+    from tactile_collage_and_48moves_engine import (
+        audit_post_mix_asr_intelligibility,
+        list_6_motion_grammars,
+        list_arabic_48_text_moves,
+        select_tactile_world_and_moves,
+        validate_whole_layer_arabic_moves,
+    )
+    if a.get("list_family"):
+        fam = None if str(a["list_family"]) == "all" else str(a["list_family"])
+        items = list_arabic_48_text_moves(fam)
+        return {"engine_version": STUDIO_VERSION, "count": len(items), "moves": items}
+    if a.get("list_grammars"):
+        grams = list_6_motion_grammars()
+        return {"engine_version": STUDIO_VERSION, "count": len(grams), "grammars": grams}
+    if any(
+        bool(a.get(flag, False))
+        for flag in (
+            "per_char_dom_split",
+            "uses_css_zigzag_polygon",
+            "uses_css_scale_on_bento",
+            "glass_3d_used_for_cinema",
+        )
+    ):
+        return validate_whole_layer_arabic_moves(
+            list(a.get("move_ids") or ["mask_08"]),
+            genre=str(a.get("genre", "cultural_event_coverage")),
+            sheet_mode=str(a.get("sheet_mode", "bespoke_ai_sheet_case_b")),
+            per_char_dom_split=bool(a.get("per_char_dom_split", False)),
+            uses_css_zigzag_polygon=bool(a.get("uses_css_zigzag_polygon", False)),
+            uses_css_scale_on_bento=bool(a.get("uses_css_scale_on_bento", False)),
+            glass_3d_used_for_cinema=bool(a.get("glass_3d_used_for_cinema", False)),
+        )
+    res = select_tactile_world_and_moves(
+        str(a.get("brief", "")),
+        grammar_id=str(a.get("grammar_id", "auto")),
+        move_ids=list(a["move_ids"]) if a.get("move_ids") else None,
+        genre=str(a.get("genre", "cultural_event_coverage")),
+        sheet_mode=str(a.get("sheet_mode", "bespoke_ai_sheet_case_b")),
+        aspect_ratio=str(a.get("aspect_ratio", "9:16")),
+        fps=int(a.get("fps", 30)),
+    )
+    if a.get("raw_transcript") is not None and a.get("mixed_transcript") is not None:
+        res["post_mix_asr_audit"] = audit_post_mix_asr_intelligibility(
+            str(a["raw_transcript"]),
+            str(a["mixed_transcript"]),
+            min_ratio=float(a.get("min_asr_ratio", 0.60)),
+        )
+    return res
 
 
 def handle_jsonrpc_message(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:

@@ -96,7 +96,7 @@ class TestV15TypographyDialectNatsoundAnd21Tools(unittest.TestCase):
     """End-to-end verification suite for CineFlow AI Studio v15.0.0."""
 
     def test_kinetic_typography_semiotics_anti_slab_and_compositor_modes(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "18.6.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "18.7.0")
         self.assertEqual(len(ktd.ARABIC_TYPE_SEMIOTICS_MATRIX), 5)
         for mode in ("lower_pocket_halo", "festival_display_burst", "kinetic_word_pop"):
             self.assertIn(mode, art_comp.CANONICAL_BACKING_MODES)
@@ -286,7 +286,7 @@ class TestV15TypographyDialectNatsoundAnd21Tools(unittest.TestCase):
             self.assertIn("scenes", ag_script)
 
     def test_34_mcp_tools_and_v15_cli_subcommands(self) -> None:
-        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 52)
+        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 53)
         names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}
         for req in (
             "cineflow_kinetic_typography_plan",

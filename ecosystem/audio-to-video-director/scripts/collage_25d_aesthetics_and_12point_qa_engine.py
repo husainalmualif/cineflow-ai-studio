@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v18.6.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
+CineFlow AI Studio v18.7.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
 Separation, Asset-Scarcity Adaptation, Standardized AI JSON Montage Spec & 12-Point Forensic QA.
 
 100% pure Python standard library.
@@ -22,7 +22,7 @@ from motion_grammar_corpus_and_foley_engine import (
     audit_rendered_motion_and_craft,
 )
 
-ENGINE_VERSION = "18.6.0"
+ENGINE_VERSION = "18.7.0"
 
 _RESOURCES_DIR = Path(__file__).resolve().parent.parent / "resources"
 _PRESETS_PATH = _RESOURCES_DIR / "collage_and_aesthetics_presets.json"
@@ -566,6 +566,9 @@ def audit_12point_forensic_montage_qa(
     frame_luma_diffs: Optional[Sequence[float]] = None,
     pcm_samples: Optional[Sequence[int]] = None,
     cut_timestamps_s: Optional[Sequence[float]] = None,
+    raw_vo_transcript: Optional[str] = None,
+    mixed_output_transcript: Optional[str] = None,
+    min_post_mix_asr_ratio: float = 0.60,
     fps: int = 30,
 ) -> Dict[str, Any]:
     """Execute the complete Section 9 12-Point Forensic Pre/Post-Render Montage QA Gate."""
@@ -637,9 +640,21 @@ def audit_12point_forensic_montage_qa(
     audio_cut_ok = bool(audio_cut_audit.get("passed", True))
     c7_pass = (2 <= micro_xf <= 6 and room_tone_ok and audio_cut_ok)
 
-    # 8. Dialogue Dominance (10-14 dB ducking margin)
+    # 8. Dialogue Dominance (10-14 dB ducking margin + optional Dual-Pass Post-Mix ASR Intelligibility)
     duck_db = abs(float(audio_m.get("voiceover_ducking_db", -14.0)))
-    c8_pass = duck_db >= 10.0
+    raw_tr = raw_vo_transcript if raw_vo_transcript is not None else audio_m.get("raw_vo_transcript")
+    mix_tr = mixed_output_transcript if mixed_output_transcript is not None else audio_m.get("mixed_output_transcript")
+    post_mix_asr_res: Optional[Dict[str, Any]] = None
+    post_mix_ok = True
+    if raw_tr and mix_tr:
+        from tactile_collage_and_48moves_engine import audit_post_mix_asr_intelligibility
+        post_mix_asr_res = audit_post_mix_asr_intelligibility(
+            str(raw_tr),
+            str(mix_tr),
+            min_ratio=float(min_post_mix_asr_ratio),
+        )
+        post_mix_ok = bool(post_mix_asr_res["passed"])
+    c8_pass = (duck_db >= 10.0) and post_mix_ok
 
     # 9. 180-deg / 30-deg Intentionality
     c9_pass = not bool(spec_or_plan.get("unintentional_axis_break", False))
@@ -667,7 +682,7 @@ def audit_12point_forensic_montage_qa(
         {"id": 5, "name": "collage_crop_and_single_focus", "passed": c5_pass, "detail": f"bad_shrink_crop={bad_crop}"},
         {"id": 6, "name": "zero_drift_beat_and_speedramp", "passed": c6_pass, "detail": f"drift_f={beat_check['cumulative_drift_frames']}"},
         {"id": 7, "name": "micro_audio_crossfade_and_room_tone", "passed": c7_pass, "detail": f"xf_f={micro_xf}, room_tone={room_tone_ok}, clicks={audio_cut_audit.get('clicks_count', 0)}, floor_jumps={audio_cut_audit.get('noise_floor_jumps_count', 0)}"},
-        {"id": 8, "name": "dialogue_10_14db_dominance", "passed": c8_pass, "detail": f"duck_margin_db={duck_db}"},
+        {"id": 8, "name": "dialogue_10_14db_dominance", "passed": c8_pass, "detail": f"duck_margin_db={duck_db}, post_mix_asr_ok={post_mix_ok}"},
         {"id": 9, "name": "axis_180_and_30_degree_intentionality", "passed": c9_pass, "detail": "axis_verified"},
         {"id": 10, "name": "tonal_and_v7_mixed_media_cohesion", "passed": c10_pass, "detail": f"grain={gbl.get('paper_or_film_grain_opacity', 0.05)}"},
         {"id": 11, "name": "in_media_res_hook_and_reverb_payoff", "passed": c11_pass, "detail": f"hook_cut_in={first_cut_in}"},
@@ -684,4 +699,5 @@ def audit_12point_forensic_montage_qa(
         "checks": checks,
         "motion_craft_audit": motion_res,
         "eyetrace_audit": et_res,
+        "post_mix_asr_audit": post_mix_asr_res,
     }

@@ -1726,6 +1726,54 @@ def _cmd_style_taxonomy_route(args: argparse.Namespace) -> int:
     return 0 if res.get("valid", False) else 1
 
 
+def _cmd_tactile_motion_craft(args: argparse.Namespace) -> int:
+    from tactile_collage_and_48moves_engine import (
+        audit_post_mix_asr_intelligibility,
+        build_cdp_bt709_ffmpeg_args,
+        list_6_motion_grammars,
+        list_arabic_48_text_moves,
+        select_tactile_world_and_moves,
+    )
+    if args.list_family:
+        moves = list_arabic_48_text_moves(None if args.list_family == "all" else str(args.list_family))
+        payload: Dict[str, Any] = {"count": len(moves), "family": args.list_family, "moves": moves}
+        txt = json.dumps(payload, ensure_ascii=False, indent=2)
+        _write_optional_out(args.out, txt)
+        print(txt)
+        return 0
+    if args.list_grammars:
+        grammars = list_6_motion_grammars()
+        payload = {"count": len(grammars), "grammars": grammars}
+        txt = json.dumps(payload, ensure_ascii=False, indent=2)
+        _write_optional_out(args.out, txt)
+        print(txt)
+        return 0
+    res: Dict[str, Any] = select_tactile_world_and_moves(
+        str(args.brief or ""),
+        grammar_id=str(args.grammar or "auto"),
+        move_ids=list(args.moves) if args.moves else None,
+        genre=str(args.genre),
+        sheet_mode=str(args.sheet_mode),
+        aspect_ratio=str(args.target_format),
+        fps=int(args.fps),
+    )
+    ok = bool(res.get("valid", False))
+    if args.raw_asr is not None and args.mixed_asr is not None:
+        asr_res = audit_post_mix_asr_intelligibility(
+            str(args.raw_asr),
+            str(args.mixed_asr),
+            min_ratio=float(args.min_asr_ratio),
+        )
+        res["post_mix_asr_audit"] = asr_res
+        ok = ok and bool(asr_res.get("passed", False))
+    if args.bt709_args:
+        res["cdp_bt709"] = build_cdp_bt709_ffmpeg_args(fps=int(args.fps))
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0 if ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -2527,6 +2575,26 @@ def build_parser() -> argparse.ArgumentParser:
     str_p.add_argument("--list-category", default=None, help="List styles in one category or 'all'")
     str_p.add_argument("--out", default=None)
     str_p.set_defaults(func=_cmd_style_taxonomy_route)
+
+    tmc_p = sub.add_parser(
+        "tactile-motion-craft",
+        help="route tactile 2-layer Paper-World collage, 48 whole-layer HarfBuzz Arabic canvas moves, 6 deterministic seek(t) grammars, CDP sRGB->BT.709 args & Dual-Pass Post-Mix ASR Intelligibility QA",
+    )
+    tmc_p.add_argument("--brief", default="")
+    tmc_p.add_argument("--grammar", default="auto")
+    tmc_p.add_argument("--moves", nargs="*", default=None)
+    tmc_p.add_argument("--list-family", default=None, help="List Arabic canvas moves by family (kinetic, mask, fx, shape, or 'all')")
+    tmc_p.add_argument("--list-grammars", action="store_true")
+    tmc_p.add_argument("--genre", default="cultural_event_coverage")
+    tmc_p.add_argument("--sheet-mode", default="bespoke_ai_sheet_case_b", choices=["attached_client_sheet_case_a", "bespoke_ai_sheet_case_b", "domain_locked_preset"])
+    tmc_p.add_argument("--format", dest="target_format", default="9:16", choices=["9:16", "16:9", "4:5", "1:1"])
+    tmc_p.add_argument("--fps", type=int, default=30)
+    tmc_p.add_argument("--raw-asr", default=None)
+    tmc_p.add_argument("--mixed-asr", default=None)
+    tmc_p.add_argument("--min-asr-ratio", type=float, default=0.60)
+    tmc_p.add_argument("--bt709-args", action="store_true")
+    tmc_p.add_argument("--out", default=None)
+    tmc_p.set_defaults(func=_cmd_tactile_motion_craft)
     return parser
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v18.6.0 — Custom/Bespoke Living Video Design Sheet, Stage-3 Approval Gate & Creative Trinity Engine.
+"""CineFlow AI Studio v18.7.0 — Custom/Bespoke Living Video Design Sheet, Stage-3 Approval Gate & Creative Trinity Engine.
 
 Pure-stdlib (Python 3.9+) autonomous Art Director & Post-Production Look-Development engine:
 - Enforces the sequential 5-Stage Production Lifecycle with a strict Stage-3 Look-Dev Lock
@@ -45,7 +45,7 @@ if _SCRIPTS_DIR not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "18.6.0"
+    STUDIO_VERSION = "18.7.0"
 
 ENGINE_VERSION: str = STUDIO_VERSION
 
@@ -1964,7 +1964,7 @@ def compile_custom_or_bespoke_design_sheet(
 def main(argv: Optional[Sequence[str]] = None) -> int:
     """CLI entry point for `video_design_sheet_engine.py` (`compile`, `tracker`, `qc`)."""
     parser = argparse.ArgumentParser(
-        description="CineFlow AI Studio v18.6.0 — Custom/Bespoke Living Video Design Sheet & Stage-3 Approval Gate Engine."
+        description="CineFlow AI Studio v18.7.0 — Custom/Bespoke Living Video Design Sheet & Stage-3 Approval Gate Engine."
     )
     sub = parser.add_subparsers(dest="command", required=True)
 

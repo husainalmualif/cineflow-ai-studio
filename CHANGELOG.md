@@ -2,6 +2,16 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [18.7.0] — 2026-12-26
+### Added & Upgraded (Tactile Two-Layer Paper-World Collage, 48 Whole-Layer Shaped-Arabic Canvas Moves, 6 Deterministic `seek(t)` Motion Grammars, CDP `sRGB -> BT.709` Pipe, Dual-Pass Post-Mix ASR Intelligibility QA & `53`-Tool Craft MCP)
+- **Tactile Paper-World, 48-Move & 6-Grammar Clean-Room Registry & Engine (`resources/arabic_48_text_moves_and_6_motion_grammars.json`, `scripts/tactile_collage_and_48moves_engine.py`, [`references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md`](references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md))**:
+  - Replaced flat repeating CSS zig-zag polygon cutouts with authentic two-layer 3-octave value-noise fibrous torn rims (`4` paper noise octaves + `420` micro-fibers + directional drop-shadows + `2°–12°` tilts), rotating `40`-tick focal Sun, spill-free `#FF00FF` matte keyer + `3.5px` cutout rims, `destination-out` perforated postage stamps, woven geometric ribbons, circular ink seals, `2fps` stepped grain, and `4` motion-blurred world transitions (`7–14` sub-samples).
+  - Cataloged and guarded all **`48` whole-layer HarfBuzz-shaped Arabic canvas text moves** (`4 × 12`: `kinetic`, `mask`, `fx`, `shape`) enforcing zero character-level DOM splitting (`ARABIC_CHARACTER_SPLITTING_FORBIDDEN`) and explicit Canvas `RTL` direction.
+  - Integrated **`6` deterministic pure-function `seek(t)` motion grammars** (`01_kinetic_typography`, `02_bento_grid` coordinate-driven expansion banning CSS `scale()`, `03_paper_collage`, `04_documentary_map` `TopoJSON` + SLERP, `05_glass_3d` strictly scoped to `5–8s` UI/chart/logo moments under `RULE #3`, `06_doodle_sketch` `44`-pt loop + `7Hz` 3-seed `feTurbulence` boil) with `Case A` and `I5` firewall enforcement.
+- **Dual-Pass Post-Mix ASR Intelligibility QA, Explicit `BT.709` Pipe, CLI & `53`-Tool Craft MCP (`scripts/collage_25d_aesthetics_and_12point_qa_engine.py`, `scripts/lint_package.py`, `mcp/craft_stdio_server.py`, `scripts/sync_ecosystem_skills.py`, `tests/test_tactile_collage_and_48moves.py`)**:
+  - Wired `audit_post_mix_asr_intelligibility` (`ratio >= 0.60`, detecting SFX-masked speech windows) directly into 12-Point Forensic QA Check `#8` (`dialogue_10_14db_dominance`).
+  - Added CLI subcommand `tactile-motion-craft`, expanded `cineflow-craft-mcp` to **`53` deterministic tools** (`cineflow_tactile_collage_and_48_text_moves`), mirrored `tactile_collage_and_48moves_engine.py` via `sync_ecosystem_skills.py`, and added full regression tests in `tests/test_tactile_collage_and_48moves.py`.
+
 ## [18.6.0] — 2026-12-26
 ### Added & Upgraded (27-Style 5-Category 4D Visual & Editing Taxonomy, Anti-Monotony Stage-3 Design Sheet Composer, Top-3 Contrasting Directions, Zero-Conflict Hybrid Firewall & 52-Tool Craft MCP)
 - **27-Style 4D Registry & Director (`resources/visual_and_editing_styles_27_registry.json`, `scripts/visual_styles_27_director.py`, [`references/37-visual-and-editing-27-styles-4d-taxonomy-and-hybrid-recipes.md`](references/37-visual-and-editing-27-styles-4d-taxonomy-and-hybrid-recipes.md))**:
