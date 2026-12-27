@@ -54,6 +54,7 @@ SHARED_DIRECTOR_SCRIPTS: Tuple[str, ...] = (
     "assets_index_and_creative_vault_engine.py",
     "visual_styles_27_director.py",
     "tactile_collage_and_48moves_engine.py",
+    "autonomous_art_director_and_dialect_lock.py",
 )
 
 CORE_RUNTIME_DIRS: Tuple[str, ...] = (
@@ -96,6 +97,8 @@ def _copy_tree_additive(
         if rel_posix in skip_set or item.name in skip_set:
             continue
         target_file = dst_dir / rel
+        if item.resolve() == target_file.resolve():
+            continue
         copied += 1
         if not dry_run:
             target_file.parent.mkdir(parents=True, exist_ok=True)
@@ -222,12 +225,27 @@ def sync_ecosystem(
                     shutil.copy2(src_script, dst_script)
 
     # 2. Sync standalone ecosystem skills -> <target_config>/skills/<skill>/ (materializing SKILL.template.md -> SKILL.md)
+    #    When unified `creative-production-studio` exists, skip creating duplicate top-level standalone skills
+    #    (Step 4 mirrors all scripts/references/templates/tests/GUIDE.md directly into `creative-production-studio/domains/`).
+    unified_studio_present = (cfg_root / "skills" / "creative-production-studio").is_dir()
     for skill_name in ECOSYSTEM_SKILL_NAMES:
         src_skill = eco_dir / skill_name
         if not src_skill.is_dir():
             errors.append(f"Missing ecosystem skill mirror: {src_skill}")
             continue
         dst_skill = cfg_root / "skills" / skill_name
+        if unified_studio_present:
+            synced_skills.append(
+                {
+                    "skill": skill_name,
+                    "source": str(src_skill),
+                    "target": str(dst_skill),
+                    "materialized_skill_md": False,
+                    "skipped_standalone_for_unified_studio": True,
+                    "files_count": 0,
+                }
+            )
+            continue
         copied_files: List[str] = []
         materialized_skill_md = False
 

@@ -3,7 +3,7 @@
 """Tactile Two-Layer Paper-World Collage, 48 Whole-Layer Arabic Canvas Moves,
 6 Deterministic seek(t) Motion Grammars, Frame-Exact setpts=N Overlay Sync,
 Zero-Loop B-Roll Guard, CDP sRGB->BT.709 Pipe & Dual-Pass Post-Mix ASR
-Intelligibility QA Engine (CineFlow AI Studio v18.8.1).
+Intelligibility QA Engine (CineFlow AI Studio v19.0.0).
 
 Clean-room Apache-2.0 pure-stdlib implementation enforcing:
 - Authentic 2-layer 3-octave value-noise fibrous paper + 40-tick Sun + perforated stamps
@@ -51,7 +51,7 @@ _GRAMMAR_KEYWORDS: Dict[str, Sequence[str]] = {
 
 
 def load_tactile_and_48moves_registry() -> Dict[str, Any]:
-    """Load the clean-room v18.8.1 tactile collage, 48-move, and 6-grammar registry."""
+    """Load the clean-room v19.0.0 tactile collage, 48-move, and 6-grammar registry."""
     raw = _REGISTRY_PATH.read_text(encoding="utf-8")
     return json.loads(raw)
 
@@ -351,6 +351,17 @@ def _normalize_arabic_words(text: str) -> List[str]:
     return [tok for tok in cleaned.split(" ") if tok]
 
 
+def _soften_pause_endings(words: Sequence[str]) -> List[str]:
+    """Normalize word-final feminine/pause orthographic variants (ة/ه vs ى/ي) on 4+ char words."""
+    out: List[str] = []
+    for tok in words:
+        if len(tok) >= 4 and tok[-1] in ("ه", "ي", "ا"):
+            out.append(tok[:-1] + "ه")
+        else:
+            out.append(tok)
+    return out
+
+
 def audit_post_mix_asr_intelligibility(
     raw_transcript: str,
     mixed_transcript: str,
@@ -361,6 +372,8 @@ def audit_post_mix_asr_intelligibility(
     """Dual-Pass Post-Mix ASR Intelligibility QA comparing raw VO transcript vs final mixed MP4 ASR."""
     raw_words = _normalize_arabic_words(raw_transcript)
     mix_words = _normalize_arabic_words(mixed_transcript)
+    raw_soft = _soften_pause_endings(raw_words)
+    mix_soft = _soften_pause_endings(mix_words)
     if not raw_words:
         return {
             "engine_version": ENGINE_VERSION,
@@ -372,7 +385,10 @@ def audit_post_mix_asr_intelligibility(
         }
 
     overall_ratio = round(
-        difflib.SequenceMatcher(None, raw_words, mix_words).ratio(),
+        max(
+            difflib.SequenceMatcher(None, raw_words, mix_words).ratio(),
+            difflib.SequenceMatcher(None, raw_soft, mix_soft).ratio(),
+        ),
         4,
     )
     win = max(2, int(window_words))
@@ -380,6 +396,7 @@ def audit_post_mix_asr_intelligibility(
     step = max(1, win - 1)
     for idx in range(0, len(raw_words), step):
         chunk = raw_words[idx: idx + win]
+        chunk_soft = raw_soft[idx: idx + win]
         if len(chunk) < 2 and idx > 0:
             continue
         # Find best matching contiguous slice of similar length in mixed transcript
@@ -389,7 +406,11 @@ def audit_post_mix_asr_intelligibility(
         if mix_words:
             for j in range(span_lo, max(span_lo + 1, span_hi - len(chunk) + 1)):
                 cand = mix_words[j: j + len(chunk)]
-                r = difflib.SequenceMatcher(None, chunk, cand).ratio()
+                cand_soft = mix_soft[j: j + len(chunk)]
+                r = max(
+                    difflib.SequenceMatcher(None, chunk, cand).ratio(),
+                    difflib.SequenceMatcher(None, chunk_soft, cand_soft).ratio(),
+                )
                 if r > best_r:
                     best_r = r
         if best_r < float(min_ratio):

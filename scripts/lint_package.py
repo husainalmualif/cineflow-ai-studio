@@ -1774,6 +1774,55 @@ def _cmd_tactile_motion_craft(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_art_director_audit(args: argparse.Namespace) -> int:
+    from autonomous_art_director_and_dialect_lock import (
+        audit_dialect_purity_lock,
+        build_subrange_preview_spec,
+        plan_stem_onset_snapped_cuts,
+        prove_filtergraph_dry_run,
+        run_autonomous_art_director_self_critique,
+    )
+    critique = run_autonomous_art_director_self_critique(
+        dark_bordered_box_count=int(args.dark_boxes),
+        chaotic_multiline_scenes=int(args.chaotic_scenes),
+        min_subtitle_px=int(args.min_font_px),
+        max_words_per_cue=int(args.max_words),
+        hook_pure_rhythm_duration_s=float(args.hook_beat_s),
+        active_move_families_count=int(args.move_families),
+        editing_intensity_level=int(args.intensity),
+        sheet_mode=str(args.sheet_mode),
+        stage3_approved=not bool(args.unapproved_case_b),
+        genre=str(args.genre),
+    )
+    ok = bool(critique.get("valid", False))
+    res: Dict[str, Any] = {"self_critique": critique}
+    if args.script:
+        dialect_audit = audit_dialect_purity_lock(
+            str(args.script),
+            str(args.dialect),
+            tts_text=str(args.tts_text or ""),
+            visible_cultural_entities=list(args.visible_entities or ()),
+            forbidden_unseen_entities=list(args.forbidden_entities or ()),
+        )
+        res["dialect_purity"] = dialect_audit
+        ok = ok and bool(dialect_audit.get("valid", False))
+    if args.filtergraph:
+        fg_audit = prove_filtergraph_dry_run(str(args.filtergraph))
+        res["filtergraph_prover"] = fg_audit
+        ok = ok and bool(fg_audit.get("passed", False))
+    if args.beat_grid:
+        beats = [float(x.strip()) for x in str(args.beat_grid).split(",") if x.strip()]
+        stem_plan = plan_stem_onset_snapped_cuts(beats)
+        res["stem_onset_plan"] = stem_plan
+        ok = ok and bool(stem_plan.get("valid", False))
+    res["subrange_preview_spec"] = build_subrange_preview_spec(0.0, 10.0)
+    res["valid"] = ok
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0 if ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -2595,6 +2644,30 @@ def build_parser() -> argparse.ArgumentParser:
     tmc_p.add_argument("--bt709-args", action="store_true")
     tmc_p.add_argument("--out", default=None)
     tmc_p.set_defaults(func=_cmd_tactile_motion_craft)
+
+    ada_p = sub.add_parser(
+        "art-director-audit",
+        help="run v19.0.0 Autonomous Art Director 4-step self-critique, Anti-Dark-Box law, Strict Dialect Purity Lock, 4-Stem onset sync & filtergraph dry-run prover",
+    )
+    ada_p.add_argument("--dialect", default="CLASSICAL_FUSHA")
+    ada_p.add_argument("--script", default="")
+    ada_p.add_argument("--tts-text", default="")
+    ada_p.add_argument("--visible-entities", nargs="*", default=None)
+    ada_p.add_argument("--forbidden-entities", nargs="*", default=None)
+    ada_p.add_argument("--dark-boxes", type=int, default=0)
+    ada_p.add_argument("--chaotic-scenes", type=int, default=0)
+    ada_p.add_argument("--min-font-px", type=int, default=74)
+    ada_p.add_argument("--max-words", type=int, default=3)
+    ada_p.add_argument("--hook-beat-s", type=float, default=3.5)
+    ada_p.add_argument("--move-families", type=int, default=4)
+    ada_p.add_argument("--intensity", type=int, default=4)
+    ada_p.add_argument("--genre", default="cultural_event_coverage")
+    ada_p.add_argument("--sheet-mode", default="bespoke_ai_sheet_case_b", choices=["attached_client_sheet_case_a", "bespoke_ai_sheet_case_b", "domain_locked_preset"])
+    ada_p.add_argument("--unapproved-case-b", action="store_true")
+    ada_p.add_argument("--filtergraph", default="")
+    ada_p.add_argument("--beat-grid", default="")
+    ada_p.add_argument("--out", default=None)
+    ada_p.set_defaults(func=_cmd_art_director_audit)
     return parser
 
 

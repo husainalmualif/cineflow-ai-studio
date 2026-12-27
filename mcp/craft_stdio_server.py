@@ -1230,6 +1230,35 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "cineflow_autonomous_art_director_and_dialect_lock",
+        "description": "Execute the v19.0.0 Autonomous Art Director 4-step silent self-critique (Anti-Dark-Box law, 70-96px 2-3 word typography, 0:00-0:03.5 rhythmic beat-hook, Cloud Trinity x 13 Rust ArtCraft x DaVinci Resolve 6-track orchestration), Strict Dialect Purity Lock & 1:1 cultural micro-forensics, 4-Stem Onset-Snapped Beat Sync (banning Arabic mirror_x & ping-pong B-roll), 2-Pass Beat-Action Anchor Refinement, <15s Sub-Range Preview spec, and Filtergraph Dry-Run Prover (setsar=1, bt709).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "target_dialect": {"type": "string", "default": "CLASSICAL_FUSHA"},
+                "script_text": {"type": "string", "default": ""},
+                "tts_text": {"type": "string", "default": ""},
+                "visible_cultural_entities": {"type": "array", "items": {"type": "string"}},
+                "forbidden_unseen_entities": {"type": "array", "items": {"type": "string"}},
+                "dark_bordered_box_count": {"type": "integer", "default": 0},
+                "chaotic_multiline_scenes": {"type": "integer", "default": 0},
+                "min_subtitle_px": {"type": "integer", "default": 74},
+                "max_words_per_cue": {"type": "integer", "default": 3},
+                "hook_pure_rhythm_duration_s": {"type": "number", "default": 3.5},
+                "active_move_families_count": {"type": "integer", "default": 4},
+                "editing_intensity_level": {"type": "integer", "default": 4},
+                "genre": {"type": "string", "default": "cultural_event_coverage"},
+                "sheet_mode": {"type": "string", "default": "bespoke_ai_sheet_case_b"},
+                "stage3_approved": {"type": "boolean", "default": True},
+                "beat_grid_s": {"type": "array", "items": {"type": "number"}},
+                "transient_onsets_s": {"type": "array", "items": {"type": "number"}},
+                "anchors": {"type": "array", "items": {"type": "object"}},
+                "filtergraph_expr": {"type": "string"},
+                "fps": {"type": "integer", "default": 30},
+            },
+        },
+    },
 ]
 
 
@@ -1454,6 +1483,7 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         "cineflow_assets_index_and_creative_vault": _handle_assets_index_and_creative_vault,
         "cineflow_route_27_visual_editing_styles": _handle_route_27_visual_editing_styles,
         "cineflow_tactile_collage_and_48_text_moves": _handle_tactile_collage_and_48_text_moves,
+        "cineflow_autonomous_art_director_and_dialect_lock": _handle_autonomous_art_director_and_dialect_lock,
     }
     if name not in handlers:
         raise KeyError(f"Unknown MCP tool: {name}")
@@ -2163,6 +2193,63 @@ def _handle_tactile_collage_and_48_text_moves(a: Dict[str, Any]) -> Dict[str, An
             min_ratio=float(a.get("min_asr_ratio", 0.60)),
         )
     return res
+
+
+def _handle_autonomous_art_director_and_dialect_lock(a: Dict[str, Any]) -> Dict[str, Any]:
+    from autonomous_art_director_and_dialect_lock import (
+        audit_dialect_purity_lock,
+        build_subrange_preview_spec,
+        plan_stem_onset_snapped_cuts,
+        prove_filtergraph_dry_run,
+        refine_two_pass_beat_action_anchors,
+        run_autonomous_art_director_self_critique,
+    )
+    critique = run_autonomous_art_director_self_critique(
+        dark_bordered_box_count=int(a.get("dark_bordered_box_count", 0)),
+        chaotic_multiline_scenes=int(a.get("chaotic_multiline_scenes", 0)),
+        min_subtitle_px=int(a.get("min_subtitle_px", 74)),
+        max_words_per_cue=int(a.get("max_words_per_cue", 3)),
+        hook_pure_rhythm_duration_s=float(a.get("hook_pure_rhythm_duration_s", 3.5)),
+        active_move_families_count=int(a.get("active_move_families_count", 4)),
+        editing_intensity_level=int(a.get("editing_intensity_level", 4)),
+        sheet_mode=str(a.get("sheet_mode", "bespoke_ai_sheet_case_b")),
+        stage3_approved=bool(a.get("stage3_approved", True)),
+        genre=str(a.get("genre", "cultural_event_coverage")),
+    )
+    ok = bool(critique.get("valid", False))
+    out: Dict[str, Any] = {
+        "engine_version": STUDIO_VERSION,
+        "self_critique": critique,
+        "subrange_preview_spec": build_subrange_preview_spec(0.0, 10.0),
+    }
+    if a.get("script_text"):
+        d_res = audit_dialect_purity_lock(
+            str(a["script_text"]),
+            str(a.get("target_dialect", "CLASSICAL_FUSHA")),
+            tts_text=str(a.get("tts_text", "")),
+            visible_cultural_entities=a.get("visible_cultural_entities"),
+            forbidden_unseen_entities=a.get("forbidden_unseen_entities"),
+        )
+        out["dialect_purity"] = d_res
+        ok = ok and bool(d_res.get("valid", False))
+    if a.get("beat_grid_s"):
+        s_res = plan_stem_onset_snapped_cuts(
+            list(a["beat_grid_s"]),
+            transient_onsets_s=a.get("transient_onsets_s"),
+        )
+        out["stem_onset_plan"] = s_res
+        ok = ok and bool(s_res.get("valid", False))
+    if a.get("anchors"):
+        out["refined_anchors"] = refine_two_pass_beat_action_anchors(
+            list(a["anchors"]),
+            fps=int(a.get("fps", 30)),
+        )
+    if a.get("filtergraph_expr"):
+        fg_res = prove_filtergraph_dry_run(str(a["filtergraph_expr"]))
+        out["filtergraph_prover"] = fg_res
+        ok = ok and bool(fg_res.get("passed", False))
+    out["valid"] = ok
+    return out
 
 
 def handle_jsonrpc_message(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:

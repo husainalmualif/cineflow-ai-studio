@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v18.8.1 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
+CineFlow AI Studio v19.0.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
 Separation, Asset-Scarcity Adaptation, Standardized AI JSON Montage Spec & 12-Point Forensic QA.
 
 100% pure Python standard library.
@@ -22,7 +22,7 @@ from motion_grammar_corpus_and_foley_engine import (
     audit_rendered_motion_and_craft,
 )
 
-ENGINE_VERSION = "18.8.1"
+ENGINE_VERSION = "19.0.0"
 
 _RESOURCES_DIR = Path(__file__).resolve().parent.parent / "resources"
 _PRESETS_PATH = _RESOURCES_DIR / "collage_and_aesthetics_presets.json"
@@ -621,12 +621,13 @@ def audit_12point_forensic_montage_qa(
         and (not is_vert or (int(sz.get("top", 0)) >= 240 and int(sz.get("bottom", 0)) >= 420 and int(sz.get("right", 0)) >= 140))
     )
 
-    # 5. Collage Crop-to-Subject & Single Focal Contrast
+    # 5. Collage Crop-to-Subject, Single Focal Contrast & setsar=1 SAR Lock Guard
     bad_crop = any(
         str(lyr.get("crop_mode") or "") == "shrink_full_frame_black_bars"
         for sc in scenes for lyr in sc.get("layers", [])
     )
-    c5_pass = not bad_crop
+    bad_sar = bool(spec_or_plan.get("non_unit_sar_detected", False))
+    c5_pass = (not bad_crop) and (not bad_sar)
 
     # 6. Zero-Drift Beat Math & Speed-Ramp Alignment
     bpm = float(audio_m.get("music_bpm") or spec_or_plan.get("bpm") or 120.0)

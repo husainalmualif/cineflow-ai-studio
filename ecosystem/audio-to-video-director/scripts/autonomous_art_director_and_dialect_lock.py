@@ -1,0 +1,778 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""CineFlow AI Studio v19.0.0 — Autonomous Art Director, Anti-Dark-Box Container Law,
+Strict Dialect Purity & 1:1 Cultural Micro-Forensics Lock, 4-Stem Onset-Snapped Beat Sync,
+2-Pass Beat-Action Anchor Refinement, Pre-Render Sub-Range Preview & Filtergraph Dry-Run Prover,
+Chrono-Era Progression, Per-Clip CST/High-FPS Routing & Non-Destructive Output Versioning.
+
+Clean-room Apache-2.0 pure-stdlib Python 3.9+ engine (100% project-agnostic and
+location-agnostic under RULE #1).
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+
+from studio_config import STUDIO_VERSION
+
+ENGINE_VERSION: str = STUDIO_VERSION
+
+_AR_DIACRITICS_RE = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]")
+_PUNCT_RE = re.compile(r"[^\w\s\u0600-\u06FF]", re.UNICODE)
+_SPACES_RE = re.compile(r"\s+")
+
+# Classical Fusha liaison kasras/fathas before definite articles that force Neural TTS
+# to slip out of spoken regional dialect into formal broadcast recitation.
+_FUSHA_LIAISON_PATTERNS: Tuple[Tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"([\u0621-\u064A\u064B-\u0652])تِ(\s+ال)"), r"\1تْ\2"),
+    (re.compile(r"([\u0621-\u064A\u064B-\u0652])زِ(\s+ال)"), r"\1زْ\2"),
+    (re.compile(r"\bمِنَ(\s+ال)"), r"مِنْ\1"),
+    (re.compile(r"\bعَنِ(\s+ال)"), r"عَنْ\1"),
+)
+
+_FORMAL_BROCHURE_TOKENS: Tuple[str, ...] = (
+    "تلبس احلى حلتها",
+    "احلى حلتها",
+    "حلتها البهية",
+    "حلتها",
+    "شعلات المشويات",
+    "ليس مجرد",
+    "يعد هذا",
+    "تتميز هذه",
+    "منظومة متكاملة",
+    "حيث ان",
+    "بواسطة",
+)
+
+_COLLOQUIAL_TOKENS_FOR_FUSHA_CHECK: Tuple[str, ...] = (
+    "شلون",
+    "شحالك",
+    "دحين",
+    "هسه",
+    "دلوقتي",
+    "عايز",
+    "كتير",
+    "هلق",
+    "وايد",
+    "يبيله",
+    "شنو",
+)
+
+DIALECT_PURITY_PROFILES: Dict[str, Dict[str, Any]] = {
+    "BAHRANI_LOCAL": {
+        "register": "spoken_dialect",
+        "label": "Bahrani Local Spoken Arabic",
+        "signature_markers": ("دواعيس", "شلون", "هني", "حار بحار", "صوب", "التاوة", "الفرجان", "حياكم"),
+        "foreign_markers": ("دلوقتي", "عايز", "ازيك", "هلق", "كتير", "منيح", "هسه", "شكو ماكو", "دحين", "تبغى", "يا معود", "شدعوة", "غاوي", "رمسة", "وش دعوة"),
+        "phonetic_rules": "Natural spoken cadence; voiced Gulf [g] on dialectal qaf where spoken; soft pause -ah endings; zero Fusha liaison kasras.",
+    },
+    "BAHRAINI_URBAN_COASTAL": {
+        "register": "spoken_dialect",
+        "label": "Bahraini Urban Coastal Arabic",
+        "signature_markers": ("شلون", "هني", "صوب", "حياكم", "الحين", "شوفوا", "الفرجان"),
+        "foreign_markers": ("دلوقتي", "عايز", "هلق", "كتير", "هسه", "شكو ماكو", "دحين", "تبغى", "غاوي", "رمسة"),
+        "phonetic_rules": "Warm coastal spoken cadence; voiced [g] on dialectal qaf; soft pause -ah endings; zero Fusha liaison kasras.",
+    },
+    "SAUDI_NAJDI": {
+        "register": "spoken_dialect",
+        "label": "Saudi Najdi Spoken Arabic",
+        "signature_markers": ("وشلون", "وش دعوة", "ابشر", "تونا", "الربع", "يا طويل العمر", "لا تشيل هم"),
+        "foreign_markers": ("دلوقتي", "عايز", "هلق", "كتير", "هسه", "شكو ماكو", "دحين", "يا واد", "غاوي"),
+        "phonetic_rules": "Authentic Najdi spoken rhythm; crisp consonants; zero pan-Gulf or Fusha brochure drift.",
+    },
+    "SAUDI_HIJAZI": {
+        "register": "spoken_dialect",
+        "label": "Saudi Hijazi Spoken Arabic",
+        "signature_markers": ("ايش", "دحين", "تبغى", "مرة", "عشان", "بكرة", "يا واد"),
+        "foreign_markers": ("دلوقتي", "هلق", "هسه", "شكو ماكو", "شدعوة", "غاوي", "وش دعوة"),
+        "phonetic_rules": "Warm Hijazi urban delivery; natural vowel melody; zero classical liaison kasras.",
+    },
+    "SAUDI_EASTERN": {
+        "register": "spoken_dialect",
+        "label": "Saudi Eastern Spoken Arabic",
+        "signature_markers": ("شلون", "الحين", "صوب", "هنا", "حياكم", "واجد"),
+        "foreign_markers": ("دلوقتي", "عايز", "هلق", "هسه", "شكو ماكو", "دحين", "غاوي"),
+        "phonetic_rules": "Authentic Eastern Province spoken cadence; natural voiced [g]; zero formal stiffness.",
+    },
+    "KUWAITI": {
+        "register": "spoken_dialect",
+        "label": "Kuwaiti Spoken Arabic",
+        "signature_markers": ("شنو", "شدعوة", "صج", "وايد", "يا معود", "اشلونك"),
+        "foreign_markers": ("دلوقتي", "عايز", "هلق", "هسه", "شكو ماكو", "دحين", "غاوي", "رمسة"),
+        "phonetic_rules": "Natural Kuwaiti urban cadence; expressive conversational pacing; zero Fusha stiffness.",
+    },
+    "QATARI": {
+        "register": "spoken_dialect",
+        "label": "Qatari Spoken Arabic",
+        "signature_markers": ("شحالك", "الحين", "صوب", "هني", "حياكم", "ما تقصر"),
+        "foreign_markers": ("دلوقتي", "عايز", "هلق", "هسه", "شكو ماكو", "دحين", "يا معود"),
+        "phonetic_rules": "Authentic Qatari spoken delivery; warm rhythmic phrasing; zero formal liaison kasras.",
+    },
+    "EMIRATI": {
+        "register": "spoken_dialect",
+        "label": "Emirati Spoken Arabic",
+        "signature_markers": ("اشحالك", "رمسة", "غاوي", "ما يقصر", "يا ريال", "هيه"),
+        "foreign_markers": ("دلوقتي", "عايز", "هلق", "هسه", "شكو ماكو", "دحين", "يا معود", "وش دعوة"),
+        "phonetic_rules": "Authentic Emirati spoken tone; natural cadence; zero cross-dialect drift.",
+    },
+    "OMANI": {
+        "register": "spoken_dialect",
+        "label": "Omani Spoken Arabic",
+        "signature_markers": ("كيف حالك", "الحين", "واجد", "زين", "حياكم", "شوف"),
+        "foreign_markers": ("دلوقتي", "عايز", "هلق", "هسه", "شكو ماكو", "دحين", "يا معود"),
+        "phonetic_rules": "Authentic Omani warmth and cadence; clear articulation without stiff Fusha endings.",
+    },
+    "IRAQI": {
+        "register": "spoken_dialect",
+        "label": "Iraqi Spoken Arabic",
+        "signature_markers": ("شلونك", "هسه", "كلش", "اني", "شكو ماكو", "اريد", "بلياك"),
+        "foreign_markers": ("دلوقتي", "عايز", "هلق", "دحين", "غاوي", "رمسة", "وش دعوة"),
+        "phonetic_rules": "Authentic Iraqi cadence with exact consonants; zero Gulf or Levantine drift.",
+    },
+    "LEVANTINE": {
+        "register": "spoken_dialect",
+        "label": "Levantine Spoken Arabic",
+        "signature_markers": ("شو", "هلق", "كتير", "منيح", "بدي", "هيك", "كيفك"),
+        "foreign_markers": ("دلوقتي", "عايز", "هسه", "دحين", "شدعوة", "غاوي", "وايد"),
+        "phonetic_rules": "Natural Levantine conversational intonation; zero Gulf or Egyptian drift.",
+    },
+    "EGYPTIAN": {
+        "register": "spoken_dialect",
+        "label": "Egyptian Spoken Arabic",
+        "signature_markers": ("ازيك", "دلوقتي", "كده", "عايز", "كويس", "اوي", "مفيش"),
+        "foreign_markers": ("هلق", "هسه", "دحين", "شدعوة", "غاوي", "رمسة", "شلون"),
+        "phonetic_rules": "Natural Egyptian spoken delivery with hard [g] for jeem; zero Gulf or Levantine drift.",
+    },
+    "MOROCCAN_MAGHREBI": {
+        "register": "spoken_dialect",
+        "label": "Maghrebi Spoken Arabic",
+        "signature_markers": ("لاباس", "بزاف", "دابا", "واخا", "مزيان"),
+        "foreign_markers": ("دلوقتي", "هلق", "هسه", "دحين", "شدعوة", "غاوي"),
+        "phonetic_rules": "Natural Maghrebi spoken rhythm; crisp consonants; zero Eastern dialect blending.",
+    },
+    "SUDANESE": {
+        "register": "spoken_dialect",
+        "label": "Sudanese Spoken Arabic",
+        "signature_markers": ("يا زول", "شديد", "هسي", "كيفنك", "سمح"),
+        "foreign_markers": ("دلوقتي", "هلق", "دحين", "شدعوة", "غاوي"),
+        "phonetic_rules": "Warm authentic Sudanese storytelling rhythm; zero cross-dialect drift.",
+    },
+    "YEMENI": {
+        "register": "spoken_dialect",
+        "label": "Yemeni Spoken Arabic",
+        "signature_markers": ("ذحين", "قوي", "مليح", "كيف حالك", "يا خي"),
+        "foreign_markers": ("دلوقتي", "هلق", "هسه", "شدعوة", "غاوي"),
+        "phonetic_rules": "Authentic Yemeni cadence and articulation; zero cross-dialect drift.",
+    },
+    "CLASSICAL_FUSHA": {
+        "register": "classical_fusha",
+        "label": "Pure Classical / Modern Standard Arabic (Fusha)",
+        "signature_markers": ("ان", "الذي", "التي", "حيث", "كما", "لقد"),
+        "foreign_markers": _COLLOQUIAL_TOKENS_FOR_FUSHA_CHECK,
+        "phonetic_rules": "Pure eloquent Classical Fusha with exact grammatical case endings and Shadda; zero colloquial intrusions.",
+    },
+}
+
+_LOW_RHYTHM_GENRES = {
+    "sacred_elegy_or_khutbah",
+    "academic_stem_capstone",
+    "documentary_interview_podcast",
+}
+
+_MASTER_4_MOTION_TRANSITIONS: Tuple[Dict[str, str], ...] = (
+    {
+        "transition_id": "2d_3d_flatten_line_art_push",
+        "name": "2D-to-3D Flatten-to-Line-Art Camera Push-Through",
+        "use_case": "Transforming a real still or UI plate into crisp vector line-art before pushing through into the next scene",
+    },
+    {
+        "transition_id": "bezier_time_echo_card_snake",
+        "name": "Bezier Time-Echo Card-Snake",
+        "use_case": "Multi-card curved trajectory echoing key story beats without repeating flat dark rectangle boxes",
+    },
+    {
+        "transition_id": "directional_colored_blur_text_echo",
+        "name": "Directional Colored Motion-Blur Text Echo",
+        "use_case": "High-impact rhythmic hook titles with directional RGB/amber streak echoes over live footage",
+    },
+    {
+        "transition_id": "gobo_shadow_torn_paper_world",
+        "name": "Gobo-Shadow Multi-World Torn-Paper Push-In",
+        "use_case": "Moving lighting gobos across 2-layer 3-octave fibrous torn paper ribbons and heritage stamps",
+    },
+)
+
+_ARTCRAFT_13_ROUTING_MANIFEST: Dict[str, Any] = {
+    "gateway": "craft-ai-mcp --stdio (4 meta-tools across 13 Rust Craft apps)",
+    "fallback_ladder": ["open_gui_document", "headless_cli_mcp", "clean_room_svg_canvas"],
+    "filmcraft_export_otio_only": True,
+    "filmcraft_arabic_tts_banned": True,
+    "apps_routing": {
+        "VectorCraft_DesignCraft_FigCraft": "Bespoke heritage emblems, editorial grids, perforated tickets, and UI callouts",
+        "PhotoCraft_LightCraft": "32-bit RGBA collage cutouts, edge spill cleanup, and RAW pre-grading",
+        "AniCraft_EffectCraft": "2D vector sticker motion, halation glows, and motivated optical VFX",
+        "SoundCraft_FilmCraft": "48kHz tactile foley polish and exportOtio handoff only (never FilmCraft tts.*)",
+        "PdfCraft_WordCraft_DeckCraft_GridCraft": "Case-A PDF sheet parsing, script editorial, storyboards, and EDL sheets",
+    },
+}
+
+
+def _normalize_arabic_plain(text: str) -> str:
+    cleaned = _AR_DIACRITICS_RE.sub("", str(text or ""))
+    cleaned = cleaned.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").replace("ة", "ه").replace("ى", "ي")
+    cleaned = _PUNCT_RE.sub(" ", cleaned)
+    return _SPACES_RE.sub(" ", cleaned).strip().lower()
+
+
+def _sanitize_spoken_tts_liaisons(tts_text: str) -> Tuple[str, List[str]]:
+    sanitized = str(tts_text or "")
+    detected: List[str] = []
+    for pat, repl in _FUSHA_LIAISON_PATTERNS:
+        hits = [m.group(0) for m in pat.finditer(sanitized)]
+        if hits:
+            detected.extend(hits)
+            sanitized = pat.sub(repl, sanitized)
+    return sanitized, detected
+
+
+def audit_dialect_purity_lock(
+    script_text: str,
+    target_dialect: str = "CLASSICAL_FUSHA",
+    *,
+    tts_text: str = "",
+    visible_cultural_entities: Optional[Sequence[str]] = None,
+    forbidden_unseen_entities: Optional[Sequence[str]] = None,
+) -> Dict[str, Any]:
+    """Enforce Strict Dialect Purity Lock and 1:1 Cultural Micro-Forensics before TTS generation."""
+    dialect_key = str(target_dialect or "CLASSICAL_FUSHA").strip().upper()
+    if dialect_key not in DIALECT_PURITY_PROFILES:
+        return {
+            "engine_version": ENGINE_VERSION,
+            "valid": False,
+            "target_dialect": dialect_key,
+            "violations": [
+                {
+                    "code": "UNKNOWN_TARGET_DIALECT",
+                    "detail": f"Unsupported target_dialect '{dialect_key}'. Supported: {sorted(DIALECT_PURITY_PROFILES.keys())}",
+                }
+            ],
+            "sanitized_tts_text": tts_text,
+            "ban_filmcraft_local_tts": True,
+            "ban_44khz_manual_fallback": True,
+        }
+
+    profile = DIALECT_PURITY_PROFILES[dialect_key]
+    norm_script = _normalize_arabic_plain(script_text)
+    violations: List[Dict[str, str]] = []
+
+    # 1. Cross-dialect contamination check
+    for marker in profile["foreign_markers"]:
+        norm_m = _normalize_arabic_plain(marker)
+        if norm_m and re.search(rf"(?:^|\s){re.escape(norm_m)}(?:$|\s)", norm_script):
+            violations.append(
+                {
+                    "code": "CROSS_DIALECT_CONTAMINATION",
+                    "token": marker,
+                    "detail": f"Token '{marker}' drifts outside locked target dialect '{dialect_key}'.",
+                }
+            )
+
+    # 2. Stiff formal brochure phrasing check on spoken dialects
+    is_spoken = profile["register"] == "spoken_dialect"
+    if is_spoken:
+        for formal in _FORMAL_BROCHURE_TOKENS:
+            norm_f = _normalize_arabic_plain(formal)
+            if norm_f and norm_f in norm_script:
+                violations.append(
+                    {
+                        "code": "FORMAL_BROCHURE_DRIFT_IN_SPOKEN_DIALECT",
+                        "token": formal,
+                        "detail": f"Replace stiff formal phrase '{formal}' with natural spoken '{dialect_key}' phrasing.",
+                    }
+                )
+
+    # 3. Fusha liaison kasra check on spoken TTS text
+    source_tts = tts_text if tts_text else script_text
+    sanitized_tts = source_tts
+    liaison_hits: List[str] = []
+    if is_spoken and source_tts:
+        sanitized_tts, liaison_hits = _sanitize_spoken_tts_liaisons(source_tts)
+        if liaison_hits:
+            violations.append(
+                {
+                    "code": "FUSHA_LIAISON_KASRA_IN_SPOKEN_TTS",
+                    "token": ", ".join(liaison_hits[:6]),
+                    "detail": "Fusha liaison kasras before 'الـ' push Neural TTS toward classical recitation; use sanitized_tts_text.",
+                }
+            )
+
+    # 4. 1:1 Cultural Micro-Forensics (visible entities required; unseen entities forbidden)
+    missing_visible: List[str] = []
+    for ent in (visible_cultural_entities or ()):
+        if _normalize_arabic_plain(ent) not in norm_script:
+            missing_visible.append(str(ent))
+            violations.append(
+                {
+                    "code": "MISSING_VISIBLE_CULTURAL_ENTITY",
+                    "token": str(ent),
+                    "detail": f"Visible cultural dish/landmark '{ent}' must be named accurately 1:1 in script.",
+                }
+            )
+
+    hallucinated_unseen: List[str] = []
+    for ent in (forbidden_unseen_entities or ()):
+        if _normalize_arabic_plain(ent) in norm_script:
+            hallucinated_unseen.append(str(ent))
+            violations.append(
+                {
+                    "code": "HALLUCINATED_UNSEEN_CULTURAL_ENTITY",
+                    "token": str(ent),
+                    "detail": f"Entity '{ent}' does not appear in the visual footage and must not be claimed.",
+                }
+            )
+
+    tts_prompt = (
+        f"Speak strictly in {profile['label']} ({dialect_key}) with authentic native pacing and warmth. "
+        f"{profile['phonetic_rules']} Do not blend neighboring regional dialects or slip into stiff newsreader delivery."
+    )
+
+    return {
+        "engine_version": ENGINE_VERSION,
+        "valid": len(violations) == 0,
+        "target_dialect": dialect_key,
+        "dialect_label": profile["label"],
+        "register": profile["register"],
+        "violation_count": len(violations),
+        "violations": violations,
+        "liaison_kasra_fixes_applied": len(liaison_hits),
+        "sanitized_tts_text": sanitized_tts,
+        "missing_visible_entities": missing_visible,
+        "hallucinated_unseen_entities": hallucinated_unseen,
+        "tts_provider_lock": "Google AI Studio Gemini 3.8 Flash TTS (48kHz)",
+        "ban_filmcraft_local_tts": True,
+        "ban_44khz_manual_fallback": True,
+        "aistudio_gemini_tts_voice_prompt": tts_prompt,
+    }
+
+
+def run_autonomous_art_director_self_critique(
+    *,
+    dark_bordered_box_count: int = 0,
+    chaotic_multiline_scenes: int = 0,
+    min_subtitle_px: int = 74,
+    max_words_per_cue: int = 3,
+    hook_pure_rhythm_duration_s: float = 3.5,
+    active_move_families_count: int = 4,
+    editing_intensity_level: int = 4,
+    content_intent: str = "editorial_story",
+    arrangement_style: str = "onset_beat_driven",
+    sheet_mode: str = "bespoke_ai_sheet_case_b",
+    stage3_approved: bool = True,
+    genre: str = "cultural_event_coverage",
+) -> Dict[str, Any]:
+    """Execute the 4-Step Silent Autonomous Art Director Self-Critique Loop."""
+    rejections: List[Dict[str, str]] = []
+    intensity = max(1, min(5, int(editing_intensity_level)))
+
+    is_case_a = sheet_mode == "attached_client_sheet_case_a"
+    if sheet_mode == "bespoke_ai_sheet_case_b" and not stage3_approved:
+        rejections.append(
+            {
+                "code": "STAGE3_CASE_B_APPROVAL_REQUIRED",
+                "detail": "Case B projects require explicit user approval of the Stage-3 Living Design Sheet before Stage-4 cutting.",
+            }
+        )
+
+    allowed_dark_boxes = min(1, max(0, int(chaotic_multiline_scenes)))
+    if not is_case_a and int(dark_bordered_box_count) > allowed_dark_boxes:
+        rejections.append(
+            {
+                "code": "DARK_BOX_CRUTCH_REJECTED",
+                "detail": (
+                    f"Found {dark_bordered_box_count} dark translucent bordered boxes (max allowed: {allowed_dark_boxes}). "
+                    "Replace with borderless 70-96px HarfBuzz type, optical scrims, 2-layer torn ribbons, or bespoke VectorCraft tickets."
+                ),
+            }
+        )
+
+    if int(min_subtitle_px) < 68:
+        rejections.append(
+            {
+                "code": "SHRUNK_SUBTITLE_FONT_REJECTED",
+                "detail": f"Subtitle size {min_subtitle_px}px is below 68px phone-readability floor (target 70-96px).",
+            }
+        )
+
+    if int(max_words_per_cue) > 4:
+        rejections.append(
+            {
+                "code": "CROWDED_SUBTITLE_CUE_REJECTED",
+                "detail": f"Max {max_words_per_cue} words/cue crowds the phone screen; keep 2-3 words/cue (4 hard max).",
+            }
+        )
+
+    if genre not in _LOW_RHYTHM_GENRES and float(hook_pure_rhythm_duration_s) < 3.0:
+        rejections.append(
+            {
+                "code": "WEAK_NON_RHYTHMIC_HOOK_REJECTED",
+                "detail": (
+                    f"Pure rhythmic beat-hook is {hook_pure_rhythm_duration_s:.2f}s (< 3.0s). "
+                    "Hold full-energy 0 dB percussion cuts for 0:00-0:03.5 before voiceover ducks the mix."
+                ),
+            }
+        )
+
+    if int(active_move_families_count) < 3 and genre not in _LOW_RHYTHM_GENRES:
+        rejections.append(
+            {
+                "code": "REPETITIVE_MOTION_CHOREOGRAPHY_REJECTED",
+                "detail": "Rotate at least 3-4 distinct whole-layer Arabic motion families across chapters to prevent fatigue.",
+            }
+        )
+
+    return {
+        "engine_version": ENGINE_VERSION,
+        "valid": len(rejections) == 0,
+        "status": (
+            "CASE_A_CLIENT_SHEET_LOCKED_AND_VALIDATED"
+            if (is_case_a and not rejections)
+            else ("AUTONOMOUS_ART_DIRECTOR_APPROVED" if not rejections else "SELF_CRITIQUE_REJECTED_DRAFT")
+        ),
+        "sheet_mode": sheet_mode,
+        "genre": genre,
+        "editing_intensity_level": intensity,
+        "two_axis_intent": {
+            "content_intent": str(content_intent),
+            "arrangement_style": str(arrangement_style),
+        },
+        "rejection_count": len(rejections),
+        "rejections": rejections,
+        "self_critique_4_steps": [
+            "step_1_scene_and_taxonomy_audit",
+            "step_2_anti_cliche_and_dark_box_rejection",
+            "step_3_hybrid_trinity_artcraft13_resolve_orchestration",
+            "step_4_forensic_qa_readiness",
+        ],
+        "container_alternatives": [
+            "borderless_harfbuzz_70_96px",
+            "optical_gradient_scrim",
+            "tactile_2layer_torn_ribbon_mask09",
+            "vectorcraft_designcraft_emblem_or_ticket",
+        ],
+        "master_4_motion_transitions": list(_MASTER_4_MOTION_TRANSITIONS),
+        "hybrid_orchestration": {
+            "cloud_trinity": {
+                "cinema_and_2k_plates": "Google Flow (Nano Banana 3 + Omni 1.2 Flash / Veo 3.1)",
+                "music_and_4way_stems": "Flow Music Lyria 4 (48kHz)",
+                "arabic_dialect_vo": "Google AI Studio Gemini 3.8 Flash TTS (48kHz + 0.65x microscope)",
+            },
+            "artcraft_13_routing": _ARTCRAFT_13_ROUTING_MANIFEST,
+            "davinci_resolve_handoff": {
+                "enabled": True,
+                "tracks": "6-track (V1/V2/V3 + A1/A2/A3)",
+                "formats": ["timeline.otio", "davinci_fcp7.xml"],
+            },
+        },
+    }
+
+
+def plan_stem_onset_snapped_cuts(
+    beat_grid_s: Sequence[float],
+    *,
+    transient_onsets_s: Optional[Sequence[float]] = None,
+    stem_energy_at_beats: Optional[Sequence[Dict[str, float]]] = None,
+    snap_window_ms: float = 55.0,
+    chorus_aggression: float = 0.75,
+    camera_cooldown_s: float = 4.0,
+    candidate_clip_ids: Optional[Sequence[str]] = None,
+    allow_horizontal_mirror_arabic: bool = False,
+    allow_pingpong_reverse_broll: bool = False,
+) -> Dict[str, Any]:
+    """Plan 4-Stem Visual-Trigger & Onset-Snapped beat cuts with Arabic signage & B-roll safety locks."""
+    violations: List[Dict[str, str]] = []
+    if allow_horizontal_mirror_arabic:
+        violations.append(
+            {
+                "code": "MIRROR_X_ARABIC_SIGNAGE_FORBIDDEN",
+                "detail": "Horizontal mirror_x flips Arabic signage/calligraphy backwards and is strictly banned.",
+            }
+        )
+    if allow_pingpong_reverse_broll:
+        violations.append(
+            {
+                "code": "PINGPONG_REVERSE_BROLL_FORBIDDEN",
+                "detail": "Ping-pong time_mirror reverse loops break natural human motion; clamp trim_start_s or use smooth setpts.",
+            }
+        )
+    if violations:
+        return {
+            "engine_version": ENGINE_VERSION,
+            "valid": False,
+            "violations": violations,
+            "cuts": [],
+        }
+
+    window_s = max(0.020, min(0.080, float(snap_window_ms) / 1000.0))
+    aggression = max(0.0, min(1.0, float(chorus_aggression)))
+    cooldown = max(1.0, float(camera_cooldown_s))
+    onsets = sorted(float(x) for x in (transient_onsets_s or ()))
+    clips = list(candidate_clip_ids or ("clip_01", "clip_02", "clip_03", "clip_04"))
+    stems_seq = list(stem_energy_at_beats or ())
+
+    trigger_map = {
+        "drums": "hard_cut_or_shutter_flash",
+        "bass": "scale_or_glow_pulse",
+        "lead": "whip_pan_or_speed_ramp",
+        "vocals": "speaker_or_lyric_hold",
+    }
+
+    last_used_at: Dict[str, float] = {}
+    cuts: List[Dict[str, Any]] = []
+    snapped_count = 0
+
+    for idx, raw_beat in enumerate(beat_grid_s):
+        b_s = float(raw_beat)
+        snapped_s = b_s
+        snap_delta_ms = 0.0
+        if onsets:
+            nearest = min(onsets, key=lambda o, tgt=b_s: abs(o - tgt))
+            if abs(nearest - b_s) <= window_s:
+                snapped_s = nearest
+                snap_delta_ms = round((nearest - b_s) * 1000.0, 2)
+                snapped_count += 1
+
+        dominant_stem = "drums"
+        if idx < len(stems_seq) and isinstance(stems_seq[idx], dict) and stems_seq[idx]:
+            dominant_stem = max(stems_seq[idx].items(), key=lambda kv: float(kv[1]))[0]
+            if dominant_stem not in trigger_map:
+                dominant_stem = "drums"
+
+        chosen_clip = clips[idx % len(clips)]
+        for cand in clips:
+            prev_t = last_used_at.get(cand)
+            if prev_t is None or (snapped_s - prev_t) >= cooldown:
+                chosen_clip = cand
+                break
+        last_used_at[chosen_clip] = snapped_s
+
+        cuts.append(
+            {
+                "beat_index": idx,
+                "grid_beat_s": round(b_s, 4),
+                "snapped_cut_s": round(snapped_s, 4),
+                "snap_delta_ms": snap_delta_ms,
+                "dominant_stem": dominant_stem,
+                "visual_trigger": trigger_map[dominant_stem],
+                "assigned_clip_id": chosen_clip,
+            }
+        )
+
+    intro_locked = cuts[0]["snapped_cut_s"] if cuts else 0.0
+    outro_locked = cuts[-1]["snapped_cut_s"] if cuts else 0.0
+    return {
+        "engine_version": ENGINE_VERSION,
+        "valid": True,
+        "violations": [],
+        "snap_window_ms": round(window_s * 1000.0, 1),
+        "chorus_aggression": aggression,
+        "camera_cooldown_s": cooldown,
+        "snapped_beats_count": snapped_count,
+        "total_cuts": len(cuts),
+        "intro_locked_beat_s": intro_locked,
+        "outro_locked_beat_s": outro_locked,
+        "cuts": cuts,
+    }
+
+
+def refine_two_pass_beat_action_anchors(
+    anchors: Sequence[Dict[str, Any]],
+    *,
+    fps: int = 30,
+) -> Dict[str, Any]:
+    """2-Pass Coarse-to-Fine Beat-Action Anchor Refinement (1fps -> 24/30fps) landing peak action on the beat."""
+    eff_fps = max(12, int(fps))
+    refined: List[Dict[str, Any]] = []
+    for item in anchors:
+        clip_id = str(item.get("clip_id") or "clip")
+        beat_s = float(item.get("beat_s", 0.0))
+        slot_start_s = float(item.get("slot_start_s", 0.0))
+        slot_dur_s = max(0.1, float(item.get("slot_duration_s", 1.0)))
+        src_dur_s = max(slot_dur_s + 0.1, float(item.get("source_duration_s", 4.0)))
+        coarse_s = float(item.get("coarse_action_s", 1.0))
+        fine_s = float(item.get("fine_peak_action_s", coarse_s))
+
+        offset_in_slot = max(0.0, min(slot_dur_s, beat_s - slot_start_s))
+        ideal_trim = fine_s - offset_in_slot
+        max_trim = max(0.0, src_dur_s - slot_dur_s - 0.08)
+        clamped_trim = max(0.0, min(max_trim, ideal_trim))
+        actual_peak_on_tl = slot_start_s + (fine_s - clamped_trim)
+        frame_err = int(round((actual_peak_on_tl - beat_s) * eff_fps))
+        refined.append(
+            {
+                "clip_id": clip_id,
+                "beat_s": round(beat_s, 4),
+                "coarse_action_s": round(coarse_s, 3),
+                "fine_peak_action_s": round(fine_s, 4),
+                "trim_start_s": round(clamped_trim, 4),
+                "peak_offset_frames": int(round(offset_in_slot * eff_fps)),
+                "frame_error": frame_err,
+                "zero_stream_loop": True,
+            }
+        )
+    return {
+        "engine_version": ENGINE_VERSION,
+        "valid": True,
+        "fps": eff_fps,
+        "refined_count": len(refined),
+        "anchors": refined,
+    }
+
+
+def prove_filtergraph_dry_run(
+    filtergraph_expr: str,
+    *,
+    require_setsar_one: bool = True,
+    require_bt709: bool = True,
+) -> Dict[str, Any]:
+    """Static pre-encode FFmpeg filtergraph & sync prover validating SAR=1, BT.709, and zero unsafe looping."""
+    expr = str(filtergraph_expr or "")
+    errors: List[str] = []
+    if not expr.strip():
+        errors.append("Empty filtergraph expression.")
+    if require_setsar_one and "setsar=1" not in expr:
+        errors.append("Missing explicit 'setsar=1' SAR lock guard in filtergraph.")
+    if require_bt709 and "bt709" not in expr:
+        errors.append("Missing explicit 'bt709' color-space/primaries/trc lock in filtergraph.")
+    if "-stream_loop -1" in expr:
+        errors.append("Forbidden '-stream_loop -1' detected inside visible B-roll filtergraph.")
+    if "hflip" in expr and "arabic" in expr.lower():
+        errors.append("Forbidden 'hflip' detected on Arabic signage filtergraph.")
+    return {
+        "engine_version": ENGINE_VERSION,
+        "passed": len(errors) == 0,
+        "error_count": len(errors),
+        "errors": errors,
+        "verified_invariants": {
+            "setsar_1": "setsar=1" in expr,
+            "bt709": "bt709" in expr,
+            "setpts_frame_lock": "setpts=N" in expr,
+        },
+    }
+
+
+def build_subrange_preview_spec(
+    from_s: float = 0.0,
+    to_s: float = 10.0,
+    *,
+    preview_fps: int = 8,
+    preview_scale: float = 0.25,
+    cols: int = 6,
+) -> Dict[str, Any]:
+    """Build a <15s fast sub-range contact-sheet preview specification before launching full renders."""
+    start_val = max(0.0, float(from_s))
+    end_val = max(start_val + 0.5, float(to_s))
+    fps_val = max(2, min(15, int(preview_fps)))
+    scale_val = max(0.15, min(0.5, float(preview_scale)))
+    total_samples = max(1, int(round((end_val - start_val) * fps_val)))
+    return {
+        "engine_version": ENGINE_VERSION,
+        "from_s": round(start_val, 3),
+        "to_s": round(end_val, 3),
+        "preview_fps": fps_val,
+        "preview_scale": scale_val,
+        "cols": max(2, int(cols)),
+        "estimated_frames": total_samples,
+        "mandatory_before_full_render": True,
+    }
+
+
+def compile_chrono_era_progression_plan(
+    eras: Sequence[Dict[str, Any]],
+    *,
+    grain_opacity: float = 0.12,
+) -> Dict[str, Any]:
+    """Validate ordered chronological era progression with unified 35mm grain and Super 8 != VHS lock."""
+    errors: List[str] = []
+    if not eras:
+        errors.append("At least one chronological era is required.")
+    if not (0.04 <= float(grain_opacity) <= 0.15):
+        errors.append("Unifying 35mm film grain opacity must stay between 0.04 and 0.15.")
+    for idx, era in enumerate(eras, start=1):
+        artifacts = {str(a).lower() for a in (era.get("artifacts") or ())}
+        if ("super8" in artifacts or "16mm" in artifacts) and ("vhs" in artifacts or "hi8" in artifacts):
+            errors.append(f"Era #{idx} mixes Super 8/16mm with VHS/Hi8 inside a single era/shot.")
+    return {
+        "engine_version": ENGINE_VERSION,
+        "valid": len(errors) == 0,
+        "era_count": len(eras),
+        "unifying_35mm_grain_opacity": round(float(grain_opacity), 3),
+        "errors": errors,
+        "viewport_evolution_rule": "4:3 rounded viewfinder (evenodd cutout) -> multi-panel split -> expo.inOut full-screen",
+    }
+
+
+def route_per_clip_cst_and_high_fps(clips: Sequence[Dict[str, Any]]) -> Dict[str, Any]:
+    """Route mixed SDR/HDR10 and high-FPS (240fps) clips cleanly without double tone-mapping."""
+    routed: List[Dict[str, Any]] = []
+    for clip in clips:
+        is_hdr = bool(clip.get("is_hdr", False)) or str(clip.get("color_transfer", "")).lower() in ("smpte2084", "arib-std-b67")
+        fps_val = float(clip.get("fps", 30.0))
+        cst_mode = "hdr10_mobius_to_rec709" if is_hdr else "direct_sdr_rec709"
+        routed.append(
+            {
+                "clip_id": str(clip.get("clip_id") or "clip"),
+                "cst_mode": cst_mode,
+                "native_high_fps_slowmo_eligible": fps_val >= 100.0,
+                "sar_lock": "setsar=1",
+            }
+        )
+    return {
+        "engine_version": ENGINE_VERSION,
+        "valid": True,
+        "clip_count": len(routed),
+        "clips": routed,
+    }
+
+
+def audit_superfamily_and_license_safe_staging(
+    font_files: Sequence[str],
+    *,
+    staged_in_project_only: bool = True,
+) -> Dict[str, Any]:
+    """Audit editorial 3-subfamily font staging (Display + Text + Sans) keeping licensed fonts out of public repos."""
+    errors: List[str] = []
+    if not staged_in_project_only:
+        errors.append("Commercial or custom-licensed fonts must stay inside local Project_Assets/04_Typography/, never committed to public repos.")
+    if not font_files:
+        errors.append("No font files listed for staging audit.")
+    return {
+        "engine_version": ENGINE_VERSION,
+        "valid": len(errors) == 0,
+        "staged_in_project_only": bool(staged_in_project_only),
+        "font_count": len(font_files),
+        "errors": errors,
+    }
+
+
+def plan_non_destructive_versioned_output(
+    output_dir: Union[str, Path],
+    base_stem: str = "reels_final",
+    ext: str = ".mp4",
+) -> Dict[str, Any]:
+    """Compute the next non-destructive versioned output path (_v1, _v2, ...) without overwriting prior renders."""
+    out_root = Path(output_dir)
+    clean_ext = ext if ext.startswith(".") else f".{ext}"
+    version = 1
+    if (out_root / f"{base_stem}{clean_ext}").exists():
+        version = 2
+    while (out_root / f"{base_stem}_v{version}{clean_ext}").exists():
+        version += 1
+    target = out_root / f"{base_stem}_v{version}{clean_ext}"
+    return {
+        "engine_version": ENGINE_VERSION,
+        "version_number": version,
+        "next_output_path": str(target),
+        "preserves_prior_renders": True,
+    }
