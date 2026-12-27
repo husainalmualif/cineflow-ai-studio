@@ -56,6 +56,10 @@ SHARED_DIRECTOR_SCRIPTS: Tuple[str, ...] = (
     "tactile_collage_and_48moves_engine.py",
     "autonomous_art_director_and_dialect_lock.py",
     "transitions_100_and_pro_craft_engine.py",
+    "acoustic_worldizing_foley_engine.py",
+    "semantic_vector_motif_engine.py",
+    "auteur_dramaturgy_engine.py",
+    "transhuman_imagination_and_jury_engine.py",
 )
 
 CORE_RUNTIME_DIRS: Tuple[str, ...] = (

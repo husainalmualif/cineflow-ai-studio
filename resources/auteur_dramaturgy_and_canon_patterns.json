@@ -1,0 +1,180 @@
+{
+  "registry_version": "20.0.0",
+  "schema_name": "cineflow_auteur_dramaturgy_and_canon_patterns",
+  "chion_counterpoint_modes": {
+    "empathetic": {
+      "sync_mode": "literal_1to1",
+      "description": "Sound/music shares the scene's visible emotional temperature."
+    },
+    "anempathetic": {
+      "sync_mode": "counterpoint_exempt",
+      "description": "Indifferent steady acoustic texture continues across intense human emotion, magnifying psychological gravity."
+    },
+    "ironic_counterpoint": {
+      "sync_mode": "counterpoint_exempt",
+      "description": "Spoken line and visual evidence intentionally contradict each other to generate third-meaning subtext (X + Y = Z)."
+    },
+    "delayed_semantic_reveal": {
+      "sync_mode": "counterpoint_exempt",
+      "description": "Visual proof arrives deliberately after the spoken line to preserve epistemic tension before revelation."
+    },
+    "literal_1to1": {
+      "sync_mode": "literal_1to1",
+      "description": "Direct word-anchored visual confirmation within <=0.15s."
+    }
+  },
+  "kishotenketsu_acts": [
+    {
+      "act": "ki",
+      "label": "Ki (Setup)",
+      "ratio": [
+        0.2,
+        0.3
+      ],
+      "role": "Establish sensory world, quiet rhythm, and concrete leitmotif seed without forced conflict."
+    },
+    {
+      "act": "sho",
+      "label": "Sho (Development)",
+      "ratio": [
+        0.25,
+        0.35
+      ],
+      "role": "Deepen texture, variations, and human intimacy across the established motif."
+    },
+    {
+      "act": "ten",
+      "label": "Ten (Orthogonal Twist / Reframe)",
+      "ratio": [
+        0.18,
+        0.28
+      ],
+      "role": "Introduce a seemingly unrelated perspective, scale jump, or acoustic counterpoint that reframes everything."
+    },
+    {
+      "act": "ketsu",
+      "label": "Ketsu (Harmonic Synthesis)",
+      "ratio": [
+        0.15,
+        0.25
+      ],
+      "role": "Unite Ki and Ten into an unforgettable emotional realization without a hard-sell sales pitch."
+    }
+  ],
+  "lens_psychology_matrix": {
+    "intimacy_vulnerability": {
+      "focal_length_mm": 35,
+      "t_stop": "T1.8",
+      "camera_height": "eye_level",
+      "blocking_geometry": "close_foreground_frame",
+      "negative_space_ratio": 0.28,
+      "flow_borderless_prose": "Intimate natural-perspective close framing at eye level with gentle background softness and warm skin-tone presence."
+    },
+    "paranoia_exposure": {
+      "focal_length_mm": 18,
+      "t_stop": "T4.0",
+      "camera_height": "slightly_high",
+      "blocking_geometry": "off_center_deep_corridor",
+      "negative_space_ratio": 0.58,
+      "flow_borderless_prose": "Expansive ultra-wide spatial perspective from a subtly elevated vantage, keeping distant background walls crisply legible around an off-center subject."
+    },
+    "epic_awe_insignificance": {
+      "focal_length_mm": 24,
+      "t_stop": "T5.6",
+      "camera_height": "low_monumental",
+      "blocking_geometry": "small_figure_vast_architecture",
+      "negative_space_ratio": 0.72,
+      "flow_borderless_prose": "Monumental wide-angle framing from a low architectural perspective, dwarfing the lone figure inside vast negative space and towering geometry."
+    },
+    "claustrophobic_isolation": {
+      "focal_length_mm": 100,
+      "t_stop": "T2.0",
+      "camera_height": "eye_level",
+      "blocking_geometry": "foreground_doorframe_occlusion",
+      "negative_space_ratio": 0.18,
+      "flow_borderless_prose": "Tightly compressed long-focus framing peering past blurred foreground doorways, flattening background walls close behind the isolated subject."
+    },
+    "heroic_resolve": {
+      "focal_length_mm": 40,
+      "t_stop": "T2.8",
+      "camera_height": "subtle_low_angle",
+      "blocking_geometry": "centered_horizon_anchor",
+      "negative_space_ratio": 0.42,
+      "flow_borderless_prose": "Composed subtle low-angle medium framing anchored firmly along the horizon line with crisp silhouette separation and steady forward glide."
+    },
+    "nostalgic_warmth": {
+      "focal_length_mm": 50,
+      "t_stop": "T1.4",
+      "camera_height": "eye_level",
+      "blocking_geometry": "sunlit_three_quarter_profile",
+      "negative_space_ratio": 0.36,
+      "flow_borderless_prose": "Soft natural-eye framing bathed in golden grazing light with creamy foreground bokeh and unhurried handheld breathing."
+    },
+    "clinical_detachment": {
+      "focal_length_mm": 75,
+      "t_stop": "T4.0",
+      "camera_height": "locked_orthogonal",
+      "blocking_geometry": "symmetrical_grid_distance",
+      "negative_space_ratio": 0.52,
+      "flow_borderless_prose": "Locked-off symmetrical medium-long framing from a cool observational distance with clean vertical geometry and crisp uniform focus."
+    },
+    "vertigo_revelation": {
+      "focal_length_mm": 21,
+      "t_stop": "T2.8",
+      "camera_height": "high_overhead_tilt",
+      "blocking_geometry": "converging_diagonals",
+      "negative_space_ratio": 0.64,
+      "flow_borderless_prose": "Sweeping elevated perspective looking down converging architectural diagonals that pull the gaze into a sudden spatial revelation."
+    }
+  },
+  "auteur_canon_patterns": [
+    {
+      "pattern_id": "kon_graphic_time_match",
+      "principle": "Bridge separate eras or mental states through identical screen-space motion geometry."
+    },
+    {
+      "pattern_id": "gondry_tactile_practical_illusion",
+      "principle": "Prefer physical forced perspective, paper/miniature craft, and continuous blocking over flat CGI."
+    },
+    {
+      "pattern_id": "villeneuve_monumental_negative_space",
+      "principle": "Use brutalist scale and 60-75% negative space so environment speaks louder than exposition."
+    },
+    {
+      "pattern_id": "chion_anempathetic_silence_drop",
+      "principle": "Drop music abruptly into bare room tone 1.2s-2.2s before an emotional truth lands."
+    },
+    {
+      "pattern_id": "mckee_expectation_gap_reversal",
+      "principle": "Stage an expected action and subvert the immediate physical consequence before dialogue explains it."
+    },
+    {
+      "pattern_id": "object_memory_leitmotif",
+      "principle": "Plant one sensory object at 0:02 and transform its lighting, scale, and acoustic space at the climax."
+    },
+    {
+      "pattern_id": "foreground_veil_voyeurism",
+      "principle": "Shoot through steam, glass reflections, or doorway edges to create layered emotional depth."
+    },
+    {
+      "pattern_id": "kishotenketsu_perspective_pivot",
+      "principle": "Pivot camera scale or subject POV in Act 3 (Ten) to recontextualize Acts 1-2 without artificial villain conflict."
+    },
+    {
+      "pattern_id": "sound_first_pre_lap",
+      "principle": "Let the next world's worldized acoustic room tone arrive 1.0s before the visual cut."
+    },
+    {
+      "pattern_id": "stillness_after_velocity",
+      "principle": "Follow a rapid rhythmic burst with an unblinking 3s composed wide tableau to trigger awe."
+    },
+    {
+      "pattern_id": "color_temperature_arc",
+      "principle": "Shift hue temperature across chapters as an emotional thermometer rather than decorative LUT swapping."
+    },
+    {
+      "pattern_id": "last_frame_afterimage",
+      "principle": "Hold the final visual metaphor with an unclipped natural acoustic decay so cognitive appraisal lingers."
+    }
+  ]
+}

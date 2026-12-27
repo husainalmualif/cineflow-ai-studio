@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v19.2.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
+CineFlow AI Studio v20.0.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
 Separation, Asset-Scarcity Adaptation, Standardized AI JSON Montage Spec & 12-Point Forensic QA.
 
 100% pure Python standard library.
@@ -22,7 +22,7 @@ from motion_grammar_corpus_and_foley_engine import (
     audit_rendered_motion_and_craft,
 )
 
-ENGINE_VERSION = "19.2.0"
+ENGINE_VERSION = "20.0.0"
 
 _RESOURCES_DIR = Path(__file__).resolve().parent.parent / "resources"
 _PRESETS_PATH = _RESOURCES_DIR / "collage_and_aesthetics_presets.json"
@@ -724,6 +724,13 @@ def audit_12point_forensic_montage_qa(
         {"id": 12, "name": "delivery_spec_lock_lufs_dbtp_pcm", "passed": c12_pass, "detail": f"lufs={act_lufs}, dbtp={act_dbtp}, pcm_ok={pcm_ok}"},
     ]
     passed_count = sum(1 for c in checks if c["passed"])
+    gate_j_res: Optional[Dict[str, Any]] = None
+    if isinstance(spec_or_plan.get("jury_axis_scores"), dict):
+        from transhuman_imagination_and_jury_engine import evaluate_festival_jury_and_goosebump_gate
+        gate_j_res = evaluate_festival_jury_and_goosebump_gate(
+            dict(spec_or_plan["jury_axis_scores"]),
+            technical_12point_passed=(passed_count == 12),
+        )
     return {
         "engine_version": ENGINE_VERSION,
         "passed": passed_count == 12,
@@ -738,4 +745,5 @@ def audit_12point_forensic_montage_qa(
         "word_to_clip_sync_audit": word_sync_res,
         "split_screen_audit": split_res,
         "pacing_breathing_audit": pacing_res,
+        "festival_jury_gate_j": gate_j_res,
     }

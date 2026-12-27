@@ -1,0 +1,1350 @@
+{
+  "registry_version": "20.0.0",
+  "schema_name": "cineflow_acoustic_worldizing_and_physical_foley_42",
+  "sample_rate_hz": 48000,
+  "occlusion_materials": {
+    "none": {
+      "lowpass_hz": 20000,
+      "occlusion_db": 0.0,
+      "diffraction_wet_boost": 0.0
+    },
+    "curtain_fabric": {
+      "lowpass_hz": 6800,
+      "occlusion_db": -3.0,
+      "diffraction_wet_boost": 0.1
+    },
+    "glass_pane": {
+      "lowpass_hz": 3200,
+      "occlusion_db": -7.5,
+      "diffraction_wet_boost": 0.18
+    },
+    "wooden_door": {
+      "lowpass_hz": 1800,
+      "occlusion_db": -12.0,
+      "diffraction_wet_boost": 0.28
+    },
+    "concrete_wall": {
+      "lowpass_hz": 720,
+      "occlusion_db": -19.5,
+      "diffraction_wet_boost": 0.4
+    }
+  },
+  "acoustic_spaces_12": [
+    {
+      "space_id": "stone_courtyard",
+      "label": "Open Stone Courtyard",
+      "room_dimensions_m": [
+        14.0,
+        11.0,
+        8.5
+      ],
+      "rt60_s": 0.95,
+      "surface_absorption_alpha": 0.14,
+      "early_reflections_6tap_ms": [
+        8.2,
+        14.5,
+        22.8,
+        31.4,
+        42.0,
+        54.6
+      ],
+      "early_gains": [
+        0.74,
+        0.62,
+        0.51,
+        0.42,
+        0.34,
+        0.27
+      ],
+      "hf_damping_hz": 5800,
+      "direct_to_reverb_db": 3.5
+    },
+    {
+      "space_id": "tiled_hall",
+      "label": "Reflective Tiled Hall",
+      "room_dimensions_m": [
+        18.0,
+        12.0,
+        6.0
+      ],
+      "rt60_s": 1.65,
+      "surface_absorption_alpha": 0.08,
+      "early_reflections_6tap_ms": [
+        6.5,
+        13.0,
+        21.0,
+        34.5,
+        46.2,
+        58.0
+      ],
+      "early_gains": [
+        0.8,
+        0.7,
+        0.6,
+        0.5,
+        0.41,
+        0.34
+      ],
+      "hf_damping_hz": 7400,
+      "direct_to_reverb_db": 0.5
+    },
+    {
+      "space_id": "wooden_study",
+      "label": "Warm Timber Study",
+      "room_dimensions_m": [
+        5.2,
+        4.4,
+        3.0
+      ],
+      "rt60_s": 0.42,
+      "surface_absorption_alpha": 0.32,
+      "early_reflections_6tap_ms": [
+        5.1,
+        9.4,
+        15.2,
+        21.8,
+        29.5,
+        38.0
+      ],
+      "early_gains": [
+        0.68,
+        0.55,
+        0.44,
+        0.33,
+        0.24,
+        0.18
+      ],
+      "hf_damping_hz": 4200,
+      "direct_to_reverb_db": 8.0
+    },
+    {
+      "space_id": "vocal_booth",
+      "label": "Treated Broadcast Booth",
+      "room_dimensions_m": [
+        2.4,
+        2.1,
+        2.5
+      ],
+      "rt60_s": 0.14,
+      "surface_absorption_alpha": 0.72,
+      "early_reflections_6tap_ms": [
+        5.0,
+        7.2,
+        10.4,
+        14.0,
+        18.5,
+        23.0
+      ],
+      "early_gains": [
+        0.35,
+        0.26,
+        0.19,
+        0.13,
+        0.09,
+        0.06
+      ],
+      "hf_damping_hz": 3200,
+      "direct_to_reverb_db": 15.0
+    },
+    {
+      "space_id": "open_alley",
+      "label": "Narrow Stone Alleyway",
+      "room_dimensions_m": [
+        26.0,
+        3.2,
+        7.5
+      ],
+      "rt60_s": 0.78,
+      "surface_absorption_alpha": 0.22,
+      "early_reflections_6tap_ms": [
+        5.8,
+        11.2,
+        17.6,
+        26.4,
+        37.8,
+        51.0
+      ],
+      "early_gains": [
+        0.76,
+        0.64,
+        0.53,
+        0.42,
+        0.32,
+        0.23
+      ],
+      "hf_damping_hz": 5200,
+      "direct_to_reverb_db": 4.5
+    },
+    {
+      "space_id": "street_exterior",
+      "label": "Wide Urban Exterior",
+      "room_dimensions_m": [
+        40.0,
+        30.0,
+        15.0
+      ],
+      "rt60_s": 0.36,
+      "surface_absorption_alpha": 0.58,
+      "early_reflections_6tap_ms": [
+        12.0,
+        19.5,
+        28.0,
+        39.0,
+        49.5,
+        59.0
+      ],
+      "early_gains": [
+        0.46,
+        0.36,
+        0.27,
+        0.2,
+        0.14,
+        0.1
+      ],
+      "hf_damping_hz": 4600,
+      "direct_to_reverb_db": 10.5
+    },
+    {
+      "space_id": "cathedral_nave",
+      "label": "Monumental Vaulted Nave",
+      "room_dimensions_m": [
+        45.0,
+        22.0,
+        20.0
+      ],
+      "rt60_s": 2.8,
+      "surface_absorption_alpha": 0.06,
+      "early_reflections_6tap_ms": [
+        14.0,
+        24.5,
+        35.0,
+        44.0,
+        52.5,
+        59.8
+      ],
+      "early_gains": [
+        0.84,
+        0.75,
+        0.66,
+        0.58,
+        0.49,
+        0.42
+      ],
+      "hf_damping_hz": 4800,
+      "direct_to_reverb_db": -2.5
+    },
+    {
+      "space_id": "small_living_room",
+      "label": "Furnished Domestic Room",
+      "room_dimensions_m": [
+        4.8,
+        4.0,
+        2.8
+      ],
+      "rt60_s": 0.34,
+      "surface_absorption_alpha": 0.4,
+      "early_reflections_6tap_ms": [
+        5.4,
+        10.1,
+        16.0,
+        22.5,
+        30.2,
+        39.4
+      ],
+      "early_gains": [
+        0.6,
+        0.48,
+        0.36,
+        0.27,
+        0.19,
+        0.13
+      ],
+      "hf_damping_hz": 3800,
+      "direct_to_reverb_db": 9.5
+    },
+    {
+      "space_id": "lecture_auditorium",
+      "label": "Acoustic Auditorium",
+      "room_dimensions_m": [
+        22.0,
+        16.0,
+        9.0
+      ],
+      "rt60_s": 1.15,
+      "surface_absorption_alpha": 0.2,
+      "early_reflections_6tap_ms": [
+        9.0,
+        16.8,
+        25.4,
+        34.0,
+        45.0,
+        56.2
+      ],
+      "early_gains": [
+        0.72,
+        0.61,
+        0.5,
+        0.4,
+        0.31,
+        0.24
+      ],
+      "hf_damping_hz": 5400,
+      "direct_to_reverb_db": 2.5
+    },
+    {
+      "space_id": "glass_office",
+      "label": "Modern Glass Studio",
+      "room_dimensions_m": [
+        8.0,
+        6.0,
+        3.4
+      ],
+      "rt60_s": 0.68,
+      "surface_absorption_alpha": 0.16,
+      "early_reflections_6tap_ms": [
+        5.6,
+        11.4,
+        18.2,
+        26.8,
+        36.4,
+        47.0
+      ],
+      "early_gains": [
+        0.78,
+        0.65,
+        0.54,
+        0.42,
+        0.33,
+        0.25
+      ],
+      "hf_damping_hz": 8200,
+      "direct_to_reverb_db": 5.0
+    },
+    {
+      "space_id": "vintage_radio_cabinet",
+      "label": "Worldized Vintage Speaker Box",
+      "room_dimensions_m": [
+        1.8,
+        1.4,
+        1.2
+      ],
+      "rt60_s": 0.22,
+      "surface_absorption_alpha": 0.48,
+      "early_reflections_6tap_ms": [
+        5.0,
+        6.8,
+        9.2,
+        12.6,
+        16.4,
+        21.0
+      ],
+      "early_gains": [
+        0.65,
+        0.52,
+        0.38,
+        0.28,
+        0.2,
+        0.12
+      ],
+      "hf_damping_hz": 2900,
+      "direct_to_reverb_db": 11.0
+    },
+    {
+      "space_id": "canyon_open_air",
+      "label": "Monumental Canyon Slapback",
+      "room_dimensions_m": [
+        60.0,
+        40.0,
+        30.0
+      ],
+      "rt60_s": 1.9,
+      "surface_absorption_alpha": 0.12,
+      "early_reflections_6tap_ms": [
+        18.0,
+        27.5,
+        36.0,
+        45.2,
+        53.0,
+        59.5
+      ],
+      "early_gains": [
+        0.7,
+        0.62,
+        0.54,
+        0.45,
+        0.38,
+        0.31
+      ],
+      "hf_damping_hz": 3600,
+      "direct_to_reverb_db": 1.5
+    }
+  ],
+  "physical_foley_42_presets": [
+    {
+      "event_id": "ui_crisp_pop",
+      "category": "ui_micro_tactile",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        680.0,
+        1420.0,
+        2890.0,
+        5120.0
+      ],
+      "taus_s": [
+        0.028,
+        0.018,
+        0.011,
+        0.006
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2400.0,
+      "peak_ms": 18.0,
+      "target_dbfs": -18.0,
+      "sacred_safe": false,
+      "duration_s": 0.208
+    },
+    {
+      "event_id": "ui_snap_confirm",
+      "category": "ui_micro_tactile",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        680.0,
+        1420.0,
+        2890.0,
+        5120.0
+      ],
+      "taus_s": [
+        0.028,
+        0.018,
+        0.011,
+        0.006
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2400.0,
+      "peak_ms": 14.0,
+      "target_dbfs": -19.0,
+      "sacred_safe": false,
+      "duration_s": 0.195
+    },
+    {
+      "event_id": "mouse_tap_crisp",
+      "category": "ui_micro_tactile",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        680.0,
+        1420.0,
+        2890.0,
+        5120.0
+      ],
+      "taus_s": [
+        0.028,
+        0.018,
+        0.011,
+        0.006
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2400.0,
+      "peak_ms": 8.0,
+      "target_dbfs": -17.5,
+      "sacred_safe": false,
+      "duration_s": 0.18
+    },
+    {
+      "event_id": "touch_glass_tap",
+      "category": "ui_micro_tactile",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        680.0,
+        1420.0,
+        2890.0,
+        5120.0
+      ],
+      "taus_s": [
+        0.028,
+        0.018,
+        0.011,
+        0.006
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2400.0,
+      "peak_ms": 10.0,
+      "target_dbfs": -19.5,
+      "sacred_safe": false,
+      "duration_s": 0.182
+    },
+    {
+      "event_id": "toggle_switch_on",
+      "category": "ui_micro_tactile",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        680.0,
+        1420.0,
+        2890.0,
+        5120.0
+      ],
+      "taus_s": [
+        0.028,
+        0.018,
+        0.011,
+        0.006
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2400.0,
+      "peak_ms": 16.0,
+      "target_dbfs": -18.5,
+      "sacred_safe": false,
+      "duration_s": 0.201
+    },
+    {
+      "event_id": "toggle_switch_off",
+      "category": "ui_micro_tactile",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        680.0,
+        1420.0,
+        2890.0,
+        5120.0
+      ],
+      "taus_s": [
+        0.028,
+        0.018,
+        0.011,
+        0.006
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2400.0,
+      "peak_ms": 16.0,
+      "target_dbfs": -19.0,
+      "sacred_safe": false,
+      "duration_s": 0.201
+    },
+    {
+      "event_id": "slider_glide_tick",
+      "category": "ui_micro_tactile",
+      "synthesis_engine": "karplus_strong",
+      "modes_hz": [
+        420.0,
+        880.0,
+        1760.0,
+        3200.0
+      ],
+      "taus_s": [
+        0.04,
+        0.025,
+        0.015,
+        0.008
+      ],
+      "grain_density_hz": 140.0,
+      "formant_hz": 1800.0,
+      "peak_ms": 22.0,
+      "target_dbfs": -21.0,
+      "sacred_safe": false,
+      "duration_s": 0.22
+    },
+    {
+      "event_id": "typo_soft_tick",
+      "category": "typography_ticks",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        680.0,
+        1420.0,
+        2890.0,
+        5120.0
+      ],
+      "taus_s": [
+        0.028,
+        0.018,
+        0.011,
+        0.006
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2400.0,
+      "peak_ms": 9.0,
+      "target_dbfs": -22.0,
+      "sacred_safe": false,
+      "duration_s": 0.18
+    },
+    {
+      "event_id": "typo_micro_click",
+      "category": "typography_ticks",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        680.0,
+        1420.0,
+        2890.0,
+        5120.0
+      ],
+      "taus_s": [
+        0.028,
+        0.018,
+        0.011,
+        0.006
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2400.0,
+      "peak_ms": 6.0,
+      "target_dbfs": -23.0,
+      "sacred_safe": false,
+      "duration_s": 0.18
+    },
+    {
+      "event_id": "swiss_micro_tick",
+      "category": "typography_ticks",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        680.0,
+        1420.0,
+        2890.0,
+        5120.0
+      ],
+      "taus_s": [
+        0.028,
+        0.018,
+        0.011,
+        0.006
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2400.0,
+      "peak_ms": 7.0,
+      "target_dbfs": -21.5,
+      "sacred_safe": false,
+      "duration_s": 0.18
+    },
+    {
+      "event_id": "counter_tick_roll",
+      "category": "typography_ticks",
+      "synthesis_engine": "karplus_strong",
+      "modes_hz": [
+        420.0,
+        880.0,
+        1760.0,
+        3200.0
+      ],
+      "taus_s": [
+        0.04,
+        0.025,
+        0.015,
+        0.008
+      ],
+      "grain_density_hz": 140.0,
+      "formant_hz": 1800.0,
+      "peak_ms": 25.0,
+      "target_dbfs": -20.0,
+      "sacred_safe": false,
+      "duration_s": 0.23
+    },
+    {
+      "event_id": "step_cascade_tick",
+      "category": "typography_ticks",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        680.0,
+        1420.0,
+        2890.0,
+        5120.0
+      ],
+      "taus_s": [
+        0.028,
+        0.018,
+        0.011,
+        0.006
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2400.0,
+      "peak_ms": 12.0,
+      "target_dbfs": -20.5,
+      "sacred_safe": false,
+      "duration_s": 0.188
+    },
+    {
+      "event_id": "ui_cascade_ticks",
+      "category": "typography_ticks",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        680.0,
+        1420.0,
+        2890.0,
+        5120.0
+      ],
+      "taus_s": [
+        0.028,
+        0.018,
+        0.011,
+        0.006
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2400.0,
+      "peak_ms": 20.0,
+      "target_dbfs": -20.0,
+      "sacred_safe": false,
+      "duration_s": 0.214
+    },
+    {
+      "event_id": "ink_dot_tap",
+      "category": "typography_ticks",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        680.0,
+        1420.0,
+        2890.0,
+        5120.0
+      ],
+      "taus_s": [
+        0.028,
+        0.018,
+        0.011,
+        0.006
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2400.0,
+      "peak_ms": 11.0,
+      "target_dbfs": -22.5,
+      "sacred_safe": true,
+      "duration_s": 0.185
+    },
+    {
+      "event_id": "paper_settle_tick",
+      "category": "paper_editorial",
+      "synthesis_engine": "granular_friction",
+      "modes_hz": [
+        640.0,
+        1480.0,
+        2950.0,
+        4800.0
+      ],
+      "taus_s": [
+        0.045,
+        0.03,
+        0.02,
+        0.012
+      ],
+      "grain_density_hz": 320.0,
+      "formant_hz": 2200.0,
+      "peak_ms": 34.0,
+      "target_dbfs": -21.0,
+      "sacred_safe": true,
+      "duration_s": 0.259
+    },
+    {
+      "event_id": "paper_grain_settle",
+      "category": "paper_editorial",
+      "synthesis_engine": "granular_friction",
+      "modes_hz": [
+        640.0,
+        1480.0,
+        2950.0,
+        4800.0
+      ],
+      "taus_s": [
+        0.045,
+        0.03,
+        0.02,
+        0.012
+      ],
+      "grain_density_hz": 320.0,
+      "formant_hz": 2200.0,
+      "peak_ms": 48.0,
+      "target_dbfs": -22.0,
+      "sacred_safe": true,
+      "duration_s": 0.304
+    },
+    {
+      "event_id": "page_flip_crisp",
+      "category": "paper_editorial",
+      "synthesis_engine": "granular_friction",
+      "modes_hz": [
+        640.0,
+        1480.0,
+        2950.0,
+        4800.0
+      ],
+      "taus_s": [
+        0.045,
+        0.03,
+        0.02,
+        0.012
+      ],
+      "grain_density_hz": 320.0,
+      "formant_hz": 2200.0,
+      "peak_ms": 62.0,
+      "target_dbfs": -18.5,
+      "sacred_safe": true,
+      "duration_s": 0.348
+    },
+    {
+      "event_id": "reed_qalam_stroke",
+      "category": "paper_editorial",
+      "synthesis_engine": "granular_friction",
+      "modes_hz": [
+        640.0,
+        1480.0,
+        2950.0,
+        4800.0
+      ],
+      "taus_s": [
+        0.045,
+        0.03,
+        0.02,
+        0.012
+      ],
+      "grain_density_hz": 320.0,
+      "formant_hz": 2200.0,
+      "peak_ms": 45.0,
+      "target_dbfs": -20.5,
+      "sacred_safe": true,
+      "duration_s": 0.294
+    },
+    {
+      "event_id": "pen_nib_glide",
+      "category": "paper_editorial",
+      "synthesis_engine": "granular_friction",
+      "modes_hz": [
+        640.0,
+        1480.0,
+        2950.0,
+        4800.0
+      ],
+      "taus_s": [
+        0.045,
+        0.03,
+        0.02,
+        0.012
+      ],
+      "grain_density_hz": 320.0,
+      "formant_hz": 2200.0,
+      "peak_ms": 38.0,
+      "target_dbfs": -21.5,
+      "sacred_safe": true,
+      "duration_s": 0.272
+    },
+    {
+      "event_id": "ink_wash_bloom",
+      "category": "paper_editorial",
+      "synthesis_engine": "granular_friction",
+      "modes_hz": [
+        640.0,
+        1480.0,
+        2950.0,
+        4800.0
+      ],
+      "taus_s": [
+        0.045,
+        0.03,
+        0.02,
+        0.012
+      ],
+      "grain_density_hz": 320.0,
+      "formant_hz": 2200.0,
+      "peak_ms": 75.0,
+      "target_dbfs": -20.0,
+      "sacred_safe": true,
+      "duration_s": 0.39
+    },
+    {
+      "event_id": "wax_stamp_thump",
+      "category": "paper_editorial",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        112.0,
+        248.0,
+        520.0,
+        1180.0
+      ],
+      "taus_s": [
+        0.095,
+        0.062,
+        0.032,
+        0.015
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 280.0,
+      "peak_ms": 28.0,
+      "target_dbfs": -15.5,
+      "sacred_safe": true,
+      "duration_s": 0.24
+    },
+    {
+      "event_id": "whoosh_rtl_silk",
+      "category": "whoosh_rtl_directional",
+      "synthesis_engine": "granular_friction",
+      "modes_hz": [
+        210.0,
+        540.0,
+        1280.0,
+        2600.0
+      ],
+      "taus_s": [
+        0.16,
+        0.12,
+        0.08,
+        0.05
+      ],
+      "grain_density_hz": 420.0,
+      "formant_hz": 1100.0,
+      "peak_ms": 85.0,
+      "target_dbfs": -18.5,
+      "sacred_safe": true,
+      "duration_s": 0.422
+    },
+    {
+      "event_id": "whoosh_rtl_crisp",
+      "category": "whoosh_rtl_directional",
+      "synthesis_engine": "granular_friction",
+      "modes_hz": [
+        210.0,
+        540.0,
+        1280.0,
+        2600.0
+      ],
+      "taus_s": [
+        0.16,
+        0.12,
+        0.08,
+        0.05
+      ],
+      "grain_density_hz": 420.0,
+      "formant_hz": 1100.0,
+      "peak_ms": 72.0,
+      "target_dbfs": -17.0,
+      "sacred_safe": true,
+      "duration_s": 0.38
+    },
+    {
+      "event_id": "whoosh_rtl_heavy",
+      "category": "whoosh_rtl_directional",
+      "synthesis_engine": "granular_friction",
+      "modes_hz": [
+        210.0,
+        540.0,
+        1280.0,
+        2600.0
+      ],
+      "taus_s": [
+        0.16,
+        0.12,
+        0.08,
+        0.05
+      ],
+      "grain_density_hz": 420.0,
+      "formant_hz": 1100.0,
+      "peak_ms": 110.0,
+      "target_dbfs": -15.0,
+      "sacred_safe": true,
+      "duration_s": 0.502
+    },
+    {
+      "event_id": "whoosh_ltr_return",
+      "category": "whoosh_rtl_directional",
+      "synthesis_engine": "granular_friction",
+      "modes_hz": [
+        210.0,
+        540.0,
+        1280.0,
+        2600.0
+      ],
+      "taus_s": [
+        0.16,
+        0.12,
+        0.08,
+        0.05
+      ],
+      "grain_density_hz": 420.0,
+      "formant_hz": 1100.0,
+      "peak_ms": 78.0,
+      "target_dbfs": -18.0,
+      "sacred_safe": true,
+      "duration_s": 0.4
+    },
+    {
+      "event_id": "magnetic_slide_rtl",
+      "category": "whoosh_rtl_directional",
+      "synthesis_engine": "granular_friction",
+      "modes_hz": [
+        210.0,
+        540.0,
+        1280.0,
+        2600.0
+      ],
+      "taus_s": [
+        0.16,
+        0.12,
+        0.08,
+        0.05
+      ],
+      "grain_density_hz": 420.0,
+      "formant_hz": 1100.0,
+      "peak_ms": 58.0,
+      "target_dbfs": -19.0,
+      "sacred_safe": true,
+      "duration_s": 0.336
+    },
+    {
+      "event_id": "ambient_air_swell",
+      "category": "whoosh_rtl_directional",
+      "synthesis_engine": "granular_friction",
+      "modes_hz": [
+        210.0,
+        540.0,
+        1280.0,
+        2600.0
+      ],
+      "taus_s": [
+        0.16,
+        0.12,
+        0.08,
+        0.05
+      ],
+      "grain_density_hz": 420.0,
+      "formant_hz": 1100.0,
+      "peak_ms": 140.0,
+      "target_dbfs": -22.0,
+      "sacred_safe": true,
+      "duration_s": 0.598
+    },
+    {
+      "event_id": "cloth_whip_pass",
+      "category": "whoosh_rtl_directional",
+      "synthesis_engine": "granular_friction",
+      "modes_hz": [
+        210.0,
+        540.0,
+        1280.0,
+        2600.0
+      ],
+      "taus_s": [
+        0.16,
+        0.12,
+        0.08,
+        0.05
+      ],
+      "grain_density_hz": 420.0,
+      "formant_hz": 1100.0,
+      "peak_ms": 68.0,
+      "target_dbfs": -17.5,
+      "sacred_safe": true,
+      "duration_s": 0.368
+    },
+    {
+      "event_id": "shutter_snap_clean",
+      "category": "camera_optics",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        310.0,
+        980.0,
+        2240.0,
+        4900.0
+      ],
+      "taus_s": [
+        0.038,
+        0.022,
+        0.012,
+        0.007
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2100.0,
+      "peak_ms": 12.0,
+      "target_dbfs": -16.5,
+      "sacred_safe": true,
+      "duration_s": 0.188
+    },
+    {
+      "event_id": "lens_aperture_glide",
+      "category": "camera_optics",
+      "synthesis_engine": "granular_friction",
+      "modes_hz": [
+        520.0,
+        1150.0,
+        2400.0,
+        4200.0
+      ],
+      "taus_s": [
+        0.07,
+        0.045,
+        0.025,
+        0.012
+      ],
+      "grain_density_hz": 260.0,
+      "formant_hz": 1950.0,
+      "peak_ms": 52.0,
+      "target_dbfs": -20.0,
+      "sacred_safe": true,
+      "duration_s": 0.316
+    },
+    {
+      "event_id": "film_gate_click",
+      "category": "camera_optics",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        310.0,
+        980.0,
+        2240.0,
+        4900.0
+      ],
+      "taus_s": [
+        0.038,
+        0.022,
+        0.012,
+        0.007
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2100.0,
+      "peak_ms": 15.0,
+      "target_dbfs": -19.5,
+      "sacred_safe": true,
+      "duration_s": 0.198
+    },
+    {
+      "event_id": "mic_switch_soft",
+      "category": "camera_optics",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        310.0,
+        980.0,
+        2240.0,
+        4900.0
+      ],
+      "taus_s": [
+        0.038,
+        0.022,
+        0.012,
+        0.007
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2100.0,
+      "peak_ms": 14.0,
+      "target_dbfs": -20.5,
+      "sacred_safe": true,
+      "duration_s": 0.195
+    },
+    {
+      "event_id": "foil_press_click",
+      "category": "camera_optics",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        310.0,
+        980.0,
+        2240.0,
+        4900.0
+      ],
+      "taus_s": [
+        0.038,
+        0.022,
+        0.012,
+        0.007
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2100.0,
+      "peak_ms": 20.0,
+      "target_dbfs": -18.0,
+      "sacred_safe": true,
+      "duration_s": 0.214
+    },
+    {
+      "event_id": "digital_sync_blip",
+      "category": "camera_optics",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        310.0,
+        980.0,
+        2240.0,
+        4900.0
+      ],
+      "taus_s": [
+        0.038,
+        0.022,
+        0.012,
+        0.007
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 2100.0,
+      "peak_ms": 16.0,
+      "target_dbfs": -18.5,
+      "sacred_safe": false,
+      "duration_s": 0.201
+    },
+    {
+      "event_id": "focus_ring_turn",
+      "category": "camera_optics",
+      "synthesis_engine": "granular_friction",
+      "modes_hz": [
+        520.0,
+        1150.0,
+        2400.0,
+        4200.0
+      ],
+      "taus_s": [
+        0.07,
+        0.045,
+        0.025,
+        0.012
+      ],
+      "grain_density_hz": 260.0,
+      "formant_hz": 1950.0,
+      "peak_ms": 60.0,
+      "target_dbfs": -21.5,
+      "sacred_safe": true,
+      "duration_s": 0.342
+    },
+    {
+      "event_id": "sub_lock_thud",
+      "category": "sub_impacts_risers",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        54.0,
+        108.0,
+        240.0,
+        620.0
+      ],
+      "taus_s": [
+        0.36,
+        0.22,
+        0.11,
+        0.045
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 180.0,
+      "peak_ms": 32.0,
+      "target_dbfs": -14.5,
+      "sacred_safe": true,
+      "duration_s": 0.252
+    },
+    {
+      "event_id": "sub_cinema_hit",
+      "category": "sub_impacts_risers",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        54.0,
+        108.0,
+        240.0,
+        620.0
+      ],
+      "taus_s": [
+        0.36,
+        0.22,
+        0.11,
+        0.045
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 180.0,
+      "peak_ms": 42.0,
+      "target_dbfs": -13.0,
+      "sacred_safe": true,
+      "duration_s": 0.284
+    },
+    {
+      "event_id": "impact_stinger_hit",
+      "category": "sub_impacts_risers",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        54.0,
+        108.0,
+        240.0,
+        620.0
+      ],
+      "taus_s": [
+        0.36,
+        0.22,
+        0.11,
+        0.045
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 180.0,
+      "peak_ms": 36.0,
+      "target_dbfs": -13.5,
+      "sacred_safe": true,
+      "duration_s": 0.265
+    },
+    {
+      "event_id": "chart_bar_riser",
+      "category": "sub_impacts_risers",
+      "synthesis_engine": "modal_resonance",
+      "modes_hz": [
+        54.0,
+        108.0,
+        240.0,
+        620.0
+      ],
+      "taus_s": [
+        0.36,
+        0.22,
+        0.11,
+        0.045
+      ],
+      "grain_density_hz": 0.0,
+      "formant_hz": 180.0,
+      "peak_ms": 125.0,
+      "target_dbfs": -18.5,
+      "sacred_safe": false,
+      "duration_s": 0.55
+    },
+    {
+      "event_id": "sand_shimmer_riser",
+      "category": "sub_impacts_risers",
+      "synthesis_engine": "karplus_strong",
+      "modes_hz": [
+        528.0,
+        1056.0,
+        1584.0,
+        2640.0
+      ],
+      "taus_s": [
+        0.42,
+        0.28,
+        0.18,
+        0.1
+      ],
+      "grain_density_hz": 120.0,
+      "formant_hz": 1600.0,
+      "peak_ms": 150.0,
+      "target_dbfs": -19.5,
+      "sacred_safe": true,
+      "duration_s": 0.63
+    },
+    {
+      "event_id": "specular_shimmer_sweep",
+      "category": "sub_impacts_risers",
+      "synthesis_engine": "karplus_strong",
+      "modes_hz": [
+        528.0,
+        1056.0,
+        1584.0,
+        2640.0
+      ],
+      "taus_s": [
+        0.42,
+        0.28,
+        0.18,
+        0.1
+      ],
+      "grain_density_hz": 120.0,
+      "formant_hz": 1600.0,
+      "peak_ms": 115.0,
+      "target_dbfs": -19.0,
+      "sacred_safe": false,
+      "duration_s": 0.518
+    },
+    {
+      "event_id": "logo_settle_chime",
+      "category": "sub_impacts_risers",
+      "synthesis_engine": "karplus_strong",
+      "modes_hz": [
+        528.0,
+        1056.0,
+        1584.0,
+        2640.0
+      ],
+      "taus_s": [
+        0.42,
+        0.28,
+        0.18,
+        0.1
+      ],
+      "grain_density_hz": 120.0,
+      "formant_hz": 1600.0,
+      "peak_ms": 45.0,
+      "target_dbfs": -17.5,
+      "sacred_safe": false,
+      "duration_s": 0.294
+    }
+  ]
+}

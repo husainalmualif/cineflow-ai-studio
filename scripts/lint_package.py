@@ -1884,6 +1884,129 @@ def _cmd_transitions_100_and_craft(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_acoustic_worldize_foley(args: argparse.Namespace) -> int:
+    from acoustic_worldizing_foley_engine import (
+        build_synthetic_rir_48khz,
+        compile_worldizing_afir_and_spatial_spec,
+        synthesize_physical_foley_48khz,
+    )
+    spatial = compile_worldizing_afir_and_spatial_spec(
+        str(args.space),
+        distance_m=float(args.distance),
+        azimuth_deg=float(args.azimuth),
+        occlusion_material=str(args.occlusion),
+    )
+    rir = build_synthetic_rir_48khz(str(args.space), duration_s=0.35)
+    out: Dict[str, Any] = {"spatial_worldizing": spatial, "rir_preview": rir}
+    ok = bool(spatial.get("valid", False)) and bool(rir.get("valid", False))
+    if args.foley_id:
+        foley = synthesize_physical_foley_48khz(
+            str(args.foley_id),
+            space_id=str(args.space),
+            distance_m=float(args.distance),
+            azimuth_deg=float(args.azimuth),
+            out_wav_path=args.out_wav,
+        )
+        out["physical_foley"] = foley
+        ok = ok and bool(foley.get("valid", False))
+    out["valid"] = ok
+    txt = json.dumps(out, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0 if ok else 1
+
+
+def _cmd_semantic_vector_motif(args: argparse.Namespace) -> int:
+    from semantic_vector_motif_engine import (
+        compile_bezier_morph_and_lottie,
+        generate_semantic_svg_motif,
+        resolve_script_to_vector_motifs,
+    )
+    out: Dict[str, Any] = {}
+    if args.script:
+        out["resolved_motifs"] = resolve_script_to_vector_motifs(str(args.script))
+    svg_res = generate_semantic_svg_motif(
+        str(args.concept),
+        style=str(args.style),
+        out_svg_path=args.out_svg,
+    )
+    out["svg_motif"] = svg_res
+    if args.to_concept:
+        out["bezier_morph_lottie"] = compile_bezier_morph_and_lottie(str(args.concept), str(args.to_concept))
+    out["valid"] = bool(svg_res.get("valid", False))
+    txt = json.dumps(out, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0 if out["valid"] else 1
+
+
+def _cmd_auteur_dramaturgy(args: argparse.Namespace) -> int:
+    from auteur_dramaturgy_engine import (
+        compile_kishotenketsu_blueprint,
+        compile_lens_psychology_plan,
+        plan_audiovisual_counterpoint,
+    )
+    out: Dict[str, Any] = {
+        "kishotenketsu": compile_kishotenketsu_blueprint(str(args.topic), duration_s=float(args.duration)),
+        "lens_psychology": compile_lens_psychology_plan(str(args.emotion)),
+    }
+    if args.mode == "counterpoint":
+        out["counterpoint"] = plan_audiovisual_counterpoint([
+            {"scene_id": "s1", "visual_surface": str(args.topic), "spoken_subtext": "Unspoken interior realization"},
+        ])
+    ok = bool(out["kishotenketsu"]["valid"]) and bool(out["lens_psychology"]["valid"])
+    out["valid"] = ok
+    txt = json.dumps(out, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0 if ok else 1
+
+
+def _cmd_transhuman_lateral_pitch(args: argparse.Namespace) -> int:
+    from transhuman_imagination_and_jury_engine import (
+        audit_cliche_distance_and_3tier_pitches,
+        compile_transhuman_portal_choreography,
+        generate_bisociation_and_po_concepts,
+    )
+    biso = generate_bisociation_and_po_concepts(
+        str(args.brief),
+        matrix_b_domain=str(args.matrix_b),
+        po_operator=str(args.po_op),
+    )
+    pitches = audit_cliche_distance_and_3tier_pitches(
+        str(args.brief),
+        candidate_pitch=str(args.candidate_pitch or ""),
+    )
+    portal = compile_transhuman_portal_choreography(str(args.brief), template_id=str(args.portal_template))
+    ok = bool(biso["valid"]) and bool(pitches["valid"]) and bool(portal["valid"])
+    out = {"valid": ok, "bisociation_po": biso, "divergence_pitches": pitches, "genie4_portal": portal}
+    txt = json.dumps(out, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0 if ok else 1
+
+
+def _cmd_festival_jury_gate(args: argparse.Namespace) -> int:
+    from transhuman_imagination_and_jury_engine import evaluate_festival_jury_and_goosebump_gate
+    if args.scores_json:
+        scores = json.loads(Path(args.scores_json).read_text(encoding="utf-8"))
+    else:
+        fill = float(args.min_score_fill)
+        scores = {
+            "itpra_expectation_violation": fill,
+            "dramatic_gap_payoff_earnedness": fill,
+            "frisson_and_goosebump_peak": fill,
+            "subtext_and_counterpoint_depth": fill,
+            "leitmotif_transformation_closure": fill,
+            "festival_jury_defensibility": fill,
+        }
+    res = evaluate_festival_jury_and_goosebump_gate(scores, technical_12point_passed=not bool(args.tech_failed))
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0 if res["passed"] else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -2708,7 +2831,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     ada_p = sub.add_parser(
         "art-director-audit",
-        help="run v19.2.0 Autonomous Art Director 4-step self-critique, Anti-Dark-Box law, Strict Dialect Purity Lock, 4-Stem onset sync & filtergraph dry-run prover",
+        help="run v20.0.0 Autonomous Art Director 4-step self-critique, Anti-Dark-Box law, Strict Dialect Purity Lock, 4-Stem onset sync & filtergraph dry-run prover",
     )
     ada_p.add_argument("--dialect", default="CLASSICAL_FUSHA")
     ada_p.add_argument("--script", default="")
@@ -2737,7 +2860,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     tr_p = sub.add_parser(
         "transitions-100-and-craft",
-        help="run v19.2.0 100-Transition x 4-Axis compiler, 85-Skill Pro Craft Matrix, Constant-Power Spatial Pan, VBR/4K Delivery Matrix & 18-App Rust ArtCraft router",
+        help="run v20.0.0 100-Transition x 4-Axis compiler, 85-Skill Pro Craft Matrix, Constant-Power Spatial Pan, VBR/4K Delivery Matrix & 18-App Rust ArtCraft router",
     )
     tr_p.add_argument("--transition", default="whip_pan_lr")
     tr_p.add_argument("--direction", default="rtl")
@@ -2752,6 +2875,49 @@ def build_parser() -> argparse.ArgumentParser:
     tr_p.add_argument("--pan-x", type=float, default=None)
     tr_p.add_argument("--out", default=None)
     tr_p.set_defaults(func=_cmd_transitions_100_and_craft)
+
+    aw_p = sub.add_parser("acoustic-worldize-foley", help="run v20.0.0 Acoustic Worldizing (FFmpeg afir RIR/ITD/ISO-9613-1) & physical 48kHz foley synthesis")
+    aw_p.add_argument("--space", default="stone_courtyard")
+    aw_p.add_argument("--distance", type=float, default=1.8)
+    aw_p.add_argument("--azimuth", type=float, default=0.0)
+    aw_p.add_argument("--occlusion", default="none")
+    aw_p.add_argument("--foley-id", default="wax_stamp_thump")
+    aw_p.add_argument("--out-wav", default=None)
+    aw_p.add_argument("--out", default=None)
+    aw_p.set_defaults(func=_cmd_acoustic_worldize_foley)
+
+    sv_p = sub.add_parser("semantic-vector-motif", help="run v20.0.0 Semantic Vector Motif SVG/RoughJS/Qalam generator & cubic Bezier Lottie morph")
+    sv_p.add_argument("--concept", default="transformation")
+    sv_p.add_argument("--to-concept", default="harmony")
+    sv_p.add_argument("--style", default="qalam_calligraphic", choices=["clean_editorial", "rough_sketch", "qalam_calligraphic"])
+    sv_p.add_argument("--script", default="")
+    sv_p.add_argument("--out-svg", default=None)
+    sv_p.add_argument("--out", default=None)
+    sv_p.set_defaults(func=_cmd_semantic_vector_motif)
+
+    ad_p = sub.add_parser("auteur-dramaturgy", help="run v20.0.0 Auteur Dramaturgy (Kishotenketsu, Chion Counterpoint & Lens Psychology)")
+    ad_p.add_argument("--topic", default="Human craft and memory")
+    ad_p.add_argument("--mode", default="kishotenketsu", choices=["kishotenketsu", "counterpoint", "lens"])
+    ad_p.add_argument("--emotion", default="epic_awe_insignificance")
+    ad_p.add_argument("--duration", type=float, default=60.0)
+    ad_p.add_argument("--out", default=None)
+    ad_p.set_defaults(func=_cmd_auteur_dramaturgy)
+
+    tl_p = sub.add_parser("transhuman-lateral-pitch", help="run v20.0.0 Koestler Bisociation, De Bono PO, Top-3 Cliche Ban, 3-Tier Pitches & Genie 4 Portal Choreography")
+    tl_p.add_argument("--brief", default="Architectural memory across generations")
+    tl_p.add_argument("--matrix-b", default="horology")
+    tl_p.add_argument("--po-op", default="reversal")
+    tl_p.add_argument("--portal-template", default="macro_to_cosmic_scale_morph")
+    tl_p.add_argument("--candidate-pitch", default="")
+    tl_p.add_argument("--out", default=None)
+    tl_p.set_defaults(func=_cmd_transhuman_lateral_pitch)
+
+    fj_p = sub.add_parser("festival-jury-gate", help="run v20.0.0 Post-Render Festival Jury & ITPRA Goosebump Gate (Gate J)")
+    fj_p.add_argument("--scores-json", default=None)
+    fj_p.add_argument("--min-score-fill", type=float, default=8.2)
+    fj_p.add_argument("--tech-failed", action="store_true")
+    fj_p.add_argument("--out", default=None)
+    fj_p.set_defaults(func=_cmd_festival_jury_gate)
     return parser
 
 

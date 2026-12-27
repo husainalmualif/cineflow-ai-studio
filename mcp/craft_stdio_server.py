@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v19.2.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v20.0.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
-Exposes CineFlow's 55 deterministic tools: 100-Transition x 4-Axis Combinatorial Engine (59 FFmpeg xfade / maskedmerge / displace + gl-transitions GLSL / Canvas + Remotion v4 + OTIO Transition.1), 80% Clean-Cut Spice Governor, Asymmetric Clip Handles, Synchronized Split-Screen Choreography Validator, 7-Pillar Pacing & Visual Breathing Room Auditor, Constant-Power Spatial Stereo Panning & 3-Layer SFX, Spectral-Centroid VO Patch Seam Auditor, 85-Skill Pro-Editor Craft Matrix, Platform VBR 2-Pass / YouTube 4K Delivery Matrix, and "Eighteen Apps. One Craft." 18-App Agentic Micro-Crafting Router; plus Autonomous Art Director, Anti-Dark-Box Law, Strict Dialect Purity Lock, Voice-First Word-Anchored EDL & Split-Bus Mastering, Tactile Two-Layer Paper-World Collage, 48 Whole-Layer HarfBuzz-Shaped Arabic Canvas Moves, 6 Deterministic seek(t) Motion Grammars, CDP sRGB->BT.709 Pipe & Dual-Pass Post-Mix ASR Intelligibility QA, 27-Style 5-Category 4D Visual & Editing Taxonomy Director, Algorithmic Soviet/Murch Montage Theory, Zero-Drift Beat Math,
+Exposes CineFlow's 60 deterministic tools: Acoustic Worldizing (`FFmpeg afir` RIR/ITD/ISO-9613-1) & Physical 48kHz Foley Synthesis, Semantic Vector Motifs (SVG/RoughJS/Qalam/Bezier Morph/Lottie v5), Auteur Screenwriter & Dramaturgy (Chion Counterpoint, Dramatic Gap, Kishotenketsu, Evolving Leitmotif, Lens Psychology), Transhuman Lateral-Imagination (Koestler Bisociation, De Bono PO, Top-3 Cliche Ban, 3-Tier Pitches, Genie 4 -> NB3 -> Omni 1.2 Portals), and Post-Render Festival Jury & ITPRA Goosebump Gate (`Gate J`); plus 100-Transition x 4-Axis Combinatorial Engine (59 FFmpeg xfade / maskedmerge / displace + gl-transitions GLSL / Canvas + Remotion v4 + OTIO Transition.1), 80% Clean-Cut Spice Governor, Asymmetric Clip Handles, Synchronized Split-Screen Choreography Validator, 7-Pillar Pacing & Visual Breathing Room Auditor, Constant-Power Spatial Stereo Panning & 3-Layer SFX, Spectral-Centroid VO Patch Seam Auditor, 85-Skill Pro-Editor Craft Matrix, Platform VBR 2-Pass / YouTube 4K Delivery Matrix, and "Eighteen Apps. One Craft." 18-App Agentic Micro-Crafting Router; plus Autonomous Art Director, Anti-Dark-Box Law, Strict Dialect Purity Lock, Voice-First Word-Anchored EDL & Split-Bus Mastering, Tactile Two-Layer Paper-World Collage, 48 Whole-Layer HarfBuzz-Shaped Arabic Canvas Moves, 6 Deterministic seek(t) Motion Grammars, CDP sRGB->BT.709 Pipe & Dual-Pass Post-Mix ASR Intelligibility QA, 27-Style 5-Category 4D Visual & Editing Taxonomy Director, Algorithmic Soviet/Murch Montage Theory, Zero-Drift Beat Math,
 Spatial Eye-Trace (x,y) & Cross-Cut 400-800% Peak Speed-Ramps, 5-Archetype Multi-Layer Collage (V1-V7),
 Visual Design Aesthetics & Strict Super-8 vs VHS Separation, Asset-Scarcity Adaptation, Standardized
 AI JSON Montage Specification, Cut-Aware 12-Point Forensic Montage QA, Reference Style Reverse-Engineering & Editor-Apprentice
@@ -1232,7 +1232,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_autonomous_art_director_and_dialect_lock",
-        "description": "Execute the v19.2.0 Autonomous Art Director 4-step silent self-critique (Anti-Dark-Box law, 70-96px 2-3 word typography, 0:00-0:03.5 rhythmic beat-hook, Cloud Trinity x 13 Rust ArtCraft x DaVinci Resolve 6-track orchestration), Strict Dialect Purity Lock & 1:1 cultural micro-forensics, Voice-First Word-to-Clip Semantic Sync & Upper-HUD Signage Yield audit, Split-Bus Broadcast Mastering & lossless -c:v copy remux spec, 4-Stem Onset-Snapped Beat Sync, 2-Pass Beat-Action Anchor Refinement, <15s Sub-Range Preview spec, and Filtergraph Dry-Run Prover (setsar=1, bt709).",
+        "description": "Execute the v20.0.0 Autonomous Art Director 4-step silent self-critique (Anti-Dark-Box law, 70-96px 2-3 word typography, 0:00-0:03.5 rhythmic beat-hook, Cloud Trinity x 13 Rust ArtCraft x DaVinci Resolve 6-track orchestration), Strict Dialect Purity Lock & 1:1 cultural micro-forensics, Voice-First Word-to-Clip Semantic Sync & Upper-HUD Signage Yield audit, Split-Bus Broadcast Mastering & lossless -c:v copy remux spec, 4-Stem Onset-Snapped Beat Sync, 2-Pass Beat-Action Anchor Refinement, <15s Sub-Range Preview spec, and Filtergraph Dry-Run Prover (setsar=1, bt709).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -1266,7 +1266,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_100_transitions_and_85_craft_matrix",
-        "description": "Execute the v19.2.0 100-Transition x 4-Axis Combinatorial Engine (59 FFmpeg xfade / maskedmerge / displace + gl-transitions GLSL/Canvas + Remotion v4 + OTIO Transition.1), 80% Clean-Cut Spice Governor, Asymmetric Short-Clip Handle Solver, Synchronized Multi-Panel Split-Screen Choreography Validator, 7-Pillar Pacing & Visual Breathing Room Auditor, Constant-Power Spatial Stereo Panning & 3-Layer SFX Synthesizer Spec, Spectral-Centroid VO Patch Seam Auditor, 85-Skill Pro-Editor Craft Matrix (7 domains x 3 specialization axes), Platform VBR 2-Pass & YouTube 4K VP9/AV1 Delivery Matrix, and 'Eighteen Apps. One Craft.' 18-App Rust ArtCraft Agentic Micro-Crafting Router.",
+        "description": "Execute the v20.0.0 100-Transition x 4-Axis Combinatorial Engine (59 FFmpeg xfade / maskedmerge / displace + gl-transitions GLSL/Canvas + Remotion v4 + OTIO Transition.1), 80% Clean-Cut Spice Governor, Asymmetric Short-Clip Handle Solver, Synchronized Multi-Panel Split-Screen Choreography Validator, 7-Pillar Pacing & Visual Breathing Room Auditor, Constant-Power Spatial Stereo Panning & 3-Layer SFX Synthesizer Spec, Spectral-Centroid VO Patch Seam Auditor, 85-Skill Pro-Editor Craft Matrix (7 domains x 3 specialization axes), Platform VBR 2-Pass & YouTube 4K VP9/AV1 Delivery Matrix, and 'Eighteen Apps. One Craft.' 18-App Rust ArtCraft Agentic Micro-Crafting Router.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -1291,6 +1291,83 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                 "installed_apps": {"type": "array", "items": {"type": "string"}},
                 "handle_spec": {"type": "object"},
                 "seam_audit": {"type": "object"},
+            },
+        },
+    },
+    {
+        "name": "cineflow_acoustic_worldize_and_foley",
+        "description": "Execute v20.0.0 Walter Murch Acoustic Worldizing (48kHz stereo synthetic RIR, 6-tap early reflections, ISO 9613-1 air absorption, binaural ITD/ILD, occlusion LPF & FFmpeg afir filtergraph) plus Modal/Granular/Karplus-Strong physical 48kHz foley synthesis for all 42 tactile foley archetypes.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "space_id": {"type": "string", "default": "stone_courtyard"},
+                "distance_m": {"type": "number", "default": 1.8},
+                "azimuth_deg": {"type": "number", "default": 0.0},
+                "occlusion_material": {"type": "string", "default": "none"},
+                "foley_id": {"type": "string"},
+                "velocity": {"type": "number", "default": 0.85},
+                "out_wav_path": {"type": "string"},
+            },
+        },
+    },
+    {
+        "name": "cineflow_semantic_vector_motif",
+        "description": "Execute v20.0.0 Semantic Vector Motif resolution from Arabic/English script concepts, parameterized SVG / RoughJS sketchy / Arabic Qalam calligraphic spline generation with RTL stroke-dashoffset draw-on, and 1:1 cubic Bezier morphing with Bodymovin/Lottie v5 JSON export.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "script_text": {"type": "string"},
+                "concept_id": {"type": "string", "default": "transformation"},
+                "to_concept": {"type": "string"},
+                "style": {"type": "string", "default": "qalam_calligraphic"},
+                "stroke_hex": {"type": "string", "default": "#F4C95D"},
+                "rtl": {"type": "boolean", "default": True},
+                "duration_frames": {"type": "integer", "default": 36},
+                "fps": {"type": "integer", "default": 30},
+            },
+        },
+    },
+    {
+        "name": "cineflow_auteur_dramaturgy_plan",
+        "description": "Execute v20.0.0 Auteur Screenwriter & Dramaturgy planning: Michel Chion audiovisual counterpoint (counterpoint_exempt), Epistemic Dramatic Gap Payoff Debt audit, Kishotenketsu (Ki-Sho-Ten-Ketsu) 4-act non-conflict compiler, evolving Visual/Sonic Leitmotif lifecycle tracker, and Mise-en-Scene Lens Psychology bridged to borderless Google Flow prose.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "topic": {"type": "string", "default": "Human craft and memory"},
+                "duration_s": {"type": "number", "default": 60.0},
+                "twist_perspective": {"type": "string", "default": ""},
+                "emotional_state": {"type": "string", "default": "epic_awe_insignificance"},
+                "power_relation": {"type": "string", "default": "eye_level_equal"},
+                "scenes": {"type": "array", "items": {"type": "object"}},
+                "leitmotif_events": {"type": "array", "items": {"type": "object"}},
+            },
+        },
+    },
+    {
+        "name": "cineflow_transhuman_lateral_pitch",
+        "description": "Execute v20.0.0 Transhuman Lateral-Imagination Engine: Koestler Bisociation & Fauconnier-Turner Conceptual Blending, De Bono PO Provocation, Top-3 Literal Cliche semantic-distance ban, 3-Tier Divergence Pitches, 3-stage Genie 4 -> NB3 2K -> Omni 1.2 portal choreography, and Streams 1-3 Consciousness Nourishment.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "brief": {"type": "string", "default": "Architectural memory across generations"},
+                "matrix_b_domain": {"type": "string", "default": "horology"},
+                "po_operator": {"type": "string", "default": "reversal"},
+                "banned_top3_cliches": {"type": "array", "items": {"type": "string"}},
+                "candidate_pitch": {"type": "string", "default": ""},
+                "portal_template_id": {"type": "string", "default": "macro_to_cosmic_scale_morph"},
+                "duration_s": {"type": "number", "default": 10.0},
+                "reference_notes": {"type": "string", "default": ""},
+            },
+        },
+    },
+    {
+        "name": "cineflow_festival_jury_goosebump_gate",
+        "description": "Execute v20.0.0 Stream 4 Post-Render Festival Jury & ITPRA Goosebump Gate (Gate J) after 12/12 technical QA, auditing 6 affective/aesthetic axes (mean >= 7.5/10, min_axis >= 6.0/10) and emitting targeted repair directives on predictable or flat renders.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "axis_scores": {"type": "object"},
+                "technical_12point_passed": {"type": "boolean", "default": True},
             },
         },
     },
@@ -1520,6 +1597,11 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         "cineflow_tactile_collage_and_48_text_moves": _handle_tactile_collage_and_48_text_moves,
         "cineflow_autonomous_art_director_and_dialect_lock": _handle_autonomous_art_director_and_dialect_lock,
         "cineflow_100_transitions_and_85_craft_matrix": _handle_100_transitions_and_85_craft_matrix,
+        "cineflow_acoustic_worldize_and_foley": _handle_acoustic_worldize_and_foley,
+        "cineflow_semantic_vector_motif": _handle_semantic_vector_motif,
+        "cineflow_auteur_dramaturgy_plan": _handle_auteur_dramaturgy_plan,
+        "cineflow_transhuman_lateral_pitch": _handle_transhuman_lateral_pitch,
+        "cineflow_festival_jury_goosebump_gate": _handle_festival_jury_goosebump_gate,
     }
     if name not in handlers:
         raise KeyError(f"Unknown MCP tool: {name}")
@@ -2393,6 +2475,145 @@ def _handle_100_transitions_and_85_craft_matrix(a: Dict[str, Any]) -> Dict[str, 
     )
     out["valid"] = ok
     return out
+
+
+def _handle_acoustic_worldize_and_foley(a: Dict[str, Any]) -> Dict[str, Any]:
+    from acoustic_worldizing_foley_engine import (
+        build_synthetic_rir_48khz,
+        compile_worldizing_afir_and_spatial_spec,
+        synthesize_physical_foley_48khz,
+    )
+    space_id = str(a.get("space_id", "stone_courtyard"))
+    dist = float(a.get("distance_m", 1.8))
+    az = float(a.get("azimuth_deg", 0.0))
+    spatial = compile_worldizing_afir_and_spatial_spec(
+        space_id,
+        distance_m=dist,
+        azimuth_deg=az,
+        occlusion_material=str(a.get("occlusion_material", "none")),
+    )
+    rir = build_synthetic_rir_48khz(space_id, duration_s=0.35)
+    out: Dict[str, Any] = {"engine_version": STUDIO_VERSION, "spatial_worldizing": spatial, "rir_preview": rir}
+    ok = bool(spatial.get("valid", False)) and bool(rir.get("valid", False))
+    if a.get("foley_id"):
+        foley = synthesize_physical_foley_48khz(
+            str(a["foley_id"]),
+            velocity=float(a.get("velocity", 0.85)),
+            space_id=space_id,
+            distance_m=dist,
+            azimuth_deg=az,
+            out_wav_path=a.get("out_wav_path"),
+        )
+        out["physical_foley"] = foley
+        ok = ok and bool(foley.get("valid", False))
+    out["valid"] = ok
+    return out
+
+
+def _handle_semantic_vector_motif(a: Dict[str, Any]) -> Dict[str, Any]:
+    from semantic_vector_motif_engine import (
+        compile_bezier_morph_and_lottie,
+        generate_semantic_svg_motif,
+        resolve_script_to_vector_motifs,
+    )
+    out: Dict[str, Any] = {"engine_version": STUDIO_VERSION}
+    if a.get("script_text"):
+        out["resolved_motifs"] = resolve_script_to_vector_motifs(str(a["script_text"]))
+    cid = str(a.get("concept_id", "transformation"))
+    svg_res = generate_semantic_svg_motif(
+        cid,
+        style=str(a.get("style", "qalam_calligraphic")),
+        stroke_hex=str(a.get("stroke_hex", "#F4C95D")),
+        rtl=bool(a.get("rtl", True)),
+    )
+    out["svg_motif"] = svg_res
+    if a.get("to_concept"):
+        out["bezier_morph_lottie"] = compile_bezier_morph_and_lottie(
+            cid,
+            str(a["to_concept"]),
+            duration_frames=int(a.get("duration_frames", 36)),
+            fps=int(a.get("fps", 30)),
+            stroke_hex=str(a.get("stroke_hex", "#F4C95D")),
+        )
+    out["valid"] = bool(svg_res.get("valid", False))
+    return out
+
+
+def _handle_auteur_dramaturgy_plan(a: Dict[str, Any]) -> Dict[str, Any]:
+    from auteur_dramaturgy_engine import (
+        audit_dramatic_gap_curve,
+        compile_kishotenketsu_blueprint,
+        compile_lens_psychology_plan,
+        plan_audiovisual_counterpoint,
+        track_leitmotif_lifecycle,
+    )
+    kish = compile_kishotenketsu_blueprint(
+        str(a.get("topic", "Human craft and memory")),
+        duration_s=float(a.get("duration_s", 60.0)),
+        twist_perspective=str(a.get("twist_perspective", "")),
+    )
+    lens = compile_lens_psychology_plan(
+        str(a.get("emotional_state", "epic_awe_insignificance")),
+        power_relation=str(a.get("power_relation", "eye_level_equal")),
+    )
+    out: Dict[str, Any] = {"engine_version": STUDIO_VERSION, "kishotenketsu": kish, "lens_psychology": lens}
+    ok = bool(kish["valid"]) and bool(lens["valid"])
+    if a.get("scenes"):
+        scenes = list(a["scenes"])
+        cp = plan_audiovisual_counterpoint(scenes)
+        gap = audit_dramatic_gap_curve(scenes)
+        out["counterpoint"] = cp
+        out["dramatic_gap"] = gap
+        ok = ok and bool(cp["valid"]) and bool(gap["passed"])
+    if a.get("leitmotif_events"):
+        lm = track_leitmotif_lifecycle(list(a["leitmotif_events"]))
+        out["leitmotif_lifecycle"] = lm
+        ok = ok and bool(lm["valid"])
+    out["valid"] = ok
+    return out
+
+
+def _handle_transhuman_lateral_pitch(a: Dict[str, Any]) -> Dict[str, Any]:
+    from transhuman_imagination_and_jury_engine import (
+        audit_cliche_distance_and_3tier_pitches,
+        compile_transhuman_portal_choreography,
+        deconstruct_reference_dramaturgy_and_nourishment,
+        generate_bisociation_and_po_concepts,
+    )
+    brief = str(a.get("brief", "Architectural memory across generations"))
+    biso = generate_bisociation_and_po_concepts(
+        brief,
+        matrix_b_domain=str(a.get("matrix_b_domain", "horology")),
+        po_operator=str(a.get("po_operator", "reversal")),
+    )
+    pitches = audit_cliche_distance_and_3tier_pitches(
+        brief,
+        banned_top3_cliches=a.get("banned_top3_cliches"),
+        candidate_pitch=str(a.get("candidate_pitch", "")),
+    )
+    portal = compile_transhuman_portal_choreography(
+        brief,
+        template_id=str(a.get("portal_template_id", "macro_to_cosmic_scale_morph")),
+        duration_s=float(a.get("duration_s", 10.0)),
+    )
+    nourish = deconstruct_reference_dramaturgy_and_nourishment(str(a.get("reference_notes", brief)))
+    ok = bool(biso["valid"]) and bool(pitches["valid"]) and bool(portal["valid"])
+    return {
+        "engine_version": STUDIO_VERSION,
+        "valid": ok,
+        "bisociation_po": biso,
+        "divergence_pitches": pitches,
+        "genie4_portal": portal,
+        "consciousness_streams_1_3": nourish,
+    }
+
+
+def _handle_festival_jury_goosebump_gate(a: Dict[str, Any]) -> Dict[str, Any]:
+    from transhuman_imagination_and_jury_engine import evaluate_festival_jury_and_goosebump_gate
+    return evaluate_festival_jury_and_goosebump_gate(
+        dict(a.get("axis_scores") or {}),
+        technical_12point_passed=bool(a.get("technical_12point_passed", True)),
+    )
 
 
 def handle_jsonrpc_message(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v19.2.0 — Autonomous Art Director, Anti-Dark-Box Container Law,
+"""CineFlow AI Studio v20.0.0 — Autonomous Art Director, Anti-Dark-Box Container Law,
 Strict Dialect Purity & 1:1 Cultural Micro-Forensics Lock, 4-Stem Onset-Snapped Beat Sync,
 2-Pass Beat-Action Anchor Refinement, Pre-Render Sub-Range Preview & Filtergraph Dry-Run Prover,
 Chrono-Era Progression, Per-Clip CST/High-FPS Routing & Non-Destructive Output Versioning.
@@ -938,6 +938,7 @@ def audit_word_to_clip_semantic_sync(
     words = list(word_timestamps or ())
     violations: List[Dict[str, Any]] = []
     checked_count = 0
+    counterpoint_exempt_count = 0
     max_lag = 0.0
     max_early = 0.0
     detected_hud = 0
@@ -947,6 +948,19 @@ def audit_word_to_clip_semantic_sync(
         seg_id = str(seg.get("segment_id") or seg.get("scene_id") or seg.get("clip_id") or f"seg_{idx + 1:02d}")
         if seg.get("has_upper_signage") and seg.get("upper_hud_visible", False):
             detected_hud += 1
+        if str(seg.get("sync_mode") or "").strip().lower() == "counterpoint_exempt":
+            thesis = str(seg.get("subtext_tension_thesis") or "").strip()
+            if not thesis:
+                violations.append(
+                    {
+                        "code": "COUNTERPOINT_MISSING_SUBTEXT_THESIS",
+                        "segment_id": seg_id,
+                        "detail": f"Segment '{seg_id}' declares sync_mode='counterpoint_exempt' without subtext_tension_thesis.",
+                    }
+                )
+            else:
+                counterpoint_exempt_count += 1
+            continue
         if seg.get("word_start_s") is None and not seg.get("anchor_word"):
             continue
 
@@ -1019,6 +1033,7 @@ def audit_word_to_clip_semantic_sync(
         "engine_version": ENGINE_VERSION,
         "passed": len(violations) == 0,
         "checked_anchor_count": checked_count,
+        "counterpoint_exempt_count": counterpoint_exempt_count,
         "max_onset_lag_s": float(max_onset_lag_s),
         "max_early_cutaway_s": float(max_early_cutaway_s),
         "max_measured_onset_lag_s": round(max_lag, 4),
@@ -1130,7 +1145,7 @@ def build_split_bus_mastering_spec(
     audio_remux_aac_kbps: int = 256,
     suppress_upper_hud_on_signage: bool = True,
 ) -> Dict[str, Any]:
-    """Return the v19.2.0 Split-Bus Broadcast Mastering, Full-Res Curation & Lossless -c:v copy Audio Remux spec."""
+    """Return the v20.0.0 Split-Bus Broadcast Mastering, Full-Res Curation & Lossless -c:v copy Audio Remux spec."""
     lp_hz = max(8000, min(18000, int(bg_lowpass_hz)))
     aac_k = max(192, min(320, int(audio_remux_aac_kbps)))
     return {

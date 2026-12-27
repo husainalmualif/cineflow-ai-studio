@@ -1,21 +1,21 @@
 <div align="center">
 
-![CineFlow AI Studio v19.2.0](assets/cineflow_hero_banner.png)
+![CineFlow AI Studio v20.0.0](assets/cineflow_hero_banner.png)
 
-# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v19.2.0`)
+# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v20.0.0`)
 
-[![Release](https://img.shields.io/badge/Release-v19.2.0-E63950?style=for-the-badge)](https://github.com/husainalmualif/cineflow-ai-studio/releases/tag/v19.2.0)
+[![Release](https://img.shields.io/badge/Release-v20.0.0-E63950?style=for-the-badge)](https://github.com/husainalmualif/cineflow-ai-studio/releases/tag/v20.0.0)
 [![CI](https://img.shields.io/github/actions/workflow/status/husainalmualif/cineflow-ai-studio/ci.yml?branch=main&style=for-the-badge&label=CI%20Tests)](https://github.com/husainalmualif/cineflow-ai-studio/actions)
 [![License](https://img.shields.io/badge/License-Apache--2.0-10B981?style=for-the-badge)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.9%20%7C%203.11%20%7C%203.12-3B82F6?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
 [![ArtCraft](https://img.shields.io/badge/Rust%20ArtCraft-18%20Apps-DEA584?style=for-the-badge&logo=rust&logoColor=black)](#-2-تطبيقات-rust-المحلية-الـ-18-artcraft--remotion--davinci-resolve)
-[![Craft MCP](https://img.shields.io/badge/Craft%20MCP-55%20Tools-A855F7?style=for-the-badge)](mcp/craft_stdio_server.py)
+[![Craft MCP](https://img.shields.io/badge/Craft%20MCP-60%20Tools-A855F7?style=for-the-badge)](mcp/craft_stdio_server.py)
 [![4D Styles](https://img.shields.io/badge/Visual%20Styles-27%20(4D%20Lock)-F59E0B?style=for-the-badge)](#-4-دليل-الأساليب-الـ-27-والعناصر-الإبداعية-الكاملة)
-[![Transitions](https://img.shields.io/badge/Transitions-100x4--Axis%20(8K%2B)-0F766E?style=for-the-badge)](references/40-100-transitions-4axis-combinatorics-85-craft-skills-and-splitscreen.md)
+[![Gate J](https://img.shields.io/badge/Auteur%20%26%20Gate%20J-v20.0.0-0F766E?style=for-the-badge)](references/44-transhuman-bisociation-genie4-choreography-and-jury-gate.md)
 
-**الإصدار `19.2.0`** — المنسّق الأعلى والمدير الفني المستقل بالكامل (`Autonomous Art Director`) لإخراج ومونتاج وهندسة صوت الفيديوهات السينمائية والإعلانية والريلز والمشاريع الأكاديمية (`9:16` / `16:9` / `4:5` / `1:1`) بدمج **الثالوث السحابي الرائد** (`Google Flow NB3 + Omni 1.2 / Veo 3.1` • `Flow Music Lyria 4 48kHz` • `Google AI Studio Gemini 3.8 TTS & QA`) مع **`18` تطبيق Rust محلي رسمي (`"Eighteen Apps. One Craft."` — `ArtCraft`)**، و**محرك الـ `100` انتقال × `4` محاور (`8,000+` تنويعة عبر `59` فلتر FFmpeg `xfade`/`maskedmerge`/`displace` و`14` شيدر `gl-transitions` و`Remotion v4` و`OTIO Transition.1`)**، و**مصفوفة مهارات المونتير المحترف الـ `85` (`7` مجالات × `3` محاور = `2,040+` مسار عمل)**، و**تقسيم الشاشة المتزامن بلا تأخير (`0px lag` + `z_index` `evenodd`)**، و**التوزيع الصوتي الفراغي الثابت الطاقة (`Constant-Power Stereo Panning`)**، و**مصفوفة التصدير `VBR 2-Pass` و`YouTube 4K VP9/AV1`**، و**بناء التايم لاين من الصوت أولاً (`Voice-First Word-Anchored EDL`)**، و**الماستر ثنائي المسار (`Split-Bus Mastering`)**، و**قفل نقاء اللهجة (`16` لهجة وفصحى)**، و**`27` أسلوباً رباعي الأبعاد**، و**`48` حركة نص عربي متّصل عبر HarfBuzz**، ومصدّر **`10` صيغ NLE**، وبوابة الفحص الجنائي **`12/12`**، و**`55` أداة MCP**.
+**الإصدار `20.0.0`** — المنسّق الأعلى والمؤلف والمخرج السينمائي المستقل (`Auteur Screenwriter & Autonomous Showrunner`) الذي يجمد تضخم القوائم ويضيف **4 محركات تنفيذية إبداعية + بوابة تحكيم المهرجانات (`Gate J`)**: **التجسيد الصوتي الفيزيائي (`FFmpeg afir` RIR + `ISO 9613-1` + `ITD/ILD` + توليف فولي `48kHz` لـ `42` حدثاً)**، و**الموتيفات المتجهة الدلالية (`SVG`/`RoughJS`/`Qalam`/Bezier Morph/`Lottie v5`)**، و**الدراماتورجيا السينمائية (`Kishōtenketsu` + طباق ميشيل شيون `counterpoint_exempt` + الفجوة الدرامية + `Leitmotif` المتطور + سيكولوجية العدسة)**، و**محرك الخيال الجانبي الفائق (`Koestler Bisociation` + `De Bono PO` + حظر أول 3 كليشيهات + `Genie 4 -> NB3 2K -> Omni 1.2`)**، و**بوابة لجنة تحكيم المهرجانات والقشعريرة (`Gate J >= 7.5/10`)** بعد نجاح `12/12` التقني، إلى جانب **الثالوث السحابي الرائد**، و**`18` تطبيق Rust محلي (`ArtCraft`)**، و**`100` انتقال × `4` محاور**، و**`85` مهارة مونتير**، و**`27` أسلوباً رباعي الأبعاد**، و**`48` حركة نص عربي متّصل**، و**`10` صيغ NLE**، و**`60` أداة MCP**.
 
-[🚀 التثبيت والتفعيل الفوري](#-1-التثبيت-وخطوات-التفعيل-الفوري-للأداء-العالي) • [🦀 تطبيقات ArtCraft الـ 18](#-2-تطبيقات-rust-المحلية-الـ-18-artcraft--remotion--davinci-resolve) • [🧭 طريقة الاستخدام بالصور](#-3-طريقة-الاستخدام-بالصور-خطوة-بخطوة) • [🎨 الأساليب الـ 27 والعناصر](#-4-دليل-الأساليب-الـ-27-والعناصر-الإبداعية-الكاملة) • [🏗️ معمارية المراحل الـ 5](#-5-معمارية-المراحل-الخمس-وبوابة-الفحص-الجنائي-1212) • [⚡ أوامر CLI و MCP](#-6-التشغيل-السريع-عبر-cli-وإعداد-mcp) • [📁 هيكل المستودع](#-7-هيكل-ملفات-المستودع-v1920)
+[🚀 التثبيت والتفعيل الفوري](#-1-التثبيت-وخطوات-التفعيل-الفوري-للأداء-العالي) • [🦀 تطبيقات ArtCraft الـ 18](#-2-تطبيقات-rust-المحلية-الـ-18-artcraft--remotion--davinci-resolve) • [🧭 طريقة الاستخدام بالصور](#-3-طريقة-الاستخدام-بالصور-خطوة-بخطوة) • [🎨 الأساليب الـ 27 والعناصر](#-4-دليل-الأساليب-الـ-27-والعناصر-الإبداعية-الكاملة) • [🏗️ معمارية المراحل الـ 5](#-5-معمارية-المراحل-الخمس-وبوابة-الفحص-الجنائي-1212) • [⚡ أوامر CLI و MCP](#-6-التشغيل-السريع-عبر-cli-وإعداد-mcp) • [📁 هيكل المستودع](#-7-هيكل-ملفات-المستودع-v2000)
 
 </div>
 
@@ -249,7 +249,8 @@ python scripts/lint_package.py privacy-scan         # التأكد من 0 تسر
 | **هياكل الشعارات والأساليب الفنية السحابية** | **`17` / `18`** | `Zhang-Suen` + `Dijkstra RTL` للشعار العربي + `18` أسلوباً فنياً لـ `Nano Banana 3 2K`. |
 | **أدوات مفتوحة ومخازن أصول `Uiverse`** | **`22` / `5`** | سجل `22` أداة فيديو مفتوحة المصدر + مخازن `Uiverse.io` و`5` مستودعات (محمية بجدار `I5`). |
 | **موسوعة الانتقالات × 4 محاور ومهارات المونتير** | **`100 / 85`** | `100` انتقال (`8,000+` تنويعة عبر `59` `xfade` + `14` `gl-transitions` + `Remotion` + `OTIO Transition.1`) + `85` مهارة مونتير (`7` مجالات × `3` محاور) — [`Reference 40`](references/40-100-transitions-4axis-combinatorics-85-craft-skills-and-splitscreen.md). |
-| **مصدّرات الـ `NLE` وأدوات `Craft MCP`** | **`10` / `55`** | `6-Track .otio` (`Transition.1`), `FCP7 XML`, `FCPXML`, `EDL`, `CapCut`, `Resolve`, `AE`, `Blender`, `capcut-cli`, `antigravity_script.json` + **`55` أداة MCP**. |
+| **التجسيد الصوتي `Worldizing` والموتيفات والدراما والخيال الجانبي** | **`4` محركات + `Gate J`** | `FFmpeg afir` RIR (`12` فضاءً + `42` فولي فيزيائي `48kHz`)، `16` موتيفاً متجهاً (`SVG/Qalam/Lottie`)، `Kishōtenketsu` وطباق شيون، `Bisociation/PO` + `Genie 4`، وبوابة تحكيم المهرجانات **`Gate J`** — [`References 41..44`](references/44-transhuman-bisociation-genie4-choreography-and-jury-gate.md). |
+| **مصدّرات الـ `NLE` وأدوات `Craft MCP`** | **`10` / `60`** | `6-Track .otio` (`Transition.1`), `FCP7 XML`, `FCPXML`, `EDL`, `CapCut`, `Resolve`, `AE`, `Blender`, `capcut-cli`, `antigravity_script.json` + **`60` أداة MCP**. |
 
 ---
 
@@ -269,7 +270,7 @@ python scripts/lint_package.py privacy-scan         # التأكد من 0 تسر
 
 ---
 
-## ⚡ 6. التشغيل السريع عبر CLI وإعداد MCP (`55` أداة)
+## ⚡ 6. التشغيل السريع عبر CLI وإعداد MCP (`60` أداة)
 
 ```json
 {
@@ -302,15 +303,15 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 ---
 
-## 📁 7. هيكل ملفات المستودع (`v19.2.0`)
+## 📁 7. هيكل ملفات المستودع (`v20.0.0`)
 
 ```text
 cineflow-ai-studio/
-├── SKILL.md                                     # الدستور الرئيسي للمهارة (v19.2.0)
-├── README.md                                    # الواجهة المرئية ودليل التثبيت والـ 18 تطبيق Rust والـ 100 انتقال والـ 85 مهارة
+├── SKILL.md                                     # الدستور الرئيسي للمهارة (v20.0.0)
+├── README.md                                    # الواجهة المرئية ودليل التثبيت والـ 18 تطبيق Rust ومحركات v20.0.0
 ├── CHANGELOG.md                                 # سجل تغييرات الإصدارات الكامل
 ├── LICENSE                                      # رخصة Apache-2.0
-├── pyproject.toml                               # إعدادات المشروع الموحدة (v19.2.0)
+├── pyproject.toml                               # إعدادات المشروع الموحدة (v20.0.0)
 ├── requirements-high-perf.txt                   # حزمة الدقة العالية (faster-whisper, opencv-headless, arabic-reshaper, bidi, otio)
 ├── assets/                                      # 6 صور توضيحية ومخططات عالية الدقة
 │   ├── cineflow_hero_banner.png
@@ -322,21 +323,23 @@ cineflow-ai-studio/
 ├── mcp/
 │   ├── project-setup.sh                         # مثبّت macOS / Linux + فحص الجاهزية الفوري
 │   ├── Install-CineFlowStudio.ps1               # مثبّت Windows PowerShell + فحص ArtCraft flags.toml
-│   ├── craft_stdio_server.py                    # خادم Craft MCP المدمج (55 أداة حتمية)
+│   ├── craft_stdio_server.py                    # خادم Craft MCP المدمج (60 أداة حتمية)
 │   └── server.py                                # خادم FastMCP لـ Gemini Omni 1.2
 ├── scripts/                                     # جميع المحركات النقية (Apache-2.0, Python 3.9+ stdlib)
-├── references/                                  # المراجع التدريجية 01..40 + 14 مهارة Remotion v4.0.551
+├── references/                                  # المراجع التدريجية 01..44 + 14 مهارة Remotion v4.0.551
 ├── resources/                                   # خزنة 54 خطاً مفتوحاً + السجلات المعيارية JSON Schema
 ├── ecosystem/                                   # 3 مهارات مدمجة (academic, audio-to-video, metaphor-reels)
-├── templates/ examples/ evals/ tests/           # القوالب والأمثلة و290+ اختباراً آلياً
+├── templates/ examples/ evals/ tests/           # القوالب والأمثلة و300+ اختباراً آلياً
 ```
 
 ---
 
-## 📜 8. سجل تطوّر الإصدارات (`v11.0.0 ➔ v19.2.0`) & نسب المصادر والترخيص
+## 📜 8. سجل تطوّر الإصدارات (`v11.0.0 ➔ v20.0.0`) & نسب المصادر والترخيص
 
 <details>
-<summary><strong>اضغط لعرض سجل الإصدارات التفصيلي (v11.0.0 ➔ v19.2.0)</strong></summary>
+<summary><strong>اضغط لعرض سجل الإصدارات التفصيلي (v11.0.0 ➔ v20.0.0)</strong></summary>
+
+- **`v20.0.0`:** تجميد تضخم القوائم وإضافة **4 محركات تنفيذية + بوابة `Gate J`**: (1) `acoustic_worldizing_foley_engine.py` (`FFmpeg afir` RIR لـ `12` فضاءً + `ISO 9613-1` + `ITD/ILD` + توليف فولي فيزيائي `48kHz` عبر Modal/Granular/Karplus-Strong لجميع أحداث الـ `42`)، (2) `semantic_vector_motif_engine.py` (موتيفات متجهة دلالية `SVG`/`RoughJS`/`Qalam`/Bezier Morph/`Lottie v5`)، (3) `auteur_dramaturgy_engine.py` (`Kishōtenketsu` + طباق شيون `counterpoint_exempt` + الفجوة الدرامية + `Leitmotif` المتطور + سيكولوجية العدسة)، (4) `transhuman_imagination_and_jury_engine.py` (`Koestler Bisociation` + `De Bono PO` + حظر أول 3 كليشيهات + `Genie 4 -> NB3 2K -> Omni 1.2` + بوابة تحكيم المهرجانات والقشعريرة **`Gate J >= 7.5/10`**)، مع المراجع `41..44` وأدوات Craft MCP **`#56–#60`**.
 
 - **`v19.2.0`:** محرك الـ `100` انتقال × `4` محاور (`8,000+` تنويعة عبر `59` فلتر FFmpeg `xfade`/`maskedmerge`/`displace` و`14` شيدر `gl-transitions` و`Remotion v4` و`OTIO Transition.1` + حاكم نسبة البهارات `80%` قص نظيف وحل Handles غير المتماثل `>= 4f`)، مدقّق تقسيم الشاشة المتزامن (`0px lag` + `z_index` `evenodd`)، مدقّق الإيقاع السباعي ومساحة التنفس البصري (`<= 2.0s` سكون)، التوزيع الصوتي الفراغي الثابت الطاقة (`Constant-Power Stereo Panning` + SFX من `3` طبقات + `De-Esser` للمايكروفون فقط)، تدقيق لحامات ترقيع النطق الطيفي (`<= 1100 Hz` و`<= 3.5 dB` مع مقارنة `0.65x`)، مصفوفة مهارات المونتير المحترف الـ `85`، مصفوفة التصدير `VBR 2-Pass` و`YouTube 4K VP9/AV1` (`-use_editlist 0`)، معمارية `"Eighteen Apps. One Craft."` لـ `18` تطبيق Rust رسمي (`+TextureCraft, MaterialCraft, CADCraft, StencilCraft, Craft Anything`)، وأداة Craft MCP **`#55`** (`cineflow_100_transitions_and_85_craft_matrix`).
 
@@ -354,6 +357,6 @@ cineflow-ai-studio/
 </details>
 
 - **مكتبة قواعد `Remotion` الرسمية ([`references/remotion_skills_official/`](references/remotion_skills_official/UPSTREAM_ATTRIBUTION.md)):** من [`remotion-dev/remotion`](https://github.com/remotion-dev/remotion/tree/v4.0.551/packages/skills/skills) (**`v4.0.551`**).
-- **الإلهامات المعمارية النظيفة (`Clean-Room Apache-2.0`):** جميع محركات `v19.2.0` مكتوبة من الصفر برخصة `Apache-2.0` مع تقدير المفاهيم المفتوحة (`MIT`) حول تزامن الستيمز المتعددة، تثبيت لحظة الفعل بتمريرتين، المعاينات السريعة بنطاق جزئي، ومدقّقات الفلترجراف المسبقة.
+- **الإلهامات المعمارية النظيفة (`Clean-Room Apache-2.0`):** جميع محركات `v20.0.0` مكتوبة من الصفر برخصة `Apache-2.0` مع تقدير المفاهيم المفتوحة (`MIT`) والنظريات الكلاسيكية في التجسيد الصوتي والدراما والخيال الجانبي.
 - **الإصدارات الخارجية الموثّقة حيّاً (`2026-12-27`):** `remotion` (`v4.0.551`) • `storytold/craft-launcher` (`ArtCraft v0.21.3` — `18` تطبيق Rust رسمي) • `hyperframes` (`v0.10.72`) • `faster-whisper` (`v1.2.1`) • `OpenTimelineIO` (`v0.18.1`) • `yt-dlp` (`2026.12.12`) • `Orkas-VideoStudio` (`v2026.12.24`) • `craft-flow` (`v0.5.8`) • `openfilm` (`v0.5.8`) • `capcut-cli` (`v0.39.3`) • `antigravity-studio` (`v0.3.3`).
 - **الترخيص:** مرخص بالكامل بموجب رخصة [**Apache License 2.0**](LICENSE).

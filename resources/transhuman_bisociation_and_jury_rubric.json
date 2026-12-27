@@ -1,0 +1,224 @@
+{
+  "registry_version": "20.0.0",
+  "schema_name": "cineflow_transhuman_bisociation_and_gate_j_rubric",
+  "bisociation_matrix_b_domains": [
+    {
+      "domain_id": "architecture",
+      "primitives": [
+        "vaulted_arches",
+        "load_bearing_tension",
+        "shadow_thresholds"
+      ],
+      "transform_verb": "re-erect emotional memory as living stonework"
+    },
+    {
+      "domain_id": "astrophysics",
+      "primitives": [
+        "orbital_gravity",
+        "eclipse_corona",
+        "event_horizon"
+      ],
+      "transform_verb": "bend human intimacy into gravitational orbital scale"
+    },
+    {
+      "domain_id": "calligraphy",
+      "primitives": [
+        "reed_ink_flow",
+        "diacritic_suspension",
+        "negative_counterspace"
+      ],
+      "transform_verb": "trace narrative momentum as continuous living ink strokes"
+    },
+    {
+      "domain_id": "horology",
+      "primitives": [
+        "escapement_gears",
+        "pendulum_suspension",
+        "micro_springs"
+      ],
+      "transform_verb": "reveal hidden causality inside miniature precision clockwork"
+    },
+    {
+      "domain_id": "hydrology",
+      "primitives": [
+        "tidal_reflection",
+        "surface_tension_ripple",
+        "submerged_currents"
+      ],
+      "transform_verb": "turn reflective water surfaces into portals between eras"
+    },
+    {
+      "domain_id": "optics",
+      "primitives": [
+        "prism_refraction",
+        "camera_obscura",
+        "mirror_infinity"
+      ],
+      "transform_verb": "split a single subject into refracted temporal perspectives"
+    },
+    {
+      "domain_id": "botany",
+      "primitives": [
+        "root_mycelium",
+        "phototropism",
+        "annual_growth_rings"
+      ],
+      "transform_verb": "expose invisible lineage as concentric organic growth rings"
+    },
+    {
+      "domain_id": "acoustics",
+      "primitives": [
+        "chladni_sand_nodes",
+        "standing_waves",
+        "resonance_cavities"
+      ],
+      "transform_verb": "sculpt physical environments directly from vocal frequencies"
+    },
+    {
+      "domain_id": "origami_topology",
+      "primitives": [
+        "mountain_valley_folds",
+        "flat_to_3d_pop",
+        "tessellated_hinges"
+      ],
+      "transform_verb": "unfold flat archival surfaces into walkable architectural worlds"
+    },
+    {
+      "domain_id": "cartography",
+      "primitives": [
+        "contour_elevation",
+        "compass_rhumb_lines",
+        "unfolded_projections"
+      ],
+      "transform_verb": "transform interior emotion into navigable topographic relief"
+    },
+    {
+      "domain_id": "metallurgy",
+      "primitives": [
+        "molten_casting",
+        "annealing_glow",
+        "hammered_patina"
+      ],
+      "transform_verb": "forge abstract perseverance through glowing heat-to-patina transitions"
+    },
+    {
+      "domain_id": "weaving",
+      "primitives": [
+        "warp_and_weft",
+        "shuttle_rhythm",
+        "tapestry_tension"
+      ],
+      "transform_verb": "interlace parallel human timelines on a physical tactile loom"
+    }
+  ],
+  "de_bono_po_operators": {
+    "reversal": {
+      "po_template": "PO: Instead of the subject moving through the environment, the environment remembers and rearranges itself around the subject.",
+      "movement_rule": "Extract a motivated physical camera reversal or world-folding transition."
+    },
+    "exaggeration": {
+      "po_template": "PO: Magnify the smallest tactile detail to 1000x monumental architectural scale.",
+      "movement_rule": "Build a seamless macro-to-horizon Start->End scale morph via NB3 + Omni 1.2."
+    },
+    "distortion": {
+      "po_template": "PO: Decouple time speed inside reflections from time speed in the physical foreground.",
+      "movement_rule": "Stage a dual-tempo reflection portal linking two distinct eras in one unbroken take."
+    },
+    "escape": {
+      "po_template": "PO: Cancel the default literal setting and place the core human truth inside an impossible physical vessel.",
+      "movement_rule": "Drop the Top-3 expected stock backgrounds and substitute a double-scope conceptual blend."
+    }
+  },
+  "genie4_portal_choreographies": [
+    {
+      "template_id": "macro_to_cosmic_scale_morph",
+      "genie4_camera": "continuous forward micro-dolly diving from 2cm tactile texture into vast open horizon at 24fps",
+      "nb3_anchors": [
+        "2K macro surface with central circular aperture",
+        "2K monumental architectural horizon matching exact aperture ring"
+      ],
+      "omni_execution": "Frames Start->End + 10s Omni Extend; max scale drift <= 8%"
+    },
+    {
+      "template_id": "reflection_time_portal",
+      "genie4_camera": "low-angle push toward rain puddle or mirror surface tilting smoothly into inverted reflection world",
+      "nb3_anchors": [
+        "2K contemporary street framing crisp reflective surface",
+        "2K archival era mirrored along identical horizon line"
+      ],
+      "omni_execution": "Frames Start->End + /edit seam blend; preserve diegetic audio bridge"
+    },
+    {
+      "template_id": "object_interior_flythrough",
+      "genie4_camera": "smooth camera glide passing through a translucent everyday object interior into a new chapter space",
+      "nb3_anchors": [
+        "2K sunlit close-up entry silhouette",
+        "2K expansive destination emerging from translucent bokeh"
+      ],
+      "omni_execution": "Frames Start->End with 180-deg shutter motion blur"
+    },
+    {
+      "template_id": "freeze_diorama_orbit",
+      "genie4_camera": "slow 180-degree orbital arc moving through frozen mid-air particles before time resumes",
+      "nb3_anchors": [
+        "2K suspended-motion diorama tableau",
+        "2K live-motion reverse-angle payoff"
+      ],
+      "omni_execution": "Ingredients character/world lock + Omni Extend"
+    },
+    {
+      "template_id": "architecture_fold_threshold",
+      "genie4_camera": "symmetrical tracking advance as flat paper or wall planes unfold along origami hinges into 3D depth",
+      "nb3_anchors": [
+        "2K flat textured editorial plane",
+        "2K unfolded multi-depth architectural corridor"
+      ],
+      "omni_execution": "Frames Start->End + tactile paper/stone worldized foley"
+    },
+    {
+      "template_id": "ink_to_landscape_transmutation",
+      "genie4_camera": "top-down crane push into wet calligraphic ink stroke that elevates into a three-dimensional terrain",
+      "nb3_anchors": [
+        "2K overhead calligraphic stroke on fibrous paper",
+        "2K elevated landscape echoing exact curve geometry"
+      ],
+      "omni_execution": "Frames Start->End + Chion sound-first pre-lap"
+    }
+  ],
+  "gate_j_itpra_rubric": {
+    "min_composite_score": 7.5,
+    "min_axis_score": 6.0,
+    "axes": [
+      {
+        "axis_id": "itpra_expectation_violation",
+        "weight": 0.18,
+        "repair_directive": "Ban literal first-order visuals; inject a Kishotenketsu Ten perspective pivot or Bisociation collision."
+      },
+      {
+        "axis_id": "dramatic_gap_payoff_earnedness",
+        "weight": 0.16,
+        "repair_directive": "Plant an explicit epistemic question in Act 1 and resolve its Payoff Debt cleanly at the climax."
+      },
+      {
+        "axis_id": "frisson_and_goosebump_peak",
+        "weight": 0.18,
+        "repair_directive": "Carve a 1.2s-2.0s bare room-tone silence window right before the climax audiovisual swell."
+      },
+      {
+        "axis_id": "subtext_and_counterpoint_depth",
+        "weight": 0.16,
+        "repair_directive": "Replace literal See-Say narration with Chion counterpoint subtext (Visual X + Spoken Y = Emergent Z)."
+      },
+      {
+        "axis_id": "leitmotif_transformation_closure",
+        "weight": 0.16,
+        "repair_directive": "Mutate the Act-1 visual/sonic motif in scale, lighting, or acoustics at the finale for full emotional closure."
+      },
+      {
+        "axis_id": "festival_jury_defensibility",
+        "weight": 0.16,
+        "repair_directive": "Hold a lingering final visual afterimage with unclipped worldized room decay so cognitive appraisal endures."
+      }
+    ]
+  }
+}

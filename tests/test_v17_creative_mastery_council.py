@@ -37,8 +37,8 @@ class TestV17CreativeMasteryCouncil(unittest.TestCase):
     """Verify all v17.0.0 engines, registries, RTL helpers, privacy/Rule-3 guards, CLI & 50 MCP tools."""
 
     def test_version_and_45_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "19.2.0")
-        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 55)
+        self.assertEqual(studio_config.STUDIO_VERSION, "20.0.0")
+        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 60)
         names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}
         expected_v17 = {
             "cineflow_reverse_engineer_reference_style",

@@ -1,0 +1,825 @@
+{
+  "registry_version": "20.0.0",
+  "schema_name": "cineflow_semantic_vector_motifs_16",
+  "supported_styles": [
+    "clean_editorial",
+    "rough_sketch",
+    "qalam_calligraphic"
+  ],
+  "concept_motifs": [
+    {
+      "concept_id": "time",
+      "label_ar": "الزمن",
+      "shape_archetype": "hourglass",
+      "keywords": [
+        "time",
+        "clock",
+        "era",
+        "history",
+        "زمن",
+        "وقت",
+        "تاريخ",
+        "ساعة"
+      ],
+      "ring_anchors_8": [
+        [
+          0.5,
+          0.12
+        ],
+        [
+          0.7687,
+          0.2313
+        ],
+        [
+          0.62,
+          0.5
+        ],
+        [
+          0.7687,
+          0.7687
+        ],
+        [
+          0.5,
+          0.88
+        ],
+        [
+          0.2313,
+          0.7687
+        ],
+        [
+          0.38,
+          0.5
+        ],
+        [
+          0.2313,
+          0.2313
+        ]
+      ],
+      "qalam_nib_angle_deg": 38.0,
+      "rough_bowing": 1.3
+    },
+    {
+      "concept_id": "growth",
+      "label_ar": "النمو",
+      "shape_archetype": "spiral",
+      "keywords": [
+        "growth",
+        "rise",
+        "bloom",
+        "scale",
+        "نمو",
+        "صعود",
+        "تطور",
+        "ازدهار"
+      ],
+      "ring_anchors_8": [
+        [
+          0.5,
+          0.36
+        ],
+        [
+          0.6259,
+          0.3741
+        ],
+        [
+          0.716,
+          0.5
+        ],
+        [
+          0.6796,
+          0.6796
+        ],
+        [
+          0.5,
+          0.792
+        ],
+        [
+          0.2667,
+          0.7333
+        ],
+        [
+          0.132,
+          0.5
+        ],
+        [
+          0.2129,
+          0.2129
+        ]
+      ],
+      "qalam_nib_angle_deg": 42.0,
+      "rough_bowing": 1.1
+    },
+    {
+      "concept_id": "tension",
+      "label_ar": "التوتر",
+      "shape_archetype": "star",
+      "keywords": [
+        "tension",
+        "conflict",
+        "gap",
+        "risk",
+        "توتر",
+        "صراع",
+        "فجوة",
+        "تحدي"
+      ],
+      "ring_anchors_8": [
+        [
+          0.5,
+          0.1
+        ],
+        [
+          0.6202,
+          0.3798
+        ],
+        [
+          0.9,
+          0.5
+        ],
+        [
+          0.6202,
+          0.6202
+        ],
+        [
+          0.5,
+          0.9
+        ],
+        [
+          0.3798,
+          0.6202
+        ],
+        [
+          0.1,
+          0.5
+        ],
+        [
+          0.3798,
+          0.3798
+        ]
+      ],
+      "qalam_nib_angle_deg": 52.0,
+      "rough_bowing": 1.8
+    },
+    {
+      "concept_id": "network",
+      "label_ar": "الشبكة",
+      "shape_archetype": "diamond",
+      "keywords": [
+        "network",
+        "connect",
+        "system",
+        "node",
+        "شبكة",
+        "رابط",
+        "ترابط",
+        "منظومة"
+      ],
+      "ring_anchors_8": [
+        [
+          0.5,
+          0.08
+        ],
+        [
+          0.6697,
+          0.3303
+        ],
+        [
+          0.92,
+          0.5
+        ],
+        [
+          0.6697,
+          0.6697
+        ],
+        [
+          0.5,
+          0.92
+        ],
+        [
+          0.3303,
+          0.6697
+        ],
+        [
+          0.08,
+          0.5
+        ],
+        [
+          0.3303,
+          0.3303
+        ]
+      ],
+      "qalam_nib_angle_deg": 35.0,
+      "rough_bowing": 1.0
+    },
+    {
+      "concept_id": "balance",
+      "label_ar": "التوازن",
+      "shape_archetype": "diamond",
+      "keywords": [
+        "balance",
+        "justice",
+        "harmony",
+        "scale",
+        "توازن",
+        "ميزان",
+        "عدل"
+      ],
+      "ring_anchors_8": [
+        [
+          0.5,
+          0.08
+        ],
+        [
+          0.6697,
+          0.3303
+        ],
+        [
+          0.92,
+          0.5
+        ],
+        [
+          0.6697,
+          0.6697
+        ],
+        [
+          0.5,
+          0.92
+        ],
+        [
+          0.3303,
+          0.6697
+        ],
+        [
+          0.08,
+          0.5
+        ],
+        [
+          0.3303,
+          0.3303
+        ]
+      ],
+      "qalam_nib_angle_deg": 40.0,
+      "rough_bowing": 1.1
+    },
+    {
+      "concept_id": "threshold",
+      "label_ar": "العتبة",
+      "shape_archetype": "arch",
+      "keywords": [
+        "threshold",
+        "door",
+        "portal",
+        "gate",
+        "عتبة",
+        "باب",
+        "بوابة",
+        "عبور"
+      ],
+      "ring_anchors_8": [
+        [
+          0.5,
+          0.12
+        ],
+        [
+          0.7687,
+          0.2313
+        ],
+        [
+          0.88,
+          0.5
+        ],
+        [
+          0.6838,
+          0.6838
+        ],
+        [
+          0.5,
+          0.76
+        ],
+        [
+          0.3162,
+          0.6838
+        ],
+        [
+          0.12,
+          0.5
+        ],
+        [
+          0.2313,
+          0.2313
+        ]
+      ],
+      "qalam_nib_angle_deg": 45.0,
+      "rough_bowing": 1.2
+    },
+    {
+      "concept_id": "memory",
+      "label_ar": "الذاكرة",
+      "shape_archetype": "wave",
+      "keywords": [
+        "memory",
+        "nostalgia",
+        "past",
+        "echo",
+        "ذاكرة",
+        "ذكريات",
+        "حنين",
+        "أثر"
+      ],
+      "ring_anchors_8": [
+        [
+          0.5,
+          0.07
+        ],
+        [
+          0.6954,
+          0.3046
+        ],
+        [
+          0.84,
+          0.5
+        ],
+        [
+          0.7854,
+          0.7854
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.2146,
+          0.7854
+        ],
+        [
+          0.16,
+          0.5
+        ],
+        [
+          0.3046,
+          0.3046
+        ]
+      ],
+      "qalam_nib_angle_deg": 36.0,
+      "rough_bowing": 1.5
+    },
+    {
+      "concept_id": "lens",
+      "label_ar": "العدسة",
+      "shape_archetype": "circle",
+      "keywords": [
+        "lens",
+        "focus",
+        "vision",
+        "eye",
+        "عدسة",
+        "رؤية",
+        "تركيز",
+        "عين"
+      ],
+      "ring_anchors_8": [
+        [
+          0.5,
+          0.14
+        ],
+        [
+          0.7546,
+          0.2454
+        ],
+        [
+          0.86,
+          0.5
+        ],
+        [
+          0.7546,
+          0.7546
+        ],
+        [
+          0.5,
+          0.86
+        ],
+        [
+          0.2454,
+          0.7546
+        ],
+        [
+          0.14,
+          0.5
+        ],
+        [
+          0.2454,
+          0.2454
+        ]
+      ],
+      "qalam_nib_angle_deg": 30.0,
+      "rough_bowing": 0.9
+    },
+    {
+      "concept_id": "route",
+      "label_ar": "المسار",
+      "shape_archetype": "wave",
+      "keywords": [
+        "route",
+        "journey",
+        "path",
+        "map",
+        "مسار",
+        "رحلة",
+        "طريق",
+        "خريطة"
+      ],
+      "ring_anchors_8": [
+        [
+          0.5,
+          0.07
+        ],
+        [
+          0.6954,
+          0.3046
+        ],
+        [
+          0.84,
+          0.5
+        ],
+        [
+          0.7854,
+          0.7854
+        ],
+        [
+          0.5,
+          0.75
+        ],
+        [
+          0.2146,
+          0.7854
+        ],
+        [
+          0.16,
+          0.5
+        ],
+        [
+          0.3046,
+          0.3046
+        ]
+      ],
+      "qalam_nib_angle_deg": 44.0,
+      "rough_bowing": 1.4
+    },
+    {
+      "concept_id": "transformation",
+      "label_ar": "التحول",
+      "shape_archetype": "spiral",
+      "keywords": [
+        "transform",
+        "morph",
+        "shift",
+        "change",
+        "تحول",
+        "تغيير",
+        "نقلة",
+        "ولادة"
+      ],
+      "ring_anchors_8": [
+        [
+          0.5,
+          0.36
+        ],
+        [
+          0.6259,
+          0.3741
+        ],
+        [
+          0.716,
+          0.5
+        ],
+        [
+          0.6796,
+          0.6796
+        ],
+        [
+          0.5,
+          0.792
+        ],
+        [
+          0.2667,
+          0.7333
+        ],
+        [
+          0.132,
+          0.5
+        ],
+        [
+          0.2129,
+          0.2129
+        ]
+      ],
+      "qalam_nib_angle_deg": 48.0,
+      "rough_bowing": 1.5
+    },
+    {
+      "concept_id": "harmony",
+      "label_ar": "الانسجام",
+      "shape_archetype": "circle",
+      "keywords": [
+        "harmony",
+        "peace",
+        "unity",
+        "calm",
+        "انسجام",
+        "سلام",
+        "وحدة",
+        "سكينة"
+      ],
+      "ring_anchors_8": [
+        [
+          0.5,
+          0.14
+        ],
+        [
+          0.7546,
+          0.2454
+        ],
+        [
+          0.86,
+          0.5
+        ],
+        [
+          0.7546,
+          0.7546
+        ],
+        [
+          0.5,
+          0.86
+        ],
+        [
+          0.2454,
+          0.7546
+        ],
+        [
+          0.14,
+          0.5
+        ],
+        [
+          0.2454,
+          0.2454
+        ]
+      ],
+      "qalam_nib_angle_deg": 34.0,
+      "rough_bowing": 0.8
+    },
+    {
+      "concept_id": "spark",
+      "label_ar": "الشرارة",
+      "shape_archetype": "star",
+      "keywords": [
+        "spark",
+        "idea",
+        "light",
+        "eureka",
+        "شرارة",
+        "فكرة",
+        "إلهام",
+        "نور"
+      ],
+      "ring_anchors_8": [
+        [
+          0.5,
+          0.1
+        ],
+        [
+          0.6202,
+          0.3798
+        ],
+        [
+          0.9,
+          0.5
+        ],
+        [
+          0.6202,
+          0.6202
+        ],
+        [
+          0.5,
+          0.9
+        ],
+        [
+          0.3798,
+          0.6202
+        ],
+        [
+          0.1,
+          0.5
+        ],
+        [
+          0.3798,
+          0.3798
+        ]
+      ],
+      "qalam_nib_angle_deg": 50.0,
+      "rough_bowing": 1.6
+    },
+    {
+      "concept_id": "anchor",
+      "label_ar": "الارتكاز",
+      "shape_archetype": "arch",
+      "keywords": [
+        "anchor",
+        "root",
+        "foundation",
+        "core",
+        "ارتكاز",
+        "جذور",
+        "أساس",
+        "ثبات"
+      ],
+      "ring_anchors_8": [
+        [
+          0.5,
+          0.12
+        ],
+        [
+          0.7687,
+          0.2313
+        ],
+        [
+          0.88,
+          0.5
+        ],
+        [
+          0.6838,
+          0.6838
+        ],
+        [
+          0.5,
+          0.76
+        ],
+        [
+          0.3162,
+          0.6838
+        ],
+        [
+          0.12,
+          0.5
+        ],
+        [
+          0.2313,
+          0.2313
+        ]
+      ],
+      "qalam_nib_angle_deg": 42.0,
+      "rough_bowing": 1.2
+    },
+    {
+      "concept_id": "horizon",
+      "label_ar": "الأفق",
+      "shape_archetype": "arch",
+      "keywords": [
+        "horizon",
+        "future",
+        "sky",
+        "dawn",
+        "أفق",
+        "مستقبل",
+        "فجر",
+        "سماء"
+      ],
+      "ring_anchors_8": [
+        [
+          0.5,
+          0.12
+        ],
+        [
+          0.7687,
+          0.2313
+        ],
+        [
+          0.88,
+          0.5
+        ],
+        [
+          0.6838,
+          0.6838
+        ],
+        [
+          0.5,
+          0.76
+        ],
+        [
+          0.3162,
+          0.6838
+        ],
+        [
+          0.12,
+          0.5
+        ],
+        [
+          0.2313,
+          0.2313
+        ]
+      ],
+      "qalam_nib_angle_deg": 32.0,
+      "rough_bowing": 1.0
+    },
+    {
+      "concept_id": "echo",
+      "label_ar": "الصدى",
+      "shape_archetype": "circle",
+      "keywords": [
+        "echo",
+        "sound",
+        "voice",
+        "pulse",
+        "صدى",
+        "صوت",
+        "نبض",
+        "إيقاع"
+      ],
+      "ring_anchors_8": [
+        [
+          0.5,
+          0.14
+        ],
+        [
+          0.7546,
+          0.2454
+        ],
+        [
+          0.86,
+          0.5
+        ],
+        [
+          0.7546,
+          0.7546
+        ],
+        [
+          0.5,
+          0.86
+        ],
+        [
+          0.2454,
+          0.7546
+        ],
+        [
+          0.14,
+          0.5
+        ],
+        [
+          0.2454,
+          0.2454
+        ]
+      ],
+      "qalam_nib_angle_deg": 36.0,
+      "rough_bowing": 1.3
+    },
+    {
+      "concept_id": "convergence",
+      "label_ar": "الالتقاء",
+      "shape_archetype": "diamond",
+      "keywords": [
+        "converge",
+        "merge",
+        "union",
+        "blend",
+        "التقاء",
+        "اندماج",
+        "تزاوج"
+      ],
+      "ring_anchors_8": [
+        [
+          0.5,
+          0.08
+        ],
+        [
+          0.6697,
+          0.3303
+        ],
+        [
+          0.92,
+          0.5
+        ],
+        [
+          0.6697,
+          0.6697
+        ],
+        [
+          0.5,
+          0.92
+        ],
+        [
+          0.3303,
+          0.6697
+        ],
+        [
+          0.08,
+          0.5
+        ],
+        [
+          0.3303,
+          0.3303
+        ]
+      ],
+      "qalam_nib_angle_deg": 40.0,
+      "rough_bowing": 1.1
+    }
+  ]
+}

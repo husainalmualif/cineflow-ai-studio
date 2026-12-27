@@ -1,6 +1,6 @@
-# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v19.2.0`)
+# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v20.0.0`)
 
-تم تصميم **`CineFlow AI Studio v19.2.0`** بحيث تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالكامل بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) بدون تعطل في البيئات البسيطة، **ولكن لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`) بدون أي انزياح زمني أو تضارب حزم**، يُنصح بتثبيت الطبقات الخمس التالية بالترتيب.
+تم تصميم **`CineFlow AI Studio v20.0.0`** بحيث تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالكامل بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) بدون تعطل في البيئات البسيطة، **ولكن لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`) بدون أي انزياح زمني أو تضارب حزم**، يُنصح بتثبيت الطبقات الخمس التالية بالترتيب.
 
 ---
 
@@ -97,7 +97,7 @@ npm install remotion@4.0.551 @remotion/cli@4.0.551 @remotion/captions@4.0.551 \
 ### ب. مجموعة `ArtCraft Desktop Suite` (`18` تطبيق Rust رسمي — `"Eighteen Apps. One Craft."` عبر بوابة MCP واحدة)
 1. ثبّت `ArtCraft Launcher` من `https://getartcraft.com/` ثم ثبّت التطبيقات الموصى بها حسب حاجة مشاريعك (وإذا لم يكن أي تطبيق مثبّتاً محلياً يسقط المحرك بسلاسة إلى `Clean-Room SVG / Canvas / FFmpeg Fallback`):
    - **الإبداع البصري والفيكتور والواجهات والـ 2D:** `PhotoCraft`، `VectorCraft`، `AniCraft` (تحريك 2D)، `FigCraft` (بطاقات UI)، `LightCraft` (صور RAW)، `DesignCraft`، `PdfCraft`.
-   - **الخامات والملمس والهندسة والأقنعة والـ Micro-Tools (الـ 5 المضافة في `v19.2.0`):** `TextureCraft` (رسم خامات 3D)، `MaterialCraft` (خامات PBR وإلياف ورق/تحبب)، `CADCraft` (مخططات هندسية 2D/3D)، `StencilCraft` (أقنعة فيكتور لانتقالات `Track Matte`)، و`Craft Anything` (توليد أدوات دقيقة مخصصة).
+   - **الخامات والملمس والهندسة والأقنعة والـ Micro-Tools (الـ 5 المضافة في `v20.0.0`):** `TextureCraft` (رسم خامات 3D)، `MaterialCraft` (خامات PBR وإلياف ورق/تحبب)، `CADCraft` (مخططات هندسية 2D/3D)، `StencilCraft` (أقنعة فيكتور لانتقالات `Track Matte`)، و`Craft Anything` (توليد أدوات دقيقة مخصصة).
    - **الصوت والمونتاج والبيانات:** `SoundCraft`، `FilmCraft`، `EffectCraft`، `DeckCraft`، `WordCraft`، `GridCraft`.
 2. **تفعيل بوابة `MCP connections` في `ArtCraft Launcher v0.21.2+`:**
    أنشئ الملف `flags.toml` في مجلد إعدادات ArtCraft المحلي لنظامك:
