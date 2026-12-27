@@ -362,6 +362,43 @@ def _soften_pause_endings(words: Sequence[str]) -> List[str]:
     return out
 
 
+def _best_window_match_ratio(
+    chunk: Sequence[str],
+    chunk_soft: Sequence[str],
+    mix_words: Sequence[str],
+    mix_soft: Sequence[str],
+    span_lo: int,
+    span_hi: int,
+) -> float:
+    """Compute max word-level and collapsed Arabic character-stream similarity over nearby slices."""
+    if not mix_words:
+        return 0.0
+    raw_chars = "".join(chunk_soft)
+    use_char = len(raw_chars) >= 6
+    best_r = 0.0
+    n_chunk = len(chunk)
+    min_len = max(1, n_chunk - 2)
+    max_len = n_chunk + 2
+    for j in range(span_lo, max(span_lo + 1, span_hi)):
+        avail = len(mix_words) - j
+        if avail <= 0:
+            break
+        for c_len in range(min_len, min(avail, max_len) + 1):
+            cand = mix_words[j: j + c_len]
+            cand_soft = mix_soft[j: j + c_len]
+            r_val = max(
+                difflib.SequenceMatcher(None, chunk, cand).ratio(),
+                difflib.SequenceMatcher(None, chunk_soft, cand_soft).ratio(),
+            )
+            if use_char:
+                r_char = difflib.SequenceMatcher(None, raw_chars, "".join(cand_soft)).ratio()
+                if r_char > r_val:
+                    r_val = r_char
+            if r_val > best_r:
+                best_r = r_val
+    return best_r
+
+
 def audit_post_mix_asr_intelligibility(
     raw_transcript: str,
     mixed_transcript: str,
@@ -388,6 +425,7 @@ def audit_post_mix_asr_intelligibility(
         max(
             difflib.SequenceMatcher(None, raw_words, mix_words).ratio(),
             difflib.SequenceMatcher(None, raw_soft, mix_soft).ratio(),
+            difflib.SequenceMatcher(None, "".join(raw_soft), "".join(mix_soft)).ratio(),
         ),
         4,
     )
@@ -399,20 +437,14 @@ def audit_post_mix_asr_intelligibility(
         chunk_soft = raw_soft[idx: idx + win]
         if len(chunk) < 2 and idx > 0:
             continue
-        # Find best matching contiguous slice of similar length in mixed transcript
-        best_r = 0.0
-        span_lo = max(0, idx - win)
-        span_hi = min(len(mix_words), idx + win * 2)
-        if mix_words:
-            for j in range(span_lo, max(span_lo + 1, span_hi - len(chunk) + 1)):
-                cand = mix_words[j: j + len(chunk)]
-                cand_soft = mix_soft[j: j + len(chunk)]
-                r = max(
-                    difflib.SequenceMatcher(None, chunk, cand).ratio(),
-                    difflib.SequenceMatcher(None, chunk_soft, cand_soft).ratio(),
-                )
-                if r > best_r:
-                    best_r = r
+        best_r = _best_window_match_ratio(
+            chunk,
+            chunk_soft,
+            mix_words,
+            mix_soft,
+            max(0, idx - win),
+            min(len(mix_words), idx + win * 2),
+        )
         if best_r < float(min_ratio):
             masked_windows.append(
                 {

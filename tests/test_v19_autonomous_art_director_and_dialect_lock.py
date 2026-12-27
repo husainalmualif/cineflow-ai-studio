@@ -177,7 +177,7 @@ class TestAutonomousArtDirectorAndDialectLockV19(unittest.TestCase):
             self.assertTrue(ver["next_output_path"].endswith("reels_final_v2.mp4"))
 
     def test_post_mix_asr_pause_softening_setsar_qa_cli_and_mcp_tool_54(self) -> None:
-        # Pause-softening orthographic equivalence: تاء مربوطة vs ألف مقصورة transcribed by ASR
+        # Pause-softening & colloquial clitic boundary split equivalence transcribed by ASR
         asr_eq = tac.audit_post_mix_asr_intelligibility(
             "حكاية المدينة القديمة تبدأ هنا اليوم",
             "حكايه المدينى القديمى تبدأ هنا اليوم",
@@ -185,6 +185,14 @@ class TestAutonomousArtDirectorAndDialectLockV19(unittest.TestCase):
         )
         self.assertTrue(asr_eq["passed"])
         self.assertEqual(asr_eq["masked_window_count"], 0)
+
+        asr_clitic = tac.audit_post_mix_asr_intelligibility(
+            "والساحة مولعة بدقة الإيقاع واكتبوا لنا بالتعليقات",
+            "و الساحم ولعب دقة الايقاع كتبوا للنا بالتعليقات",
+            min_ratio=0.60,
+        )
+        self.assertTrue(asr_clitic["passed"])
+        self.assertEqual(asr_clitic["masked_window_count"], 0)
 
         # setsar=1 QA Check #5 guard
         spec = qa12.compile_and_validate_ai_montage_spec()["spec"]
