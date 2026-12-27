@@ -1,4 +1,4 @@
-# Reference 39 — Autonomous Art Director, Anti-Dark-Box Container Law, Cloud Trinity × 13-App Rust `ArtCraft` × DaVinci Resolve, Strict Dialect Purity Lock & Onset-Stem-Anchor Precision (`v19.0.0`)
+# Reference 39 — Autonomous Art Director, Anti-Dark-Box Container Law, Cloud Trinity × 13-App Rust `ArtCraft` × DaVinci Resolve, Strict Dialect Purity Lock, Voice-First Word-Anchored Sync & Split-Bus Mastering (`v19.1.0`)
 
 > **Clean-Room `Apache-2.0` Production Standard (`RULE #1` 100% Project-Agnostic):** All engines, lint checks, and orchestration contracts in [`scripts/autonomous_art_director_and_dialect_lock.py`](../scripts/autonomous_art_director_and_dialect_lock.py) run in pure Python `3.9+` stdlib with zero private tokens, zero user paths, and zero third-party handles.
 
@@ -58,7 +58,23 @@ Lock `100%` of vocabulary, idioms, cadence, and phonetic Tashkeel solely to the 
 python scripts/lint_package.py art-director-audit \
   --dialect BAHRANI_LOCAL \
   --script "النص المنطوق الطبيعي هنا" \
-  --dark-boxes 0 --min-font-px 76 --hook-beat-s 3.5
+  --dark-boxes 0 --min-font-px 76 --hook-beat-s 3.5 --split-bus-spec
 ```
 
 - **Craft MCP Tool `#54`:** `cineflow_autonomous_art_director_and_dialect_lock` in [`mcp/craft_stdio_server.py`](../mcp/craft_stdio_server.py).
+
+---
+
+## 6. Voice-First Word-Anchored EDL, Full-Res Pre-Script Curation, Silence-Valley Pacing & Split-Bus Broadcast Mastering (`v19.1.0`)
+
+1. **Voice-First Word-Anchored EDL & Dynamic Badge Binding (`compile_word_anchored_edl_cuts`, `audit_word_to_clip_semantic_sync`):**
+   - Never slice narrated B-roll into fixed arbitrary slots before measuring spoken word timestamps. Always compile in strict order: **`1. Paced VO stem -> 2. Whisper word timestamps -> 3. anchor_word.start_frame - 2f J-cut EDL (>= 24f floor) -> 4. seg_frames_map[segment_id] dynamic overlay binding`**.
+   - Automatically wired into `12-Point Forensic QA` Check `#6`: rejects any anchored clip arriving **`> 0.15s`** late (`SEMANTIC_CLIP_LATE_ARRIVAL`), cutting away **`> 0.10s`** before its spoken word ends (`SEMANTIC_CLIP_PREMATURE_CUTAWAY`), using hardcoded overlay badge frame ranges (`HARDCODED_OVERLAY_BADGE_DRIFT_RISK`), or rendering decorative upper `REC`/`PLAY` HUD marks over real top-`20%` signage (`UPPER_HUD_SIGNAGE_OCCLUSION` — **Upper-Signage HUD Yield**).
+2. **Full-Res Pre-Script Visual Curation (`Index Map Only` Law):**
+   - Treat contact sheets (`320px` thumbnails) strictly as **index maps**. Inspect full-resolution (`1080p/4K`) frames of every hero clip *before* writing specific dish, craft, or landmark names into the VO script, and inspect `>= 3` samples (`15% / 50% / 85%`) on any clip longer than `10s` to avoid back-of-crowd openings.
+3. **True Digital-Silence Valley Pacing & Isolated Paragraph RMS Patching (`plan_silence_valley_thought_breaths`, `compute_active_speech_rms_match`):**
+   - Insert documentary thought-breaths (`0.20s–0.45s`, `24ms` raised-cosine fades) **strictly** at measured digital-silence valleys (`min_25ms_rms <= 0.0010` ≈ `-60..-80 dBFS`; mid-breath cuts rejected via `MID_BREATH_SPLICE_REJECTED`).
+   - When correcting an entity inside a standalone narrated island separated by `>= 1.5s` music gaps, regenerate only that island in the same voice/dialect prompt, scale it by bounded active-speech RMS matching (`|x| > 0.015`, gain clamped `0.72..1.38`), and verify `100%` at `0.65x`.
+4. **Split-Bus Broadcast Mastering, Undecimated `48kHz` QA & Lossless `-c:v copy` Audio Remux (`build_split_bus_mastering_spec`):**
+   - Never run a full-master `lowpass` across Arabic speech (it dulls `5–12kHz` sibilants and hurts ASR). Use **Split-Bus Mastering**: `adeclick`-only on the VO bus, `adeclick + lowpass=f=13500:poles=2` on the `(Music + SFX)` background bus only, smooth raised-cosine ducking (never stepped `np.where` envelopes), and active-speech background floor `>= -39.5 dBFS` prior to outro fade.
+   - Always pass undecimated `48kHz` audio into `12-Point QA`, compare Dual-Pass Post-Mix ASR against the **timeline-paced VO stem** (with pause-softening and colloquial clitic equivalence), and remux audio-only iterations losslessly via `ffmpeg -c:v copy -c:a aac -b:a 256k -ar 48000 -movflags +faststart`.

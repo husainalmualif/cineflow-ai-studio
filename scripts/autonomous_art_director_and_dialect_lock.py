@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v19.0.0 — Autonomous Art Director, Anti-Dark-Box Container Law,
+"""CineFlow AI Studio v19.1.0 — Autonomous Art Director, Anti-Dark-Box Container Law,
 Strict Dialect Purity & 1:1 Cultural Micro-Forensics Lock, 4-Stem Onset-Snapped Beat Sync,
 2-Pass Beat-Action Anchor Refinement, Pre-Render Sub-Range Preview & Filtergraph Dry-Run Prover,
 Chrono-Era Progression, Per-Clip CST/High-FPS Routing & Non-Destructive Output Versioning.
@@ -11,6 +11,7 @@ location-agnostic under RULE #1).
 
 from __future__ import annotations
 
+import math
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
@@ -775,4 +776,399 @@ def plan_non_destructive_versioned_output(
         "version_number": version,
         "next_output_path": str(target),
         "preserves_prior_renders": True,
+    }
+
+
+def _find_word_window_for_anchor(
+    anchor: Dict[str, Any],
+    word_timestamps: Sequence[Dict[str, Any]],
+    start_idx: int,
+) -> Tuple[Optional[float], Optional[float], int]:
+    """Resolve spoken (start_s, end_s) for an anchor from explicit fields or ordered word timestamps."""
+    if anchor.get("word_start_s") is not None:
+        ws = float(anchor["word_start_s"])
+        we = float(anchor["word_end_s"]) if anchor.get("word_end_s") is not None else ws + 0.35
+        return ws, we, start_idx
+    raw_word = str(anchor.get("anchor_word") or "").strip()
+    target_norm = _normalize_arabic_plain(raw_word)
+    if not target_norm:
+        return None, None, start_idx
+    tokens = target_norm.split()
+    first_tok = tokens[0]
+    for idx in range(start_idx, len(word_timestamps)):
+        w_item = word_timestamps[idx]
+        w_norm = _normalize_arabic_plain(str(w_item.get("word") or w_item.get("text") or ""))
+        if not w_norm:
+            continue
+        if w_norm == first_tok or first_tok in w_norm or w_norm in first_tok:
+            ws = float(w_item.get("start", w_item.get("start_s", 0.0)))
+            we = float(w_item.get("end", w_item.get("end_s", ws + 0.35)))
+            if len(tokens) > 1 and idx + len(tokens) - 1 < len(word_timestamps):
+                last_item = word_timestamps[idx + len(tokens) - 1]
+                we = float(last_item.get("end", last_item.get("end_s", we)))
+            return ws, we, idx + 1
+    return None, None, start_idx
+
+
+def compile_word_anchored_edl_cuts(
+    word_timestamps: Sequence[Dict[str, Any]],
+    visual_anchors: Sequence[Dict[str, Any]],
+    *,
+    era_start_frame: int = 0,
+    era_end_frame: int = 900,
+    fps: int = 30,
+    j_cut_lead_frames: int = 2,
+    min_segment_frames: int = 24,
+) -> Dict[str, Any]:
+    """Compile contiguous voice-first EDL cut frames directly from measured spoken word timestamps."""
+    eff_fps = max(12, int(fps))
+    min_f = max(4, int(min_segment_frames))
+    j_lead = max(0, int(j_cut_lead_frames))
+    start_f = int(era_start_frame)
+    end_f = int(era_end_frame)
+    errors: List[str] = []
+
+    if not visual_anchors:
+        return {
+            "engine_version": ENGINE_VERSION,
+            "valid": False,
+            "fps": eff_fps,
+            "segments": [],
+            "seg_frames_map": {},
+            "errors": ["At least one visual anchor is required to compile a word-anchored EDL."],
+        }
+    if end_f <= start_f:
+        return {
+            "engine_version": ENGINE_VERSION,
+            "valid": False,
+            "fps": eff_fps,
+            "segments": [],
+            "seg_frames_map": {},
+            "errors": [f"era_end_frame ({end_f}) must be greater than era_start_frame ({start_f})."],
+        }
+
+    resolved_starts: List[int] = []
+    meta_rows: List[Dict[str, Any]] = []
+    cursor = 0
+    total_anchors = len(visual_anchors)
+
+    for idx, anchor in enumerate(visual_anchors):
+        seg_id = str(anchor.get("segment_id") or anchor.get("clip_id") or f"seg_{idx + 1:02d}")
+        ws, we, cursor = _find_word_window_for_anchor(anchor, word_timestamps, cursor)
+        if ws is None and idx > 0 and anchor.get("anchor_word"):
+            errors.append(f"Segment '{seg_id}': anchor_word '{anchor.get('anchor_word')}' not found in word_timestamps.")
+
+        if idx == 0:
+            sf = start_f
+        else:
+            remaining_after = total_anchors - idx - 1
+            raw_sf = int(round(ws * eff_fps)) - j_lead if ws is not None else resolved_starts[-1] + min_f
+            lower_bound = resolved_starts[-1] + min_f
+            upper_bound = end_f - min_f * (remaining_after + 1)
+            sf = max(lower_bound, min(upper_bound, raw_sf)) if upper_bound >= lower_bound else lower_bound
+
+        resolved_starts.append(sf)
+        meta_rows.append(
+            {
+                "segment_id": seg_id,
+                "clip_id": str(anchor.get("clip_id") or seg_id),
+                "anchor_word": str(anchor.get("anchor_word") or ""),
+                "word_start_s": round(ws, 4) if ws is not None else None,
+                "word_end_s": round(we, 4) if we is not None else None,
+                "has_upper_signage": bool(anchor.get("has_upper_signage", False)),
+                "upper_hud_visible": bool(anchor.get("upper_hud_visible", False)),
+            }
+        )
+
+    segments: List[Dict[str, Any]] = []
+    seg_frames_map: Dict[str, List[int]] = {}
+    for idx, row in enumerate(meta_rows):
+        sf = resolved_starts[idx]
+        ef = resolved_starts[idx + 1] if idx + 1 < len(resolved_starts) else end_f
+        dur_f = ef - sf
+        if dur_f < min_f:
+            errors.append(f"Segment '{row['segment_id']}' duration {dur_f}f is below min_segment_frames ({min_f}f).")
+        seg_entry: Dict[str, Any] = {
+            "segment_id": row["segment_id"],
+            "clip_id": row["clip_id"],
+            "start_frame": sf,
+            "end_frame": ef,
+            "duration_frames": dur_f,
+            "start_s": round(sf / float(eff_fps), 4),
+            "end_s": round(ef / float(eff_fps), 4),
+            "duration_s": round(dur_f / float(eff_fps), 4),
+            "anchor_word": row["anchor_word"],
+            "word_start_s": row["word_start_s"],
+            "word_end_s": row["word_end_s"],
+            "has_upper_signage": row["has_upper_signage"],
+            "upper_hud_visible": row["upper_hud_visible"],
+        }
+        segments.append(seg_entry)
+        seg_frames_map[row["segment_id"]] = [sf, ef]
+
+    return {
+        "engine_version": ENGINE_VERSION,
+        "valid": len(errors) == 0,
+        "fps": eff_fps,
+        "j_cut_lead_frames": j_lead,
+        "min_segment_frames": min_f,
+        "segment_count": len(segments),
+        "segments": segments,
+        "seg_frames_map": seg_frames_map,
+        "errors": errors,
+    }
+
+
+def audit_word_to_clip_semantic_sync(
+    edl_segments: Sequence[Dict[str, Any]],
+    word_timestamps: Optional[Sequence[Dict[str, Any]]] = None,
+    *,
+    fps: int = 30,
+    max_onset_lag_s: float = 0.15,
+    max_early_cutaway_s: float = 0.10,
+    hardcoded_badge_count: int = 0,
+    upper_hud_over_signage_count: int = 0,
+) -> Dict[str, Any]:
+    """Audit 1:1 semantic word-to-clip sync, dynamic badge binding, and upper-HUD signage yield."""
+    eff_fps = max(12, int(fps))
+    words = list(word_timestamps or ())
+    violations: List[Dict[str, Any]] = []
+    checked_count = 0
+    max_lag = 0.0
+    max_early = 0.0
+    detected_hud = 0
+    cursor = 0
+
+    for idx, seg in enumerate(edl_segments):
+        seg_id = str(seg.get("segment_id") or seg.get("scene_id") or seg.get("clip_id") or f"seg_{idx + 1:02d}")
+        if seg.get("has_upper_signage") and seg.get("upper_hud_visible", False):
+            detected_hud += 1
+        if seg.get("word_start_s") is None and not seg.get("anchor_word"):
+            continue
+
+        ws, we, cursor = _find_word_window_for_anchor(seg, words, cursor)
+        if ws is None:
+            violations.append(
+                {
+                    "code": "ANCHOR_WORD_TIMESTAMP_MISSING",
+                    "segment_id": seg_id,
+                    "detail": f"Segment '{seg_id}' declares anchor_word '{seg.get('anchor_word')}' without a matching timestamp.",
+                }
+            )
+            continue
+
+        checked_count += 1
+        seg_start_s = float(seg["start_s"]) if seg.get("start_s") is not None else int(seg.get("start_frame", 0)) / float(eff_fps)
+        seg_end_s = float(seg["end_s"]) if seg.get("end_s") is not None else int(seg.get("end_frame", 0)) / float(eff_fps)
+        onset_lag_s = seg_start_s - ws
+        early_cutaway_s = (we - seg_end_s) if we is not None else 0.0
+        max_lag = max(max_lag, onset_lag_s)
+        max_early = max(max_early, early_cutaway_s)
+
+        if onset_lag_s > float(max_onset_lag_s):
+            violations.append(
+                {
+                    "code": "SEMANTIC_CLIP_LATE_ARRIVAL",
+                    "segment_id": seg_id,
+                    "anchor_word": str(seg.get("anchor_word") or ""),
+                    "onset_lag_s": round(onset_lag_s, 4),
+                    "detail": (
+                        f"Segment '{seg_id}' arrives {onset_lag_s:.3f}s after spoken anchor "
+                        f"(max allowed {max_onset_lag_s:.2f}s)."
+                    ),
+                }
+            )
+        if early_cutaway_s > float(max_early_cutaway_s):
+            violations.append(
+                {
+                    "code": "SEMANTIC_CLIP_PREMATURE_CUTAWAY",
+                    "segment_id": seg_id,
+                    "anchor_word": str(seg.get("anchor_word") or ""),
+                    "early_cutaway_s": round(early_cutaway_s, 4),
+                    "detail": (
+                        f"Segment '{seg_id}' cuts away {early_cutaway_s:.3f}s before spoken anchor ends "
+                        f"(max allowed {max_early_cutaway_s:.2f}s)."
+                    ),
+                }
+            )
+
+    if int(hardcoded_badge_count) > 0:
+        violations.append(
+            {
+                "code": "HARDCODED_OVERLAY_BADGE_DRIFT_RISK",
+                "count": int(hardcoded_badge_count),
+                "detail": "Bind all stamps, ribbons, and lower-thirds dynamically to seg_frames[segment_id] instead of hardcoded frame ranges.",
+            }
+        )
+
+    total_hud_occlusions = int(upper_hud_over_signage_count) + detected_hud
+    if total_hud_occlusions > 0:
+        violations.append(
+            {
+                "code": "UPPER_HUD_SIGNAGE_OCCLUSION",
+                "count": total_hud_occlusions,
+                "detail": "Suppress decorative upper-left/upper-third REC/PLAY HUD indicators whenever real architectural signage appears in the top 20% of the frame.",
+            }
+        )
+
+    return {
+        "engine_version": ENGINE_VERSION,
+        "passed": len(violations) == 0,
+        "checked_anchor_count": checked_count,
+        "max_onset_lag_s": float(max_onset_lag_s),
+        "max_early_cutaway_s": float(max_early_cutaway_s),
+        "max_measured_onset_lag_s": round(max_lag, 4),
+        "max_measured_early_cutaway_s": round(max_early, 4),
+        "hardcoded_badge_count": int(hardcoded_badge_count),
+        "upper_hud_over_signage_count": total_hud_occlusions,
+        "violation_count": len(violations),
+        "violations": violations,
+    }
+
+
+def plan_silence_valley_thought_breaths(
+    valley_measurements: Sequence[Dict[str, Any]],
+    *,
+    max_valley_rms: float = 0.0010,
+    fade_ms: float = 24.0,
+    min_breath_s: float = 0.20,
+    max_breath_s: float = 0.45,
+) -> Dict[str, Any]:
+    """Approve documentary thought-breath silence insertions strictly at <= -60 dBFS digital-silence valleys."""
+    rms_cap = max(1e-6, float(max_valley_rms))
+    fade = max(10.0, float(fade_ms))
+    approved: List[Dict[str, Any]] = []
+    rejected: List[Dict[str, Any]] = []
+
+    for idx, item in enumerate(valley_measurements):
+        label = str(item.get("label") or item.get("id") or f"split_{idx + 1:02d}")
+        ts_s = float(item.get("timestamp_s", 0.0))
+        measured_rms = float(item.get("min_25ms_rms", 1.0))
+        req_silence = float(item.get("insert_silence_s", 0.30))
+        clamped_silence = max(float(min_breath_s), min(float(max_breath_s), req_silence))
+        dbfs = round(20.0 * math.log10(max(1e-9, measured_rms)), 2)
+
+        if measured_rms <= rms_cap:
+            approved.append(
+                {
+                    "label": label,
+                    "timestamp_s": round(ts_s, 4),
+                    "min_25ms_rms": round(measured_rms, 6),
+                    "valley_dbfs": dbfs,
+                    "insert_silence_s": round(clamped_silence, 3),
+                    "fade_ms": round(fade, 1),
+                    "window_shape": "raised_cosine",
+                }
+            )
+        else:
+            rejected.append(
+                {
+                    "code": "MID_BREATH_SPLICE_REJECTED",
+                    "label": label,
+                    "timestamp_s": round(ts_s, 4),
+                    "min_25ms_rms": round(measured_rms, 6),
+                    "valley_dbfs": dbfs,
+                    "detail": f"Measured valley RMS {measured_rms:.5f} ({dbfs} dBFS) exceeds digital-silence ceiling {rms_cap:.5f}.",
+                }
+            )
+
+    return {
+        "engine_version": ENGINE_VERSION,
+        "valid": len(rejected) == 0 and len(approved) > 0,
+        "max_valley_rms": rms_cap,
+        "max_valley_dbfs": round(20.0 * math.log10(rms_cap), 2),
+        "fade_ms": round(fade, 1),
+        "approved_count": len(approved),
+        "rejected_count": len(rejected),
+        "approved_splits": approved,
+        "rejected_splits": rejected,
+    }
+
+
+def compute_active_speech_rms_match(
+    reference_rms: float,
+    patch_rms: float,
+    *,
+    min_gain: float = 0.72,
+    max_gain: float = 1.38,
+    active_sample_threshold: float = 0.015,
+) -> Dict[str, Any]:
+    """Compute bounded linear gain and dB delta matching an isolated TTS paragraph patch to reference active-speech RMS."""
+    ref_v = float(reference_rms)
+    pat_v = float(patch_rms)
+    if ref_v <= 0.0 or pat_v <= 0.0:
+        return {
+            "engine_version": ENGINE_VERSION,
+            "valid": False,
+            "error": "Both reference_rms and patch_rms must be strictly positive active-speech RMS values.",
+        }
+    raw_gain = ref_v / pat_v
+    clamped_gain = max(float(min_gain), min(float(max_gain), raw_gain))
+    gain_db = 20.0 * math.log10(clamped_gain)
+    return {
+        "engine_version": ENGINE_VERSION,
+        "valid": True,
+        "active_sample_threshold": float(active_sample_threshold),
+        "raw_gain_linear": round(raw_gain, 5),
+        "gain_linear": round(clamped_gain, 5),
+        "gain_db": round(gain_db, 3),
+        "clamped": abs(clamped_gain - raw_gain) > 1e-9,
+        "isolated_island_gap_min_s": 1.5,
+        "requires_065x_microscope": True,
+    }
+
+
+def build_split_bus_mastering_spec(
+    *,
+    bg_lowpass_hz: int = 13500,
+    target_lufs: float = -14.0,
+    true_peak_dbtp: float = -1.2,
+    audio_remux_aac_kbps: int = 256,
+    suppress_upper_hud_on_signage: bool = True,
+) -> Dict[str, Any]:
+    """Return the v19.1.0 Split-Bus Broadcast Mastering, Full-Res Curation & Lossless -c:v copy Audio Remux spec."""
+    lp_hz = max(8000, min(18000, int(bg_lowpass_hz)))
+    aac_k = max(192, min(320, int(audio_remux_aac_kbps)))
+    return {
+        "engine_version": ENGINE_VERSION,
+        "valid": True,
+        "vo_bus": {
+            "ffmpeg_filter": "adeclick=w=25:o=75:t=2.5",
+            "vo_lowpass_banned": True,
+            "preserves_arabic_sibilants_hz": "5000-12000",
+        },
+        "background_bus": {
+            "ffmpeg_filter": f"adeclick=w=25:o=75:t=2.5,lowpass=f={lp_hz}:poles=2",
+            "bg_lowpass_hz": lp_hz,
+        },
+        "envelope_and_noise_floor": {
+            "gain_window": "raised_cosine",
+            "step_gain_np_where_banned": True,
+            "min_active_speech_bg_floor_dbfs": -39.5,
+            "target_lufs": round(float(target_lufs), 2),
+            "true_peak_dbtp": round(float(true_peak_dbtp), 2),
+        },
+        "qa_measurement_contract": {
+            "undecimated_pcm_sample_rate_hz": 48000,
+            "decimated_pcm_slice_banned": True,
+            "dual_pass_asr_reference": "timeline_paced_vo_stem",
+        },
+        "pre_script_visual_curation": {
+            "contact_sheet_index_map_only": True,
+            "require_full_res_hero_frame_before_naming": True,
+            "long_clip_threshold_s": 10.0,
+            "long_clip_sample_fractions": [0.15, 0.50, 0.85],
+            "suppress_upper_hud_on_signage": bool(suppress_upper_hud_on_signage),
+        },
+        "lossless_audio_only_remux": {
+            "enabled": True,
+            "video_codec": "copy",
+            "audio_codec": "aac",
+            "audio_bitrate_kbps": aac_k,
+            "sample_rate_hz": 48000,
+            "command_template": (
+                "ffmpeg -y -i video_verified.mp4 -i master_48k.wav "
+                f"-map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a {aac_k}k -ar 48000 -movflags +faststart output_remux.mp4"
+            ),
+        },
     }

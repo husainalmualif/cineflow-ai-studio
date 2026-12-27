@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Regression tests for CineFlow AI Studio v19.0.0 — Autonomous Art Director 4-Step Self-Critique,
+"""Regression tests for CineFlow AI Studio v19.1.0 — Autonomous Art Director 4-Step Self-Critique,
 Anti-Dark-Box Law, Strict Dialect Purity & 1:1 Cultural Lock, 4-Stem Onset-Snapped Beat Sync,
 2-Pass Beat-Action Anchor Refinement, <15s Sub-Range Preview, Filtergraph Dry-Run Prover,
 setsar=1 QA Guard, Arabic Pause-Softening Post-Mix ASR, CLI & 54-Tool Craft MCP."""
@@ -29,11 +29,11 @@ import tactile_collage_and_48moves_engine as tac  # noqa: E402
 
 
 class TestAutonomousArtDirectorAndDialectLockV19(unittest.TestCase):
-    """Verify v19.0.0 engine, Reference 39, SKILL.md byte ceiling, CLI, and 54-tool MCP."""
+    """Verify v19.1.0 engine, Reference 39, SKILL.md byte ceiling, CLI, and 54-tool MCP."""
 
     def test_version_reference_39_skill_bytes_and_54_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "19.0.0")
-        self.assertEqual(aad.ENGINE_VERSION, "19.0.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "19.1.0")
+        self.assertEqual(aad.ENGINE_VERSION, "19.1.0")
         self.assertTrue((ROOT / "references" / "39-autonomous-art-director-anti-darkbox-dialect-lock-and-chrono-era.md").is_file())
         self.assertLessEqual((ROOT / "SKILL.md").stat().st_size, 38912)
         self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 54)
@@ -254,6 +254,158 @@ class TestAutonomousArtDirectorAndDialectLockV19(unittest.TestCase):
         self.assertTrue(mcp_data["valid"])
         self.assertTrue(mcp_data["dialect_purity"]["valid"])
         self.assertTrue(mcp_data["filtergraph_prover"]["passed"])
+
+    def test_v19_1_word_anchored_edl_semantic_sync_silence_valleys_and_split_bus(self) -> None:
+        words = [
+            {"word": "هني", "start": 0.40, "end": 0.70},
+            {"word": "البوابة", "start": 1.10, "end": 1.65},
+            {"word": "التراثية", "start": 1.70, "end": 2.20},
+            {"word": "وصوب", "start": 2.60, "end": 2.95},
+            {"word": "المكتبة", "start": 3.00, "end": 3.55},
+            {"word": "القديمة", "start": 3.60, "end": 4.10},
+            {"word": "والطبق", "start": 4.50, "end": 5.00},
+            {"word": "الحار", "start": 5.05, "end": 5.55},
+        ]
+        anchors = [
+            {"segment_id": "seg_gate", "clip_id": "clip_gate", "anchor_word": "البوابة", "has_upper_signage": True, "upper_hud_visible": False},
+            {"segment_id": "seg_library", "clip_id": "clip_library", "anchor_word": "المكتبة"},
+            {"segment_id": "seg_dish", "clip_id": "clip_dish", "anchor_word": "والطبق"},
+        ]
+        compiled = aad.compile_word_anchored_edl_cuts(
+            words,
+            anchors,
+            era_start_frame=0,
+            era_end_frame=210,
+            fps=30,
+            j_cut_lead_frames=2,
+            min_segment_frames=24,
+        )
+        self.assertTrue(compiled["valid"], compiled["errors"])
+        self.assertEqual(compiled["segment_count"], 3)
+        self.assertEqual(compiled["seg_frames_map"]["seg_library"][0], 88)
+        self.assertEqual(compiled["seg_frames_map"]["seg_dish"][0], 133)
+
+        sync_ok = aad.audit_word_to_clip_semantic_sync(compiled["segments"], words, fps=30)
+        self.assertTrue(sync_ok["passed"], sync_ok["violations"])
+        self.assertEqual(sync_ok["checked_anchor_count"], 3)
+
+        drifted_edl = [
+            {
+                "segment_id": "seg_late",
+                "start_frame": 150,
+                "end_frame": 160,
+                "anchor_word": "المكتبة",
+                "word_start_s": 3.00,
+                "word_end_s": 5.80,
+                "has_upper_signage": True,
+                "upper_hud_visible": True,
+            }
+        ]
+        sync_bad = aad.audit_word_to_clip_semantic_sync(
+            drifted_edl,
+            fps=30,
+            hardcoded_badge_count=2,
+        )
+        self.assertFalse(sync_bad["passed"])
+        codes = {v["code"] for v in sync_bad["violations"]}
+        self.assertIn("SEMANTIC_CLIP_LATE_ARRIVAL", codes)
+        self.assertIn("SEMANTIC_CLIP_PREMATURE_CUTAWAY", codes)
+        self.assertIn("HARDCODED_OVERLAY_BADGE_DRIFT_RISK", codes)
+        self.assertIn("UPPER_HUD_SIGNAGE_OCCLUSION", codes)
+
+        # 12-Point QA Check #6 catches semantic clip lag automatically and passes on compiled word-locked EDL
+        spec_bad = qa12.compile_and_validate_ai_montage_spec()["spec"]
+        spec_bad["edl_segments"] = drifted_edl
+        qa_bad = qa12.audit_12point_forensic_montage_qa(spec_bad)
+        self.assertFalse(qa_bad["passed"])
+        self.assertIn(6, {c["id"] for c in qa_bad["failed_checks"]})
+        self.assertIsNotNone(qa_bad["word_to_clip_sync_audit"])
+
+        spec_ok = qa12.compile_and_validate_ai_montage_spec()["spec"]
+        spec_ok["edl_segments"] = compiled["segments"]
+        spec_ok["word_timestamps"] = words
+        qa_ok = qa12.audit_12point_forensic_montage_qa(spec_ok)
+        self.assertTrue(qa_ok["passed"], qa_ok["failed_checks"])
+        self.assertTrue(qa_ok["word_to_clip_sync_audit"]["passed"])
+
+        # Digital-silence valley thought-breath planner & isolated paragraph active-speech RMS match
+        valleys = aad.plan_silence_valley_thought_breaths(
+            [
+                {"label": "clause_1", "timestamp_s": 4.2, "min_25ms_rms": 0.0004, "insert_silence_s": 0.30},
+                {"label": "mid_breath", "timestamp_s": 7.5, "min_25ms_rms": 0.0320, "insert_silence_s": 0.25},
+            ]
+        )
+        self.assertFalse(valleys["valid"])
+        self.assertEqual(valleys["approved_count"], 1)
+        self.assertEqual(valleys["rejected_splits"][0]["code"], "MID_BREATH_SPLICE_REJECTED")
+
+        rms_match = aad.compute_active_speech_rms_match(0.120, 0.100)
+        self.assertTrue(rms_match["valid"])
+        self.assertAlmostEqual(rms_match["gain_linear"], 1.2, places=3)
+        self.assertTrue(rms_match["requires_065x_microscope"])
+
+        # Split-Bus Mastering & lossless -c:v copy audio-only remux contract
+        sb = aad.build_split_bus_mastering_spec()
+        self.assertTrue(sb["vo_bus"]["vo_lowpass_banned"])
+        self.assertEqual(sb["background_bus"]["bg_lowpass_hz"], 13500)
+        self.assertTrue(sb["envelope_and_noise_floor"]["step_gain_np_where_banned"])
+        self.assertEqual(sb["envelope_and_noise_floor"]["min_active_speech_bg_floor_dbfs"], -39.5)
+        self.assertTrue(sb["qa_measurement_contract"]["decimated_pcm_slice_banned"])
+        self.assertTrue(sb["pre_script_visual_curation"]["contact_sheet_index_map_only"])
+        self.assertEqual(sb["pre_script_visual_curation"]["long_clip_sample_fractions"], [0.15, 0.50, 0.85])
+        self.assertIn("-c:v copy", sb["lossless_audio_only_remux"]["command_template"])
+        self.assertIn("256k", sb["lossless_audio_only_remux"]["command_template"])
+
+        # CLI --edl-json --words-json --split-bus-spec & MCP Tool #54 word-to-clip check
+        with tempfile.TemporaryDirectory() as td:
+            edl_p = Path(td) / "edl.json"
+            words_p = Path(td) / "words.json"
+            edl_p.write_text(json.dumps(compiled["segments"], ensure_ascii=False), encoding="utf-8")
+            words_p.write_text(json.dumps(words, ensure_ascii=False), encoding="utf-8")
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS / "lint_package.py"),
+                    "art-director-audit",
+                    "--edl-json",
+                    str(edl_p),
+                    "--words-json",
+                    str(words_p),
+                    "--split-bus-spec",
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            cli_out = json.loads(proc.stdout)
+            self.assertTrue(cli_out["valid"])
+            self.assertTrue(cli_out["word_to_clip_sync"]["passed"])
+            self.assertTrue(cli_out["split_bus_mastering_spec"]["vo_bus"]["vo_lowpass_banned"])
+
+        mcp_resp = craft_stdio_server.handle_jsonrpc_message(
+            {
+                "jsonrpc": "2.0",
+                "id": 541,
+                "method": "tools/call",
+                "params": {
+                    "name": "cineflow_autonomous_art_director_and_dialect_lock",
+                    "arguments": {
+                        "edl_segments": compiled["segments"],
+                        "word_timestamps": words,
+                        "include_split_bus_spec": True,
+                    },
+                },
+            }
+        )
+        self.assertIsNotNone(mcp_resp)
+        assert mcp_resp is not None
+        self.assertFalse(mcp_resp["result"]["isError"])
+        mcp_payload = json.loads(mcp_resp["result"]["content"][0]["text"])
+        self.assertTrue(mcp_payload["valid"])
+        self.assertTrue(mcp_payload["word_to_clip_sync"]["passed"])
+        self.assertTrue(mcp_payload["split_bus_mastering_spec"]["vo_bus"]["vo_lowpass_banned"])
 
 
 if __name__ == "__main__":

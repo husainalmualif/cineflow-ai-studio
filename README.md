@@ -1,10 +1,10 @@
 <div align="center">
 
-![CineFlow AI Studio v19.0.0](assets/cineflow_hero_banner.png)
+![CineFlow AI Studio v19.1.0](assets/cineflow_hero_banner.png)
 
-# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v19.0.0`)
+# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v19.1.0`)
 
-[![Release](https://img.shields.io/badge/Release-v19.0.0-E63950?style=for-the-badge)](https://github.com/husainalmualif/cineflow-ai-studio/releases/tag/v19.0.0)
+[![Release](https://img.shields.io/badge/Release-v19.1.0-E63950?style=for-the-badge)](https://github.com/husainalmualif/cineflow-ai-studio/releases/tag/v19.1.0)
 [![CI](https://img.shields.io/github/actions/workflow/status/husainalmualif/cineflow-ai-studio/ci.yml?branch=main&style=for-the-badge&label=CI%20Tests)](https://github.com/husainalmualif/cineflow-ai-studio/actions)
 [![License](https://img.shields.io/badge/License-Apache--2.0-10B981?style=for-the-badge)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.9%20%7C%203.11%20%7C%203.12-3B82F6?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
@@ -13,9 +13,9 @@
 [![4D Styles](https://img.shields.io/badge/Visual%20Styles-27%20(4D%20Lock)-F59E0B?style=for-the-badge)](#-4-دليل-الأساليب-الـ-27-والعناصر-الإبداعية-الكاملة)
 [![Arabic Moves](https://img.shields.io/badge/Arabic%20Moves-48%20Whole--Layer-0F766E?style=for-the-badge)](references/38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md)
 
-**الإصدار `19.0.0`** — المنسّق الأعلى والمدير الفني المستقل بالكامل (`Autonomous Art Director`) لإخراج ومونتاج وهندسة صوت الفيديوهات السينمائية والإعلانية والريلز والمشاريع الأكاديمية (`9:16` / `16:9` / `4:5` / `1:1`) بدمج **الثالوث السحابي الرائد** (`Google Flow NB3 + Omni 1.2 / Veo 3.1` • `Flow Music Lyria 4 48kHz` • `Google AI Studio Gemini 3.8 TTS & QA`) مع **`13` تطبيق Rust محلي (`ArtCraft`)**، و**قانون منع الصناديق الداكنة (`Anti-Dark-Box`)**، و**قفل نقاء اللهجة الصارم (`16` لهجة وفصحى)**، و**تزامن الستيمز الـ `4` وتثبيت ذروة الفعل بتمريرتين (`1fps ➔ 30fps`)**، و**`27` أسلوباً بصرياً رباعي الأبعاد**، و**`48` حركة نص عربي متّصل عبر HarfBuzz**، و**`6` قواعد حركة حتمية `seek(t)`**، وقفل **`settb=1/30,setpts=N,setsar=1`**، ومصدّر **`10` صيغ NLE**، وبوابة الفحص الجنائي **`12/12`**، و**`54` أداة MCP**.
+**الإصدار `19.1.0`** — المنسّق الأعلى والمدير الفني المستقل بالكامل (`Autonomous Art Director`) لإخراج ومونتاج وهندسة صوت الفيديوهات السينمائية والإعلانية والريلز والمشاريع الأكاديمية (`9:16` / `16:9` / `4:5` / `1:1`) بدمج **الثالوث السحابي الرائد** (`Google Flow NB3 + Omni 1.2 / Veo 3.1` • `Flow Music Lyria 4 48kHz` • `Google AI Studio Gemini 3.8 TTS & QA`) مع **`13` تطبيق Rust محلي (`ArtCraft`)**، و**بناء التايم لاين من الصوت أولاً (`Voice-First Word-Anchored EDL` + فحص `<= 0.15s` داخل `12-Point QA`)**، و**الماستر ثنائي المسار (`Split-Bus Mastering` + دمج صوتي خاطف `-c:v copy`)**، و**قانون منع الصناديق الداكنة (`Anti-Dark-Box`)**، و**قفل نقاء اللهجة الصارم (`16` لهجة وفصحى)**، و**تزامن الستيمز الـ `4` وتثبيت ذروة الفعل بتمريرتين (`1fps ➔ 30fps`)**، و**`27` أسلوباً بصرياً رباعي الأبعاد**، و**`48` حركة نص عربي متّصل عبر HarfBuzz**، و**`6` قواعد حركة حتمية `seek(t)`**، وقفل **`settb=1/30,setpts=N,setsar=1`**، ومصدّر **`10` صيغ NLE**، وبوابة الفحص الجنائي **`12/12`**، و**`54` أداة MCP**.
 
-[🚀 التثبيت والتفعيل الفوري](#-1-التثبيت-وخطوات-التفعيل-الفوري-للأداء-العالي) • [🦀 تطبيقات ArtCraft الـ 13](#-2-تطبيقات-rust-المحلية-الـ-13-artcraft--remotion--davinci-resolve) • [🧭 طريقة الاستخدام بالصور](#-3-طريقة-الاستخدام-بالصور-خطوة-بخطوة) • [🎨 الأساليب الـ 27 والعناصر](#-4-دليل-الأساليب-الـ-27-والعناصر-الإبداعية-الكاملة) • [🏗️ معمارية المراحل الـ 5](#-5-معمارية-المراحل-الخمس-وبوابة-الفحص-الجنائي-1212) • [⚡ أوامر CLI و MCP](#-6-التشغيل-السريع-عبر-cli-وإعداد-mcp) • [📁 هيكل المستودع](#-7-هيكل-ملفات-المستودع-v1900)
+[🚀 التثبيت والتفعيل الفوري](#-1-التثبيت-وخطوات-التفعيل-الفوري-للأداء-العالي) • [🦀 تطبيقات ArtCraft الـ 13](#-2-تطبيقات-rust-المحلية-الـ-13-artcraft--remotion--davinci-resolve) • [🧭 طريقة الاستخدام بالصور](#-3-طريقة-الاستخدام-بالصور-خطوة-بخطوة) • [🎨 الأساليب الـ 27 والعناصر](#-4-دليل-الأساليب-الـ-27-والعناصر-الإبداعية-الكاملة) • [🏗️ معمارية المراحل الـ 5](#-5-معمارية-المراحل-الخمس-وبوابة-الفحص-الجنائي-1212) • [⚡ أوامر CLI و MCP](#-6-التشغيل-السريع-عبر-cli-وإعداد-mcp) • [📁 هيكل المستودع](#-7-هيكل-ملفات-المستودع-v1910)
 
 </div>
 
@@ -296,15 +296,15 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 ---
 
-## 📁 7. هيكل ملفات المستودع (`v19.0.0`)
+## 📁 7. هيكل ملفات المستودع (`v19.1.0`)
 
 ```text
 cineflow-ai-studio/
-├── SKILL.md                                     # الدستور الرئيسي للمهارة (v19.0.0)
+├── SKILL.md                                     # الدستور الرئيسي للمهارة (v19.1.0)
 ├── README.md                                    # الواجهة المرئية ودليل التثبيت والـ 13 تطبيق Rust والـ 27 أسلوباً
 ├── CHANGELOG.md                                 # سجل تغييرات الإصدارات الكامل
 ├── LICENSE                                      # رخصة Apache-2.0
-├── pyproject.toml                               # إعدادات المشروع الموحدة (v19.0.0)
+├── pyproject.toml                               # إعدادات المشروع الموحدة (v19.1.0)
 ├── requirements-high-perf.txt                   # حزمة الدقة العالية (faster-whisper, opencv-headless, arabic-reshaper, bidi, otio)
 ├── assets/                                      # 6 صور توضيحية ومخططات عالية الدقة
 │   ├── cineflow_hero_banner.png
@@ -327,11 +327,12 @@ cineflow-ai-studio/
 
 ---
 
-## 📜 8. سجل تطوّر الإصدارات (`v11.0.0 ➔ v19.0.0`) & نسب المصادر والترخيص
+## 📜 8. سجل تطوّر الإصدارات (`v11.0.0 ➔ v19.1.0`) & نسب المصادر والترخيص
 
 <details>
-<summary><strong>اضغط لعرض سجل الإصدارات التفصيلي (v11.0.0 ➔ v19.0.0)</strong></summary>
+<summary><strong>اضغط لعرض سجل الإصدارات التفصيلي (v11.0.0 ➔ v19.1.0)</strong></summary>
 
+- **`v19.1.0`:** بناء التايم لاين من الصوت أولاً (`compile_word_anchored_edl_cuts` + `audit_word_to_clip_semantic_sync` داخل البند `#6` من بوابة `12-Point QA` + ربط الشارات ديناميكياً بـ `seg_frames_map` وإخفاء `HUD` فوق اللافتات العلوية)، إلزام فحص الإطارات بالدقة الكاملة `1080p/4K` (`15%/50%/85%` للقطات `>10s`) قبل تسمية أي عنصر في السكربت، فواصل تنفس وديان الصمت الرقمي `<= -60 dBFS` ومطابقة `active-speech RMS` للفقرات المعزولة، الماستر ثنائي المسار (`Split-Bus Mastering`: `adeclick` فقط للـ `VO` لحماية مخارج `س/ت/ص` و`13.5kHz lowpass` للخلفية فقط + نوافذ `raised-cosine` + دمج صوتي `-c:v copy` `256k` AAC)، وتكافؤ اللواصق اللهجية العربية في فحص `Post-Mix ASR`.
 - **`v19.0.0`:** قاعدة المدير الفني المستقل الدائمة (`Section 1.3` + `Reference 39` + `scripts/autonomous_art_director_and_dialect_lock.py` + أداة MCP `#54`): حلقة النقد الذاتي الرباعية، قانون منع الصناديق الداكنة (`Anti-Dark-Box`)، قفل نقاء اللهجة (`16` لهجة وفصحى + إزالة كسرات الوصل الفصيحة + التدقيق الثقافي `1:1`)، تزامن الستيمز الـ `4` مع الضربات الحقيقية (`20–80ms` + `camera_cooldown_s` وحظر `mirror_x` العربي والـ `ping-pong`)، تثبيت ذروة الفعل بتمريرتين (`1fps ➔ 30fps`)، بوابة المعاينة السريعة `< 15s` ومدقّق الفلترجراف المسبق (`setsar=1`, `bt709`)، الترقيم غير المتلف `_v1/_v2`، وتطبيع هاء الوقف العربي (`ة/ه/ى`) في فحص وضوح الكلام بعد الدمج.
 
 - **`v18.8.1`:** مثبّت `mcp/Install-CineFlowStudio.ps1` + ترقية `mcp/project-setup.sh` + مخطط `13` تطبيق Rust `ArtCraft` + خريطة `27` أسلوباً وعناصرها الكاملة على واجهة GitHub.
@@ -345,6 +346,6 @@ cineflow-ai-studio/
 </details>
 
 - **مكتبة قواعد `Remotion` الرسمية ([`references/remotion_skills_official/`](references/remotion_skills_official/UPSTREAM_ATTRIBUTION.md)):** من [`remotion-dev/remotion`](https://github.com/remotion-dev/remotion/tree/v4.0.551/packages/skills/skills) (**`v4.0.551`**).
-- **الإلهامات المعمارية النظيفة (`Clean-Room Apache-2.0`):** جميع محركات `v19.0.0` مكتوبة من الصفر برخصة `Apache-2.0` مع تقدير المفاهيم المفتوحة (`MIT`) حول تزامن الستيمز المتعددة، تثبيت لحظة الفعل بتمريرتين، المعاينات السريعة بنطاق جزئي، ومدقّقات الفلترجراف المسبقة.
+- **الإلهامات المعمارية النظيفة (`Clean-Room Apache-2.0`):** جميع محركات `v19.1.0` مكتوبة من الصفر برخصة `Apache-2.0` مع تقدير المفاهيم المفتوحة (`MIT`) حول تزامن الستيمز المتعددة، تثبيت لحظة الفعل بتمريرتين، المعاينات السريعة بنطاق جزئي، ومدقّقات الفلترجراف المسبقة.
 - **الإصدارات الخارجية الموثّقة حيّاً (`2026-12-27`):** `remotion` (`v4.0.551`) • `storytold/craft-launcher` (`ArtCraft v0.21.3` — `13` تطبيق Rust) • `hyperframes` (`v0.10.72`) • `faster-whisper` (`v1.2.1`) • `OpenTimelineIO` (`v0.18.1`) • `yt-dlp` (`2026.12.12`) • `Orkas-VideoStudio` (`v2026.12.24`) • `craft-flow` (`v0.5.8`) • `openfilm` (`v0.5.8`) • `capcut-cli` (`v0.39.3`) • `antigravity-studio` (`v0.3.3`).
 - **الترخيص:** مرخص بالكامل بموجب رخصة [**Apache License 2.0**](LICENSE).

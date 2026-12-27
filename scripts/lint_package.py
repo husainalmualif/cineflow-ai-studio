@@ -1777,6 +1777,8 @@ def _cmd_tactile_motion_craft(args: argparse.Namespace) -> int:
 def _cmd_art_director_audit(args: argparse.Namespace) -> int:
     from autonomous_art_director_and_dialect_lock import (
         audit_dialect_purity_lock,
+        audit_word_to_clip_semantic_sync,
+        build_split_bus_mastering_spec,
         build_subrange_preview_spec,
         plan_stem_onset_snapped_cuts,
         prove_filtergraph_dry_run,
@@ -1815,6 +1817,21 @@ def _cmd_art_director_audit(args: argparse.Namespace) -> int:
         stem_plan = plan_stem_onset_snapped_cuts(beats)
         res["stem_onset_plan"] = stem_plan
         ok = ok and bool(stem_plan.get("valid", False))
+    if args.edl_json or int(args.hardcoded_badges) > 0 or int(args.hud_over_signage) > 0:
+        edl_data = json.loads(Path(args.edl_json).read_text(encoding="utf-8")) if args.edl_json else []
+        if isinstance(edl_data, dict):
+            edl_data = edl_data.get("segments") or edl_data.get("edl_segments") or []
+        words_data = json.loads(Path(args.words_json).read_text(encoding="utf-8")) if args.words_json else None
+        ws_audit = audit_word_to_clip_semantic_sync(
+            edl_data,
+            words_data,
+            hardcoded_badge_count=int(args.hardcoded_badges),
+            upper_hud_over_signage_count=int(args.hud_over_signage),
+        )
+        res["word_to_clip_sync"] = ws_audit
+        ok = ok and bool(ws_audit.get("passed", False))
+    if args.split_bus_spec:
+        res["split_bus_mastering_spec"] = build_split_bus_mastering_spec()
     res["subrange_preview_spec"] = build_subrange_preview_spec(0.0, 10.0)
     res["valid"] = ok
     txt = json.dumps(res, ensure_ascii=False, indent=2)
@@ -2647,7 +2664,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     ada_p = sub.add_parser(
         "art-director-audit",
-        help="run v19.0.0 Autonomous Art Director 4-step self-critique, Anti-Dark-Box law, Strict Dialect Purity Lock, 4-Stem onset sync & filtergraph dry-run prover",
+        help="run v19.1.0 Autonomous Art Director 4-step self-critique, Anti-Dark-Box law, Strict Dialect Purity Lock, 4-Stem onset sync & filtergraph dry-run prover",
     )
     ada_p.add_argument("--dialect", default="CLASSICAL_FUSHA")
     ada_p.add_argument("--script", default="")
@@ -2666,6 +2683,11 @@ def build_parser() -> argparse.ArgumentParser:
     ada_p.add_argument("--unapproved-case-b", action="store_true")
     ada_p.add_argument("--filtergraph", default="")
     ada_p.add_argument("--beat-grid", default="")
+    ada_p.add_argument("--edl-json", default=None)
+    ada_p.add_argument("--words-json", default=None)
+    ada_p.add_argument("--hardcoded-badges", type=int, default=0)
+    ada_p.add_argument("--hud-over-signage", type=int, default=0)
+    ada_p.add_argument("--split-bus-spec", action="store_true")
     ada_p.add_argument("--out", default=None)
     ada_p.set_defaults(func=_cmd_art_director_audit)
     return parser

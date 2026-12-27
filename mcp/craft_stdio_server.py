@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v18.8.1 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v19.1.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
-Exposes CineFlow's 53 deterministic tools: Tactile Two-Layer Paper-World Collage, 48 Whole-Layer HarfBuzz-Shaped Arabic Canvas Moves, 6 Deterministic seek(t) Motion Grammars, CDP sRGB->BT.709 Pipe & Dual-Pass Post-Mix ASR Intelligibility QA, 27-Style 5-Category 4D Visual & Editing Taxonomy Director, Algorithmic Soviet/Murch Montage Theory, Zero-Drift Beat Math,
+Exposes CineFlow's 54 deterministic tools: Autonomous Art Director, Anti-Dark-Box Law, Strict Dialect Purity Lock, Voice-First Word-Anchored EDL & Split-Bus Mastering, Tactile Two-Layer Paper-World Collage, 48 Whole-Layer HarfBuzz-Shaped Arabic Canvas Moves, 6 Deterministic seek(t) Motion Grammars, CDP sRGB->BT.709 Pipe & Dual-Pass Post-Mix ASR Intelligibility QA, 27-Style 5-Category 4D Visual & Editing Taxonomy Director, Algorithmic Soviet/Murch Montage Theory, Zero-Drift Beat Math,
 Spatial Eye-Trace (x,y) & Cross-Cut 400-800% Peak Speed-Ramps, 5-Archetype Multi-Layer Collage (V1-V7),
 Visual Design Aesthetics & Strict Super-8 vs VHS Separation, Asset-Scarcity Adaptation, Standardized
 AI JSON Montage Specification, Cut-Aware 12-Point Forensic Montage QA, Reference Style Reverse-Engineering & Editor-Apprentice
@@ -1232,7 +1232,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_autonomous_art_director_and_dialect_lock",
-        "description": "Execute the v19.0.0 Autonomous Art Director 4-step silent self-critique (Anti-Dark-Box law, 70-96px 2-3 word typography, 0:00-0:03.5 rhythmic beat-hook, Cloud Trinity x 13 Rust ArtCraft x DaVinci Resolve 6-track orchestration), Strict Dialect Purity Lock & 1:1 cultural micro-forensics, 4-Stem Onset-Snapped Beat Sync (banning Arabic mirror_x & ping-pong B-roll), 2-Pass Beat-Action Anchor Refinement, <15s Sub-Range Preview spec, and Filtergraph Dry-Run Prover (setsar=1, bt709).",
+        "description": "Execute the v19.1.0 Autonomous Art Director 4-step silent self-critique (Anti-Dark-Box law, 70-96px 2-3 word typography, 0:00-0:03.5 rhythmic beat-hook, Cloud Trinity x 13 Rust ArtCraft x DaVinci Resolve 6-track orchestration), Strict Dialect Purity Lock & 1:1 cultural micro-forensics, Voice-First Word-to-Clip Semantic Sync & Upper-HUD Signage Yield audit, Split-Bus Broadcast Mastering & lossless -c:v copy remux spec, 4-Stem Onset-Snapped Beat Sync, 2-Pass Beat-Action Anchor Refinement, <15s Sub-Range Preview spec, and Filtergraph Dry-Run Prover (setsar=1, bt709).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -1254,6 +1254,11 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                 "beat_grid_s": {"type": "array", "items": {"type": "number"}},
                 "transient_onsets_s": {"type": "array", "items": {"type": "number"}},
                 "anchors": {"type": "array", "items": {"type": "object"}},
+                "edl_segments": {"type": "array", "items": {"type": "object"}},
+                "word_timestamps": {"type": "array", "items": {"type": "object"}},
+                "hardcoded_badge_count": {"type": "integer", "default": 0},
+                "upper_hud_over_signage_count": {"type": "integer", "default": 0},
+                "include_split_bus_spec": {"type": "boolean", "default": True},
                 "filtergraph_expr": {"type": "string"},
                 "fps": {"type": "integer", "default": 30},
             },
@@ -2198,6 +2203,8 @@ def _handle_tactile_collage_and_48_text_moves(a: Dict[str, Any]) -> Dict[str, An
 def _handle_autonomous_art_director_and_dialect_lock(a: Dict[str, Any]) -> Dict[str, Any]:
     from autonomous_art_director_and_dialect_lock import (
         audit_dialect_purity_lock,
+        audit_word_to_clip_semantic_sync,
+        build_split_bus_mastering_spec,
         build_subrange_preview_spec,
         plan_stem_onset_snapped_cuts,
         prove_filtergraph_dry_run,
@@ -2244,6 +2251,18 @@ def _handle_autonomous_art_director_and_dialect_lock(a: Dict[str, Any]) -> Dict[
             list(a["anchors"]),
             fps=int(a.get("fps", 30)),
         )
+    if a.get("edl_segments") or int(a.get("hardcoded_badge_count", 0)) > 0 or int(a.get("upper_hud_over_signage_count", 0)) > 0:
+        ws_res = audit_word_to_clip_semantic_sync(
+            list(a.get("edl_segments") or ()),
+            a.get("word_timestamps"),
+            fps=int(a.get("fps", 30)),
+            hardcoded_badge_count=int(a.get("hardcoded_badge_count", 0)),
+            upper_hud_over_signage_count=int(a.get("upper_hud_over_signage_count", 0)),
+        )
+        out["word_to_clip_sync"] = ws_res
+        ok = ok and bool(ws_res.get("passed", False))
+    if bool(a.get("include_split_bus_spec", True)):
+        out["split_bus_mastering_spec"] = build_split_bus_mastering_spec()
     if a.get("filtergraph_expr"):
         fg_res = prove_filtergraph_dry_run(str(a["filtergraph_expr"]))
         out["filtergraph_prover"] = fg_res

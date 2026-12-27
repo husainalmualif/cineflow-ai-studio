@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v19.0.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
+CineFlow AI Studio v19.1.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
 Separation, Asset-Scarcity Adaptation, Standardized AI JSON Montage Spec & 12-Point Forensic QA.
 
 100% pure Python standard library.
@@ -22,7 +22,7 @@ from motion_grammar_corpus_and_foley_engine import (
     audit_rendered_motion_and_craft,
 )
 
-ENGINE_VERSION = "19.0.0"
+ENGINE_VERSION = "19.1.0"
 
 _RESOURCES_DIR = Path(__file__).resolve().parent.parent / "resources"
 _PRESETS_PATH = _RESOURCES_DIR / "collage_and_aesthetics_presets.json"
@@ -629,10 +629,29 @@ def audit_12point_forensic_montage_qa(
     bad_sar = bool(spec_or_plan.get("non_unit_sar_detected", False))
     c5_pass = (not bad_crop) and (not bad_sar)
 
-    # 6. Zero-Drift Beat Math & Speed-Ramp Alignment
+    # 6. Zero-Drift Beat Math, Speed-Ramp Alignment & Voice-First Word-to-Clip Semantic Sync
     bpm = float(audio_m.get("music_bpm") or spec_or_plan.get("bpm") or 120.0)
     beat_check = compute_zero_drift_beat_frames(bpm, fps=eff_fps, duration_s=10.0)
-    c6_pass = bool(beat_check["zero_cumulative_drift"])
+    sync_segments = edl if edl else scenes
+    has_word_anchors = any(
+        isinstance(s, dict) and (s.get("anchor_word") or s.get("word_start_s") is not None or (s.get("has_upper_signage") and s.get("upper_hud_visible")))
+        for s in sync_segments
+    )
+    hc_badges = int(spec_or_plan.get("hardcoded_badge_count", 0))
+    hud_signage = int(spec_or_plan.get("upper_hud_over_signage_count", 0))
+    word_sync_res: Optional[Dict[str, Any]] = None
+    word_sync_ok = True
+    if has_word_anchors or hc_badges > 0 or hud_signage > 0:
+        from autonomous_art_director_and_dialect_lock import audit_word_to_clip_semantic_sync
+        word_sync_res = audit_word_to_clip_semantic_sync(
+            sync_segments,
+            spec_or_plan.get("word_timestamps"),
+            fps=eff_fps,
+            hardcoded_badge_count=hc_badges,
+            upper_hud_over_signage_count=hud_signage,
+        )
+        word_sync_ok = bool(word_sync_res["passed"])
+    c6_pass = bool(beat_check["zero_cumulative_drift"]) and word_sync_ok
 
     # 7. Micro Audio Crossfade (2-4f), Continuous A2 Room Tone & Zero Cut/Noise-Floor Artifacts
     micro_xf = int(audio_m.get("micro_crossfade_frames", 3))
@@ -681,7 +700,7 @@ def audit_12point_forensic_montage_qa(
         {"id": 3, "name": "eyetrace_spatial_continuity", "passed": c3_pass, "detail": f"max_saccade={et_res['max_saccade_distance']}"},
         {"id": 4, "name": "rtl_arabic_and_golden_safe_box", "passed": c4_pass, "detail": f"letter_spacing={at.get('letter_spacing', 0)}, safe_zone={sz}"},
         {"id": 5, "name": "collage_crop_and_single_focus", "passed": c5_pass, "detail": f"bad_shrink_crop={bad_crop}"},
-        {"id": 6, "name": "zero_drift_beat_and_speedramp", "passed": c6_pass, "detail": f"drift_f={beat_check['cumulative_drift_frames']}"},
+        {"id": 6, "name": "zero_drift_beat_and_speedramp", "passed": c6_pass, "detail": f"drift_f={beat_check['cumulative_drift_frames']}, word_sync_ok={word_sync_ok}"},
         {"id": 7, "name": "micro_audio_crossfade_and_room_tone", "passed": c7_pass, "detail": f"xf_f={micro_xf}, room_tone={room_tone_ok}, clicks={audio_cut_audit.get('clicks_count', 0)}, floor_jumps={audio_cut_audit.get('noise_floor_jumps_count', 0)}"},
         {"id": 8, "name": "dialogue_10_14db_dominance", "passed": c8_pass, "detail": f"duck_margin_db={duck_db}, post_mix_asr_ok={post_mix_ok}"},
         {"id": 9, "name": "axis_180_and_30_degree_intentionality", "passed": c9_pass, "detail": "axis_verified"},
@@ -701,4 +720,5 @@ def audit_12point_forensic_montage_qa(
         "motion_craft_audit": motion_res,
         "eyetrace_audit": et_res,
         "post_mix_asr_audit": post_mix_asr_res,
+        "word_to_clip_sync_audit": word_sync_res,
     }
