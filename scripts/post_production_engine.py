@@ -370,6 +370,11 @@ def _probe_artcraft_rust_suite() -> Dict[str, Any]:
         ("gridcraft", "GridCraft"),
         ("filmcraft", "FilmCraft"),
         ("effectcraft", "EffectCraft"),
+        ("texturecraft", "TextureCraft"),
+        ("materialcraft", "MaterialCraft"),
+        ("cadcraft", "CADCraft"),
+        ("stencilcraft", "StencilCraft"),
+        ("craftanything", "Craft Anything"),
     )
     installed_apps: List[str] = []
     artcraft_root = prog_files / "ArtCraft"

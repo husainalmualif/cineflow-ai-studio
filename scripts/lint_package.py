@@ -1840,6 +1840,50 @@ def _cmd_art_director_audit(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_transitions_100_and_craft(args: argparse.Namespace) -> int:
+    from transitions_100_and_pro_craft_engine import (
+        build_delivery_encoding_matrix,
+        compile_spatial_pan_and_sfx_layering_spec,
+        query_pro_editor_85_craft_matrix,
+        route_18app_agentic_micro_craft,
+        route_and_compile_transition_4axis,
+    )
+    res: Dict[str, Any] = {}
+    ok = True
+    if args.transition:
+        t_res = route_and_compile_transition_4axis(
+            args.transition,
+            direction=str(args.direction),
+            easing=str(args.easing),
+            optical_layer=str(args.optical),
+            fps=int(args.fps),
+            backend=str(args.backend),
+        )
+        res["transition_4axis"] = t_res
+        ok = ok and bool(t_res.get("valid", False))
+    if args.stage:
+        res["artcraft_18_routing"] = route_18app_agentic_micro_craft(str(args.stage))
+    if args.delivery_platform:
+        res["delivery_matrix"] = build_delivery_encoding_matrix(
+            platform=str(args.delivery_platform),
+            fps=int(args.fps),
+        )
+    if args.pan_x is not None:
+        res["spatial_pan_sfx"] = compile_spatial_pan_and_sfx_layering_spec(
+            float(args.pan_x),
+            fps=int(args.fps),
+        )
+    res["craft_matrix_85"] = query_pro_editor_85_craft_matrix(
+        domain=str(args.craft_domain),
+        keyword=str(args.craft_query or ""),
+    )
+    res["valid"] = ok
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    return 0 if ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -2664,7 +2708,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     ada_p = sub.add_parser(
         "art-director-audit",
-        help="run v19.1.0 Autonomous Art Director 4-step self-critique, Anti-Dark-Box law, Strict Dialect Purity Lock, 4-Stem onset sync & filtergraph dry-run prover",
+        help="run v19.2.0 Autonomous Art Director 4-step self-critique, Anti-Dark-Box law, Strict Dialect Purity Lock, 4-Stem onset sync & filtergraph dry-run prover",
     )
     ada_p.add_argument("--dialect", default="CLASSICAL_FUSHA")
     ada_p.add_argument("--script", default="")
@@ -2690,6 +2734,24 @@ def build_parser() -> argparse.ArgumentParser:
     ada_p.add_argument("--split-bus-spec", action="store_true")
     ada_p.add_argument("--out", default=None)
     ada_p.set_defaults(func=_cmd_art_director_audit)
+
+    tr_p = sub.add_parser(
+        "transitions-100-and-craft",
+        help="run v19.2.0 100-Transition x 4-Axis compiler, 85-Skill Pro Craft Matrix, Constant-Power Spatial Pan, VBR/4K Delivery Matrix & 18-App Rust ArtCraft router",
+    )
+    tr_p.add_argument("--transition", default="whip_pan_lr")
+    tr_p.add_argument("--direction", default="rtl")
+    tr_p.add_argument("--easing", default="expo_in_out")
+    tr_p.add_argument("--optical", default="none")
+    tr_p.add_argument("--backend", default="auto")
+    tr_p.add_argument("--fps", type=int, default=30)
+    tr_p.add_argument("--craft-domain", default="all")
+    tr_p.add_argument("--craft-query", default="")
+    tr_p.add_argument("--stage", default=None)
+    tr_p.add_argument("--delivery-platform", default=None, choices=["reels_9_16", "youtube_16_9_4k", "broadcast_master"])
+    tr_p.add_argument("--pan-x", type=float, default=None)
+    tr_p.add_argument("--out", default=None)
+    tr_p.set_defaults(func=_cmd_transitions_100_and_craft)
     return parser
 
 

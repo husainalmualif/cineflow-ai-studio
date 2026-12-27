@@ -1,0 +1,2892 @@
+{
+  "registry_version": "19.2.0",
+  "schema_name": "cineflow_transitions_100_pro_editor_85_and_artcraft_18_registry",
+  "combinatorial_transitions_formula": "100 Base Transitions x 4-8 Directions x 5 Easing Curves x 4 Optical Layers = 8,000+ Unique Motion Transitions",
+  "spice_ratio_policy": {
+    "clean_hard_j_l_target_pct": 80,
+    "stylized_spice_cap_pct": 25,
+    "exempt_modes": [
+      "attached_client_sheet_case_a",
+      "music_video_montage",
+      "reel_hook_montage",
+      "sports_hype_reel",
+      "gaming_montage"
+    ]
+  },
+  "ffmpeg_xfade_59": [
+    "fade",
+    "wipeleft",
+    "wiperight",
+    "wipeup",
+    "wipedown",
+    "slideleft",
+    "slideright",
+    "slideup",
+    "slidedown",
+    "circlecrop",
+    "rectcrop",
+    "distance",
+    "fadeblack",
+    "fadewhite",
+    "radial",
+    "smoothleft",
+    "smoothright",
+    "smoothup",
+    "smoothdown",
+    "circleopen",
+    "circleclose",
+    "vertopen",
+    "vertclose",
+    "horzopen",
+    "horzclose",
+    "dissolve",
+    "pixelize",
+    "diagtl",
+    "diagtr",
+    "diagbl",
+    "diagbr",
+    "hlslice",
+    "hrslice",
+    "vuslice",
+    "vdslice",
+    "hblur",
+    "fadegrays",
+    "wipetl",
+    "wipetr",
+    "wipebl",
+    "wipebr",
+    "squeezeh",
+    "squeezev",
+    "zoomin",
+    "fadefast",
+    "fadeslow",
+    "hlwind",
+    "hrwind",
+    "vuwind",
+    "vdwind",
+    "coverleft",
+    "coverright",
+    "coverup",
+    "coverdown",
+    "revealleft",
+    "revealright",
+    "revealup",
+    "revealdown",
+    "custom"
+  ],
+  "glsl_reference_shaders": [
+    {
+      "shader": "directionalwarp",
+      "uniforms": [
+        "direction",
+        "smoothness"
+      ],
+      "math": "Directional UV shear warp along velocity vector with sub-frame motion blur"
+    },
+    {
+      "shader": "Directional",
+      "uniforms": [
+        "direction"
+      ],
+      "math": "Linear directional push displacement with clamped edge sampling"
+    },
+    {
+      "shader": "SimpleZoom",
+      "uniforms": [
+        "zoom_quickness"
+      ],
+      "math": "Exponential center-anchor zoom-in/out UV scaling"
+    },
+    {
+      "shader": "ZoomInCircles",
+      "uniforms": [
+        "progress"
+      ],
+      "math": "Concentric radial ring expansion with progressive radial scale"
+    },
+    {
+      "shader": "rotate_scale_fade",
+      "uniforms": [
+        "center",
+        "rotations",
+        "scale",
+        "backColor"
+      ],
+      "math": "2D rotation matrix + exponential zoom + ease blend"
+    },
+    {
+      "shader": "Radial",
+      "uniforms": [
+        "smoothness"
+      ],
+      "math": "Polar atan2 clock-sweep angular wipe"
+    },
+    {
+      "shader": "windowblinds",
+      "uniforms": [
+        "count",
+        "smoothness"
+      ],
+      "math": "Periodic sawtooth slat rotation mask across N venetian blinds"
+    },
+    {
+      "shader": "GridFlip",
+      "uniforms": [
+        "size",
+        "pause",
+        "dividerWidth",
+        "randomness"
+      ],
+      "math": "Multi-panel MxN staggered tile perspective flip"
+    },
+    {
+      "shader": "pagecurl",
+      "uniforms": [
+        "radius",
+        "angle"
+      ],
+      "math": "Cylindrical corner-peel roll mapping front/back UV faces"
+    },
+    {
+      "shader": "Burn",
+      "uniforms": [
+        "color"
+      ],
+      "math": "Additive warm 35mm highlight bloom + color burn saturation"
+    },
+    {
+      "shader": "GlitchDisplace",
+      "uniforms": [
+        "progress"
+      ],
+      "math": "Horizontal scanline jitter + RGB channel separation displacement"
+    },
+    {
+      "shader": "Mosaic",
+      "uniforms": [
+        "endx",
+        "endy"
+      ],
+      "math": "Quantized grid mosaic cell remapping"
+    },
+    {
+      "shader": "cube",
+      "uniforms": [
+        "persp",
+        "unzoom",
+        "reflection",
+        "floating"
+      ],
+      "math": "3D perspective projection across orthogonal cube faces"
+    },
+    {
+      "shader": "CrossWarp",
+      "uniforms": [
+        "progress"
+      ],
+      "math": "Elastic horizontal/vertical UV warp cross-blend"
+    }
+  ],
+  "transitions_100": [
+    {
+      "id": 1,
+      "slug": "whip_pan_lr",
+      "family_id": "1_camera_motion",
+      "name_en": "Whip Pan Left/Right",
+      "name_ar": "سحب أفقي خاطف",
+      "default_frames_30fps": 10,
+      "ffmpeg_backend": "slideleft",
+      "glsl_or_canvas_shader": "directionalwarp",
+      "remotion_presentation": "slide({direction:'from-right'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "whip_whoosh_fast"
+    },
+    {
+      "id": 2,
+      "slug": "whip_tilt_ud",
+      "family_id": "1_camera_motion",
+      "name_en": "Whip Tilt Up/Down",
+      "name_ar": "سحب عمودي خاطف",
+      "default_frames_30fps": 10,
+      "ffmpeg_backend": "slideup",
+      "glsl_or_canvas_shader": "directionalwarp",
+      "remotion_presentation": "slide({direction:'from-bottom'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "whip_whoosh_vert"
+    },
+    {
+      "id": 3,
+      "slug": "crash_zoom_in",
+      "family_id": "1_camera_motion",
+      "name_en": "Crash Zoom In",
+      "name_ar": "تقريب مفاجئ سريع",
+      "default_frames_30fps": 8,
+      "ffmpeg_backend": "zoomin",
+      "glsl_or_canvas_shader": "SimpleZoom",
+      "remotion_presentation": "customZoomPresentation({mode:'in'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "sub_boom_whoosh"
+    },
+    {
+      "id": 4,
+      "slug": "crash_zoom_out",
+      "family_id": "1_camera_motion",
+      "name_en": "Crash Zoom Out",
+      "name_ar": "تراجع مفاجئ سريع",
+      "default_frames_30fps": 8,
+      "ffmpeg_backend": "zoomin",
+      "glsl_or_canvas_shader": "SimpleZoom",
+      "remotion_presentation": "customZoomPresentation({mode:'out'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "reverse_suck_hit"
+    },
+    {
+      "id": 5,
+      "slug": "smooth_zoom_in",
+      "family_id": "1_camera_motion",
+      "name_en": "Smooth Zoom In (Ease In-Out)",
+      "name_ar": "تقريب ناعم متدرج",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "zoomin",
+      "glsl_or_canvas_shader": "SimpleZoom",
+      "remotion_presentation": "customZoomPresentation({mode:'smooth_in'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "soft_air_swell"
+    },
+    {
+      "id": 6,
+      "slug": "smooth_zoom_out",
+      "family_id": "1_camera_motion",
+      "name_en": "Smooth Zoom Out",
+      "name_ar": "تراجع ناعم متدرج",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "zoomin",
+      "glsl_or_canvas_shader": "SimpleZoom",
+      "remotion_presentation": "customZoomPresentation({mode:'smooth_out'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "soft_air_release"
+    },
+    {
+      "id": 7,
+      "slug": "target_anchor_zoom",
+      "family_id": "1_camera_motion",
+      "name_en": "Target / Anchor Zoom",
+      "name_ar": "تقريب موجه نحو نقطة ارتكاز",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "zoomin",
+      "glsl_or_canvas_shader": "SimpleZoom",
+      "remotion_presentation": "customZoomPresentation({anchor:'target'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "focus_snap_whoosh"
+    },
+    {
+      "id": 8,
+      "slug": "spin_360_cw",
+      "family_id": "1_camera_motion",
+      "name_en": "360 Spin Clockwise",
+      "name_ar": "دوران 360 مع عقارب الساعة",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "displace",
+      "glsl_or_canvas_shader": "rotate_scale_fade",
+      "remotion_presentation": "customSpinPresentation({deg:360})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "spin_swish_cw"
+    },
+    {
+      "id": 9,
+      "slug": "spin_360_ccw",
+      "family_id": "1_camera_motion",
+      "name_en": "360 Spin Counter-Clockwise",
+      "name_ar": "دوران 360 عكس عقارب الساعة",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "displace",
+      "glsl_or_canvas_shader": "rotate_scale_fade",
+      "remotion_presentation": "customSpinPresentation({deg:-360})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "spin_swish_ccw"
+    },
+    {
+      "id": 10,
+      "slug": "whip_spin_bounce",
+      "family_id": "1_camera_motion",
+      "name_en": "Whip Spin (90/180 Bounce)",
+      "name_ar": "لفة سريعة مع ارتداد",
+      "default_frames_30fps": 10,
+      "ffmpeg_backend": "displace",
+      "glsl_or_canvas_shader": "rotate_scale_fade",
+      "remotion_presentation": "customSpinPresentation({deg:180,bounce:true})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "snap_whip_pop"
+    },
+    {
+      "id": 11,
+      "slug": "impact_camera_shake",
+      "family_id": "1_camera_motion",
+      "name_en": "Camera / Impact Shake",
+      "name_ar": "اهتزاز عنيف عند القطع",
+      "default_frames_30fps": 6,
+      "ffmpeg_backend": "fadefast",
+      "glsl_or_canvas_shader": "GlitchDisplace",
+      "remotion_presentation": "none({shake:true})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "sub_impact_hit"
+    },
+    {
+      "id": 12,
+      "slug": "micro_jitter_cut",
+      "family_id": "1_camera_motion",
+      "name_en": "Micro-Jitter",
+      "name_ar": "اهتزاز ترددي سريع",
+      "default_frames_30fps": 6,
+      "ffmpeg_backend": "fadefast",
+      "glsl_or_canvas_shader": "GlitchDisplace",
+      "remotion_presentation": "none({jitter:true})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "stutter_click"
+    },
+    {
+      "id": 13,
+      "slug": "dolly_push_pull",
+      "family_id": "1_camera_motion",
+      "name_en": "Dolly Push / Pull Parallax",
+      "name_ar": "تقدم أو تراجع سكة الكاميرا",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "smoothleft",
+      "glsl_or_canvas_shader": "CrossWarp",
+      "remotion_presentation": "slide({direction:'from-right'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "cinematic_dolly_swell"
+    },
+    {
+      "id": 14,
+      "slug": "orbit_arc_transition",
+      "family_id": "1_camera_motion",
+      "name_en": "Orbit / Arc Transition",
+      "name_ar": "التفاف دائري حول العنصر",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "radial",
+      "glsl_or_canvas_shader": "rotate_scale_fade",
+      "remotion_presentation": "customOrbitPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "arc_whoosh_stereo"
+    },
+    {
+      "id": 15,
+      "slug": "gravity_drop_fall",
+      "family_id": "1_camera_motion",
+      "name_en": "Drop / Gravity Fall",
+      "name_ar": "سقوط المشهد بالجاذبية",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "slidedown",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "slide({direction:'from-top'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "gravity_thud"
+    },
+    {
+      "id": 16,
+      "slug": "spring_bounce_up",
+      "family_id": "1_camera_motion",
+      "name_en": "Bounce Up / Spring",
+      "name_ar": "قفز المشهد بارتداد مرن",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "slideup",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "slide({direction:'from-bottom'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "elastic_pop_up"
+    },
+    {
+      "id": 17,
+      "slug": "pendulum_swing",
+      "family_id": "1_camera_motion",
+      "name_en": "Pendulum Swing",
+      "name_ar": "تأرجح الكادر كالبندول",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "displace",
+      "glsl_or_canvas_shader": "rotate_scale_fade",
+      "remotion_presentation": "customPendulumPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "swing_whoosh"
+    },
+    {
+      "id": 18,
+      "slug": "barrel_roll",
+      "family_id": "1_camera_motion",
+      "name_en": "Roll / Barrel Roll",
+      "name_ar": "دحرجة الكادر حول محوره",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "displace",
+      "glsl_or_canvas_shader": "rotate_scale_fade",
+      "remotion_presentation": "customSpinPresentation({deg:90})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "roll_swish"
+    },
+    {
+      "id": 19,
+      "slug": "speed_ramp_transition",
+      "family_id": "1_camera_motion",
+      "name_en": "Speed Ramp Transition",
+      "name_ar": "تسريع وتبطيء مدمج بين لقطتين",
+      "default_frames_30fps": 10,
+      "ffmpeg_backend": "hblur",
+      "glsl_or_canvas_shader": "directionalwarp",
+      "remotion_presentation": "none({speedRamp:true})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "speed_ramp_zip"
+    },
+    {
+      "id": 20,
+      "slug": "parallax_slide",
+      "family_id": "1_camera_motion",
+      "name_en": "Parallax Slide",
+      "name_ar": "انزلاق بعمق متباين السرعة",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "coverleft",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "slide({direction:'from-right'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "layered_paper_slide"
+    },
+    {
+      "id": 21,
+      "slug": "linear_push_4dir",
+      "family_id": "2_wipes_slides_splits",
+      "name_en": "Linear Push (4 Directions)",
+      "name_ar": "دفع خطي بأربعة اتجاهات",
+      "default_frames_30fps": 10,
+      "ffmpeg_backend": "slideleft",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "slide({direction:'from-right'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "crisp_slide_push"
+    },
+    {
+      "id": 22,
+      "slug": "diagonal_slide_45",
+      "family_id": "2_wipes_slides_splits",
+      "name_en": "Diagonal Slide (45 deg)",
+      "name_ar": "انزلاق قطري 45 درجة",
+      "default_frames_30fps": 10,
+      "ffmpeg_backend": "diagtl",
+      "glsl_or_canvas_shader": "directionalwarp",
+      "remotion_presentation": "wipe({direction:'from-top-right'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "diagonal_swish"
+    },
+    {
+      "id": 23,
+      "slug": "simple_wipe",
+      "family_id": "2_wipes_slides_splits",
+      "name_en": "Simple Linear Wipe",
+      "name_ar": "مسح خطي مباشر",
+      "default_frames_30fps": 10,
+      "ffmpeg_backend": "wipeleft",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "wipe({direction:'from-right'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "clean_wipe"
+    },
+    {
+      "id": 24,
+      "slug": "feathered_soft_wipe",
+      "family_id": "2_wipes_slides_splits",
+      "name_en": "Feathered / Soft Wipe",
+      "name_ar": "مسح بحواف ناعمة متدرجة",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "smoothleft",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "wipe({direction:'from-right'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "soft_air_wipe"
+    },
+    {
+      "id": 25,
+      "slug": "clock_wipe",
+      "family_id": "2_wipes_slides_splits",
+      "name_en": "Clock Wipe",
+      "name_ar": "مسح دائري كعقرب الساعة",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "radial",
+      "glsl_or_canvas_shader": "Radial",
+      "remotion_presentation": "clockWipe({width:1080,height:1920})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "clock_sweep_tick"
+    },
+    {
+      "id": 26,
+      "slug": "radial_iris_wipe",
+      "family_id": "2_wipes_slides_splits",
+      "name_en": "Radial / Iris Wipe",
+      "name_ar": "فتح أو إغلاق عدسة دائري",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "circleopen",
+      "glsl_or_canvas_shader": "ZoomInCircles",
+      "remotion_presentation": "iris({width:1080,height:1920})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "shutter_iris_open"
+    },
+    {
+      "id": 27,
+      "slug": "barn_doors_hv",
+      "family_id": "2_wipes_slides_splits",
+      "name_en": "Barn Doors (H/V)",
+      "name_ar": "انقسام كأبواب الحظيرة",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "horzopen",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "customBarnDoorsPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "door_slide_open"
+    },
+    {
+      "id": 28,
+      "slug": "split_screen_slide",
+      "family_id": "2_wipes_slides_splits",
+      "name_en": "Split Screen Slide",
+      "name_ar": "انقسام شاشة بحركة متعاكسة",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "vertopen",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "customSplitPanelPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "panel_stagger_pop"
+    },
+    {
+      "id": 29,
+      "slug": "venetian_blinds",
+      "family_id": "2_wipes_slides_splits",
+      "name_en": "Venetian Blinds",
+      "name_ar": "شرائح ستائر تلتف بالتتابع",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "hlslice",
+      "glsl_or_canvas_shader": "windowblinds",
+      "remotion_presentation": "customBlindsPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "shutter_slats_zip"
+    },
+    {
+      "id": 30,
+      "slug": "checkerboard_wipe",
+      "family_id": "2_wipes_slides_splits",
+      "name_en": "Checkerboard Wipe",
+      "name_ar": "مسح مربعات رقعة شطرنج",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "GridFlip",
+      "remotion_presentation": "customGridPresentation({mode:'checker'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "tile_flip_cascade"
+    },
+    {
+      "id": 31,
+      "slug": "zigzag_sawtooth_wipe",
+      "family_id": "2_wipes_slides_splits",
+      "name_en": "Zig-Zag / Sawtooth Wipe",
+      "name_ar": "مسح بحواف متعرجة حادة",
+      "default_frames_30fps": 10,
+      "ffmpeg_backend": "hlwind",
+      "glsl_or_canvas_shader": "CrossWarp",
+      "remotion_presentation": "wipe({direction:'from-right'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "zip_tear_fast"
+    },
+    {
+      "id": 32,
+      "slug": "multi_panel_grid",
+      "family_id": "2_wipes_slides_splits",
+      "name_en": "Multi-Panel Grid (3x3 / 4x4)",
+      "name_ar": "شبكة مربعات متعددة تتبدل تباعاً",
+      "default_frames_30fps": 16,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "GridFlip",
+      "remotion_presentation": "customGridPresentation({cols:3,rows:3})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "multi_pop_cascade"
+    },
+    {
+      "id": 33,
+      "slug": "accordion_fold",
+      "family_id": "2_wipes_slides_splits",
+      "name_en": "Accordion Fold",
+      "name_ar": "طي المشهد كأكورديون",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "squeezeh",
+      "glsl_or_canvas_shader": "CrossWarp",
+      "remotion_presentation": "customFoldPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "paper_fold_creak"
+    },
+    {
+      "id": 34,
+      "slug": "curtain_reveal",
+      "family_id": "2_wipes_slides_splits",
+      "name_en": "Curtain Reveal",
+      "name_ar": "سحب كستارة مسرحية",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "revealleft",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "slide({direction:'from-right'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "curtain_whoosh"
+    },
+    {
+      "id": 35,
+      "slug": "corner_peel_page_turn",
+      "family_id": "2_wipes_slides_splits",
+      "name_en": "Corner Peel / Page Turn",
+      "name_ar": "تقليب كصفحة كتاب",
+      "default_frames_30fps": 16,
+      "ffmpeg_backend": "wipetl",
+      "glsl_or_canvas_shader": "pagecurl",
+      "remotion_presentation": "customPageCurlPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "book_page_turn"
+    },
+    {
+      "id": 36,
+      "slug": "circle_expand_pop",
+      "family_id": "3_motion_graphics_shapes",
+      "name_en": "Circle Expand / Pop",
+      "name_ar": "انبثاق دائرة تتمدد للملء",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "circlecrop",
+      "glsl_or_canvas_shader": "ZoomInCircles",
+      "remotion_presentation": "iris({width:1080,height:1920})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "bubble_pop_expand"
+    },
+    {
+      "id": 37,
+      "slug": "concentric_rings",
+      "family_id": "3_motion_graphics_shapes",
+      "name_en": "Concentric Rings",
+      "name_ar": "موجات دوائر متداخلة متوسعة",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "circleopen",
+      "glsl_or_canvas_shader": "ZoomInCircles",
+      "remotion_presentation": "customRingsPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "ripple_pulse_swell"
+    },
+    {
+      "id": 38,
+      "slug": "rectangle_box_wipe",
+      "family_id": "3_motion_graphics_shapes",
+      "name_en": "Rectangle / Box Wipe",
+      "name_ar": "تمدد وانكماش مستطيلات هندسية",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "rectcrop",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "customBoxWipePresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "geometric_snap"
+    },
+    {
+      "id": 39,
+      "slug": "triangle_polygon_morph",
+      "family_id": "3_motion_graphics_shapes",
+      "name_en": "Triangle / Polygon Morph",
+      "name_ar": "تحول مثلثات ومضلعات دوارة",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "rotate_scale_fade",
+      "remotion_presentation": "customPolygonPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "vector_morph_swish"
+    },
+    {
+      "id": 40,
+      "slug": "line_stroke_sweep",
+      "family_id": "3_motion_graphics_shapes",
+      "name_en": "Line / Stroke Sweep",
+      "name_ar": "عبور خطوط عريضة كفرشاة",
+      "default_frames_30fps": 10,
+      "ffmpeg_backend": "hlwind",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "customStrokeSweepPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "brush_stroke_fast"
+    },
+    {
+      "id": 41,
+      "slug": "liquid_blob_transition",
+      "family_id": "3_motion_graphics_shapes",
+      "name_en": "Liquid / Blob Transition",
+      "name_ar": "تدفق أشكال عضوية سائلة",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "CrossWarp",
+      "remotion_presentation": "customLiquidMattePresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "liquid_splash_soft"
+    },
+    {
+      "id": 42,
+      "slug": "ink_bleed_watercolor",
+      "family_id": "3_motion_graphics_shapes",
+      "name_en": "Ink Bleed / Watercolor",
+      "name_ar": "انتشار بقعة حبر وألوان مائية",
+      "default_frames_30fps": 16,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "Burn",
+      "remotion_presentation": "customInkMattePresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "ink_wash_brush"
+    },
+    {
+      "id": 43,
+      "slug": "brush_stroke_reveal",
+      "family_id": "3_motion_graphics_shapes",
+      "name_en": "Brush Stroke Reveal",
+      "name_ar": "كشف المشهد بضربات فرشاة خشنة",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "customBrushRevealPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "dry_brush_swipe"
+    },
+    {
+      "id": 44,
+      "slug": "paint_splatter",
+      "family_id": "3_motion_graphics_shapes",
+      "name_en": "Paint Splatter",
+      "name_ar": "طرطشة ألوان مفاجئة",
+      "default_frames_30fps": 10,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "Burn",
+      "remotion_presentation": "customSplatterPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "paint_splat_pop"
+    },
+    {
+      "id": 45,
+      "slug": "morphing_shape_wipe",
+      "family_id": "3_motion_graphics_shapes",
+      "name_en": "Morphing Shape",
+      "name_ar": "تحول شكل هندسي إلى آخر",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "ZoomInCircles",
+      "remotion_presentation": "customMorphShapePresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "synth_morph_chime"
+    },
+    {
+      "id": 46,
+      "slug": "kinetic_typography_wipe",
+      "family_id": "3_motion_graphics_shapes",
+      "name_en": "Kinetic Typography Wipe",
+      "name_ar": "تكبير كلمة ضخمة والعبور عبرها",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "SimpleZoom",
+      "remotion_presentation": "customKineticTextWipe()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "kinetic_whoosh_boom"
+    },
+    {
+      "id": 47,
+      "slug": "text_masking_reveal",
+      "family_id": "3_motion_graphics_shapes",
+      "name_en": "Text Masking Reveal",
+      "name_ar": "ظهور الفيديو داخل حروف العنوان",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "SimpleZoom",
+      "remotion_presentation": "customTextMaskPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "type_reveal_swell"
+    },
+    {
+      "id": 48,
+      "slug": "logo_sting_brand_wipe",
+      "family_id": "3_motion_graphics_shapes",
+      "name_en": "Logo Sting / Brand Wipe",
+      "name_ar": "عبور شعار الهوية لتبديل المشهد",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "customLogoStingPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "brand_sting_chime"
+    },
+    {
+      "id": 49,
+      "slug": "geometric_tunnel",
+      "family_id": "3_motion_graphics_shapes",
+      "name_en": "Geometric Tunnel",
+      "name_ar": "نفق أشكال هندسية متكررة",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "zoomin",
+      "glsl_or_canvas_shader": "ZoomInCircles",
+      "remotion_presentation": "customTunnelPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "tunnel_whoosh_deep"
+    },
+    {
+      "id": 50,
+      "slug": "memphis_pop_art_shapes",
+      "family_id": "3_motion_graphics_shapes",
+      "name_en": "Memphis / Pop-Art Shapes",
+      "name_ar": "انفجار أشكال ريترو ملونة",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "GridFlip",
+      "remotion_presentation": "customMemphisPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "retro_pop_burst"
+    },
+    {
+      "id": 51,
+      "slug": "object_wipe_passby",
+      "family_id": "4_masking_cinematic_cuts",
+      "name_en": "Object Wipe (Pass-By)",
+      "name_ar": "قناع مرور عنصر أمام الكاميرا",
+      "default_frames_30fps": 10,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "wipe({direction:'from-right'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "passby_air_whoosh"
+    },
+    {
+      "id": 52,
+      "slug": "doorway_window_reveal",
+      "family_id": "4_masking_cinematic_cuts",
+      "name_en": "Doorway / Window Reveal",
+      "name_ar": "الدخول عبر باب أو نافذة كقناع",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "SimpleZoom",
+      "remotion_presentation": "customAperturePresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "room_tone_shift"
+    },
+    {
+      "id": 53,
+      "slug": "silhouette_mask",
+      "family_id": "4_masking_cinematic_cuts",
+      "name_en": "Silhouette Mask",
+      "name_ar": "تمدد ظل أسود لكشف المشهد",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "SimpleZoom",
+      "remotion_presentation": "customSilhouettePresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "deep_shadow_swell"
+    },
+    {
+      "id": 54,
+      "slug": "sky_replacement_wipe",
+      "family_id": "4_masking_cinematic_cuts",
+      "name_en": "Sky Replacement Wipe",
+      "name_ar": "استبدال السماء تدريجياً بالمشهد التالي",
+      "default_frames_30fps": 16,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "customLumaSkyPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "wind_horizon_swell"
+    },
+    {
+      "id": 55,
+      "slug": "rotoscope_subject_isolate",
+      "family_id": "4_masking_cinematic_cuts",
+      "name_en": "Rotoscope / Subject Isolate",
+      "name_ar": "ثبات العنصر وتبدل الخلفية فجأة",
+      "default_frames_30fps": 10,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "customRotoIsolatePresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "snap_background_switch"
+    },
+    {
+      "id": 56,
+      "slug": "match_cut_shape",
+      "family_id": "4_masking_cinematic_cuts",
+      "name_en": "Match Cut (Shape)",
+      "name_ar": "مطابقة شكل هندسي بين لقطتين",
+      "default_frames_30fps": 4,
+      "ffmpeg_backend": "fadefast",
+      "glsl_or_canvas_shader": "SimpleZoom",
+      "remotion_presentation": "none({matchCut:'shape'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "subtle_match_click"
+    },
+    {
+      "id": 57,
+      "slug": "match_cut_motion",
+      "family_id": "4_masking_cinematic_cuts",
+      "name_en": "Match Cut (Motion)",
+      "name_ar": "استكمال مسار الحركة عبر القطع",
+      "default_frames_30fps": 4,
+      "ffmpeg_backend": "fadefast",
+      "glsl_or_canvas_shader": "directionalwarp",
+      "remotion_presentation": "none({matchCut:'motion'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "motion_follow_whoosh"
+    },
+    {
+      "id": 58,
+      "slug": "match_cut_color",
+      "family_id": "4_masking_cinematic_cuts",
+      "name_en": "Match Cut (Color)",
+      "name_ar": "ربط لقطتين بلون سائد متطابق",
+      "default_frames_30fps": 6,
+      "ffmpeg_backend": "dissolve",
+      "glsl_or_canvas_shader": "Burn",
+      "remotion_presentation": "fade()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "warm_tone_bridge"
+    },
+    {
+      "id": 59,
+      "slug": "eye_trace_cut",
+      "family_id": "4_masking_cinematic_cuts",
+      "name_en": "Eye-Trace Cut",
+      "name_ar": "توجيه بؤرة العين لنفس الإحداثيات",
+      "default_frames_30fps": 4,
+      "ffmpeg_backend": "fadefast",
+      "glsl_or_canvas_shader": "SimpleZoom",
+      "remotion_presentation": "none({eyeTrace:true})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "clean_cut_air"
+    },
+    {
+      "id": 60,
+      "slug": "j_cut",
+      "family_id": "4_masking_cinematic_cuts",
+      "name_en": "J-Cut (Audio Lead)",
+      "name_ar": "سبق صوت المشهد القادم لصورته",
+      "default_frames_30fps": 6,
+      "ffmpeg_backend": "fadefast",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "none({audioLeadFrames:6})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "diegetic_audio_lead"
+    },
+    {
+      "id": 61,
+      "slug": "l_cut",
+      "family_id": "4_masking_cinematic_cuts",
+      "name_en": "L-Cut (Audio Trail)",
+      "name_ar": "استمرار صوت المشهد السابق",
+      "default_frames_30fps": 6,
+      "ffmpeg_backend": "fadefast",
+      "glsl_or_canvas_shader": "Directional",
+      "remotion_presentation": "none({audioTrailFrames:12})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "diegetic_audio_tail"
+    },
+    {
+      "id": 62,
+      "slug": "smash_cut",
+      "family_id": "4_masking_cinematic_cuts",
+      "name_en": "Smash Cut",
+      "name_ar": "قطع حاد مفاجئ بين سكون وضجيج",
+      "default_frames_30fps": 2,
+      "ffmpeg_backend": "fadefast",
+      "glsl_or_canvas_shader": "GlitchDisplace",
+      "remotion_presentation": "none({smashCut:true})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "sharp_smash_hit"
+    },
+    {
+      "id": 63,
+      "slug": "invisible_cut",
+      "family_id": "4_masking_cinematic_cuts",
+      "name_en": "Invisible Cut",
+      "name_ar": "إخفاء القطع في عتمة أو حركة خاطفة",
+      "default_frames_30fps": 6,
+      "ffmpeg_backend": "fadeblack",
+      "glsl_or_canvas_shader": "directionalwarp",
+      "remotion_presentation": "none({invisibleCut:true})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "continuous_ambience"
+    },
+    {
+      "id": 64,
+      "slug": "freeze_frame_cut",
+      "family_id": "4_masking_cinematic_cuts",
+      "name_en": "Freeze Frame Cutout",
+      "name_ar": "تجميد آخر إطار وسحبه كقصاصة",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "pagecurl",
+      "remotion_presentation": "customFreezeCutoutPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "camera_shutter_paper"
+    },
+    {
+      "id": 65,
+      "slug": "paper_tear_collage_cut",
+      "family_id": "4_masking_cinematic_cuts",
+      "name_en": "Paper Tear / Collage Cut",
+      "name_ar": "تمزيق المشهد كورقة أرشيفية",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "pagecurl",
+      "remotion_presentation": "customPaperTearPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "paper_rip_tactile"
+    },
+    {
+      "id": 66,
+      "slug": "light_leak_warm_cool",
+      "family_id": "5_light_color_optics",
+      "name_en": "Light Leak (Warm / Cool)",
+      "name_ar": "تسرب ضوئي دافئ أو بارد",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "fade",
+      "glsl_or_canvas_shader": "Burn",
+      "remotion_presentation": "lightLeak({seed:2})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "analog_light_swell"
+    },
+    {
+      "id": 67,
+      "slug": "lens_flare_sweep",
+      "family_id": "5_light_color_optics",
+      "name_en": "Lens Flare Sweep",
+      "name_ar": "عبور وهج عدسة ساطع أفقياً",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "hlwind",
+      "glsl_or_canvas_shader": "Burn",
+      "remotion_presentation": "customLensFlarePresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "anamorphic_flare_shimmer"
+    },
+    {
+      "id": 68,
+      "slug": "film_burn_35mm",
+      "family_id": "5_light_color_optics",
+      "name_en": "Film Burn (35mm)",
+      "name_ar": "احتراق شريط سينمائي 35mm",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "fade",
+      "glsl_or_canvas_shader": "Burn",
+      "remotion_presentation": "customFilmBurnPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "projector_film_burn"
+    },
+    {
+      "id": 69,
+      "slug": "flash_strobe_white",
+      "family_id": "5_light_color_optics",
+      "name_en": "Flash / Strobe White",
+      "name_ar": "ومضة بيضاء خاطفة 2-4 فريم",
+      "default_frames_30fps": 6,
+      "ffmpeg_backend": "fadewhite",
+      "glsl_or_canvas_shader": "Burn",
+      "remotion_presentation": "customWhiteFlashPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "camera_flash_pop"
+    },
+    {
+      "id": 70,
+      "slug": "dip_to_black",
+      "family_id": "5_light_color_optics",
+      "name_en": "Dip to Black",
+      "name_ar": "تلاشي تدريجي إلى السواد",
+      "default_frames_30fps": 16,
+      "ffmpeg_backend": "fadeblack",
+      "glsl_or_canvas_shader": "Burn",
+      "remotion_presentation": "fade()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "sub_fade_breath"
+    },
+    {
+      "id": 71,
+      "slug": "dip_to_white",
+      "family_id": "5_light_color_optics",
+      "name_en": "Dip to White",
+      "name_ar": "تلاشي تدريجي إلى البياض",
+      "default_frames_30fps": 16,
+      "ffmpeg_backend": "fadewhite",
+      "glsl_or_canvas_shader": "Burn",
+      "remotion_presentation": "fade()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "dream_chime_swell"
+    },
+    {
+      "id": 72,
+      "slug": "dip_to_color",
+      "family_id": "5_light_color_optics",
+      "name_en": "Dip to Brand Color",
+      "name_ar": "عبور عبر لون الهوية البصرية",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "fade",
+      "glsl_or_canvas_shader": "Burn",
+      "remotion_presentation": "fade()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "brand_color_wash"
+    },
+    {
+      "id": 73,
+      "slug": "cross_dissolve",
+      "family_id": "5_light_color_optics",
+      "name_en": "Cross Dissolve",
+      "name_ar": "تداخل وتلاشي ناعم بين لقطتين",
+      "default_frames_30fps": 16,
+      "ffmpeg_backend": "dissolve",
+      "glsl_or_canvas_shader": "CrossWarp",
+      "remotion_presentation": "fade()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "smooth_crossfade_air"
+    },
+    {
+      "id": 74,
+      "slug": "additive_dissolve",
+      "family_id": "5_light_color_optics",
+      "name_en": "Additive Dissolve",
+      "name_ar": "تداخل مع تعزيز الإضاءة",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "fade",
+      "glsl_or_canvas_shader": "Burn",
+      "remotion_presentation": "fade()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "bright_bloom_swell"
+    },
+    {
+      "id": 75,
+      "slug": "luma_fade",
+      "family_id": "5_light_color_optics",
+      "name_en": "Luma Fade",
+      "name_ar": "اختفاء الظلال ثم الإضاءات",
+      "default_frames_30fps": 16,
+      "ffmpeg_backend": "fadegrays",
+      "glsl_or_canvas_shader": "Burn",
+      "remotion_presentation": "customLumaFadePresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "ethereal_pad_wash"
+    },
+    {
+      "id": 76,
+      "slug": "chromatic_aberration_rgb",
+      "family_id": "5_light_color_optics",
+      "name_en": "Chromatic Aberration (RGB Split)",
+      "name_ar": "انفصال قنوات RGB أثناء الحركة",
+      "default_frames_30fps": 10,
+      "ffmpeg_backend": "displace",
+      "glsl_or_canvas_shader": "GlitchDisplace",
+      "remotion_presentation": "customRgbSplitPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "electric_rgb_zip"
+    },
+    {
+      "id": 77,
+      "slug": "prism_kaleidoscope",
+      "family_id": "5_light_color_optics",
+      "name_en": "Prism / Kaleidoscope",
+      "name_ar": "انكسار الصورة كالمنشور الزجاجي",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "displace",
+      "glsl_or_canvas_shader": "rotate_scale_fade",
+      "remotion_presentation": "customPrismPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "glass_prism_shimmer"
+    },
+    {
+      "id": 78,
+      "slug": "gaussian_directional_blur",
+      "family_id": "5_light_color_optics",
+      "name_en": "Gaussian / Directional Blur",
+      "name_ar": "تمويه قوي ثم استعادة التركيز",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "hblur",
+      "glsl_or_canvas_shader": "directionalwarp",
+      "remotion_presentation": "customRackFocusPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "lens_focus_whir"
+    },
+    {
+      "id": 79,
+      "slug": "bokeh_blur_transition",
+      "family_id": "5_light_color_optics",
+      "name_en": "Bokeh Blur Transition",
+      "name_ar": "تحول المشهد لدوائر بوكيه ضوئية",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "hblur",
+      "glsl_or_canvas_shader": "Burn",
+      "remotion_presentation": "customBokehPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "warm_bokeh_shimmer"
+    },
+    {
+      "id": 80,
+      "slug": "fisheye_lens_distortion",
+      "family_id": "5_light_color_optics",
+      "name_en": "Fish-Eye / Lens Distortion",
+      "name_ar": "تقوس عدسة وتمدد بصري",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "displace",
+      "glsl_or_canvas_shader": "CrossWarp",
+      "remotion_presentation": "customFisheyePresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "optic_warp_whoosh"
+    },
+    {
+      "id": 81,
+      "slug": "refraction_glass_wipe",
+      "family_id": "5_light_color_optics",
+      "name_en": "Refraction / Glass Wipe",
+      "name_ar": "مرور لوح زجاجي مموج يكسر الضوء",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "displace",
+      "glsl_or_canvas_shader": "CrossWarp",
+      "remotion_presentation": "customGlassWipePresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "glass_slide_shimmer"
+    },
+    {
+      "id": 82,
+      "slug": "heat_wave_ripple",
+      "family_id": "5_light_color_optics",
+      "name_en": "Heat Wave / Ripple",
+      "name_ar": "تموج حراري كالسراب يذيب الصورة",
+      "default_frames_30fps": 16,
+      "ffmpeg_backend": "displace",
+      "glsl_or_canvas_shader": "CrossWarp",
+      "remotion_presentation": "customHeatRipplePresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "heat_shimmer_hum"
+    },
+    {
+      "id": 83,
+      "slug": "digital_glitch",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "Digital Glitch",
+      "name_ar": "تشويش رقمي مع تقطيع أفقي",
+      "default_frames_30fps": 8,
+      "ffmpeg_backend": "displace",
+      "glsl_or_canvas_shader": "GlitchDisplace",
+      "remotion_presentation": "customGlitchPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "digital_glitch_zap"
+    },
+    {
+      "id": 84,
+      "slug": "datamosh_melt",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "Datamosh",
+      "name_ar": "ذوبان بيكسلات الحركة فوق المشهد التالي",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "distance",
+      "glsl_or_canvas_shader": "GlitchDisplace",
+      "remotion_presentation": "customDatamoshPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "codec_melt_buzz"
+    },
+    {
+      "id": 85,
+      "slug": "pixelate_mosaic",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "Pixelate / Mosaic",
+      "name_ar": "تحول إلى مربعات بيكسل ثم دقة كاملة",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "pixelize",
+      "glsl_or_canvas_shader": "Mosaic",
+      "remotion_presentation": "customMosaicPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "retro_8bit_blip"
+    },
+    {
+      "id": 86,
+      "slug": "vhs_tape_static",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "VHS / Tape Static",
+      "name_ar": "تشويش شريط VHS مع خطوط أفقية",
+      "default_frames_30fps": 10,
+      "ffmpeg_backend": "displace",
+      "glsl_or_canvas_shader": "GlitchDisplace",
+      "remotion_presentation": "customVhsTrackingPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "vhs_tracking_hiss"
+    },
+    {
+      "id": 87,
+      "slug": "crt_tv_power",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "CRT TV Turn Off / On",
+      "name_ar": "انكماش الشاشة لخط أبيض كنقطة تلفاز قديم",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "squeezev",
+      "glsl_or_canvas_shader": "SimpleZoom",
+      "remotion_presentation": "customCrtPowerPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "crt_degauss_click"
+    },
+    {
+      "id": 88,
+      "slug": "scanline_sweep",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "Scanline Sweep",
+      "name_ar": "خطوط مسح ضوئي كالرادار تحدث الصورة",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "vuslice",
+      "glsl_or_canvas_shader": "windowblinds",
+      "remotion_presentation": "customScanlinePresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "scanner_beam_sweep"
+    },
+    {
+      "id": 89,
+      "slug": "cube_3d_rotate",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "3D Cube Rotate",
+      "name_ar": "تدوير المشهد كوجه لمكعب ثلاثي الأبعاد",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "slideleft",
+      "glsl_or_canvas_shader": "cube",
+      "remotion_presentation": "cube({perspective:1000})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "heavy_3d_turn"
+    },
+    {
+      "id": 90,
+      "slug": "flip_3d_hv",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "3D Flip (Horizontal / Vertical)",
+      "name_ar": "قلب الكادر كبطاقة ثلاثية الأبعاد",
+      "default_frames_30fps": 12,
+      "ffmpeg_backend": "squeezeh",
+      "glsl_or_canvas_shader": "GridFlip",
+      "remotion_presentation": "flip({direction:'from-right'})",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "card_flip_snap"
+    },
+    {
+      "id": 91,
+      "slug": "carousel_3d_coverflow",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "3D Carousel / Cover Flow",
+      "name_ar": "استعراض المشاهد كأغلفة بعمق ثلاثي الأبعاد",
+      "default_frames_30fps": 16,
+      "ffmpeg_backend": "coverleft",
+      "glsl_or_canvas_shader": "cube",
+      "remotion_presentation": "customCoverFlowPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "carousel_glide"
+    },
+    {
+      "id": 92,
+      "slug": "origami_3d_fold",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "3D Origami / Fold",
+      "name_ar": "طي المشهد كأوريغامي هندسي",
+      "default_frames_30fps": 16,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "GridFlip",
+      "remotion_presentation": "customOrigamiPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "crisp_paper_fold"
+    },
+    {
+      "id": 93,
+      "slug": "shatter_3d_glass_break",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "3D Shatter / Glass Break",
+      "name_ar": "تحطم المشهد لشظايا تتطاير",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "maskedmerge",
+      "glsl_or_canvas_shader": "GridFlip",
+      "remotion_presentation": "customShatterPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "glass_shatter_burst"
+    },
+    {
+      "id": 94,
+      "slug": "particle_disintegrate",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "Particle Disintegrate",
+      "name_ar": "تفتت المشهد لآلاف الجزيئات والغبار",
+      "default_frames_30fps": 16,
+      "ffmpeg_backend": "distance",
+      "glsl_or_canvas_shader": "Mosaic",
+      "remotion_presentation": "customParticleDissolve()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "sand_dust_dissolve"
+    },
+    {
+      "id": 95,
+      "slug": "warp_hyper_jump",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "Warp / Hyper-Jump",
+      "name_ar": "سحب الخطوط نحو المركز كقفزة فضائية",
+      "default_frames_30fps": 10,
+      "ffmpeg_backend": "zoomin",
+      "glsl_or_canvas_shader": "CrossWarp",
+      "remotion_presentation": "customHyperJumpPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "hyperjump_whoosh"
+    },
+    {
+      "id": 96,
+      "slug": "elastic_stretch_smear",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "Stretch / Smear (Elastic)",
+      "name_ar": "مطّ الصورة كالمطاط مع ارتداد",
+      "default_frames_30fps": 10,
+      "ffmpeg_backend": "squeezeh",
+      "glsl_or_canvas_shader": "CrossWarp",
+      "remotion_presentation": "customElasticSmearPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "rubber_stretch_snap"
+    },
+    {
+      "id": 97,
+      "slug": "slit_scan_time_warp",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "Slit-Scan",
+      "name_ar": "تشويه زمني متموج عبر شرائح الإطار",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "displace",
+      "glsl_or_canvas_shader": "CrossWarp",
+      "remotion_presentation": "customSlitScanPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "phase_sweep_synth"
+    },
+    {
+      "id": 98,
+      "slug": "halftone_comic_dot",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "Halftone / Comic Dot",
+      "name_ar": "تحول إلى نقاط طباعة صحفية",
+      "default_frames_30fps": 14,
+      "ffmpeg_backend": "pixelize",
+      "glsl_or_canvas_shader": "Mosaic",
+      "remotion_presentation": "customHalftonePresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "print_press_stamp"
+    },
+    {
+      "id": 99,
+      "slug": "camera_3d_fly_through",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "3D Camera Fly-Through",
+      "name_ar": "اختراق الكاميرا لعنصر ثلاثي الأبعاد",
+      "default_frames_30fps": 16,
+      "ffmpeg_backend": "zoomin",
+      "glsl_or_canvas_shader": "SimpleZoom",
+      "remotion_presentation": "customFlyThroughPresentation()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "deep_portal_whoosh"
+    },
+    {
+      "id": 100,
+      "slug": "ai_frame_interpolation_morph",
+      "family_id": "6_digital_glitch_3d",
+      "name_en": "AI Frame Interpolation / Morph",
+      "name_ar": "توليد إطارات وسيطة بالذكاء الاصطناعي لدمج مشهدين",
+      "default_frames_30fps": 18,
+      "ffmpeg_backend": "dissolve",
+      "glsl_or_canvas_shader": "CrossWarp",
+      "remotion_presentation": "customAiMorphBridge()",
+      "otio_transition_type": "SMPTE_Dissolve",
+      "recommended_sfx": "ethereal_morph_swell"
+    }
+  ],
+  "pro_editor_skills_85": [
+    {
+      "id": 1,
+      "slug": "cutting_on_action",
+      "domain_id": "1_cutting_pacing",
+      "name_en": "Cutting on Action",
+      "name_ar": "القص على الحركة",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "filmcraft"
+      ],
+      "automation_hook": "anchor_peak_motion_cut"
+    },
+    {
+      "id": 2,
+      "slug": "thirty_degree_rule",
+      "domain_id": "1_cutting_pacing",
+      "name_en": "30-Degree Rule",
+      "name_ar": "قاعدة الـ 30 درجة",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "filmcraft"
+      ],
+      "automation_hook": "audit_axis_30deg"
+    },
+    {
+      "id": 3,
+      "slug": "one_eighty_degree_rule",
+      "domain_id": "1_cutting_pacing",
+      "name_en": "180-Degree Eyeline Rule",
+      "name_ar": "قاعدة الـ 180 درجة",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "filmcraft"
+      ],
+      "automation_hook": "audit_eyeline_180deg"
+    },
+    {
+      "id": 4,
+      "slug": "cross_cutting_parallel",
+      "domain_id": "1_cutting_pacing",
+      "name_en": "Cross-Cutting / Parallel Editing",
+      "name_ar": "القطع المتوازي",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "filmcraft",
+        "gridcraft"
+      ],
+      "automation_hook": "plan_cross_cutting_curve"
+    },
+    {
+      "id": 5,
+      "slug": "intellectual_montage_kuleshov",
+      "domain_id": "1_cutting_pacing",
+      "name_en": "Intellectual Montage (Kuleshov)",
+      "name_ar": "المونتاج الذهني وتأثير كوليشوف",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "filmcraft",
+        "wordcraft"
+      ],
+      "automation_hook": "compile_soviet_montage_plan"
+    },
+    {
+      "id": 6,
+      "slug": "j_cut_and_l_cut",
+      "domain_id": "1_cutting_pacing",
+      "name_en": "J-Cut and L-Cut Audio Overlap",
+      "name_ar": "تداخل الصوت J-Cut و L-Cut",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "filmcraft",
+        "soundcraft"
+      ],
+      "automation_hook": "apply_jl_cut_overlap"
+    },
+    {
+      "id": 7,
+      "slug": "pacing_modulation_breathing",
+      "domain_id": "1_cutting_pacing",
+      "name_en": "Pacing Modulation & Breathing Room",
+      "name_ar": "تغيير الإيقاع ومساحة التنفس البصري",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "filmcraft",
+        "gridcraft"
+      ],
+      "automation_hook": "audit_7pillar_pacing_and_breathing_room"
+    },
+    {
+      "id": 8,
+      "slug": "creative_jump_cut",
+      "domain_id": "1_cutting_pacing",
+      "name_en": "Creative Jump Cut (108-114% Punch-In)",
+      "name_ar": "الـ Jump Cut الإبداعي",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "filmcraft"
+      ],
+      "automation_hook": "punch_in_eyeline_locked"
+    },
+    {
+      "id": 9,
+      "slug": "reaction_shots",
+      "domain_id": "1_cutting_pacing",
+      "name_en": "Reaction Shots",
+      "name_ar": "لقطات رد الفعل",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "filmcraft"
+      ],
+      "automation_hook": "insert_reaction_beat"
+    },
+    {
+      "id": 10,
+      "slug": "match_cut_mastery",
+      "domain_id": "1_cutting_pacing",
+      "name_en": "Match Cut (Shape / Motion / Color)",
+      "name_ar": "الربط المتطابق Match Cut",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "filmcraft",
+        "effectcraft"
+      ],
+      "automation_hook": "route_and_compile_transition_4axis"
+    },
+    {
+      "id": 11,
+      "slug": "comedic_dramatic_timing",
+      "domain_id": "1_cutting_pacing",
+      "name_en": "Comedic & Dramatic Silence Timing",
+      "name_ar": "توقيت الكوميديا والصمت الدرامي",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "soundcraft",
+        "filmcraft"
+      ],
+      "automation_hook": "insert_dramatic_silence_window"
+    },
+    {
+      "id": 12,
+      "slug": "trimming_the_fat",
+      "domain_id": "1_cutting_pacing",
+      "name_en": "Trimming the Fat (15-20% Head/Tail)",
+      "name_ar": "قص البدايات والنهايات الميتة",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "filmcraft"
+      ],
+      "automation_hook": "trim_dead_head_tail"
+    },
+    {
+      "id": 13,
+      "slug": "sound_bridge",
+      "domain_id": "1_cutting_pacing",
+      "name_en": "Sound Bridge Across Time/Space",
+      "name_ar": "الربط عبر الصوت",
+      "stage_num": 6,
+      "artcraft_app_ids": [
+        "soundcraft",
+        "filmcraft"
+      ],
+      "automation_hook": "build_sound_bridge"
+    },
+    {
+      "id": 14,
+      "slug": "action_replay_double_cut",
+      "domain_id": "1_cutting_pacing",
+      "name_en": "Action Replay / Double Cut",
+      "name_ar": "إعادة ذروة الحركة من زاوية أخرى",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "filmcraft"
+      ],
+      "automation_hook": "double_cut_action_peak"
+    },
+    {
+      "id": 15,
+      "slug": "montage_sequence_condensation",
+      "domain_id": "1_cutting_pacing",
+      "name_en": "Montage Sequence Condensation",
+      "name_ar": "تكثيف الزمن في تتابع إيقاعي",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "filmcraft",
+        "gridcraft"
+      ],
+      "automation_hook": "plan_stem_onset_snapped_cuts"
+    },
+    {
+      "id": 16,
+      "slug": "eq_voice_clarity",
+      "domain_id": "2_audio_engineering",
+      "name_en": "Frequency EQ (HPF + Presence)",
+      "name_ar": "معادلة الترددات EQ",
+      "stage_num": 6,
+      "artcraft_app_ids": [
+        "soundcraft"
+      ],
+      "automation_hook": "build_split_bus_mastering_spec"
+    },
+    {
+      "id": 17,
+      "slug": "dynamic_compression",
+      "domain_id": "2_audio_engineering",
+      "name_en": "Dynamic Range Compression",
+      "name_ar": "ضغط الصوت",
+      "stage_num": 6,
+      "artcraft_app_ids": [
+        "soundcraft"
+      ],
+      "automation_hook": "apply_vo_bus_compression"
+    },
+    {
+      "id": 18,
+      "slug": "true_peak_limiter",
+      "domain_id": "2_audio_engineering",
+      "name_en": "True-Peak Limiter (-1.0 dBTP)",
+      "name_ar": "تحديد السقف الصوتي Limiter",
+      "stage_num": 6,
+      "artcraft_app_ids": [
+        "soundcraft"
+      ],
+      "automation_hook": "enforce_true_peak_ceiling"
+    },
+    {
+      "id": 19,
+      "slug": "denoise_and_dereverb",
+      "domain_id": "2_audio_engineering",
+      "name_en": "De-Noise & De-Reverb Cleanup",
+      "name_ar": "إزالة الضوضاء والصدى",
+      "stage_num": 6,
+      "artcraft_app_ids": [
+        "soundcraft"
+      ],
+      "automation_hook": "split_bus_denoise_adeclick"
+    },
+    {
+      "id": 20,
+      "slug": "audio_ducking_sidechain",
+      "domain_id": "2_audio_engineering",
+      "name_en": "Audio Ducking / 4-Way Stem Sidechain",
+      "name_ar": "خفض الموسيقى التلقائي Audio Ducking",
+      "stage_num": 6,
+      "artcraft_app_ids": [
+        "soundcraft"
+      ],
+      "automation_hook": "compute_ducking_envelope"
+    },
+    {
+      "id": 21,
+      "slug": "sfx_3layer_layering",
+      "domain_id": "2_audio_engineering",
+      "name_en": "3-Layer SFX Layering (Sub+Mid+Tail)",
+      "name_ar": "طبقات المؤثرات الصوتية",
+      "stage_num": 6,
+      "artcraft_app_ids": [
+        "soundcraft"
+      ],
+      "automation_hook": "compile_spatial_pan_and_sfx_layering_spec"
+    },
+    {
+      "id": 22,
+      "slug": "ambience_room_tone",
+      "domain_id": "2_audio_engineering",
+      "name_en": "Ambience / Continuous Room Tone",
+      "name_ar": "الأصوات المحيطية وخلفية الغرفة",
+      "stage_num": 6,
+      "artcraft_app_ids": [
+        "soundcraft"
+      ],
+      "automation_hook": "harvest_diegetic_room_tone"
+    },
+    {
+      "id": 23,
+      "slug": "tactile_foley_peak_sync",
+      "domain_id": "2_audio_engineering",
+      "name_en": "Peak-Aligned Tactile Foley",
+      "name_ar": "مؤثرات الفولي الواقعية",
+      "stage_num": 6,
+      "artcraft_app_ids": [
+        "soundcraft"
+      ],
+      "automation_hook": "measure_sfx_transient_peak_ms"
+    },
+    {
+      "id": 24,
+      "slug": "risers_and_hits",
+      "domain_id": "2_audio_engineering",
+      "name_en": "Pre-Cut Risers & Impact Hits",
+      "name_ar": "المؤثرات التصاعدية والضربات",
+      "stage_num": 6,
+      "artcraft_app_ids": [
+        "soundcraft"
+      ],
+      "automation_hook": "compile_spatial_pan_and_sfx_layering_spec"
+    },
+    {
+      "id": 25,
+      "slug": "constant_power_stereo_panning",
+      "domain_id": "2_audio_engineering",
+      "name_en": "Constant-Power Spatial Stereo Panning",
+      "name_ar": "توزيع الصوت في الفراغ Panning",
+      "stage_num": 6,
+      "artcraft_app_ids": [
+        "soundcraft"
+      ],
+      "automation_hook": "compile_spatial_pan_and_sfx_layering_spec"
+    },
+    {
+      "id": 26,
+      "slug": "beat_sync_onset_snapping",
+      "domain_id": "2_audio_engineering",
+      "name_en": "4-Stem Onset Beat Syncing",
+      "name_ar": "مزامنة القص مع ضربات الإيقاع",
+      "stage_num": 6,
+      "artcraft_app_ids": [
+        "soundcraft",
+        "filmcraft"
+      ],
+      "automation_hook": "plan_stem_onset_snapped_cuts"
+    },
+    {
+      "id": 27,
+      "slug": "music_remixing_looping",
+      "domain_id": "2_audio_engineering",
+      "name_en": "Smart Music Remixing & Seamless Loops",
+      "name_ar": "تقطيع وإعادة تركيب الموسيقى على الإيقاع",
+      "stage_num": 6,
+      "artcraft_app_ids": [
+        "soundcraft"
+      ],
+      "automation_hook": "align_music_cadence_loops"
+    },
+    {
+      "id": 28,
+      "slug": "crest_gated_deessing",
+      "domain_id": "2_audio_engineering",
+      "name_en": "Crest-Gated Mic-Only De-Essing",
+      "name_ar": "معالجة حروف الصفير De-Essing",
+      "stage_num": 6,
+      "artcraft_app_ids": [
+        "soundcraft"
+      ],
+      "automation_hook": "compile_spatial_pan_and_sfx_layering_spec"
+    },
+    {
+      "id": 29,
+      "slug": "lufs_loudness_calibration",
+      "domain_id": "2_audio_engineering",
+      "name_en": "ITU-R BS.1770-5 LUFS Calibration",
+      "name_ar": "المعايرة القياسية LUFS",
+      "stage_num": 6,
+      "artcraft_app_ids": [
+        "soundcraft"
+      ],
+      "automation_hook": "audit_lufs_and_pcm_clips"
+    },
+    {
+      "id": 30,
+      "slug": "frame_exact_av_sync",
+      "domain_id": "2_audio_engineering",
+      "name_en": "Frame-Exact Audio/Video Sync",
+      "name_ar": "المزامنة الدقيقة للصوت والصورة",
+      "stage_num": 6,
+      "artcraft_app_ids": [
+        "soundcraft",
+        "filmcraft"
+      ],
+      "automation_hook": "audit_word_to_clip_semantic_sync"
+    },
+    {
+      "id": 31,
+      "slug": "video_scopes_telemetry",
+      "domain_id": "3_color_grading",
+      "name_en": "Video Scopes (Waveform/Parade/Vectorscope)",
+      "name_ar": "قراءة الرسوم البيانية للألوان",
+      "stage_num": 5,
+      "artcraft_app_ids": [
+        "lightcraft",
+        "filmcraft"
+      ],
+      "automation_hook": "audit_luma_and_chroma_scopes"
+    },
+    {
+      "id": 32,
+      "slug": "white_balance_correction",
+      "domain_id": "3_color_grading",
+      "name_en": "White Balance Correction",
+      "name_ar": "تصحيح توازن البياض",
+      "stage_num": 5,
+      "artcraft_app_ids": [
+        "lightcraft"
+      ],
+      "automation_hook": "normalize_white_balance"
+    },
+    {
+      "id": 33,
+      "slug": "cross_camera_shot_matching",
+      "domain_id": "3_color_grading",
+      "name_en": "Cross-Camera Shot Matching",
+      "name_ar": "توحيد ألوان اللقطات",
+      "stage_num": 5,
+      "artcraft_app_ids": [
+        "lightcraft",
+        "filmcraft"
+      ],
+      "automation_hook": "match_clip_exposure_and_wb"
+    },
+    {
+      "id": 34,
+      "slug": "log_raw_hdr_cst",
+      "domain_id": "3_color_grading",
+      "name_en": "LOG / RAW / HDR10 -> Rec.709 CST",
+      "name_ar": "معالجة LOG و RAW و HDR10",
+      "stage_num": 5,
+      "artcraft_app_ids": [
+        "lightcraft",
+        "filmcraft"
+      ],
+      "automation_hook": "route_per_clip_cst_sdr_hdr10"
+    },
+    {
+      "id": 35,
+      "slug": "skin_tone_line_protection",
+      "domain_id": "3_color_grading",
+      "name_en": "123-deg Skin-Tone Line Protection",
+      "name_ar": "حماية خط لون البشرة",
+      "stage_num": 5,
+      "artcraft_app_ids": [
+        "lightcraft",
+        "photocraft"
+      ],
+      "automation_hook": "protect_vectorscope_skin_line"
+    },
+    {
+      "id": 36,
+      "slug": "power_windows_masks",
+      "domain_id": "3_color_grading",
+      "name_en": "Power Windows & Subject Relighting Masks",
+      "name_ar": "الأقنعة اللونية لعزل وإضاءة العنصر",
+      "stage_num": 5,
+      "artcraft_app_ids": [
+        "lightcraft",
+        "effectcraft"
+      ],
+      "automation_hook": "apply_subject_power_window"
+    },
+    {
+      "id": 37,
+      "slug": "color_mask_tracking",
+      "domain_id": "3_color_grading",
+      "name_en": "Color Mask Tracking",
+      "name_ar": "تتبع القناع اللوني مع الحركة",
+      "stage_num": 5,
+      "artcraft_app_ids": [
+        "effectcraft",
+        "filmcraft"
+      ],
+      "automation_hook": "track_color_window"
+    },
+    {
+      "id": 38,
+      "slug": "color_harmony_60_30_10",
+      "domain_id": "3_color_grading",
+      "name_en": "Color Harmony & 60-30-10 Palette",
+      "name_ar": "التباين والتناغم اللوني 60-30-10",
+      "stage_num": 5,
+      "artcraft_app_ids": [
+        "designcraft",
+        "lightcraft"
+      ],
+      "automation_hook": "validate_60_30_10_contrast"
+    },
+    {
+      "id": 39,
+      "slug": "smart_lut_blending",
+      "domain_id": "3_color_grading",
+      "name_en": "Intentional LUT Blending",
+      "name_ar": "توظيف الـ LUTs بذكاء ونسب موزونة",
+      "stage_num": 5,
+      "artcraft_app_ids": [
+        "lightcraft",
+        "filmcraft"
+      ],
+      "automation_hook": "apply_weighted_creative_lut"
+    },
+    {
+      "id": 40,
+      "slug": "film_grain_and_halation",
+      "domain_id": "3_color_grading",
+      "name_en": "35mm Film Grain (8-12%) & Halation",
+      "name_ar": "تحبب الفيلم والهالة السينمائية",
+      "stage_num": 5,
+      "artcraft_app_ids": [
+        "effectcraft",
+        "materialcraft",
+        "texturecraft"
+      ],
+      "automation_hook": "apply_v7_global_binding_grain"
+    },
+    {
+      "id": 41,
+      "slug": "speed_value_graph_easing",
+      "domain_id": "4_motion_graphics",
+      "name_en": "Speed & Value Graph Easing Curves",
+      "name_ar": "منحنيات السرعة والإيزينغ الفيزيائي",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "anicraft",
+        "effectcraft"
+      ],
+      "automation_hook": "route_and_compile_transition_4axis"
+    },
+    {
+      "id": 42,
+      "slug": "shutter_180_motion_blur",
+      "domain_id": "4_motion_graphics",
+      "name_en": "180-deg Directional Motion Blur",
+      "name_ar": "ضبابية الحركة الفيزيائية",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "effectcraft",
+        "anicraft"
+      ],
+      "automation_hook": "apply_subframe_motion_blur"
+    },
+    {
+      "id": 43,
+      "slug": "stagger_cascade_animation",
+      "domain_id": "4_motion_graphics",
+      "name_en": "Stagger / Cascade Panel & List Entry",
+      "name_ar": "التحريك المتدرج للعناصر",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "anicraft",
+        "figcraft"
+      ],
+      "automation_hook": "validate_split_screen_trajectories"
+    },
+    {
+      "id": 44,
+      "slug": "overshoot_spring_bounce",
+      "domain_id": "4_motion_graphics",
+      "name_en": "Overshoot & Elastic Spring Bounce",
+      "name_ar": "الارتداد المرن Overshoot",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "anicraft",
+        "effectcraft"
+      ],
+      "automation_hook": "compile_48_arabic_canvas_moves"
+    },
+    {
+      "id": 45,
+      "slug": "anchor_point_control",
+      "domain_id": "4_motion_graphics",
+      "name_en": "Anchor Point Control",
+      "name_ar": "ضبط نقطة الارتكاز بدقة",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "anicraft",
+        "vectorcraft"
+      ],
+      "automation_hook": "lock_transform_anchor_point"
+    },
+    {
+      "id": 46,
+      "slug": "parenting_and_null_objects",
+      "domain_id": "4_motion_graphics",
+      "name_en": "Parenting & Shared Trajectory Nulls",
+      "name_ar": "الربط الهرمي وعناصر التحكم الوهمية",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "anicraft",
+        "effectcraft"
+      ],
+      "automation_hook": "validate_split_screen_trajectories"
+    },
+    {
+      "id": 47,
+      "slug": "animated_masks_and_mattes",
+      "domain_id": "4_motion_graphics",
+      "name_en": "Animated Masks & Diacritic-Safe Mattes",
+      "name_ar": "الأقنعة المتحركة الآمنة للتشكيل",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "stencilcraft",
+        "effectcraft"
+      ],
+      "automation_hook": "compile_diacritic_safe_mask"
+    },
+    {
+      "id": 48,
+      "slug": "track_matte_alpha_luma",
+      "domain_id": "4_motion_graphics",
+      "name_en": "Track Matte (Alpha & Luma maskedmerge)",
+      "name_ar": "أقنعة الشفافية والسطوع Track Matte",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "stencilcraft",
+        "effectcraft",
+        "photocraft"
+      ],
+      "automation_hook": "route_and_compile_transition_4axis"
+    },
+    {
+      "id": 49,
+      "slug": "motion_tracking_2d_3d",
+      "domain_id": "4_motion_graphics",
+      "name_en": "2D & 3D Motion / Planar Tracking",
+      "name_ar": "تتبع الحركة ثنائي وثلاثي الأبعاد",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "effectcraft",
+        "cadcraft"
+      ],
+      "automation_hook": "track_2d_3d_surface_anchor"
+    },
+    {
+      "id": 50,
+      "slug": "smart_stabilization",
+      "domain_id": "4_motion_graphics",
+      "name_en": "Smart Camera Stabilization",
+      "name_ar": "تثبيت الكاميرا المهتزة دون تشويه",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "filmcraft",
+        "effectcraft"
+      ],
+      "automation_hook": "stabilize_handheld_plate"
+    },
+    {
+      "id": 51,
+      "slug": "rotoscoping_sam2",
+      "domain_id": "4_motion_graphics",
+      "name_en": "Rotoscoping / SAM2 Subject Isolation",
+      "name_ar": "الروتوسكوب وعزل العناصر بلا كروما",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "effectcraft",
+        "photocraft"
+      ],
+      "automation_hook": "isolate_foreground_sam2"
+    },
+    {
+      "id": 52,
+      "slug": "chroma_key_spill_suppression",
+      "domain_id": "4_motion_graphics",
+      "name_en": "Chroma Keying & Spill Suppression",
+      "name_ar": "تفريغ الكروما وتنظيف الحواف",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "effectcraft",
+        "photocraft"
+      ],
+      "automation_hook": "chroma_key_clean_matte"
+    },
+    {
+      "id": 53,
+      "slug": "speed_ramping_curves",
+      "domain_id": "4_motion_graphics",
+      "name_en": "Peak-Velocity Speed Ramping",
+      "name_ar": "تغيير السرعة المتدرج Speed Ramping",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "filmcraft",
+        "effectcraft"
+      ],
+      "automation_hook": "compile_eyetrace_and_speedramp"
+    },
+    {
+      "id": 54,
+      "slug": "optical_flow_interpolation",
+      "domain_id": "4_motion_graphics",
+      "name_en": "Optical Flow Slow-Motion Interpolation",
+      "name_ar": "توليد الإطارات البينية للحركة البطيئة",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "filmcraft",
+        "effectcraft"
+      ],
+      "automation_hook": "apply_optical_flow_slowmo"
+    },
+    {
+      "id": 55,
+      "slug": "camera_3d_parallax_depth",
+      "domain_id": "4_motion_graphics",
+      "name_en": "3D Camera, Z-Depth & Oversized Parallax",
+      "name_ar": "الكاميرا ثلاثية الأبعاد والعمق البارالاكس",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "effectcraft",
+        "cadcraft",
+        "texturecraft"
+      ],
+      "automation_hook": "validate_split_screen_trajectories"
+    },
+    {
+      "id": 56,
+      "slug": "text_contrast_wcag_aaa",
+      "domain_id": "5_typography_titles",
+      "name_en": "Text Contrast (>= 7:1 WCAG AAA)",
+      "name_ar": "التباين البصري العالي للنصوص",
+      "stage_num": 2,
+      "artcraft_app_ids": [
+        "designcraft",
+        "figcraft"
+      ],
+      "automation_hook": "validate_wcag_aaa_contrast"
+    },
+    {
+      "id": 57,
+      "slug": "visual_hierarchy_superfamily",
+      "domain_id": "5_typography_titles",
+      "name_en": "Visual Hierarchy & Editorial Superfamily",
+      "name_ar": "التسلسل الهرمي وتدرج الأوزان",
+      "stage_num": 2,
+      "artcraft_app_ids": [
+        "designcraft",
+        "wordcraft"
+      ],
+      "automation_hook": "recommend_font_pairing"
+    },
+    {
+      "id": 58,
+      "slug": "platform_pixel_safe_zones",
+      "domain_id": "5_typography_titles",
+      "name_en": "Platform Pixel Safe Zones (9:16 & 16:9)",
+      "name_ar": "الهوامش والمناطق الآمنة للمنصات",
+      "stage_num": 2,
+      "artcraft_app_ids": [
+        "figcraft",
+        "designcraft"
+      ],
+      "automation_hook": "audit_12point_forensic_montage_qa"
+    },
+    {
+      "id": 59,
+      "slug": "dynamic_verbatim_karaoke",
+      "domain_id": "5_typography_titles",
+      "name_en": "Dynamic <=50ms Verbatim Karaoke Captions",
+      "name_ar": "التفريغ النصي الديناميكي المتزامن",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "figcraft",
+        "anicraft"
+      ],
+      "automation_hook": "align_audio_captions_trilock"
+    },
+    {
+      "id": 60,
+      "slug": "arabic_rtl_whole_layer_shaping",
+      "domain_id": "5_typography_titles",
+      "name_en": "Whole-Layer HarfBuzz RTL & <bdi> Shaping",
+      "name_ar": "تشكيل النصوص العربية الكامل RTL",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "designcraft",
+        "vectorcraft"
+      ],
+      "automation_hook": "lint_arabic_typography_code"
+    },
+    {
+      "id": 61,
+      "slug": "folder_architecture_readonly",
+      "domain_id": "6_workflow_organization",
+      "name_en": "Numbered Folder Architecture & Read-Only Raw",
+      "name_ar": "هيكلة المجلدات وحماية الخام",
+      "stage_num": 1,
+      "artcraft_app_ids": [
+        "gridcraft"
+      ],
+      "automation_hook": "scaffold_project_assets_vault"
+    },
+    {
+      "id": 62,
+      "slug": "semantic_naming_conventions",
+      "domain_id": "6_workflow_organization",
+      "name_en": "Descriptive Semantic Naming Conventions",
+      "name_ar": "التسمية الوصفية الواضحة للملفات",
+      "stage_num": 1,
+      "artcraft_app_ids": [
+        "gridcraft",
+        "wordcraft"
+      ],
+      "automation_hook": "index_assets_and_vault"
+    },
+    {
+      "id": 63,
+      "slug": "proxy_workflow_under_20mb",
+      "domain_id": "6_workflow_organization",
+      "name_en": "<20MB Forensic Watch & 4K Proxy Workflow",
+      "name_ar": "سير عمل البروكسي للمراجعة السريعة",
+      "stage_num": 1,
+      "artcraft_app_ids": [
+        "filmcraft"
+      ],
+      "automation_hook": "encode_forensic_watch_proxy"
+    },
+    {
+      "id": 64,
+      "slug": "non_destructive_versioning",
+      "domain_id": "6_workflow_organization",
+      "name_en": "Non-Destructive Versioning (_v1/_v2/_v3)",
+      "name_ar": "النسخ الاحتياطي والترقيم غير المتلف",
+      "stage_num": 7,
+      "artcraft_app_ids": [
+        "gridcraft",
+        "filmcraft"
+      ],
+      "automation_hook": "resolve_non_destructive_version"
+    },
+    {
+      "id": 65,
+      "slug": "cache_and_scratch_hygiene",
+      "domain_id": "6_workflow_organization",
+      "name_en": "Scratch & Render Cache Hygiene",
+      "name_ar": "تنظيف الكاش ومجلدات العمل المؤقتة",
+      "stage_num": 7,
+      "artcraft_app_ids": [
+        "craftanything"
+      ],
+      "automation_hook": "audit_scratch_hygiene"
+    },
+    {
+      "id": 66,
+      "slug": "automated_cli_mcp_shortcuts",
+      "domain_id": "6_workflow_organization",
+      "name_en": "Automated CLI & Craft MCP Pipeline Shortcuts",
+      "name_ar": "أتمتة الاختصارات وسير العمل عبر MCP",
+      "stage_num": 1,
+      "artcraft_app_ids": [
+        "craftanything"
+      ],
+      "automation_hook": "route_18app_agentic_micro_craft"
+    },
+    {
+      "id": 67,
+      "slug": "multicam_sync_editing",
+      "domain_id": "6_workflow_organization",
+      "name_en": "Multi-Cam Sync & Angle Switching",
+      "name_ar": "مونتاج وتزامن تعدد الكاميرات",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "filmcraft",
+        "soundcraft"
+      ],
+      "automation_hook": "sync_multicam_angles"
+    },
+    {
+      "id": 68,
+      "slug": "adjustment_layers_global_v7",
+      "domain_id": "6_workflow_organization",
+      "name_en": "Global V7 Adjustment & Binding Layers",
+      "name_ar": "طبقات التعديل الشاملة لتوحيد الهوية",
+      "stage_num": 5,
+      "artcraft_app_ids": [
+        "effectcraft",
+        "materialcraft"
+      ],
+      "automation_hook": "apply_v7_global_binding_grain"
+    },
+    {
+      "id": 69,
+      "slug": "nested_compound_sequences",
+      "domain_id": "6_workflow_organization",
+      "name_en": "Nested Sequences & Compound Clips",
+      "name_ar": "المقاطع المركبة والمتداخلة",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "filmcraft"
+      ],
+      "automation_hook": "export_otio"
+    },
+    {
+      "id": 70,
+      "slug": "immutable_project_archiving",
+      "domain_id": "6_workflow_organization",
+      "name_en": "Immutable 00_Source_Archive & Packaging",
+      "name_ar": "أرشفة المشروع وحماية الصوت الخام",
+      "stage_num": 7,
+      "artcraft_app_ids": [
+        "pdfcraft",
+        "gridcraft"
+      ],
+      "automation_hook": "archive_immutable_source_audio"
+    },
+    {
+      "id": 71,
+      "slug": "three_second_rhythmic_hook",
+      "domain_id": "7_storytelling_ai_delivery",
+      "name_en": "0-3.5s Rhythmic Hook Architecture",
+      "name_ar": "صناعة الخطاف البصري والصوتي",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "wordcraft",
+        "anicraft"
+      ],
+      "automation_hook": "run_autonomous_art_director_self_critique"
+    },
+    {
+      "id": 72,
+      "slug": "pattern_interrupt_4_6s",
+      "domain_id": "7_storytelling_ai_delivery",
+      "name_en": "4-6s Pattern Interrupts",
+      "name_ar": "كسر النمط كل 4 إلى 6 ثوانٍ",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "anicraft",
+        "effectcraft"
+      ],
+      "automation_hook": "audit_7pillar_pacing_and_breathing_room"
+    },
+    {
+      "id": 73,
+      "slug": "smart_counterpoint_broll",
+      "domain_id": "7_storytelling_ai_delivery",
+      "name_en": "Smart Counterpoint B-Roll Selection",
+      "name_ar": "اختيار الـ B-Roll الذكي المعمّق للمعنى",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "filmcraft",
+        "gridcraft"
+      ],
+      "automation_hook": "audit_word_to_clip_semantic_sync"
+    },
+    {
+      "id": 74,
+      "slug": "spatial_temporal_continuity",
+      "domain_id": "7_storytelling_ai_delivery",
+      "name_en": "Spatial & Temporal Continuity (1:1 Naming)",
+      "name_ar": "استمرارية المكان والزمان والمصداقية",
+      "stage_num": 3,
+      "artcraft_app_ids": [
+        "wordcraft",
+        "deckcraft"
+      ],
+      "automation_hook": "audit_dialect_purity_lock"
+    },
+    {
+      "id": 75,
+      "slug": "cloud_trinity_ai_orchestration",
+      "domain_id": "7_storytelling_ai_delivery",
+      "name_en": "Cloud Trinity AI + 18-App Agentic Micro-Crafting",
+      "name_ar": "توظيف الثالوث السحابي و18 تطبيق كرافت",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "craftanything",
+        "photocraft",
+        "vectorcraft"
+      ],
+      "automation_hook": "route_18app_agentic_micro_craft"
+    },
+    {
+      "id": 76,
+      "slug": "auto_reframe_9_16_16_9",
+      "domain_id": "7_storytelling_ai_delivery",
+      "name_en": "Face-Safe Auto-Reframe (16:9 <-> 9:16)",
+      "name_ar": "إعادة التأطير الذكي للمقاسات",
+      "stage_num": 4,
+      "artcraft_app_ids": [
+        "filmcraft",
+        "photocraft"
+      ],
+      "automation_hook": "auto_reframe_face_safe"
+    },
+    {
+      "id": 77,
+      "slug": "codecs_containers_zero_editlist",
+      "domain_id": "7_storytelling_ai_delivery",
+      "name_en": "Codecs, Containers & Zero-Editlist MP4",
+      "name_ar": "إتقان الكوديك والحاويات بلا editlist",
+      "stage_num": 7,
+      "artcraft_app_ids": [
+        "filmcraft"
+      ],
+      "automation_hook": "build_delivery_encoding_matrix"
+    },
+    {
+      "id": 78,
+      "slug": "vbr_2pass_4k_tier_control",
+      "domain_id": "7_storytelling_ai_delivery",
+      "name_en": "VBR 2-Pass & YouTube 4K VP9/AV1 Tiering",
+      "name_ar": "ضبط البت ريت ورفع جودة 4K VP9/AV1",
+      "stage_num": 7,
+      "artcraft_app_ids": [
+        "filmcraft"
+      ],
+      "automation_hook": "build_delivery_encoding_matrix"
+    },
+    {
+      "id": 79,
+      "slug": "frame_rate_management",
+      "domain_id": "7_storytelling_ai_delivery",
+      "name_en": "Frame Rate Management (24/30/60/240fps)",
+      "name_ar": "إدارة معدل الإطارات وحماية الـ Handles",
+      "stage_num": 7,
+      "artcraft_app_ids": [
+        "filmcraft"
+      ],
+      "automation_hook": "solve_asymmetric_clip_handles"
+    },
+    {
+      "id": 80,
+      "slug": "thumbnail_frame_packaging",
+      "domain_id": "7_storytelling_ai_delivery",
+      "name_en": "High-Contrast Cover & Thumbnail Packaging",
+      "name_ar": "تصميم وتغليف الصورة المصغرة",
+      "stage_num": 7,
+      "artcraft_app_ids": [
+        "photocraft",
+        "designcraft",
+        "vectorcraft"
+      ],
+      "automation_hook": "audit_arabic_packaging_pair"
+    },
+    {
+      "id": 81,
+      "slug": "forensic_12point_qc_gate",
+      "domain_id": "7_storytelling_ai_delivery",
+      "name_en": "12-Point Forensic Pre/Post-Render QC",
+      "name_ar": "مراجعة الجودة الجنائية الشاملة",
+      "stage_num": 7,
+      "artcraft_app_ids": [
+        "pdfcraft",
+        "soundcraft"
+      ],
+      "automation_hook": "audit_12point_forensic_montage_qa"
+    },
+    {
+      "id": 82,
+      "slug": "licensing_and_copyright_hygiene",
+      "domain_id": "7_storytelling_ai_delivery",
+      "name_en": "License-Safe Fonts, Music & Attribution",
+      "name_ar": "الالتزام بحقوق الملكية والخطوط المفتوحة",
+      "stage_num": 1,
+      "artcraft_app_ids": [
+        "pdfcraft",
+        "wordcraft"
+      ],
+      "automation_hook": "audit_ofl_license_compliance"
+    },
+    {
+      "id": 83,
+      "slug": "viewer_retention_psychology",
+      "domain_id": "7_storytelling_ai_delivery",
+      "name_en": "Viewer Retention & Dopamine Arc Psychology",
+      "name_ar": "سيكولوجية الاحتفاظ بالمشاهد",
+      "stage_num": 1,
+      "artcraft_app_ids": [
+        "wordcraft",
+        "deckcraft"
+      ],
+      "automation_hook": "audit_human_story_and_hookscore"
+    },
+    {
+      "id": 84,
+      "slug": "visual_literacy_reference_study",
+      "domain_id": "7_storytelling_ai_delivery",
+      "name_en": "Visual Literacy & Reference Reverse-Engineering",
+      "name_ar": "تطوير الذائقة البصرية وتحليل المراجع",
+      "stage_num": 2,
+      "artcraft_app_ids": [
+        "designcraft",
+        "deckcraft",
+        "pdfcraft"
+      ],
+      "automation_hook": "reverse_engineer_reference_style"
+    },
+    {
+      "id": 85,
+      "slug": "template_system_time_mastery",
+      "domain_id": "7_storytelling_ai_delivery",
+      "name_en": "Reusable System Design & Delivery Estimation",
+      "name_ar": "إدارة الوقت وبناء أنظمة القوالب المتكيفة",
+      "stage_num": 7,
+      "artcraft_app_ids": [
+        "gridcraft",
+        "craftanything",
+        "deckcraft"
+      ],
+      "automation_hook": "compile_video_design_sheet"
+    }
+  ],
+  "specialization_axes": {
+    "content_genres": [
+      "documentary_narrative",
+      "commercial_advertising",
+      "reels_short_form",
+      "gaming_esports_montage",
+      "cinema_short_film",
+      "podcast_interview_editorial"
+    ],
+    "tool_ecosystems": [
+      "davinci_resolve_fusion_nodes",
+      "after_effects_extendscript",
+      "ffmpeg_python_glsl",
+      "remotion_v4_hyperframes"
+    ],
+    "vfx_craft_layers": [
+      "sam2_object_removal_and_roto",
+      "planar_2d_3d_surface_tracking",
+      "procedural_lighting_grain_shadow_integration"
+    ],
+    "combinatorial_workflows_formula": "85 Core Skills x 6 Content Genres x 4 Tool Ecosystems = 2,040+ Specialized Pro Workflows"
+  },
+  "artcraft_18_unified_craft": {
+    "motto": "Eighteen apps. One craft.",
+    "gateway": "craft-ai-mcp --stdio (4 meta-tools: craft_list_apps, craft_find_tools, craft_describe_tool, craft_call_tool across 18 official native Rust ArtCraft apps)",
+    "fallback_ladder": [
+      "open_gui_document",
+      "headless_cli_mcp",
+      "clean_room_svg_canvas_ffmpeg_fallback"
+    ],
+    "principles": [
+      "Modular Micro-Crafting (focused native Rust specialists instead of monolithic bloat)",
+      "Agentic Craft via MCP & CLI (unified JSON-RPC protocol with graceful degradation)",
+      "One Unified Craft (Cloud Creative Trinity + 18 Rust Apps + Remotion v4 + DaVinci Resolve 6-Track OTIO)"
+    ],
+    "apps": [
+      {
+        "id": "photocraft",
+        "name": "PhotoCraft",
+        "role": "Layered raster retouching, alpha masks, 32-bit RGBA cutouts & thumbnails",
+        "formats": [
+          ".pcraft",
+          ".psd",
+          ".exr",
+          ".png"
+        ]
+      },
+      {
+        "id": "vectorcraft",
+        "name": "VectorCraft",
+        "role": "Pure-Rust vector illustration for crisp SVG emblems, tickets & brand marks",
+        "formats": [
+          ".svg",
+          ".png"
+        ]
+      },
+      {
+        "id": "anicraft",
+        "name": "AniCraft",
+        "role": "Native Rust 2D vector animation for symbolic icon & character motion",
+        "formats": [
+          ".anicraft",
+          ".svg",
+          ".mp4",
+          ".png"
+        ]
+      },
+      {
+        "id": "figcraft",
+        "name": "FigCraft",
+        "role": "Native Rust UI/UX layout & prototyping for callout cards, HUDs & lower thirds",
+        "formats": [
+          ".figcraft",
+          ".svg",
+          ".png"
+        ]
+      },
+      {
+        "id": "lightcraft",
+        "name": "LightCraft",
+        "role": "Non-destructive RAW/DNG photo pre-grading & look development",
+        "formats": [
+          ".dng",
+          ".raw",
+          ".tif",
+          ".png"
+        ]
+      },
+      {
+        "id": "soundcraft",
+        "name": "SoundCraft",
+        "role": "48kHz multitrack DAW stem repair, tactile foley & LUFS/dBFS bounce",
+        "formats": [
+          ".scraft",
+          ".wav",
+          ".flac"
+        ]
+      },
+      {
+        "id": "pdfcraft",
+        "name": "PdfCraft",
+        "role": "Case-A PDF Design Sheet parsing, inspection & multi-page review packets",
+        "formats": [
+          ".pdf"
+        ]
+      },
+      {
+        "id": "designcraft",
+        "name": "DesignCraft",
+        "role": "Stage-3 Living Design Sheet boards, print-grade editorial layouts & PDF/X-4",
+        "formats": [
+          ".designcraft",
+          ".pdf",
+          ".png"
+        ]
+      },
+      {
+        "id": "deckcraft",
+        "name": "DeckCraft",
+        "role": "Editable storyboards, pitch decks & client review slides",
+        "formats": [
+          ".deckcraft",
+          ".pptx",
+          ".png"
+        ]
+      },
+      {
+        "id": "wordcraft",
+        "name": "WordCraft",
+        "role": "Production script formatting, shot-list briefs & dialect pronunciation ledgers",
+        "formats": [
+          ".wordcraft",
+          ".docx",
+          ".md",
+          ".pdf"
+        ]
+      },
+      {
+        "id": "gridcraft",
+        "name": "GridCraft",
+        "role": "Structured CSV/spreadsheet EDL cue sheets, asset inventories & batch datasets",
+        "formats": [
+          ".gridcraft",
+          ".xlsx",
+          ".csv"
+        ]
+      },
+      {
+        "id": "filmcraft",
+        "name": "FilmCraft",
+        "role": "Native Rust NLE assembly and OTIO/FCPXML/AAF export only (Arabic TTS banned)",
+        "formats": [
+          ".fcproj",
+          ".otio",
+          ".fcpxml",
+          ".edl"
+        ]
+      },
+      {
+        "id": "effectcraft",
+        "name": "EffectCraft",
+        "role": "GPU VFX plates, halation/grain layers, ExtendScript & SAM2 rotoscoping",
+        "formats": [
+          ".ecproj",
+          ".ectemplate",
+          ".jsx"
+        ]
+      },
+      {
+        "id": "texturecraft",
+        "name": "TextureCraft",
+        "role": "3D texture painting for bespoke 3D props, packaging & title surfaces",
+        "formats": [
+          ".tcraft",
+          ".png",
+          ".exr"
+        ]
+      },
+      {
+        "id": "materialcraft",
+        "name": "MaterialCraft",
+        "role": "Procedural PBR material design (paper fibers, brushed metal, fabric, grain)",
+        "formats": [
+          ".mcraft",
+          ".png",
+          ".exr"
+        ]
+      },
+      {
+        "id": "cadcraft",
+        "name": "CADCraft",
+        "role": "Precision 2D/3D technical drafting, schematic diagrams & architectural overlays",
+        "formats": [
+          ".cadcraft",
+          ".dxf",
+          ".svg",
+          ".png"
+        ]
+      },
+      {
+        "id": "stencilcraft",
+        "name": "StencilCraft",
+        "role": "Vinyl, stencil & laser-cut vector silhouette masks for custom track-matte transitions",
+        "formats": [
+          ".stencilcraft",
+          ".svg",
+          ".png"
+        ]
+      },
+      {
+        "id": "craftanything",
+        "name": "Craft Anything",
+        "role": "Agentic bespoke micro-tool synthesis when a project needs custom single-purpose utilities",
+        "formats": [
+          ".json",
+          ".svg",
+          ".html"
+        ]
+      }
+    ],
+    "stage_matrix_7": [
+      {
+        "stage_num": 1,
+        "stage_id": "stage_1_ingest_and_brief",
+        "name_en": "Ingest, Curation & Creative Brief",
+        "name_ar": "الفرز والتحليل وبناء خطة الإنتاج",
+        "artcraft_apps": [
+          "pdfcraft",
+          "wordcraft",
+          "gridcraft",
+          "deckcraft"
+        ],
+        "cloud_trinity_role": "AI Studio multimodal footage & Case-A sheet analysis"
+      },
+      {
+        "stage_num": 2,
+        "stage_id": "stage_2_design_and_lookdev",
+        "name_en": "Living Design Sheet & Visual Identity",
+        "name_ar": "الديزاين شيت الحي والهوية البصرية",
+        "artcraft_apps": [
+          "designcraft",
+          "figcraft",
+          "vectorcraft",
+          "lightcraft",
+          "materialcraft",
+          "texturecraft"
+        ],
+        "cloud_trinity_role": "Google Flow Nano Banana 3 2K Style Frames"
+      },
+      {
+        "stage_num": 3,
+        "stage_id": "stage_3_assembly_and_pacing",
+        "name_en": "Voice-First EDL, Cutting & Pacing",
+        "name_ar": "بناء التايم لاين الصوتي والقص والإيقاع",
+        "artcraft_apps": [
+          "filmcraft",
+          "gridcraft",
+          "wordcraft"
+        ],
+        "cloud_trinity_role": "AI Studio Gemini 3.8 Flash TTS + 0.65x phoneme microscope"
+      },
+      {
+        "stage_num": 4,
+        "stage_id": "stage_4_motion_and_transitions",
+        "name_en": "Motion Graphics, Split-Screens & 100 Transitions",
+        "name_ar": "الموشن جرافيك وتقسيم الشاشة و100 انتقال",
+        "artcraft_apps": [
+          "anicraft",
+          "effectcraft",
+          "stencilcraft",
+          "vectorcraft",
+          "cadcraft",
+          "photocraft"
+        ],
+        "cloud_trinity_role": "Google Flow Omni 1.2 Flash / Veo 3.1 flagship inserts"
+      },
+      {
+        "stage_num": 5,
+        "stage_id": "stage_5_color_and_finishing",
+        "name_en": "Color Grading, CST & Surface Materiality",
+        "name_ar": "التلوين السينمائي والتحبب والملمس",
+        "artcraft_apps": [
+          "lightcraft",
+          "photocraft",
+          "effectcraft",
+          "materialcraft",
+          "texturecraft"
+        ],
+        "cloud_trinity_role": "Rec.709 CST + DaVinci Resolve 6-track color handoff"
+      },
+      {
+        "stage_num": 6,
+        "stage_id": "stage_6_audio_and_spatial_mix",
+        "name_en": "Audio Engineering, Spatial Panning & Foley",
+        "name_ar": "هندسة الصوت والتوزيع الفراغي والمؤثرات",
+        "artcraft_apps": [
+          "soundcraft"
+        ],
+        "cloud_trinity_role": "Flow Music Lyria 4 48kHz 4-Way Stem Split + Split-Bus mastering"
+      },
+      {
+        "stage_num": 7,
+        "stage_id": "stage_7_qc_and_delivery",
+        "name_en": "12-Point Forensic QC, Thumbnails & VBR/4K Delivery",
+        "name_ar": "الفحص الجنائي 12 نقطة والتصدير النهائي",
+        "artcraft_apps": [
+          "photocraft",
+          "designcraft",
+          "pdfcraft",
+          "craftanything"
+        ],
+        "cloud_trinity_role": "AI Studio Forensic QC + YouTube 4K / Reels VBR 2-Pass delivery"
+      }
+    ]
+  }
+}

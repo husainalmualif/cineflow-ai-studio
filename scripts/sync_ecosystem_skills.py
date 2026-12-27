@@ -55,6 +55,7 @@ SHARED_DIRECTOR_SCRIPTS: Tuple[str, ...] = (
     "visual_styles_27_director.py",
     "tactile_collage_and_48moves_engine.py",
     "autonomous_art_director_and_dialect_lock.py",
+    "transitions_100_and_pro_craft_engine.py",
 )
 
 CORE_RUNTIME_DIRS: Tuple[str, ...] = (

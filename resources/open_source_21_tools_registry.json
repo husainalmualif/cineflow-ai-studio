@@ -1246,6 +1246,100 @@
           "جدول",
           "بيانات"
         ]
+      },
+      {
+        "id": "texturecraft",
+        "status": "keep",
+        "formats": [
+          ".tcraft",
+          ".png",
+          ".exr"
+        ],
+        "cli_mcp": "texturecraft-cli (via craft-ai-mcp)",
+        "role": "Native Rust 3D texture painting for bespoke props, packaging & 3D title surfaces",
+        "keywords": [
+          "texturecraft",
+          "3d texture",
+          "uv painting",
+          "خامات ثلاثية",
+          "تلوين ثلاثي"
+        ]
+      },
+      {
+        "id": "materialcraft",
+        "status": "keep",
+        "formats": [
+          ".mcraft",
+          ".png",
+          ".exr"
+        ],
+        "cli_mcp": "materialcraft-cli (via craft-ai-mcp)",
+        "role": "Procedural PBR material design (paper fibers, grain, brushed metal, tactile surfaces)",
+        "keywords": [
+          "materialcraft",
+          "pbr",
+          "procedural material",
+          "paper texture",
+          "ملمس",
+          "خامة"
+        ]
+      },
+      {
+        "id": "cadcraft",
+        "status": "keep",
+        "formats": [
+          ".cadcraft",
+          ".dxf",
+          ".svg",
+          ".png"
+        ],
+        "cli_mcp": "cadcraft-cli (via craft-ai-mcp)",
+        "role": "Precision 2D/3D CAD drafting, technical schematics & architectural STEM overlays",
+        "keywords": [
+          "cadcraft",
+          "cad",
+          "drafting",
+          "schematic",
+          "مخطط هندسي",
+          "كاد"
+        ]
+      },
+      {
+        "id": "stencilcraft",
+        "status": "keep",
+        "formats": [
+          ".stencilcraft",
+          ".svg",
+          ".png"
+        ],
+        "cli_mcp": "stencilcraft-cli (via craft-ai-mcp)",
+        "role": "Vinyl, stencil & laser-cut silhouette vector masks for custom track-matte transitions",
+        "keywords": [
+          "stencilcraft",
+          "stencil",
+          "silhouette",
+          "track matte",
+          "قناع",
+          "استنسل"
+        ]
+      },
+      {
+        "id": "craftanything",
+        "status": "keep",
+        "formats": [
+          ".json",
+          ".svg",
+          ".html"
+        ],
+        "cli_mcp": "craftanything-cli (via craft-ai-mcp)",
+        "role": "Agentic micro-tool synthesis to craft bespoke single-purpose utilities on demand",
+        "keywords": [
+          "craftanything",
+          "craft anything",
+          "micro-tool",
+          "custom utility",
+          "أداة مخصصة"
+        ]
       }
     ]
   },

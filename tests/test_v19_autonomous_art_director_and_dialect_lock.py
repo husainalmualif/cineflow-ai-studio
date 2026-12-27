@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Regression tests for CineFlow AI Studio v19.1.0 — Autonomous Art Director 4-Step Self-Critique,
+"""Regression tests for CineFlow AI Studio v19.2.0 — Autonomous Art Director 4-Step Self-Critique,
 Anti-Dark-Box Law, Strict Dialect Purity & 1:1 Cultural Lock, 4-Stem Onset-Snapped Beat Sync,
 2-Pass Beat-Action Anchor Refinement, <15s Sub-Range Preview, Filtergraph Dry-Run Prover,
 setsar=1 QA Guard, Arabic Pause-Softening Post-Mix ASR, CLI & 54-Tool Craft MCP."""
@@ -29,14 +29,14 @@ import tactile_collage_and_48moves_engine as tac  # noqa: E402
 
 
 class TestAutonomousArtDirectorAndDialectLockV19(unittest.TestCase):
-    """Verify v19.1.0 engine, Reference 39, SKILL.md byte ceiling, CLI, and 54-tool MCP."""
+    """Verify v19.2.0 engine, Reference 39, SKILL.md byte ceiling, CLI, and 54-tool MCP."""
 
     def test_version_reference_39_skill_bytes_and_54_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "19.1.0")
-        self.assertEqual(aad.ENGINE_VERSION, "19.1.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "19.2.0")
+        self.assertEqual(aad.ENGINE_VERSION, "19.2.0")
         self.assertTrue((ROOT / "references" / "39-autonomous-art-director-anti-darkbox-dialect-lock-and-chrono-era.md").is_file())
         self.assertLessEqual((ROOT / "SKILL.md").stat().st_size, 38912)
-        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 54)
+        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 55)
         names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}
         self.assertIn("cineflow_autonomous_art_director_and_dialect_lock", names)
 

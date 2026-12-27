@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v19.1.0 — Autonomous Art Director, Anti-Dark-Box Container Law,
+"""CineFlow AI Studio v19.2.0 — Autonomous Art Director, Anti-Dark-Box Container Law,
 Strict Dialect Purity & 1:1 Cultural Micro-Forensics Lock, 4-Stem Onset-Snapped Beat Sync,
 2-Pass Beat-Action Anchor Refinement, Pre-Render Sub-Range Preview & Filtergraph Dry-Run Prover,
 Chrono-Era Progression, Per-Clip CST/High-FPS Routing & Non-Destructive Output Versioning.
@@ -206,16 +206,19 @@ _MASTER_4_MOTION_TRANSITIONS: Tuple[Dict[str, str], ...] = (
 )
 
 _ARTCRAFT_13_ROUTING_MANIFEST: Dict[str, Any] = {
-    "gateway": "craft-ai-mcp --stdio (4 meta-tools across 13 Rust Craft apps)",
-    "fallback_ladder": ["open_gui_document", "headless_cli_mcp", "clean_room_svg_canvas"],
+    "gateway": "craft-ai-mcp --stdio (4 meta-tools across 18 official native Rust ArtCraft apps)",
+    "motto": "Eighteen apps. One craft.",
+    "supported_official_apps": 18,
+    "fallback_ladder": ["open_gui_document", "headless_cli_mcp", "clean_room_svg_canvas_ffmpeg_fallback"],
     "filmcraft_export_otio_only": True,
     "filmcraft_arabic_tts_banned": True,
     "apps_routing": {
         "VectorCraft_DesignCraft_FigCraft": "Bespoke heritage emblems, editorial grids, perforated tickets, and UI callouts",
         "PhotoCraft_LightCraft": "32-bit RGBA collage cutouts, edge spill cleanup, and RAW pre-grading",
-        "AniCraft_EffectCraft": "2D vector sticker motion, halation glows, and motivated optical VFX",
+        "AniCraft_EffectCraft_StencilCraft": "2D vector sticker motion, halation glows, silhouette track-mattes & optical VFX",
+        "TextureCraft_MaterialCraft_CADCraft": "3D texture painting, procedural PBR grain/paper fibers & technical CAD schematics",
         "SoundCraft_FilmCraft": "48kHz tactile foley polish and exportOtio handoff only (never FilmCraft tts.*)",
-        "PdfCraft_WordCraft_DeckCraft_GridCraft": "Case-A PDF sheet parsing, script editorial, storyboards, and EDL sheets",
+        "PdfCraft_WordCraft_DeckCraft_GridCraft_CraftAnything": "Case-A PDF parsing, scripts, storyboards, EDL sheets & agentic micro-tools",
     },
 }
 
@@ -470,6 +473,7 @@ def run_autonomous_art_director_self_critique(
                 "arabic_dialect_vo": "Google AI Studio Gemini 3.8 Flash TTS (48kHz + 0.65x microscope)",
             },
             "artcraft_13_routing": _ARTCRAFT_13_ROUTING_MANIFEST,
+            "artcraft_18_routing": _ARTCRAFT_13_ROUTING_MANIFEST,
             "davinci_resolve_handoff": {
                 "enabled": True,
                 "tracks": "6-track (V1/V2/V3 + A1/A2/A3)",
@@ -1126,7 +1130,7 @@ def build_split_bus_mastering_spec(
     audio_remux_aac_kbps: int = 256,
     suppress_upper_hud_on_signage: bool = True,
 ) -> Dict[str, Any]:
-    """Return the v19.1.0 Split-Bus Broadcast Mastering, Full-Res Curation & Lossless -c:v copy Audio Remux spec."""
+    """Return the v19.2.0 Split-Bus Broadcast Mastering, Full-Res Curation & Lossless -c:v copy Audio Remux spec."""
     lp_hz = max(8000, min(18000, int(bg_lowpass_hz)))
     aac_k = max(192, min(320, int(audio_remux_aac_kbps)))
     return {

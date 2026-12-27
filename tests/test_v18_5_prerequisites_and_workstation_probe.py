@@ -34,7 +34,7 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
     """Verify v18.5.0 prerequisites profile, workstation doctor, 13-app ArtCraft registry & zero leaks."""
 
     def test_version_and_repository_references_parity(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "19.1.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "19.2.0")
         errors = vsr.verify_repository_references(REPO_ROOT)
         self.assertEqual(errors, [], f"Reference verification errors: {errors}")
 
@@ -130,7 +130,7 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
 
         self.assertIn("davinci_resolve", hpr["desktop_nles"])
         self.assertIn("capcut_desktop", hpr["desktop_nles"])
-        self.assertEqual(hpr["native_rust_artcraft_suite"]["supported_total"], 13)
+        self.assertEqual(hpr["native_rust_artcraft_suite"]["supported_total"], 18)
         self.assertEqual(
             hpr["setup_guide"],
             "references/36-workstation-prerequisites-and-high-performance-setup.md",
@@ -144,8 +144,20 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
 
         suite = oshub.get_native_desktop_craft_suite(reg)
         app_ids = {app["id"] for app in suite.get("apps", [])}
-        self.assertEqual(len(app_ids), 13, f"Expected 13 Craft apps, found {sorted(app_ids)}")
-        for required_app in ("anicraft", "figcraft", "vectorcraft", "lightcraft", "wordcraft", "gridcraft"):
+        self.assertEqual(len(app_ids), 18, f"Expected 18 Craft apps, found {sorted(app_ids)}")
+        for required_app in (
+            "anicraft",
+            "figcraft",
+            "vectorcraft",
+            "lightcraft",
+            "wordcraft",
+            "gridcraft",
+            "texturecraft",
+            "materialcraft",
+            "cadcraft",
+            "stencilcraft",
+            "craftanything",
+        ):
             self.assertIn(required_app, app_ids)
         self.assertIn("flags.toml", suite.get("launcher_toggle_required", ""))
 

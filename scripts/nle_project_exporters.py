@@ -63,21 +63,27 @@ def _iter_timeline_clips(package: Dict[str, Any]) -> List[Dict[str, Any]]:
             or ""
         ).strip()
         first_word = dialogue_ar.split()[0] if dialogue_ar.split() else f"B{idx}"
-        clips.append(
-            {
-                "index": idx,
-                "block_id": block.get("block_id", idx),
-                "name": f"Shot_{idx:02d}",
-                "asset_rel_path": f"assets/shot_{idx:02d}.mp4",
-                "alpha_overlay_path": f"overlays/card_{idx:02d}_prores4444.mov",
-                "start_s": round(cursor_s, 4),
-                "duration_s": round(dur_s, 4),
-                "end_s": round(cursor_s + dur_s, 4),
-                "dialogue_ar": dialogue_ar,
-                "semantic_anchor": f"S{idx}:{first_word}-0.1",
-                "camera_move": str(first_shot.get("camera_movement", "Push in")),
-            }
-        )
+        clip_rec: Dict[str, Any] = {
+            "index": idx,
+            "block_id": block.get("block_id", idx),
+            "name": f"Shot_{idx:02d}",
+            "asset_rel_path": f"assets/shot_{idx:02d}.mp4",
+            "alpha_overlay_path": f"overlays/card_{idx:02d}_prores4444.mov",
+            "start_s": round(cursor_s, 4),
+            "duration_s": round(dur_s, 4),
+            "end_s": round(cursor_s + dur_s, 4),
+            "dialogue_ar": dialogue_ar,
+            "semantic_anchor": f"S{idx}:{first_word}-0.1",
+            "camera_move": str(first_shot.get("camera_movement", "Push in")),
+        }
+        trans_in = block.get("transition_in") or first_shot.get("transition_in")
+        if trans_in:
+            clip_rec["transition_in"] = str(trans_in)
+            clip_rec["transition_frames"] = int(block.get("transition_frames") or first_shot.get("transition_frames") or 10)
+            clip_rec["transition_dir"] = str(block.get("transition_dir") or first_shot.get("transition_dir") or "rtl")
+            clip_rec["transition_easing"] = str(block.get("transition_easing") or first_shot.get("transition_easing") or "expo_in_out")
+            clip_rec["optical_layer"] = str(block.get("optical_layer") or first_shot.get("optical_layer") or "none")
+        clips.append(clip_rec)
         cursor_s += dur_s
     return clips
 
@@ -562,6 +568,38 @@ def _otio_gap(duration_frames: float, rate: float) -> Dict[str, Any]:
     }
 
 
+def build_otio_transition_node(
+    transition_slug: str,
+    *,
+    duration_frames: int = 10,
+    fps: float = 30.0,
+    direction: str = "rtl",
+    easing: str = "expo_in_out",
+    optical_layer: str = "none",
+) -> Dict[str, Any]:
+    """Build a standards-compliant OTIO Transition.1 node (SMPTE_Dissolve + CineFlow 4-axis metadata)."""
+    dur_f = max(2, int(duration_frames))
+    in_f = dur_f // 2
+    out_f = dur_f - in_f
+    rate = float(fps)
+    return {
+        "OTIO_SCHEMA": "Transition.1",
+        "name": f"CineFlow_{transition_slug}",
+        "transition_type": "SMPTE_Dissolve",
+        "in_offset": {"OTIO_SCHEMA": "RationalTime.1", "rate": rate, "value": float(in_f)},
+        "out_offset": {"OTIO_SCHEMA": "RationalTime.1", "rate": rate, "value": float(out_f)},
+        "enabled": True,
+        "metadata": {
+            "cineflow": {
+                "transition_slug": str(transition_slug),
+                "direction": str(direction),
+                "easing": str(easing),
+                "optical_layer": str(optical_layer),
+            }
+        },
+    }
+
+
 def export_opentimelineio_otio(
     package: Dict[str, Any],
     output_path: str,
@@ -628,6 +666,18 @@ def export_opentimelineio_otio(
             )
             marker_count += 1
 
+        # Check if clip requests an explicit Transition.1 node between adjacent V1 clips
+        if video_children and clip.get("transition_in"):
+            video_children.append(
+                build_otio_transition_node(
+                    str(clip["transition_in"]),
+                    duration_frames=int(clip.get("transition_frames", 10)),
+                    fps=rate,
+                    direction=str(clip.get("transition_dir", "rtl")),
+                    easing=str(clip.get("transition_easing", "expo_in_out")),
+                    optical_layer=str(clip.get("optical_layer", "none")),
+                )
+            )
         video_children.append(
             {
                 "OTIO_SCHEMA": "Clip.2",
@@ -907,7 +957,7 @@ def export_opentimelineio_otio(
         "OTIO_SCHEMA": "Timeline.1",
         "metadata": {
             "cineflow_studio": {
-                "version": "19.1.0",
+                "version": "19.2.0",
                 "width": width,
                 "height": height,
                 "aspect_ratio": aspect_ratio,

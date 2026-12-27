@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v19.1.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
+CineFlow AI Studio v19.2.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
 Separation, Asset-Scarcity Adaptation, Standardized AI JSON Montage Spec & 12-Point Forensic QA.
 
 100% pure Python standard library.
@@ -22,7 +22,7 @@ from motion_grammar_corpus_and_foley_engine import (
     audit_rendered_motion_and_craft,
 )
 
-ENGINE_VERSION = "19.1.0"
+ENGINE_VERSION = "19.2.0"
 
 _RESOURCES_DIR = Path(__file__).resolve().parent.parent / "resources"
 _PRESETS_PATH = _RESOURCES_DIR / "collage_and_aesthetics_presets.json"
@@ -621,15 +621,21 @@ def audit_12point_forensic_montage_qa(
         and (not is_vert or (int(sz.get("top", 0)) >= 240 and int(sz.get("bottom", 0)) >= 420 and int(sz.get("right", 0)) >= 140))
     )
 
-    # 5. Collage Crop-to-Subject, Single Focal Contrast & setsar=1 SAR Lock Guard
+    # 5. Collage Crop-to-Subject, Single Focal Contrast, setsar=1 & Split-Screen Trajectory Sync
     bad_crop = any(
         str(lyr.get("crop_mode") or "") == "shrink_full_frame_black_bars"
         for sc in scenes for lyr in sc.get("layers", [])
     )
     bad_sar = bool(spec_or_plan.get("non_unit_sar_detected", False))
-    c5_pass = (not bad_crop) and (not bad_sar)
+    split_res: Optional[Dict[str, Any]] = None
+    split_ok = True
+    if spec_or_plan.get("split_trajectories"):
+        from transitions_100_and_pro_craft_engine import validate_split_screen_trajectories
+        split_res = validate_split_screen_trajectories(dict(spec_or_plan["split_trajectories"]))
+        split_ok = bool(split_res.get("valid", False))
+    c5_pass = (not bad_crop) and (not bad_sar) and split_ok
 
-    # 6. Zero-Drift Beat Math, Speed-Ramp Alignment & Voice-First Word-to-Clip Semantic Sync
+    # 6. Zero-Drift Beat Math, Word-to-Clip Sync, Case-A Mode Lock & Breathing Room
     bpm = float(audio_m.get("music_bpm") or spec_or_plan.get("bpm") or 120.0)
     beat_check = compute_zero_drift_beat_frames(bpm, fps=eff_fps, duration_s=10.0)
     sync_segments = edl if edl else scenes
@@ -651,7 +657,16 @@ def audit_12point_forensic_montage_qa(
             upper_hud_over_signage_count=hud_signage,
         )
         word_sync_ok = bool(word_sync_res["passed"])
-    c6_pass = bool(beat_check["zero_cumulative_drift"]) and word_sync_ok
+    sheet_mode_ok = True
+    if spec_or_plan.get("expected_sheet_mode") and spec_or_plan.get("sheet_mode"):
+        sheet_mode_ok = str(spec_or_plan["sheet_mode"]) == str(spec_or_plan["expected_sheet_mode"])
+    pacing_res: Optional[Dict[str, Any]] = None
+    pacing_ok = True
+    if bool(spec_or_plan.get("enforce_breathing_room", False)) and sync_segments:
+        from transitions_100_and_pro_craft_engine import audit_7pillar_pacing_and_breathing_room
+        pacing_res = audit_7pillar_pacing_and_breathing_room(sync_segments, genre=str(spec_or_plan.get("genre", "editorial_story")))
+        pacing_ok = bool(pacing_res.get("passed", False))
+    c6_pass = bool(beat_check["zero_cumulative_drift"]) and word_sync_ok and sheet_mode_ok and pacing_ok
 
     # 7. Micro Audio Crossfade (2-4f), Continuous A2 Room Tone & Zero Cut/Noise-Floor Artifacts
     micro_xf = int(audio_m.get("micro_crossfade_frames", 3))
@@ -721,4 +736,6 @@ def audit_12point_forensic_montage_qa(
         "eyetrace_audit": et_res,
         "post_mix_asr_audit": post_mix_asr_res,
         "word_to_clip_sync_audit": word_sync_res,
+        "split_screen_audit": split_res,
+        "pacing_breathing_audit": pacing_res,
     }

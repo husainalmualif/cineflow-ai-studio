@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v19.1.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v19.2.0 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
-Exposes CineFlow's 54 deterministic tools: Autonomous Art Director, Anti-Dark-Box Law, Strict Dialect Purity Lock, Voice-First Word-Anchored EDL & Split-Bus Mastering, Tactile Two-Layer Paper-World Collage, 48 Whole-Layer HarfBuzz-Shaped Arabic Canvas Moves, 6 Deterministic seek(t) Motion Grammars, CDP sRGB->BT.709 Pipe & Dual-Pass Post-Mix ASR Intelligibility QA, 27-Style 5-Category 4D Visual & Editing Taxonomy Director, Algorithmic Soviet/Murch Montage Theory, Zero-Drift Beat Math,
+Exposes CineFlow's 55 deterministic tools: 100-Transition x 4-Axis Combinatorial Engine (59 FFmpeg xfade / maskedmerge / displace + gl-transitions GLSL / Canvas + Remotion v4 + OTIO Transition.1), 80% Clean-Cut Spice Governor, Asymmetric Clip Handles, Synchronized Split-Screen Choreography Validator, 7-Pillar Pacing & Visual Breathing Room Auditor, Constant-Power Spatial Stereo Panning & 3-Layer SFX, Spectral-Centroid VO Patch Seam Auditor, 85-Skill Pro-Editor Craft Matrix, Platform VBR 2-Pass / YouTube 4K Delivery Matrix, and "Eighteen Apps. One Craft." 18-App Agentic Micro-Crafting Router; plus Autonomous Art Director, Anti-Dark-Box Law, Strict Dialect Purity Lock, Voice-First Word-Anchored EDL & Split-Bus Mastering, Tactile Two-Layer Paper-World Collage, 48 Whole-Layer HarfBuzz-Shaped Arabic Canvas Moves, 6 Deterministic seek(t) Motion Grammars, CDP sRGB->BT.709 Pipe & Dual-Pass Post-Mix ASR Intelligibility QA, 27-Style 5-Category 4D Visual & Editing Taxonomy Director, Algorithmic Soviet/Murch Montage Theory, Zero-Drift Beat Math,
 Spatial Eye-Trace (x,y) & Cross-Cut 400-800% Peak Speed-Ramps, 5-Archetype Multi-Layer Collage (V1-V7),
 Visual Design Aesthetics & Strict Super-8 vs VHS Separation, Asset-Scarcity Adaptation, Standardized
 AI JSON Montage Specification, Cut-Aware 12-Point Forensic Montage QA, Reference Style Reverse-Engineering & Editor-Apprentice
@@ -1232,7 +1232,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_autonomous_art_director_and_dialect_lock",
-        "description": "Execute the v19.1.0 Autonomous Art Director 4-step silent self-critique (Anti-Dark-Box law, 70-96px 2-3 word typography, 0:00-0:03.5 rhythmic beat-hook, Cloud Trinity x 13 Rust ArtCraft x DaVinci Resolve 6-track orchestration), Strict Dialect Purity Lock & 1:1 cultural micro-forensics, Voice-First Word-to-Clip Semantic Sync & Upper-HUD Signage Yield audit, Split-Bus Broadcast Mastering & lossless -c:v copy remux spec, 4-Stem Onset-Snapped Beat Sync, 2-Pass Beat-Action Anchor Refinement, <15s Sub-Range Preview spec, and Filtergraph Dry-Run Prover (setsar=1, bt709).",
+        "description": "Execute the v19.2.0 Autonomous Art Director 4-step silent self-critique (Anti-Dark-Box law, 70-96px 2-3 word typography, 0:00-0:03.5 rhythmic beat-hook, Cloud Trinity x 13 Rust ArtCraft x DaVinci Resolve 6-track orchestration), Strict Dialect Purity Lock & 1:1 cultural micro-forensics, Voice-First Word-to-Clip Semantic Sync & Upper-HUD Signage Yield audit, Split-Bus Broadcast Mastering & lossless -c:v copy remux spec, 4-Stem Onset-Snapped Beat Sync, 2-Pass Beat-Action Anchor Refinement, <15s Sub-Range Preview spec, and Filtergraph Dry-Run Prover (setsar=1, bt709).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -1261,6 +1261,36 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                 "include_split_bus_spec": {"type": "boolean", "default": True},
                 "filtergraph_expr": {"type": "string"},
                 "fps": {"type": "integer", "default": 30},
+            },
+        },
+    },
+    {
+        "name": "cineflow_100_transitions_and_85_craft_matrix",
+        "description": "Execute the v19.2.0 100-Transition x 4-Axis Combinatorial Engine (59 FFmpeg xfade / maskedmerge / displace + gl-transitions GLSL/Canvas + Remotion v4 + OTIO Transition.1), 80% Clean-Cut Spice Governor, Asymmetric Short-Clip Handle Solver, Synchronized Multi-Panel Split-Screen Choreography Validator, 7-Pillar Pacing & Visual Breathing Room Auditor, Constant-Power Spatial Stereo Panning & 3-Layer SFX Synthesizer Spec, Spectral-Centroid VO Patch Seam Auditor, 85-Skill Pro-Editor Craft Matrix (7 domains x 3 specialization axes), Platform VBR 2-Pass & YouTube 4K VP9/AV1 Delivery Matrix, and 'Eighteen Apps. One Craft.' 18-App Rust ArtCraft Agentic Micro-Crafting Router.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "transition": {"type": "string", "description": "Transition ID (1..100), slug, or English/Arabic name."},
+                "direction": {"type": "string", "default": "rtl"},
+                "easing": {"type": "string", "default": "expo_in_out"},
+                "optical_layer": {"type": "string", "default": "none"},
+                "duration_frames": {"type": "integer"},
+                "backend": {"type": "string", "default": "auto"},
+                "fps": {"type": "integer", "default": 30},
+                "edl_segments": {"type": "array", "items": {"type": "object"}},
+                "genre": {"type": "string", "default": "editorial_story"},
+                "sheet_mode": {"type": "string", "default": "bespoke_ai_sheet_case_b"},
+                "split_trajectories": {"type": "object"},
+                "visual_x_norm": {"type": "number"},
+                "is_voiceover": {"type": "boolean", "default": False},
+                "use_riser": {"type": "boolean", "default": False},
+                "craft_domain": {"type": "string", "default": "all"},
+                "craft_keyword": {"type": "string", "default": ""},
+                "delivery_platform": {"type": "string"},
+                "stage_or_skill": {"type": "string"},
+                "installed_apps": {"type": "array", "items": {"type": "string"}},
+                "handle_spec": {"type": "object"},
+                "seam_audit": {"type": "object"},
             },
         },
     },
@@ -1489,6 +1519,7 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         "cineflow_route_27_visual_editing_styles": _handle_route_27_visual_editing_styles,
         "cineflow_tactile_collage_and_48_text_moves": _handle_tactile_collage_and_48_text_moves,
         "cineflow_autonomous_art_director_and_dialect_lock": _handle_autonomous_art_director_and_dialect_lock,
+        "cineflow_100_transitions_and_85_craft_matrix": _handle_100_transitions_and_85_craft_matrix,
     }
     if name not in handlers:
         raise KeyError(f"Unknown MCP tool: {name}")
@@ -2267,6 +2298,99 @@ def _handle_autonomous_art_director_and_dialect_lock(a: Dict[str, Any]) -> Dict[
         fg_res = prove_filtergraph_dry_run(str(a["filtergraph_expr"]))
         out["filtergraph_prover"] = fg_res
         ok = ok and bool(fg_res.get("passed", False))
+    out["valid"] = ok
+    return out
+
+
+def _handle_100_transitions_and_85_craft_matrix(a: Dict[str, Any]) -> Dict[str, Any]:
+    from transitions_100_and_pro_craft_engine import (
+        audit_7pillar_pacing_and_breathing_room,
+        audit_patch_spectral_and_rms_seam,
+        build_delivery_encoding_matrix,
+        compile_4axis_transition_plan,
+        compile_spatial_pan_and_sfx_layering_spec,
+        query_pro_editor_85_craft_matrix,
+        route_18app_agentic_micro_craft,
+        route_and_compile_transition_4axis,
+        solve_asymmetric_clip_handles,
+        validate_split_screen_trajectories,
+    )
+    fps = int(a.get("fps", 30))
+    out: Dict[str, Any] = {"engine_version": STUDIO_VERSION}
+    ok = True
+    if a.get("transition"):
+        t_res = route_and_compile_transition_4axis(
+            a["transition"],
+            direction=str(a.get("direction", "rtl")),
+            easing=str(a.get("easing", "expo_in_out")),
+            optical_layer=str(a.get("optical_layer", "none")),
+            duration_frames=int(a["duration_frames"]) if a.get("duration_frames") is not None else None,
+            fps=fps,
+            backend=str(a.get("backend", "auto")),
+        )
+        out["transition_4axis"] = t_res
+        ok = ok and bool(t_res.get("valid", False))
+    if a.get("edl_segments"):
+        tp_res = compile_4axis_transition_plan(
+            list(a["edl_segments"]),
+            fps=fps,
+            genre=str(a.get("genre", "editorial_story")),
+            sheet_mode=str(a.get("sheet_mode", "bespoke_ai_sheet_case_b")),
+        )
+        pb_res = audit_7pillar_pacing_and_breathing_room(
+            list(a["edl_segments"]),
+            genre=str(a.get("genre", "editorial_story")),
+        )
+        out["transition_plan"] = tp_res
+        out["pacing_breathing"] = pb_res
+        ok = ok and bool(tp_res.get("valid", False)) and bool(pb_res.get("passed", False))
+    if isinstance(a.get("split_trajectories"), dict):
+        sp_res = validate_split_screen_trajectories(dict(a["split_trajectories"]))
+        out["split_screen"] = sp_res
+        ok = ok and bool(sp_res.get("valid", False))
+    if a.get("visual_x_norm") is not None:
+        out["spatial_pan_sfx"] = compile_spatial_pan_and_sfx_layering_spec(
+            float(a["visual_x_norm"]),
+            is_voiceover=bool(a.get("is_voiceover", False)),
+            use_riser=bool(a.get("use_riser", False)),
+            fps=fps,
+        )
+    if isinstance(a.get("handle_spec"), dict):
+        hs = a["handle_spec"]
+        h_res = solve_asymmetric_clip_handles(
+            source_duration_s=float(hs.get("source_duration_s", 5.0)),
+            orig_trim_start_s=float(hs.get("orig_trim_start_s", 0.5)),
+            orig_slow_pts=float(hs.get("orig_slow_pts", 1.0)),
+            n_frames=int(hs.get("n_frames", 60)),
+            req_head_f=int(hs.get("req_head_f", 10)),
+            req_tail_f=int(hs.get("req_tail_f", 10)),
+            is_high_fps=bool(hs.get("is_high_fps", False)),
+            fps=fps,
+        )
+        out["handle_solver"] = h_res
+        ok = ok and bool(h_res.get("valid", False))
+    if isinstance(a.get("seam_audit"), dict):
+        sa = a["seam_audit"]
+        sm_res = audit_patch_spectral_and_rms_seam(
+            float(sa.get("left_tail_centroid_hz", 1800.0)),
+            float(sa.get("right_head_centroid_hz", 1900.0)),
+            float(sa.get("left_tail_rms_db", -20.0)),
+            float(sa.get("right_head_rms_db", -20.5)),
+            float(sa.get("valley_min_dbfs", -66.0)),
+        )
+        out["patch_seam_audit"] = sm_res
+        ok = ok and bool(sm_res.get("passed", False))
+    if a.get("delivery_platform"):
+        out["delivery_matrix"] = build_delivery_encoding_matrix(platform=str(a["delivery_platform"]), fps=fps)
+    if a.get("stage_or_skill"):
+        out["artcraft_18_routing"] = route_18app_agentic_micro_craft(
+            str(a["stage_or_skill"]),
+            installed_apps=a.get("installed_apps"),
+        )
+    out["craft_matrix_85"] = query_pro_editor_85_craft_matrix(
+        domain=str(a.get("craft_domain", "all")),
+        keyword=str(a.get("craft_keyword", "")),
+    )
     out["valid"] = ok
     return out
 

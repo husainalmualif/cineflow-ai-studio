@@ -1,6 +1,6 @@
-# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v18.8.1`)
+# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v19.2.0`)
 
-تم تصميم **`CineFlow AI Studio v18.8.1`** بحيث تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالكامل بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) بدون تعطل في البيئات البسيطة، **ولكن لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`) بدون أي انزياح زمني أو تضارب حزم**، يُنصح بتثبيت الطبقات الخمس التالية بالترتيب.
+تم تصميم **`CineFlow AI Studio v19.2.0`** بحيث تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالكامل بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) بدون تعطل في البيئات البسيطة، **ولكن لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`) بدون أي انزياح زمني أو تضارب حزم**، يُنصح بتثبيت الطبقات الخمس التالية بالترتيب.
 
 ---
 
@@ -11,7 +11,7 @@
 | **Tier 1 — النواة الأساسية (CLI)** | `Python 3.10–3.12+`، `FFmpeg 7+/8+/9+ (full_build)`، `Node.js 20+ LTS` (`npm`/`npx`)، `Git` | **إلزامي للتشغيل المحلي** | القص الدقيق، التحويل اللوني `HDR10 -> Rec.709`، تسريع كرت الشاشة (`NVENC`/`QSV`/`AMF`/`VideoToolbox`)، وتشغيل `Remotion` و`HyperFrames`. |
 | **Tier 2 — حزمة الدقة العالية (Python)** | `pip install -r requirements-high-perf.txt` (`faster-whisper`, `opencv-python-headless`, `arabic-reshaper`, `python-bidi`, `opentimelineio`, `Pillow`, `scipy`, `jsonschema`) | **موصى به بشدة (أداء عالٍ)** | استخراج توقيت الكلمة بدقة المللي ثانية (`<= 50ms` Tri-Lock)، كشف الوجوه وتدفق الحركة، تشكيل العربي، التحقق من `.otio` ذي الـ 6 مسارات، وتحليل الـ DSP. |
 | **Tier 3 — الثالوث السحابي الرائد (Cloud Creative Trinity)** | `Google Flow` (`flow.google.com`)، `Flow Music` (`flowmusic.app`)، `Google AI Studio` (`aistudio.google.com`) | **أساسي للسينما والصوت (`RULE #3`)** | توليد اللوحات `Nano Banana 3` والفيديو `Omni 1.2 Flash`/`Veo 3.1` والموسيقى `Lyria 4 48kHz` والتعليق الصوتي `Gemini 3.8 Flash TTS` مع الفحص الجنائي. |
-| **Tier 4 — الموشن البرمجي وتطبيقات Rust المحلية** | `Remotion v4.0.551` + `ArtCraft Desktop Suite` (`13` تطبيق Rust عبر بوابة `craft-ai-mcp --stdio`) | **ترقية الاستوديو المتكامل** | تحريك النصوص التفاعلية واستيراد `.otio` في Remotion، ومعالجة الصور والفيكتور والـ 2D والـ UI والـ RAW والـ PDF والصوت محلياً بسرعة Rust الفورية. |
+| **Tier 4 — الموشن البرمجي وتطبيقات Rust المحلية** | `Remotion v4.0.551` + `ArtCraft Desktop Suite` (`18` تطبيق Rust رسمي — `"Eighteen Apps. One Craft."` عبر `craft-ai-mcp --stdio`) | **ترقية الاستوديو المتكامل** | تحريك النصوص التفاعلية واستيراد `.otio` في Remotion، والحرفية الدقيقة المعيارية عبر 18 تطبيق Rust أصيل للصور والفيكتور والـ 2D والـ UI والخامات PBR والـ CAD والأقنعة والصوت. |
 | **Tier 5 — برامج المونتاج المكتبية المجانية (NLE Receivers)** | `DaVinci Resolve Free 18.5+` و/أو `CapCut Desktop Free` | **اختياري للتسليم المفتوح** | فتح مشاريع CineFlow المصدّرة (`timeline.otio` ذو الـ `6` مسارات أو `davinci_fcp7.xml` أو `capcut_draft/draft_content.json`) للتلوين والمكساج أو التعديل اليدوي. |
 
 ---
@@ -94,10 +94,11 @@ npm install remotion@4.0.551 @remotion/cli@4.0.551 @remotion/captions@4.0.551 \
 - لاستيراد التايم لاين من CineFlow: `npx remotion open-timeline import out/timeline.otio --dry-run`.
 - للنصوص العربية داخل Chromium: حرّك على مستوى **الكلمة الكاملة (`whole-word`)** وتجنّب تقسيم الحروف بـ `U+200D` مع خطوط `Cairo` و`Amiri`.
 
-### ب. مجموعة `ArtCraft Desktop Suite` (`13` تطبيق Rust عبر بوابة MCP واحدة)
-1. ثبّت `ArtCraft Launcher` من `https://getartcraft.com/` ثم ثبّت التطبيقات الموصى بها حسب حاجة مشاريعك:
-   - **الأساسية للإبداع البصري والفيكتور والواجهات:** `PhotoCraft`، `VectorCraft`، `AniCraft` (تحريك 2D)، `FigCraft` (بطاقات UI)، `LightCraft` (صور RAW)، `DesignCraft`، `PdfCraft`.
-   - **المساندة للصوت والمونتاج والبيانات:** `SoundCraft`، `FilmCraft`، `EffectCraft`، `DeckCraft`، `WordCraft`، `GridCraft`.
+### ب. مجموعة `ArtCraft Desktop Suite` (`18` تطبيق Rust رسمي — `"Eighteen Apps. One Craft."` عبر بوابة MCP واحدة)
+1. ثبّت `ArtCraft Launcher` من `https://getartcraft.com/` ثم ثبّت التطبيقات الموصى بها حسب حاجة مشاريعك (وإذا لم يكن أي تطبيق مثبّتاً محلياً يسقط المحرك بسلاسة إلى `Clean-Room SVG / Canvas / FFmpeg Fallback`):
+   - **الإبداع البصري والفيكتور والواجهات والـ 2D:** `PhotoCraft`، `VectorCraft`، `AniCraft` (تحريك 2D)، `FigCraft` (بطاقات UI)، `LightCraft` (صور RAW)، `DesignCraft`، `PdfCraft`.
+   - **الخامات والملمس والهندسة والأقنعة والـ Micro-Tools (الـ 5 المضافة في `v19.2.0`):** `TextureCraft` (رسم خامات 3D)، `MaterialCraft` (خامات PBR وإلياف ورق/تحبب)، `CADCraft` (مخططات هندسية 2D/3D)، `StencilCraft` (أقنعة فيكتور لانتقالات `Track Matte`)، و`Craft Anything` (توليد أدوات دقيقة مخصصة).
+   - **الصوت والمونتاج والبيانات:** `SoundCraft`، `FilmCraft`، `EffectCraft`، `DeckCraft`، `WordCraft`، `GridCraft`.
 2. **تفعيل بوابة `MCP connections` في `ArtCraft Launcher v0.21.2+`:**
    أنشئ الملف `flags.toml` في مجلد إعدادات ArtCraft المحلي لنظامك:
    - Windows: `%LOCALAPPDATA%\ArtCraft\flags.toml`
