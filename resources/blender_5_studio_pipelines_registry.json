@@ -1,6 +1,6 @@
 {
-  "engine_version": "20.1.0",
-  "schema": "cineflow.blender_5_studio_pipelines.v1",
+  "engine_version": "20.2.0",
+  "schema": "cineflow.blender_5_studio_pipelines.v2",
   "min_blender_version": "5.1.0",
   "recommended_blender_version": "5.3.0",
   "official_mcp_addon": {
@@ -20,13 +20,16 @@
         "primitive_cylinder_add",
         "primitive_cone_add",
         "primitive_cube_add",
-        "primitive_ico_sphere_add"
+        "primitive_ico_sphere_add",
+        "primitive_monkey_add"
       ],
       "authorized_workflows": [
         "nb3_turnaround_to_25d_cutout_armature",
         "exploded_3d_isometric_glass_layer_stack",
         "grease_pencil_v3_2d_in_3d",
-        "real_asset_cycles_geonodes_splats_tracking"
+        "real_asset_cycles_geonodes_splats_tracking",
+        "batch_commercial_product_and_turntable_studio",
+        "vfx_shadow_catcher_multilayer_exr_compositor"
       ]
     },
     "B2_color_science_split": {
@@ -73,11 +76,61 @@
         "frame_duration"
       ]
     },
+    "B4_blender_50_53_removed_4x_apis": {
+      "scene_compositor": {
+        "removed": ["scene.node_tree", "CompositorNodeComposite"],
+        "deprecated": ["scene.use_nodes"],
+        "replacement": "scene.render.use_compositing = True; scene.compositing_node_group = CompositorNodeTree; NodeGroupOutput + tree.interface.new_socket('Image', in_out='OUTPUT', socket_type='NodeSocketColor')"
+      },
+      "file_output_node": {
+        "removed": ["CompositorNodeOutputFile.file_slots", "CompositorNodeOutputFile.layer_slots", "CompositorNodeOutputFile.base_path"],
+        "replacement": "file_out.directory + file_out.file_name + file_out.file_output_items.new(socket_type, name)"
+      },
+      "vse_strips": {
+        "removed": ["SequenceEditor.sequences", "SequenceEditor.sequences_all"],
+        "replacement": "SequenceEditor.strips / SequenceEditor.strips_all"
+      },
+      "slotted_actions": {
+        "removed": ["Action.fcurves", "Action.groups", "Action.id_root"],
+        "replacement": "bpy_extras.anim_utils.action_get_channelbag_for_slot(action, slot).fcurves / action.fcurve_ensure_for_datablock(obj, data_path, index=idx)"
+      }
+    },
     "B5_execution_tiers": [
       "live_official_blender_lab_mcp",
       "headless_blender_cli_batch",
       "clean_room_canvas_25d_fallback"
-    ]
+    ],
+    "B7_vfx_tracking_and_cgi_realism_gate": {
+      "standard_solve_error_px": 0.5,
+      "cinema_solve_error_px": 0.3,
+      "footage_requirements": [
+        "CFR constant frame rate (convert VFR first)",
+        "High shutter speed (1/100s+) with in-camera digital stabilization OFF",
+        "Export raw footage to uncompressed PNG or OpenEXR image sequences before tracking",
+        "Calibrate lens distortion K1..K3 (undistort during tracking, re-distort CGI on composite)"
+      ],
+      "three_cgi_giveaways": [
+        "black_levels_lift_match",
+        "vector_motion_blur_and_defocus",
+        "sensor_film_grain_overlay"
+      ],
+      "lipsync_rules": {
+        "mbp_closure_min_frames": 2,
+        "audio_lead_frames": [1, 2],
+        "sample_rate_hz": 48000,
+        "preferred_audio_format": "WAV",
+        "scope": "rigged_3d_25d_gp3_only_zero_audio_frankenstein"
+      }
+    }
+  },
+  "guardrails_b1_b7": {
+    "B1": "Ban primitive 3D humanoid/monkey hero substitutes; authorize NB3 2.5D cutout rigs, Exploded Stacks, GPv3, and real 3D/VFX assets.",
+    "B2": "Separate view_transform='Standard' (2.5D/NPR SHADELESS) from 'AgX'/'ACES 2.0' (lit 3D & VFX).",
+    "B3": "Perspective-compensated multi-plane scaling scale_factor = abs(layer_y - camera_y) / abs(ref_plane_y - camera_y).",
+    "B4": "Blender 5.0-5.3 API safety: never read_factory_settings(), use BLENDER_EEVEE, never Apply Transform on 5.3 Gaussian Splats, ban removed 4.x APIs (scene.node_tree, CompositorNodeComposite, file_slots/base_path, sequence_editor.sequences, raw action.fcurves).",
+    "B5": "3-tier execution fallback (Live Blender Lab MCP -> Headless CLI -> Clean-Room Canvas).",
+    "B6": "Full-resolution render visual inspection before approval (RULE #2).",
+    "B7": "VFX Matchmoving (< 0.5px, < 0.3px cinema) + 3-Point CGI Realism Gate (Black Levels, Motion Blur/Defocus, Sensor Grain) + 48kHz WAV Rigged Lip-Sync (2f M/B/P closure, 1-2f lead)."
   },
   "six_pillars": {
     "modeling_geonodes_splats": {
@@ -85,63 +138,67 @@
       "keywords": [
         "modeling", "hard-surface", "product", "bottle", "architecture", "geometry nodes",
         "geonodes", "gaussian", "splat", "ply", "spz", "point cloud", "sculpt", "retopology",
-        "مجسم", "منتج", "عقد", "إجرائي", "نحت", "سبلات"
+        "bevel", "udim", "scatter", "culling", "مجسم", "منتج", "عقد", "إجرائي", "نحت", "سبلات"
       ],
       "default_engine": "CYCLES",
       "default_view_transform": "AgX",
-      "notes": "Use non-destructive modifiers & Blender 5.2+ RNA modifier.properties.inputs. Never run Apply Transform on 5.3 Gaussian Splats (.ply/.spz)."
+      "notes": "Use non-destructive modifiers (Mirror/Solidify/Boolean/Bevel/Subsurf/Weighted Normal) & Blender 5.2+ RNA modifier.properties.inputs. Never run Apply Transform on 5.3 Gaussian Splats (.ply/.spz)."
     },
     "cycles_eevee_agx_aces": {
       "title_ar": "الخامات، الإضاءة، والتصيير (Cycles / EEVEE Vulkan / AgX & ACES 2.0)",
       "keywords": [
         "cycles", "eevee", "vulkan", "dlss", "dispersion", "caustics", "agx", "aces",
-        "hdr", "shading", "lighting", "render", "تظليل", "إضاءة", "تصيير", "زجاج"
+        "hdr", "shading", "lighting", "render", "turntable", "85mm", "imperfections", "glass",
+        "تظليل", "إضاءة", "تصيير", "زجاج", "استوديو", "دوران"
       ],
       "default_engine": "CYCLES",
       "default_view_transform": "AgX",
-      "notes": "Cycles 5.3 supports DLSS viewport denoiser, Principled BSDF Dispersion, and maketx texture cache; EEVEE 5.3 defaults to Vulkan with Material Lighting Nodes."
+      "notes": "Cycles 5.3 supports DLSS viewport denoiser, Principled BSDF Dispersion, maketx texture cache, Micro-Bevel (0.5-1mm), Non-Color roughness imperfections, and Light Path Is Shadow Ray fast glass."
     },
     "animation_25d_rigify_gp3": {
-      "title_ar": "التحريك 2.5D والمفاصل، Rigify، وGrease Pencil v3",
+      "title_ar": "التحريك 2.5D والمفاصل، Rigify، تحريك الشفاه، وGrease Pencil v3",
       "keywords": [
         "2.5d", "anime", "multi-plane", "multiplane", "parallax", "cutout", "puppet",
         "turnaround", "rigify", "armature", "grease pencil", "storyboard", "2d", "exploded",
-        "layer stack", "أنمي", "طبقات", "مفاصل", "شخصيات", "تحريك", "قصص مصورة", "قلم شحمي"
+        "layer stack", "lip sync", "lipsync", "shape key", "sound to samples",
+        "أنمي", "طبقات", "مفاصل", "شخصيات", "تحريك", "قصص مصورة", "قلم شحمي", "شفاه"
       ],
       "default_engine": "BLENDER_EEVEE",
       "default_view_transform": "Standard",
-      "notes": "Generate NB3 2K Turnaround (Front/3-4/Back) + 6 Expressions, isolate RGBA layers/limbs, import_as_mesh_planes(shader='SHADELESS', render_method='BLENDED'), rig 2.5D Armature bones, or draw Grease Pencil v3 (5.3 Carver/Fill holes; avoid disabled Frame Duration)."
+      "notes": "Generate NB3 2K Turnaround (Front/3-4/Back) + 6 Expressions, isolate RGBA layers/limbs, import_as_mesh_planes(shader='SHADELESS', render_method='BLENDED'), rig 2.5D Armature bones, drive rigged Shape Keys with 48kHz WAV (2f M/B/P closure, 1-2f lead), or draw Grease Pencil v3."
     },
     "physics_tracking_compositor": {
-      "title_ar": "المحاكاة الفيزيائية (Mantaflow)، تتبع الكاميرا، والتركيب (Compositor)",
+      "title_ar": "المحاكاة الفيزيائية (Mantaflow)، تتبع الكاميرا، والتركيب (Compositor 5.x)",
       "keywords": [
         "physics", "mantaflow", "fluid", "smoke", "fire", "cloth", "rigid body",
-        "motion tracking", "camera track", "vfx", "compositor", "halation", "glare",
-        "فيزياء", "سوائل", "دخان", "تتبع", "مؤثرات بصرية", "تركيب"
+        "motion tracking", "camera track", "matchmoving", "shadow catcher", "holdout",
+        "exr", "multilayer", "chroma", "keying", "despill", "light wrap", "vfx", "compositor",
+        "halation", "glare", "فيزياء", "سوائل", "دخان", "تتبع", "مؤثرات بصرية", "تركيب", "كروما"
       ],
       "default_engine": "CYCLES",
       "default_view_transform": "AgX",
-      "notes": "Track live-action camera via MovieTracking to plant 3D titles/products cleanly and finish optical glare/mist passes in the Node Compositor."
+      "notes": "Track CFR PNG/EXR plates (< 0.5px, < 0.3px cinema) with K1-K3 distortion calibration, render Shadow Catcher + 16-bit DWAA Multi-Layer EXR via Blender 5.0+ scene.compositing_node_group + file_output_items, and close the 3 CGI realism giveaways (Black Levels, Motion Blur, Sensor Grain)."
     },
     "vse_otio_usd_gltf": {
-      "title_ar": "محرر الفيديو VSE وتبادل OpenTimelineIO / USD / glTF / Alembic",
+      "title_ar": "محرر الفيديو VSE (strips)، الصوت 48kHz، وتبادل OpenTimelineIO / USD / glTF / Alembic",
       "keywords": [
         "vse", "video sequencer", "otio", "opentimelineio", "usd", "gltf", "glb",
-        "alembic", "ripple", "blade", "davinci", "pipeline", "تايم لاين", "تصدير"
+        "alembic", "ripple", "blade", "davinci", "pipeline", "audio sync", "48khz", "strips",
+        "تايم لاين", "تصدير", "صوت", "مزامنة"
       ],
       "default_engine": "BLENDER_EEVEE",
       "default_view_transform": "Standard",
-      "notes": "Blender 5.3 bundles opentimelineio & OpenEXR natively with initial .otio import/export, Ripple Editing, Blade 2.0, and Compositor strip modifiers."
+      "notes": "Blender 5.3 bundles opentimelineio & OpenEXR natively, uses SequenceEditor.strips (5.0+), AV-Sync 48kHz WAV, 3D Speakers, and Image Sequence rendering to eliminate post-render A/V drift."
     },
     "bpy_mcp_batch_automation": {
-      "title_ar": "الأتمتة البرمجية عبر Python (bpy) وخادم Blender Lab MCP",
+      "title_ar": "الأتمتة البرمجية عبر Python (bpy 5.x) وقالب MCP JSON وخادم Blender Lab MCP",
       "keywords": [
-        "bpy", "mcp", "automation", "batch", "headless", "script", "json", "pipeline",
-        "أتمتة", "برمجة", "سكربت", "دفعة"
+        "bpy", "mcp", "automation", "batch", "sku", "headless", "script", "json", "hygiene",
+        "vram", "library override", "pipeline", "أتمتة", "برمجة", "سكربت", "دفعة", "تنظيف"
       ],
       "default_engine": "BLENDER_EEVEE",
       "default_view_transform": "Standard",
-      "notes": "Live MCP runs via official Blender Lab MCP 1.0.3 (never call read_factory_settings); headless automation runs via `blender -b -P script.py` with gpu.init() on 5.2+."
+      "notes": "Live MCP runs via official Blender Lab MCP 1.0.3 (never read_factory_settings); headless batch automation runs via `blender -b scene.blend --python script.py` with Slotted Actions, VSE strips, and CompositorNodeTree 5.0+ API."
     }
   },
   "turnaround_sheet_spec": {
@@ -174,5 +231,189 @@
     {"id": "architecture_mid", "label": "Pathway & Heritage Walls", "y_depth": 2.0, "tint_rgb": [0.82, 0.71, 0.54], "parallax_role": "midground"},
     {"id": "characters_hero", "label": "Hero Cutout Characters (Ref Plane)", "y_depth": 0.0, "tint_rgb": [0.94, 0.94, 0.92], "parallax_role": "hero_ref"},
     {"id": "foliage_fg", "label": "Foreground Palms & Framing", "y_depth": -1.6, "tint_rgb": [0.24, 0.56, 0.34], "parallax_role": "foreground"}
-  ]
+  ],
+  "node_tree_blueprints": {
+    "gn_01_smart_scatter_with_camera_culling": {
+      "id": "gn_01_smart_scatter_with_camera_culling",
+      "editor": "Geometry Nodes",
+      "blender_version_note": "Blender 5.2+/5.3 RNA inputs: modifier.properties.inputs.<id>.value; keep instanced (do NOT Realize Instances) to preserve VRAM.",
+      "name": "Procedural Scatter with Camera Frustum Culling & Slope Mask",
+      "name_ar": "توزيع ذكي للنباتات والمجسمات مع إخفاء ما خارج الكاميرا (Procedural Scatter + Camera Culling)",
+      "use_case": "Scatter thousands of trees, rocks, or hero props onto terrain at near-zero VRAM overhead by culling points outside the active camera frustum and steep slopes.",
+      "node_flow": [
+        "1. Group Input (Geometry: Terrain) -> Distribute Points on Faces (Mode: POISSON, Distance Min: 0.4, Density Max: 25)",
+        "2. Active Camera -> Object Info (Transform Space: RELATIVE) -> Vector Math (Normalize & Dot Product against camera forward vector > Frustum Threshold) -> Camera Selection Mask",
+        "3. Normal -> Separate XYZ (Z) -> Compare (GREATER_THAN 0.75) to reject overly steep slopes",
+        "4. Boolean Math (AND: Camera Mask & Slope Mask) -> Final Selection",
+        "5. Distribute Points on Faces (Points) + Selection -> Instance on Points (Instance: Collection Info with Separate Children, Reset Children, Pick Instance ON)",
+        "6. Random Value (Vector: Rotation Z 0..6.283) -> Rotate Instances",
+        "7. Random Value (Float: 0.7..1.3) -> Scale Instances",
+        "8. Join Geometry (Terrain + Instances) -> Group Output (never Realize Instances to keep VRAM lightweight)"
+      ]
+    },
+    "gn_02_proximity_motion_graphics_reveal": {
+      "id": "gn_02_proximity_motion_graphics_reveal",
+      "editor": "Geometry Nodes",
+      "blender_version_note": "Expose Distance Max & Lift Height as Group Inputs accessible via modifier.properties.inputs.<id>.value in Blender 5.2+.",
+      "name": "Proximity Ripple Commercial Motion-Graphics Reveal",
+      "name_ar": "تأثير كشف وتشكيل إعلاني تفاعلي بالمسافة (Proximity Ripple Reveal)",
+      "use_case": "Product reveals & kinetic motion graphics: scale and lift hundreds of instanced tiles/blades with spring overshoot as a Control_Empty sweeps across.",
+      "node_flow": [
+        "1. Object Info (Target: Control_Empty, Transform Space: RELATIVE) -> Geometry Proximity (or Vector Math: DISTANCE between Position and Empty Location)",
+        "2. Distance -> Map Range (From Min: 0.0, From Max: 3.0, To Min: 1.0, To Max: 0.0, Clamp: True)",
+        "3. Map Range (Result) -> Float Curve (sculpt slight overshoot peak > 1.0 near upper end for organic settle)",
+        "4. Float Curve -> Scale Instances (Scale: 0 -> 1 smoothly on proximity entry)",
+        "5. Float Curve -> Vector Math (Multiply by (0, 0, 0.5)) -> Translate Instances for vertical float during reveal",
+        "6. Set Shade Smooth -> Group Output"
+      ]
+    },
+    "shader_01_photoreal_imperfections_and_fast_glass": {
+      "id": "shader_01_photoreal_imperfections_and_fast_glass",
+      "editor": "Shader Editor",
+      "blender_version_note": "Set Grunge Image colorspace to Non-Color (or interop_id='data' in 5.3); use physical IOR (water=1.33, plastic=1.45, glass=1.50) and Cycles 5.3 Principled BSDF Dispersion for crystal.",
+      "name": "Photoreal Surface Imperfections, Micro-Bevel & Noise-Free Fast Glass",
+      "name_ar": "شبكة خامات الواقعية المفرطة والزجاج السريع بلا ضوضاء (Surface Imperfections + Micro-Bevel + Fast Glass)",
+      "use_case": "Break sterile plastic perfection on commercial products and accelerate transparent glass shadows in Cycles without fireflies.",
+      "node_flow": [
+        "1. Texture Coordinate (Object) -> Mapping -> Image Texture (Grunge/Fingerprints Map, Color Space: Non-Color / interop_id='data')",
+        "2. Grunge Color -> ColorRamp (Black stop 0.15, White stop 0.42 tuned to material gloss) -> Principled BSDF (Roughness)",
+        "3. Grunge/Noise Texture (Detail=8) -> Bump (Strength: 0.03, Distance: 0.002) -> Principled BSDF (Normal)",
+        "4. ShaderNodeBevel (Radius: 0.002m, Samples: 4) -> feed into Bump Normal input to catch realistic 0.5-2mm edge highlights non-destructively",
+        "5. Fast noise-free glass shadows: ShaderNodeLightPath (Is Shadow Ray) -> Mix Shader (Fac) blending Glass/Principled BSDF (Shader 1) with Transparent BSDF (Shader 2) -> Material Output"
+      ]
+    },
+    "comp_01_vfx_cgi_live_action_integration": {
+      "id": "comp_01_vfx_cgi_live_action_integration",
+      "editor": "Compositor (Blender 5.0+ CompositorNodeTree)",
+      "blender_version_note": "Blender 5.0+ removed scene.node_tree and CompositorNodeComposite; build inside scene.compositing_node_group and route final Image into NodeGroupOutput.",
+      "name": "The Golden Rule 3-Point CGI-to-Live-Action Compositor Tree",
+      "name_ar": "مخطط التركيب السينمائي لدمج الـ CGI بالواقع (The Golden Rule Compositor Tree)",
+      "use_case": "Close the 3 visual giveaways that expose fake CGI (Black Levels, Motion Blur/Optics, and Camera Sensor Grain) from 16-bit Multi-Layer OpenEXR passes.",
+      "node_flow": [
+        "1. Render Layers (CGI Combined, Z, Vector, Shadow Catcher Pass) + Live-Action Plate (Image Sequence)",
+        "2. CGI Image -> CompositorNodeVecBlur (Depth=Z, Speed=Vector, Samples=64, Factor=0.5) for camera-matched Motion Blur",
+        "3. Vector Blur -> CompositorNodeDefocus (Z Depth matched to real lens f-stop)",
+        "4. Defocus -> CompositorNodeGlare (glare_type='FOG_GLOW', mix=0.0, threshold=1.5) for natural optical bloom",
+        "5. Glare -> CompositorNodeLensdist / Movie Distortion (Mode: DISTORT using calibrated K1..K3 coefficients)",
+        "6. CompositorNodeColorBalance (Lift/Gamma/Gain) on CGI layer so shadow Black Levels match the live plate's deepest shadows",
+        "7. Mix Color (MULTIPLY, Fac=1.0) combining Shadow Catcher Pass onto the Live-Action Plate",
+        "8. Add subtle Camera Sensor Film Grain (OVERLAY/SOFT_LIGHT, 0.03-0.06) strictly over the CGI layer before final composite",
+        "9. CompositorNodeAlphaOver (Background: Plate + Shadow Catcher, Foreground: Graded/Grained CGI) -> NodeGroupOutput (Color socket)"
+      ]
+    },
+    "comp_02_chroma_keying_and_despill": {
+      "id": "comp_02_chroma_keying_and_despill",
+      "editor": "Compositor (Blender 5.0+ CompositorNodeTree)",
+      "blender_version_note": "Route final Alpha Over + Color Balance output into Blender 5.0+ NodeGroupOutput inside scene.compositing_node_group.",
+      "name": "Dual-Matte Chroma Keying, Despill & 30px Optical Light Wrap",
+      "name_ar": "مخطط عزل الشاشة الخضراء وتنظيف الانسكاب اللوني مع التفاف الضوء (Pro Chroma Keying & Light Wrap)",
+      "use_case": "Isolate green/blue-screen performers with fine hair preservation and optically blend 3D environment bounce light around shoulders and hair.",
+      "node_flow": [
+        "1. Footage (Green/Blue Screen) -> Dual Keying branch: Keying_Core (hard inward Clip Black/White) + Keying_Edge (soft hair edge matte) -> Combine Matte -> CompositorNodeSetAlpha",
+        "2. Keying Image -> CompositorNodeColorSpill (Channel: GREEN, Limit Method: AVERAGE) to eliminate green spill on hair & clothing",
+        "3. Optical Light Wrap: 3D Background -> CompositorNodeBlur (Size: 30px) -> Multiply by Inverted Subject Matte -> Mix (SCREEN/ADD, Fac: 0.10-0.20) onto subject edges",
+        "4. CompositorNodeAlphaOver (Background: 3D Environment, Foreground: Light-Wrapped Subject) -> Final Color Balance -> NodeGroupOutput"
+      ]
+    }
+  },
+  "verified_audio_lipsync_extensions": [
+    {
+      "name": "Lip Sync",
+      "slug": "iocgpoly-lip-sync",
+      "source": "https://extensions.blender.org/add-ons/iocgpoly-lip-sync/",
+      "min_blender": "4.4",
+      "capabilities": "25+ languages phoneme extraction (Vosk/eSpeak NG/Phonemizer), 3D Shape Keys, 2D spritesheets & VSE integration."
+    },
+    {
+      "name": "Face Shape Key Rig",
+      "slug": "face-shapekey-rig",
+      "source": "https://extensions.blender.org/add-ons/face-shapekey-rig/",
+      "min_blender": "5.2 LTS",
+      "capabilities": "Formant-based audio lipsync generating sparse keyframes for 2D pad & Shape Key facial rigs."
+    },
+    {
+      "name": "Timeline Audio Visualizer",
+      "slug": "timeline-audio-visualizer",
+      "source": "https://extensions.blender.org/add-ons/timeline-audio-visualizer/",
+      "min_blender": "4.2",
+      "capabilities": "Draws VSE sound strip and 3D Speaker waveform overlays inside Dope Sheet, Graph Editor, and NLA."
+    },
+    {
+      "name": "Audio Oven Trigger",
+      "slug": "audio-oven-trigger",
+      "source": "https://extensions.blender.org/add-ons/audio-oven-trigger/",
+      "min_blender": "5.2 LTS",
+      "capabilities": "Places VSE sound strips automatically from Geometry Nodes trigger attributes."
+    },
+    {
+      "name": "Parrot Lipsync (External GitHub)",
+      "slug": "parrot-lipsync",
+      "source": "external_github",
+      "min_blender": "4.2+",
+      "capabilities": "Whisper + Gruut automatic phoneme-to-viseme mouth animation for rigged characters."
+    },
+    {
+      "name": "Audio Sync Tools (External GitHub)",
+      "slug": "tin2tin/Audio_Sync_Tools",
+      "source": "external_github",
+      "min_blender": "4.2+",
+      "capabilities": "Peak-correlation multi-track VSE audio alignment (camera reference + external recorder)."
+    }
+  ],
+  "default_mcp_scene_spec": {
+    "pipeline_action": "build_and_render_commercial_scene",
+    "scene_settings": {
+      "engine": "CYCLES",
+      "device": "GPU",
+      "samples": 128,
+      "denoiser": "OPENIMAGEDENOISE",
+      "color_management": {
+        "view_transform": "AgX",
+        "look": "AgX - Medium High Contrast"
+      },
+      "resolution": {
+        "x": 1080,
+        "y": 1920,
+        "fps": 30
+      },
+      "audio": {
+        "sync_mode": "AUDIO_SYNC",
+        "sample_rate_hz": 48000
+      }
+    },
+    "world_lighting": {
+      "hdri_path": "//hdris/studio_softbox_4k.exr",
+      "hdri_strength": 0.65,
+      "hdri_rotation_z_deg": 45.0
+    },
+    "camera": {
+      "name": "Hero_Cam",
+      "focal_length_mm": 85.0,
+      "sensor_width_mm": 36.0,
+      "location": [0.0, -4.5, 1.4],
+      "track_target": "Hero_Product",
+      "dof_fstop": 2.8
+    },
+    "assets": [
+      {
+        "name": "Hero_Product",
+        "source_type": "linked_asset_override",
+        "filepath": "//assets/product_master.blend",
+        "location": [0.0, 0.0, 0.0],
+        "modifiers": [
+          {"type": "BEVEL", "width": 0.001, "segments": 3},
+          {"type": "WEIGHTED_NORMAL"}
+        ]
+      }
+    ],
+    "output": {
+      "format": "OPEN_EXR_MULTILAYER",
+      "color_depth": "16",
+      "exr_codec": "DWAA",
+      "directory": "//vfx_exr_passes/",
+      "file_name": "mcp_shot_",
+      "passes": ["Combined", "ShadowCatcher", "Vector", "Depth", "GlossDir", "Emit"],
+      "export_timeline_otio": true
+    }
+  }
 }

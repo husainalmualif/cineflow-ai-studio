@@ -1,4 +1,4 @@
-name: CineFlow AI Studio CI v20.1.0 (Blender 5.3 2.5D/3D & Lab MCP, Auteur Dramaturgy, Transhuman Imagination, Acoustic Worldizing, Semantic Motifs, Gate J & 61-Tool MCP)
+name: CineFlow AI Studio CI v20.2.0 (Blender 5.3 2.5D/3D & Lab MCP, Auteur Dramaturgy, Transhuman Imagination, Acoustic Worldizing, Semantic Motifs, Gate J & 61-Tool MCP)
 
 on:
   push:
@@ -12,7 +12,7 @@ env:
 
 jobs:
   validate-skill-and-compiler:
-    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v20.1.0 CLI/MCP
+    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v20.2.0 CLI/MCP
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -235,7 +235,11 @@ jobs:
           test -s /tmp/test_v20_lateral.json
           python scripts/lint_package.py festival-jury-gate --min-score-fill 8.4 > /tmp/test_v20_gatej.json
           test -s /tmp/test_v20_gatej.json
-          python scripts/lint_package.py blender-25d-studio --mode 25d_rig --aspect-ratio 9:16 > /tmp/test_v20_1_blender_rig.json
-          test -s /tmp/test_v20_1_blender_rig.json
-          python scripts/lint_package.py blender-25d-studio --mode exploded_stack > /tmp/test_v20_1_blender_stack.json
-          test -s /tmp/test_v20_1_blender_stack.json
+          python scripts/lint_package.py blender-25d-studio --mode 25d_rig --aspect-ratio 9:16 > /tmp/test_v20_2_blender_rig.json
+          test -s /tmp/test_v20_2_blender_rig.json
+          python scripts/lint_package.py blender-25d-studio --mode exploded_stack > /tmp/test_v20_2_blender_stack.json
+          test -s /tmp/test_v20_2_blender_stack.json
+          python scripts/lint_package.py blender-25d-studio --mode vfx_exr_compositor --solve-error-px 0.25 > /tmp/test_v20_2_blender_vfx.json
+          test -s /tmp/test_v20_2_blender_vfx.json
+          python scripts/lint_package.py blender-25d-studio --mode node_blueprint --blueprint-id all > /tmp/test_v20_2_blender_nodes.json
+          test -s /tmp/test_v20_2_blender_nodes.json
