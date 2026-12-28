@@ -1,0 +1,178 @@
+{
+  "engine_version": "20.1.0",
+  "schema": "cineflow.blender_5_studio_pipelines.v1",
+  "min_blender_version": "5.1.0",
+  "recommended_blender_version": "5.3.0",
+  "official_mcp_addon": {
+    "id": "mcp",
+    "min_version": "1.0.3",
+    "maintainer": "Blender Lab",
+    "requires_online_access_pref": true,
+    "pref_path": "Edit > Preferences > System > Network > Allow Online Access",
+    "never_call_ops": [
+      "bpy.ops.wm.read_factory_settings"
+    ]
+  },
+  "guardrails_b1_b6": {
+    "B1_character_rule3_boundary": {
+      "ban_primitive_humanoid_ops": [
+        "primitive_uv_sphere_add",
+        "primitive_cylinder_add",
+        "primitive_cone_add",
+        "primitive_cube_add",
+        "primitive_ico_sphere_add"
+      ],
+      "authorized_workflows": [
+        "nb3_turnaround_to_25d_cutout_armature",
+        "exploded_3d_isometric_glass_layer_stack",
+        "grease_pencil_v3_2d_in_3d",
+        "real_asset_cycles_geonodes_splats_tracking"
+      ]
+    },
+    "B2_color_science_split": {
+      "npr_25d_shadeless": {
+        "view_transform": "Standard",
+        "render_engine": "BLENDER_EEVEE",
+        "interop_id": "srgb_rec709_display",
+        "reason": "Preserves 1:1 2D/anime chroma and highlight saturation without AgX highlight desaturation."
+      },
+      "lit_3d_cycles_pbr": {
+        "view_transform": "AgX",
+        "render_engine": "CYCLES",
+        "interop_id": "lin_rec709_scene",
+        "reason": "16.5-stop photorealistic dynamic range for lit 3D products, architecture, and VFX."
+      },
+      "cinema_aces": {
+        "view_transform": "ACES 2.0",
+        "render_engine": "CYCLES",
+        "interop_id": "lin_ap1_scene",
+        "reason": "Neutral mid-tone contrast and gentle highlight rolloff for cinema/Resolve ACES pipelines."
+      }
+    },
+    "B3_perspective_frustum_lock": {
+      "formula": "scale_factor = abs(layer_y - camera_y) / abs(ref_plane_y - camera_y)",
+      "core_operator": "bpy.ops.image.import_as_mesh_planes",
+      "recommended_params": {
+        "shader": "SHADELESS",
+        "use_transparency": true,
+        "render_method": "BLENDED",
+        "align_axis": "CAM_AX",
+        "size_mode": "CAMERA",
+        "fill_mode": "FILL"
+      }
+    },
+    "B4_blender_53_api_guards": {
+      "eevee_engine_id_5x": "BLENDER_EEVEE",
+      "deprecated_eevee_id_42": "BLENDER_EEVEE_NEXT",
+      "geonodes_52_rna_inputs": "modifier.properties.inputs.<id>.value",
+      "gaussian_splat_53_banned_ops": [
+        "object.transform_apply",
+        "bpy.ops.object.transform_apply"
+      ],
+      "grease_pencil_53_disabled_features": [
+        "frame_duration"
+      ]
+    },
+    "B5_execution_tiers": [
+      "live_official_blender_lab_mcp",
+      "headless_blender_cli_batch",
+      "clean_room_canvas_25d_fallback"
+    ]
+  },
+  "six_pillars": {
+    "modeling_geonodes_splats": {
+      "title_ar": "بناء المجسمات، العقد الإجرائية، وGaussian Splatting",
+      "keywords": [
+        "modeling", "hard-surface", "product", "bottle", "architecture", "geometry nodes",
+        "geonodes", "gaussian", "splat", "ply", "spz", "point cloud", "sculpt", "retopology",
+        "مجسم", "منتج", "عقد", "إجرائي", "نحت", "سبلات"
+      ],
+      "default_engine": "CYCLES",
+      "default_view_transform": "AgX",
+      "notes": "Use non-destructive modifiers & Blender 5.2+ RNA modifier.properties.inputs. Never run Apply Transform on 5.3 Gaussian Splats (.ply/.spz)."
+    },
+    "cycles_eevee_agx_aces": {
+      "title_ar": "الخامات، الإضاءة، والتصيير (Cycles / EEVEE Vulkan / AgX & ACES 2.0)",
+      "keywords": [
+        "cycles", "eevee", "vulkan", "dlss", "dispersion", "caustics", "agx", "aces",
+        "hdr", "shading", "lighting", "render", "تظليل", "إضاءة", "تصيير", "زجاج"
+      ],
+      "default_engine": "CYCLES",
+      "default_view_transform": "AgX",
+      "notes": "Cycles 5.3 supports DLSS viewport denoiser, Principled BSDF Dispersion, and maketx texture cache; EEVEE 5.3 defaults to Vulkan with Material Lighting Nodes."
+    },
+    "animation_25d_rigify_gp3": {
+      "title_ar": "التحريك 2.5D والمفاصل، Rigify، وGrease Pencil v3",
+      "keywords": [
+        "2.5d", "anime", "multi-plane", "multiplane", "parallax", "cutout", "puppet",
+        "turnaround", "rigify", "armature", "grease pencil", "storyboard", "2d", "exploded",
+        "layer stack", "أنمي", "طبقات", "مفاصل", "شخصيات", "تحريك", "قصص مصورة", "قلم شحمي"
+      ],
+      "default_engine": "BLENDER_EEVEE",
+      "default_view_transform": "Standard",
+      "notes": "Generate NB3 2K Turnaround (Front/3-4/Back) + 6 Expressions, isolate RGBA layers/limbs, import_as_mesh_planes(shader='SHADELESS', render_method='BLENDED'), rig 2.5D Armature bones, or draw Grease Pencil v3 (5.3 Carver/Fill holes; avoid disabled Frame Duration)."
+    },
+    "physics_tracking_compositor": {
+      "title_ar": "المحاكاة الفيزيائية (Mantaflow)، تتبع الكاميرا، والتركيب (Compositor)",
+      "keywords": [
+        "physics", "mantaflow", "fluid", "smoke", "fire", "cloth", "rigid body",
+        "motion tracking", "camera track", "vfx", "compositor", "halation", "glare",
+        "فيزياء", "سوائل", "دخان", "تتبع", "مؤثرات بصرية", "تركيب"
+      ],
+      "default_engine": "CYCLES",
+      "default_view_transform": "AgX",
+      "notes": "Track live-action camera via MovieTracking to plant 3D titles/products cleanly and finish optical glare/mist passes in the Node Compositor."
+    },
+    "vse_otio_usd_gltf": {
+      "title_ar": "محرر الفيديو VSE وتبادل OpenTimelineIO / USD / glTF / Alembic",
+      "keywords": [
+        "vse", "video sequencer", "otio", "opentimelineio", "usd", "gltf", "glb",
+        "alembic", "ripple", "blade", "davinci", "pipeline", "تايم لاين", "تصدير"
+      ],
+      "default_engine": "BLENDER_EEVEE",
+      "default_view_transform": "Standard",
+      "notes": "Blender 5.3 bundles opentimelineio & OpenEXR natively with initial .otio import/export, Ripple Editing, Blade 2.0, and Compositor strip modifiers."
+    },
+    "bpy_mcp_batch_automation": {
+      "title_ar": "الأتمتة البرمجية عبر Python (bpy) وخادم Blender Lab MCP",
+      "keywords": [
+        "bpy", "mcp", "automation", "batch", "headless", "script", "json", "pipeline",
+        "أتمتة", "برمجة", "سكربت", "دفعة"
+      ],
+      "default_engine": "BLENDER_EEVEE",
+      "default_view_transform": "Standard",
+      "notes": "Live MCP runs via official Blender Lab MCP 1.0.3 (never call read_factory_settings); headless automation runs via `blender -b -P script.py` with gpu.init() on 5.2+."
+    }
+  },
+  "turnaround_sheet_spec": {
+    "angles": [
+      "front_orthographic",
+      "three_quarter_hero",
+      "back_orthographic"
+    ],
+    "expressions": [
+      "joy",
+      "surprise",
+      "anger",
+      "thinking",
+      "laugh",
+      "neutral"
+    ],
+    "cutout_limb_slots": [
+      {"slot": "torso", "bone": "torso", "parent": "root", "z_offset": 0.00},
+      {"slot": "head", "bone": "head", "parent": "torso", "z_offset": -0.02},
+      {"slot": "arm_upper_L", "bone": "arm_upper_L", "parent": "torso", "z_offset": -0.01},
+      {"slot": "arm_lower_L", "bone": "arm_lower_L", "parent": "arm_upper_L", "z_offset": -0.015},
+      {"slot": "arm_upper_R", "bone": "arm_upper_R", "parent": "torso", "z_offset": 0.01},
+      {"slot": "arm_lower_R", "bone": "arm_lower_R", "parent": "arm_upper_R", "z_offset": 0.015},
+      {"slot": "legs_base", "bone": "legs_base", "parent": "root", "z_offset": 0.02}
+    ]
+  },
+  "multiplane_default_layers": [
+    {"id": "sky_far", "label": "Sky & Atmospheric Horizon", "y_depth": 12.0, "tint_rgb": [0.95, 0.72, 0.42], "parallax_role": "far_sky"},
+    {"id": "mountains_bg", "label": "Distant Ridges & Oasis", "y_depth": 6.5, "tint_rgb": [0.76, 0.62, 0.48], "parallax_role": "background"},
+    {"id": "architecture_mid", "label": "Pathway & Heritage Walls", "y_depth": 2.0, "tint_rgb": [0.82, 0.71, 0.54], "parallax_role": "midground"},
+    {"id": "characters_hero", "label": "Hero Cutout Characters (Ref Plane)", "y_depth": 0.0, "tint_rgb": [0.94, 0.94, 0.92], "parallax_role": "hero_ref"},
+    {"id": "foliage_fg", "label": "Foreground Palms & Framing", "y_depth": -1.6, "tint_rgb": [0.24, 0.56, 0.34], "parallax_role": "foreground"}
+  ]
+}

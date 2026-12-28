@@ -2007,6 +2007,48 @@ def _cmd_festival_jury_gate(args: argparse.Namespace) -> int:
     return 0 if res["passed"] else 1
 
 
+def _cmd_blender_25d_studio(args: argparse.Namespace) -> int:
+    from blender_25d_and_3d_studio_engine import (
+        audit_blender_bpy_script_safety,
+        compile_blender_25d_multiplane_and_cutout_rig_py,
+        compile_exploded_3d_layer_stack_py,
+        compile_turnaround_and_expression_sheet_plan,
+        route_blender_6pillar_studio_workflow,
+    )
+    mode = str(args.mode)
+    if mode == "turnaround_plan":
+        res = compile_turnaround_and_expression_sheet_plan(
+            aspect_ratio=str(args.aspect_ratio),
+            environment_brief=str(args.brief or "Sunlit stone heritage pathway beside water channel and palms"),
+        )
+    elif mode == "exploded_stack":
+        res = compile_exploded_3d_layer_stack_py(
+            duration_s=float(args.duration),
+            fps=int(args.fps),
+            aspect_ratio=str(args.aspect_ratio),
+        )
+    elif mode == "route_6pillar":
+        res = route_blender_6pillar_studio_workflow(str(args.brief or "2.5D anime multi-plane parallax and cutout rig"))
+    elif mode == "safety_audit":
+        code_txt = Path(args.script_file).read_text(encoding="utf-8") if args.script_file else str(args.brief or "")
+        res = audit_blender_bpy_script_safety(code_txt)
+    else:
+        res = compile_blender_25d_multiplane_and_cutout_rig_py(
+            duration_s=float(args.duration),
+            fps=int(args.fps),
+            aspect_ratio=str(args.aspect_ratio),
+        )
+    if args.out_py and isinstance(res, dict) and res.get("bpy_script"):
+        out_py = Path(args.out_py)
+        out_py.parent.mkdir(parents=True, exist_ok=True)
+        out_py.write_text(str(res["bpy_script"]), encoding="utf-8")
+    txt = json.dumps(res, ensure_ascii=False, indent=2)
+    _write_optional_out(args.out, txt)
+    print(txt)
+    ok = bool(res.get("valid", res.get("passed", False)))
+    return 0 if ok else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     """Build the CLI argument parser."""
     parser = argparse.ArgumentParser(description="CineFlow governance linter (SFX governor, window guard, Flow continuity, 22-tool payloads & cultural audit).")
@@ -2831,7 +2873,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     ada_p = sub.add_parser(
         "art-director-audit",
-        help="run v20.0.0 Autonomous Art Director 4-step self-critique, Anti-Dark-Box law, Strict Dialect Purity Lock, 4-Stem onset sync & filtergraph dry-run prover",
+        help="run v20.1.0 Autonomous Art Director 4-step self-critique, Anti-Dark-Box law, Strict Dialect Purity Lock, 4-Stem onset sync & filtergraph dry-run prover",
     )
     ada_p.add_argument("--dialect", default="CLASSICAL_FUSHA")
     ada_p.add_argument("--script", default="")
@@ -2860,7 +2902,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     tr_p = sub.add_parser(
         "transitions-100-and-craft",
-        help="run v20.0.0 100-Transition x 4-Axis compiler, 85-Skill Pro Craft Matrix, Constant-Power Spatial Pan, VBR/4K Delivery Matrix & 18-App Rust ArtCraft router",
+        help="run v20.1.0 100-Transition x 4-Axis compiler, 85-Skill Pro Craft Matrix, Constant-Power Spatial Pan, VBR/4K Delivery Matrix & 18-App Rust ArtCraft router",
     )
     tr_p.add_argument("--transition", default="whip_pan_lr")
     tr_p.add_argument("--direction", default="rtl")
@@ -2876,7 +2918,7 @@ def build_parser() -> argparse.ArgumentParser:
     tr_p.add_argument("--out", default=None)
     tr_p.set_defaults(func=_cmd_transitions_100_and_craft)
 
-    aw_p = sub.add_parser("acoustic-worldize-foley", help="run v20.0.0 Acoustic Worldizing (FFmpeg afir RIR/ITD/ISO-9613-1) & physical 48kHz foley synthesis")
+    aw_p = sub.add_parser("acoustic-worldize-foley", help="run v20.1.0 Acoustic Worldizing (FFmpeg afir RIR/ITD/ISO-9613-1) & physical 48kHz foley synthesis")
     aw_p.add_argument("--space", default="stone_courtyard")
     aw_p.add_argument("--distance", type=float, default=1.8)
     aw_p.add_argument("--azimuth", type=float, default=0.0)
@@ -2886,7 +2928,7 @@ def build_parser() -> argparse.ArgumentParser:
     aw_p.add_argument("--out", default=None)
     aw_p.set_defaults(func=_cmd_acoustic_worldize_foley)
 
-    sv_p = sub.add_parser("semantic-vector-motif", help="run v20.0.0 Semantic Vector Motif SVG/RoughJS/Qalam generator & cubic Bezier Lottie morph")
+    sv_p = sub.add_parser("semantic-vector-motif", help="run v20.1.0 Semantic Vector Motif SVG/RoughJS/Qalam generator & cubic Bezier Lottie morph")
     sv_p.add_argument("--concept", default="transformation")
     sv_p.add_argument("--to-concept", default="harmony")
     sv_p.add_argument("--style", default="qalam_calligraphic", choices=["clean_editorial", "rough_sketch", "qalam_calligraphic"])
@@ -2895,7 +2937,7 @@ def build_parser() -> argparse.ArgumentParser:
     sv_p.add_argument("--out", default=None)
     sv_p.set_defaults(func=_cmd_semantic_vector_motif)
 
-    ad_p = sub.add_parser("auteur-dramaturgy", help="run v20.0.0 Auteur Dramaturgy (Kishotenketsu, Chion Counterpoint & Lens Psychology)")
+    ad_p = sub.add_parser("auteur-dramaturgy", help="run v20.1.0 Auteur Dramaturgy (Kishotenketsu, Chion Counterpoint & Lens Psychology)")
     ad_p.add_argument("--topic", default="Human craft and memory")
     ad_p.add_argument("--mode", default="kishotenketsu", choices=["kishotenketsu", "counterpoint", "lens"])
     ad_p.add_argument("--emotion", default="epic_awe_insignificance")
@@ -2903,7 +2945,7 @@ def build_parser() -> argparse.ArgumentParser:
     ad_p.add_argument("--out", default=None)
     ad_p.set_defaults(func=_cmd_auteur_dramaturgy)
 
-    tl_p = sub.add_parser("transhuman-lateral-pitch", help="run v20.0.0 Koestler Bisociation, De Bono PO, Top-3 Cliche Ban, 3-Tier Pitches & Genie 4 Portal Choreography")
+    tl_p = sub.add_parser("transhuman-lateral-pitch", help="run v20.1.0 Koestler Bisociation, De Bono PO, Top-3 Cliche Ban, 3-Tier Pitches & Genie 4 Portal Choreography")
     tl_p.add_argument("--brief", default="Architectural memory across generations")
     tl_p.add_argument("--matrix-b", default="horology")
     tl_p.add_argument("--po-op", default="reversal")
@@ -2912,12 +2954,23 @@ def build_parser() -> argparse.ArgumentParser:
     tl_p.add_argument("--out", default=None)
     tl_p.set_defaults(func=_cmd_transhuman_lateral_pitch)
 
-    fj_p = sub.add_parser("festival-jury-gate", help="run v20.0.0 Post-Render Festival Jury & ITPRA Goosebump Gate (Gate J)")
+    fj_p = sub.add_parser("festival-jury-gate", help="run v20.1.0 Post-Render Festival Jury & ITPRA Goosebump Gate (Gate J)")
     fj_p.add_argument("--scores-json", default=None)
     fj_p.add_argument("--min-score-fill", type=float, default=8.2)
     fj_p.add_argument("--tech-failed", action="store_true")
     fj_p.add_argument("--out", default=None)
     fj_p.set_defaults(func=_cmd_festival_jury_gate)
+
+    bl_p = sub.add_parser("blender-25d-studio", help="run v20.1.0 Blender 5.1+/5.3+ 2.5D Multi-Plane & Cutout Rig, Exploded 3D Layer Stack, Turnaround Plan, 6-Pillar Router & B1..B4 Safety Auditor")
+    bl_p.add_argument("--mode", default="25d_rig", choices=["25d_rig", "exploded_stack", "turnaround_plan", "route_6pillar", "safety_audit"])
+    bl_p.add_argument("--brief", default="")
+    bl_p.add_argument("--script-file", default=None)
+    bl_p.add_argument("--aspect-ratio", default="9:16", choices=["9:16", "16:9", "1:1", "4:5"])
+    bl_p.add_argument("--duration", type=float, default=5.0)
+    bl_p.add_argument("--fps", type=int, default=30)
+    bl_p.add_argument("--out-py", default=None)
+    bl_p.add_argument("--out", default=None)
+    bl_p.set_defaults(func=_cmd_blender_25d_studio)
     return parser
 
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cineflow-ai-studio"
-version = "20.0.0"
+version = "20.1.0"
 description = "Master Autonomous Video Production Showrunner (v19.1.0): Autonomous Art Director 4-Step Self-Critique, Anti-Dark-Box Container Law, Strict Dialect Purity & 1:1 Cultural Lock, 4-Stem Onset-Snapped Beat Sync, 2-Pass Beat-Action Anchors, <15s Sub-Range Preview & Filtergraph Dry-Run Prover (setsar=1), Tactile 48-Move Arabic Canvas, 27-Style 4D Taxonomy, 13 Rust ArtCraft Apps, Remotion v4.0.551, Google Flow (NB3 & Omni 1.2), Lyria 4 (48kHz), 10 NLE Exporters, 12/12 Forensic QA, and 54-Tool Craft MCP."
 readme = "README.md"
 license = { text = "Apache-2.0" }

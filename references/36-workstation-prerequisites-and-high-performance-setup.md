@@ -1,6 +1,6 @@
-# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v20.0.0`)
+# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v20.1.0`)
 
-تم تصميم **`CineFlow AI Studio v20.0.0`** بحيث تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالكامل بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) بدون تعطل في البيئات البسيطة، **ولكن لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`) بدون أي انزياح زمني أو تضارب حزم**، يُنصح بتثبيت الطبقات الخمس التالية بالترتيب.
+تم تصميم **`CineFlow AI Studio v20.1.0`** بحيث تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالكامل بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) بدون تعطل في البيئات البسيطة، **ولكن لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`) بدون أي انزياح زمني أو تضارب حزم**، يُنصح بتثبيت الطبقات الخمس التالية بالترتيب.
 
 ---
 
@@ -11,7 +11,7 @@
 | **Tier 1 — النواة الأساسية (CLI)** | `Python 3.10–3.12+`، `FFmpeg 7+/8+/9+ (full_build)`، `Node.js 20+ LTS` (`npm`/`npx`)، `Git` | **إلزامي للتشغيل المحلي** | القص الدقيق، التحويل اللوني `HDR10 -> Rec.709`، تسريع كرت الشاشة (`NVENC`/`QSV`/`AMF`/`VideoToolbox`)، وتشغيل `Remotion` و`HyperFrames`. |
 | **Tier 2 — حزمة الدقة العالية (Python)** | `pip install -r requirements-high-perf.txt` (`faster-whisper`, `opencv-python-headless`, `arabic-reshaper`, `python-bidi`, `opentimelineio`, `Pillow`, `scipy`, `jsonschema`) | **موصى به بشدة (أداء عالٍ)** | استخراج توقيت الكلمة بدقة المللي ثانية (`<= 50ms` Tri-Lock)، كشف الوجوه وتدفق الحركة، تشكيل العربي، التحقق من `.otio` ذي الـ 6 مسارات، وتحليل الـ DSP. |
 | **Tier 3 — الثالوث السحابي الرائد (Cloud Creative Trinity)** | `Google Flow` (`flow.google.com`)، `Flow Music` (`flowmusic.app`)، `Google AI Studio` (`aistudio.google.com`) | **أساسي للسينما والصوت (`RULE #3`)** | توليد اللوحات `Nano Banana 3` والفيديو `Omni 1.2 Flash`/`Veo 3.1` والموسيقى `Lyria 4 48kHz` والتعليق الصوتي `Gemini 3.8 Flash TTS` مع الفحص الجنائي. |
-| **Tier 4 — الموشن البرمجي وتطبيقات Rust المحلية** | `Remotion v4.0.551` + `ArtCraft Desktop Suite` (`18` تطبيق Rust رسمي — `"Eighteen Apps. One Craft."` عبر `craft-ai-mcp --stdio`) | **ترقية الاستوديو المتكامل** | تحريك النصوص التفاعلية واستيراد `.otio` في Remotion، والحرفية الدقيقة المعيارية عبر 18 تطبيق Rust أصيل للصور والفيكتور والـ 2D والـ UI والخامات PBR والـ CAD والأقنعة والصوت. |
+| **Tier 4 — الموشن البرمجي وتطبيقات Rust المحلية وBlender `5.3`** | `Remotion v4.0.551` + `ArtCraft Desktop Suite` (`18` تطبيق Rust رسمي — `"Eighteen Apps. One Craft."` عبر `craft-ai-mcp --stdio`) + `Blender 5.1+/5.3+` مع إضافة `Blender Lab MCP 1.0.3+` | **ترقية الاستوديو المتكامل** | تحريك النصوص التفاعلية واستيراد `.otio` في Remotion، الحرفية الدقيقة بـ 18 تطبيق Rust، والتحريك السينمائي `2.5D Multi-Plane / Cutout Rig` والـ `3D` و`Grease Pencil v3` و`Gaussian Splats` حياً داخل Blender. |
 | **Tier 5 — برامج المونتاج المكتبية المجانية (NLE Receivers)** | `DaVinci Resolve Free 18.5+` و/أو `CapCut Desktop Free` | **اختياري للتسليم المفتوح** | فتح مشاريع CineFlow المصدّرة (`timeline.otio` ذو الـ `6` مسارات أو `davinci_fcp7.xml` أو `capcut_draft/draft_content.json`) للتلوين والمكساج أو التعديل اليدوي. |
 
 ---
@@ -97,7 +97,7 @@ npm install remotion@4.0.551 @remotion/cli@4.0.551 @remotion/captions@4.0.551 \
 ### ب. مجموعة `ArtCraft Desktop Suite` (`18` تطبيق Rust رسمي — `"Eighteen Apps. One Craft."` عبر بوابة MCP واحدة)
 1. ثبّت `ArtCraft Launcher` من `https://getartcraft.com/` ثم ثبّت التطبيقات الموصى بها حسب حاجة مشاريعك (وإذا لم يكن أي تطبيق مثبّتاً محلياً يسقط المحرك بسلاسة إلى `Clean-Room SVG / Canvas / FFmpeg Fallback`):
    - **الإبداع البصري والفيكتور والواجهات والـ 2D:** `PhotoCraft`، `VectorCraft`، `AniCraft` (تحريك 2D)، `FigCraft` (بطاقات UI)، `LightCraft` (صور RAW)، `DesignCraft`، `PdfCraft`.
-   - **الخامات والملمس والهندسة والأقنعة والـ Micro-Tools (الـ 5 المضافة في `v20.0.0`):** `TextureCraft` (رسم خامات 3D)، `MaterialCraft` (خامات PBR وإلياف ورق/تحبب)، `CADCraft` (مخططات هندسية 2D/3D)، `StencilCraft` (أقنعة فيكتور لانتقالات `Track Matte`)، و`Craft Anything` (توليد أدوات دقيقة مخصصة).
+   - **الخامات والملمس والهندسة والأقنعة والـ Micro-Tools (الـ 5 المضافة في `v19.2.0`):** `TextureCraft` (رسم خامات 3D)، `MaterialCraft` (خامات PBR وإلياف ورق/تحبب)، `CADCraft` (مخططات هندسية 2D/3D)، `StencilCraft` (أقنعة فيكتور لانتقالات `Track Matte`)، و`Craft Anything` (توليد أدوات دقيقة مخصصة).
    - **الصوت والمونتاج والبيانات:** `SoundCraft`، `FilmCraft`، `EffectCraft`، `DeckCraft`، `WordCraft`، `GridCraft`.
 2. **تفعيل بوابة `MCP connections` في `ArtCraft Launcher v0.21.2+`:**
    أنشئ الملف `flags.toml` في مجلد إعدادات ArtCraft المحلي لنظامك:
@@ -117,6 +117,15 @@ npm install remotion@4.0.551 @remotion/cli@4.0.551 @remotion/captions@4.0.551 \
    - لا توجّه توليد السينما أو الموسيقى الأصلية إلى `ArtCraft Studio` أو `LoopCraft`؛ أبقِ الثالوث السحابي (`Google Flow` + `Lyria 4`) أساسياً.
    - يمنع استخدام `FilmCraft tts.*` للتعليق العربي؛ استخدم `AI Studio Gemini 3.8 Flash TTS` مع الفحص الجنائي `0.65x`.
    - `FilmCraft` يدعم `exportOtio` فقط (بدون `importOtio`)، ويُزال عنصر `Custom_Transition` قبل تمرير مخرجه إلى `Remotion`.
+
+### ج. محرك `Blender 5.1+/5.3+` وإضافة `Blender Lab MCP 1.0.3+` (للـ `2.5D Multi-Plane` والـ `3D` والـ `Grease Pencil v3`)
+1. ثبّت **Blender `5.1+` / `5.3+`** من `https://www.blender.org/download/` ثم ثبّت الإضافة الرسمية **Blender Lab MCP (`1.0.3+`)** من `https://www.blender.org/lab/mcp-server/` عبر `Edit > Preferences > Get Extensions > ⌄ > Install from Disk...` (لا تستخدم حزم `blender-mcp` غير الرسمية على PyPI).
+2. فعّل إذن الشبكة داخل Blender من `Edit > Preferences > System > Network > Allow Online Access`، ثم فعّل الإضافة وخيار **`Auto Start`** وتأكد من ظهور الحالة **`✓ Server is running`**.
+3. **حواجز أمان وتوافق `Blender 5.x` (`B1..B6` — راجع [`Reference 45`](45-blender-5-mcp-25d-cutout-grease-pencil-and-3d-pipeline.md)):**
+   - **ممنوع استدعاء `bpy.ops.wm.read_factory_settings()`** في جلسة MCP الحية لأن ذلك يوقف إضافة MCP فوراً؛ امسح كائنات المشهد عبر `bpy.data.objects.remove(...)` بدلاً منه.
+   - استخدم المحرك الصحيح **`"BLENDER_EEVEE"`** (المبني على Vulkan في `5.3`) أو **`"CYCLES"`** — ولا تستخدم الاسم القديم الملغى `"BLENDER_EEVEE_NEXT"`.
+   - اضبط إدارة الألوان على **`"Standard"`** لمشاهد `2.5D / NPR / Anime` (`SHADELESS`) للحفاظ على سطوع الرسوم دون بهتان `AgX`، واستخدم **`"AgX"`** أو **`"ACES 2.0"`** لمشاهد `3D` المضاءة.
+   - لا تنفّذ `Apply Transform` (`object.transform_apply`) على كائنات **`3D Gaussian Splats`** (`.ply`/`.spz`) في `Blender 5.3`، ولا تعتمد على `Frame Duration` المعطّل في `Grease Pencil v3` (`5.2.4/5.3`).
 
 ---
 

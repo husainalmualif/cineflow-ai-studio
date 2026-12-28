@@ -251,7 +251,7 @@ class TestV20AuteurImaginationWorldizingAndJury(unittest.TestCase):
         self.assertTrue(qa_res["festival_jury_gate_j"]["passed"])
 
     def test_cli_subcommands_and_60_craft_mcp_tools(self) -> None:
-        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 60)
+        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 61)
         names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}
         for tool in (
             "cineflow_acoustic_worldize_and_foley",

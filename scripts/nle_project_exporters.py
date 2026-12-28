@@ -447,26 +447,30 @@ def export_after_effects_jsx(package: Dict[str, Any], output_path: str) -> Dict[
 
 
 def export_blender_camera_rig_py(package: Dict[str, Any], output_path: str) -> Dict[str, Any]:
-    """Generate a headless Blender 4.x/5.x `bpy` camera dolly + `AgX` color-managed setup script."""
+    """Generate a live-MCP & headless Blender 5.1+/5.3+ `bpy` camera dolly + `AgX`/`Standard` setup script."""
     width, height, fps, title = _resolve_dimensions(package)
     clips = _iter_timeline_clips(package)
     total_frames = max(1, int(round(sum(c["duration_s"] for c in clips) * fps)))
+    view_transform = "Standard" if bool(package.get("npr_25d_mode")) else "AgX"
 
     bpy_code = f'''#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Headless Blender 4.x/5.x Camera Rig & AgX Setup for {title!r}.
-Run: blender -b -P {Path(output_path).name}
+"""Blender 5.1+/5.3+ Camera Rig & Color-Managed Setup for {title!r}.
+Run headless: blender -b -P {Path(output_path).name}
+Safe for Official Blender Lab MCP sessions (never calls read_factory_settings()).
 """
 
 import bpy  # type: ignore
 
 scene = bpy.context.scene
+engines = {{item.identifier for item in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items}}
+scene.render.engine = "BLENDER_EEVEE" if "BLENDER_EEVEE" in engines else "CYCLES"
 scene.render.resolution_x = {width}
 scene.render.resolution_y = {height}
 scene.render.fps = {fps}
 scene.frame_start = 1
 scene.frame_end = {total_frames}
-scene.view_settings.view_transform = "AgX"
+scene.view_settings.view_transform = {view_transform!r}
 
 target = bpy.data.objects.new("CineFlow_FocusTarget", None)
 scene.collection.objects.link(target)
@@ -494,7 +498,7 @@ cam_obj.keyframe_insert(data_path="location", frame={total_frames})
     out_p = Path(output_path)
     out_p.parent.mkdir(parents=True, exist_ok=True)
     out_p.write_text(bpy_code, encoding="utf-8")
-    return {"nle": "Blender 4.x/5.x (bpy AgX Camera Rig)", "path": str(out_p.resolve()), "frames": total_frames}
+    return {"nle": "Blender 5.1+/5.3+ (bpy Camera Rig)", "path": str(out_p.resolve()), "frames": total_frames}
 
 
 def _extract_scene_extras(package: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -957,7 +961,7 @@ def export_opentimelineio_otio(
         "OTIO_SCHEMA": "Timeline.1",
         "metadata": {
             "cineflow_studio": {
-                "version": "20.0.0",
+                "version": "20.1.0",
                 "width": width,
                 "height": height,
                 "aspect_ratio": aspect_ratio,

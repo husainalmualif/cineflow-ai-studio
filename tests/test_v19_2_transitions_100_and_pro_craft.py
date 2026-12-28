@@ -316,7 +316,7 @@ class TestV192Transitions100AndProCraft(unittest.TestCase):
         self.assertIn(6, failed_ids)
 
     def test_cli_subcommand_and_mcp_tool_55(self) -> None:
-        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 60)
+        self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 61)
         tool_names = [t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS]
         self.assertIn("cineflow_100_transitions_and_85_craft_matrix", tool_names)
 

@@ -324,6 +324,56 @@ def _probe_desktop_nles() -> Dict[str, bool]:
     }
 
 
+def _probe_blender_studio() -> Dict[str, Any]:
+    """OS-agnostic detection of Blender 5.1+/5.3+ and the official Blender Lab MCP extension."""
+    prog_files = Path(os.environ.get("PROGRAMFILES") or r"C:\Program Files")
+    roaming = Path(os.environ.get("APPDATA") or (Path.home() / "AppData" / "Roaming"))
+    home = Path.home()
+
+    exe_found: Optional[str] = shutil.which("blender")
+    detected_versions: List[str] = []
+    bf_root = prog_files / "Blender Foundation"
+    if bf_root.is_dir():
+        for entry in sorted(bf_root.glob("Blender *"), reverse=True):
+            cand = entry / "blender.exe"
+            if cand.is_file():
+                detected_versions.append(entry.name.replace("Blender ", "").strip())
+                if exe_found is None:
+                    exe_found = str(cand)
+    for mac_linux in (
+        Path("/Applications/Blender.app/Contents/MacOS/Blender"),
+        Path("/usr/bin/blender"),
+        Path("/usr/local/bin/blender"),
+    ):
+        if mac_linux.is_file() and exe_found is None:
+            exe_found = str(mac_linux)
+
+    mcp_ext_roots = (
+        roaming / "Blender Foundation" / "Blender",
+        home / "Library" / "Application Support" / "Blender",
+        home / ".config" / "blender",
+    )
+    mcp_addon_installed = False
+    for root in mcp_ext_roots:
+        if not root.is_dir():
+            continue
+        for ver_dir in sorted(root.iterdir(), reverse=True):
+            ext_init = ver_dir / "extensions" / "user_default" / "mcp" / "__init__.py"
+            if ext_init.is_file():
+                mcp_addon_installed = True
+                break
+        if mcp_addon_installed:
+            break
+
+    return {
+        "installed": exe_found is not None,
+        "versions_detected": detected_versions,
+        "official_mcp_addon_installed": mcp_addon_installed,
+        "min_supported_version_for_mcp": "5.1.0",
+        "requires_online_access_pref": "Edit > Preferences > System > Network > Allow Online Access",
+    }
+
+
 def _probe_artcraft_rust_suite() -> Dict[str, Any]:
     """OS-agnostic detection of the optional ArtCraft native Rust desktop suite & MCP gateway."""
     local_app = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
@@ -419,6 +469,7 @@ def probe_high_performance_workstation(
     hw_encoders = _probe_ffmpeg_hw_encoders(tools.get("ffmpeg") or shutil.which("ffmpeg"))
     desktop_nles = _probe_desktop_nles()
     artcraft_suite = _probe_artcraft_rust_suite()
+    blender_studio = _probe_blender_studio()
 
     core_ready = all(core_clis[k] for k in ("ffmpeg", "ffprobe", "node", "npx"))
     precision_4_ready = all(
@@ -457,6 +508,7 @@ def probe_high_performance_workstation(
         "hardware_video_encoders": hw_encoders,
         "desktop_nles": desktop_nles,
         "native_rust_artcraft_suite": artcraft_suite,
+        "blender_3d_25d_studio": blender_studio,
         "missing_recommendations": missing_recommendations,
         "setup_guide": "references/36-workstation-prerequisites-and-high-performance-setup.md",
     }

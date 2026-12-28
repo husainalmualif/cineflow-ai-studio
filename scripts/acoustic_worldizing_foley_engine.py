@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v20.0.0 — Acoustic Worldizing (Walter Murch RIR/FIR Convolution,
+"""CineFlow AI Studio v20.1.0 — Acoustic Worldizing (Walter Murch RIR/FIR Convolution,
 6-Tap Early Reflections, ISO 9613-1 Air Absorption, Binaural ITD/ILD, Occlusion) &
 Physical 48kHz Foley Synthesizer (Modal Resonance Bank, Granular Surface Friction &
 Karplus-Strong Waveguide backing all 42 tactile foley archetypes).
@@ -28,7 +28,7 @@ _REGISTRY_PATH = _RESOURCES_DIR / "acoustic_rir_and_modal_presets.json"
 
 
 def load_acoustic_worldizing_registry() -> Dict[str, Any]:
-    """Load the clean-room v20.0.0 12-space RIR & 42-event physical foley JSON registry."""
+    """Load the clean-room v20.1.0 12-space RIR & 42-event physical foley JSON registry."""
     return json.loads(_REGISTRY_PATH.read_text(encoding="utf-8"))
 
 

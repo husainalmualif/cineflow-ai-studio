@@ -60,6 +60,7 @@ SHARED_DIRECTOR_SCRIPTS: Tuple[str, ...] = (
     "semantic_vector_motif_engine.py",
     "auteur_dramaturgy_engine.py",
     "transhuman_imagination_and_jury_engine.py",
+    "blender_25d_and_3d_studio_engine.py",
 )
 
 CORE_RUNTIME_DIRS: Tuple[str, ...] = (
