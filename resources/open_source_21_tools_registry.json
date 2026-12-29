@@ -454,14 +454,14 @@
     {
       "index": 12,
       "id": "chatcut",
-      "name": "ChatCut",
+      "name": "ChatCut Desktop",
       "category_id": "timeline_bridges_and_nle_mcp",
       "category_ar": "أدوات الربط وتصدير الخط الزمني لبرامج المونتاج",
       "category_en": "Timeline Interchange Bridges & NLE MCP Servers",
       "url": "https://chatcut.io/",
       "license_tier": "free_tier_available",
-      "local_100_percent": false,
-      "cineflow_exporter_or_bridge": "scripts/nle_project_exporters.py (fcpxml / fcp7-xml / edl)",
+      "local_100_percent": true,
+      "cineflow_exporter_or_bridge": "scripts/nle_project_exporters.py (fcpxml / fcp7-xml / edl) + optional chatcut_desktop local STDIO MCP",
       "supported_formats": [
         "FCPXML",
         "FCP7 XML",
@@ -471,6 +471,7 @@
       ],
       "keywords": [
         "chatcut",
+        "chatcut_desktop",
         "text based editing",
         "rough cut",
         "transcript edit",
@@ -481,9 +482,9 @@
         "مقابلة",
         "بودكاست"
       ],
-      "best_for_ar": "المونتاج السريع القائم على النص والحوار (Text-Based Rough Cut) مع تصدير الخط الزمني إلى DaVinci Resolve أو Premiere Pro.",
-      "best_for_en": "Chat-driven and transcript-based rough-cut assembly with direct FCPXML/XML handoff into desktop NLEs.",
-      "workflow_hint": "Use ChatCut for conversational rough cuts or export CineFlow FCPXML/FCP7 XML for seamless NLE roundtripping."
+      "best_for_ar": "تطبيق سطح مكتب محلي (Windows/macOS/Linux) للمونتاج القائم على النص والحوار مع خادم chatcut_desktop MCP وتصدير محلي مجاني حتى 1080p وXML إلى DaVinci/CapCut/Premiere.",
+      "best_for_en": "Native desktop text-based rough-cut editor (Windows/macOS/Linux) with local chatcut_desktop STDIO MCP, free unlimited 1080p local export, and XML handoff into DaVinci/CapCut/Premiere.",
+      "workflow_hint": "Optional desktop companion (`irm https://chatcut.io/install.ps1 | iex`). Run `python scripts/lint_package.py audit-collisions` after install to prevent `~/.agents/skills` collisions."
     },
     {
       "index": 13,
@@ -1359,12 +1360,16 @@
     "license_note": "Free for individuals and teams <= 3; commercial license required for teams >= 4."
   },
   "upstream_verified_snapshot": {
-    "verified_date": "2026-12-26",
+    "verified_date": "2026-12-29",
     "remotion": "v4.0.551",
     "hyperframes": "v0.10.72",
     "artcraft_launcher": "v0.21.3",
     "faster_whisper": "v1.2.1",
     "opentimelineio": "v0.18.1",
+    "uv": "v0.14.0",
+    "pedalboard": "v0.9.26",
+    "chatcut_desktop": "verified_2026-12-29",
+    "stable_ts_status": "archived_2026-05-30_avoid",
     "yt_dlp": "2026.12.12",
     "orkas_videostudio": "v2026.12.24",
     "craft_flow": "v0.5.8",

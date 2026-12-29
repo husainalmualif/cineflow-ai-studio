@@ -32,7 +32,7 @@ if str(_THIS_DIR) not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "20.4.0"
+    STUDIO_VERSION = "20.5.0"
 
 REGISTRY_PATH: Path = _THIS_DIR.parent / "resources" / "400_tools_and_300_templates_registry.json"
 DEFAULT_REF25_PATH: Path = _THIS_DIR.parent / "references" / "25-400-tools-encyclopedia-and-300-template-catalog.md"
@@ -528,6 +528,26 @@ def scaffold_four_pillar_workspace(
     }
     manifest_path = root / "workspace_manifest.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    ignore_info: Optional[Dict[str, Any]] = None
+    try:
+        from assets_index_and_creative_vault_engine import write_project_workspace_ignore_files  # type: ignore
+
+        ignore_info = write_project_workspace_ignore_files(root, overwrite=False)
+    except ImportError:
+        ignore_info = None
+
+    glossary_path = root / "glossary.json"
+    if not glossary_path.is_file():
+        starter_glossary = {
+            "language": "ar",
+            "dialect_hint": "",
+            "whisper_initial_prompt": "",
+            "brand_terms": [],
+            "replacements": {},
+        }
+        glossary_path.write_text(json.dumps(starter_glossary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
     return {
         "created": True,
         "workspace_root": str(root),
@@ -535,6 +555,8 @@ def scaffold_four_pillar_workspace(
         "directory_count": len(created_dirs),
         "created_directories": created_dirs,
         "starter_blueprint_shots": len(blueprint["shots"]),
+        "ignore_files": ignore_info,
+        "glossary_path": str(glossary_path),
     }
 
 

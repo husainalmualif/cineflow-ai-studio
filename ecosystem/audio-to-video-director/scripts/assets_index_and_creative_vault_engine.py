@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v20.4.0 — Multi-Modal Adaptive Standby Studio, Formal Logic Zero-Conflict Engine,
+"""CineFlow AI Studio v20.5.0 — Multi-Modal Adaptive Standby Studio, Formal Logic Zero-Conflict Engine,
 Bidirectional `Project_Assets/` Resolver, Immutable `00_Source_Archive` Guard, Safe NVENC Probe,
 Two-Layer Arabic Shaping Guard, Uiverse / Open Motion Vault & Clean-Room Pro-Editor Visual DNA
 (`assets_index_and_creative_vault_engine.py`).
@@ -31,7 +31,7 @@ if _SCRIPTS_DIR not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "20.4.0"
+    STUDIO_VERSION = "20.5.0"
 
 ENGINE_VERSION: str = STUDIO_VERSION
 ROOT_DIR: Path = Path(__file__).resolve().parent.parent
@@ -649,6 +649,61 @@ def _discover_primary_voiceover(root: Path, detected_layout: str) -> Optional[Pa
     return None
 
 
+_WORKSPACE_IGNORE_TEMPLATE = """# CineFlow AI Studio — Context-Window Media & Secret Shield (v20.5.0)
+# Heavy raw/rendered media & caches (prevent agent context bloat)
+00_Source_Archive/
+00_Proxies/
+01_Footage/
+02_Audio/
+03_Visuals/
+05_Exports/
+06_Output/
+06_Cache/
+*.mp4
+*.mov
+*.mkv
+*.wav
+*.flac
+*.exr
+
+# Virtual environments & caches
+.venv/
+.venv-*/
+node_modules/
+__pycache__/
+*.pyc
+
+# Secrets & local state
+.env
+*.key
+*.db
+*.db-journal
+*.tmp
+*.log
+"""
+
+
+def write_project_workspace_ignore_files(
+    project_dir: Union[str, Path],
+    *,
+    overwrite: bool = False,
+) -> Dict[str, Any]:
+    """Write `.geminiignore` and `.gitignore` inside a project workspace to shield media & secrets."""
+    root = Path(project_dir).expanduser().resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    written: List[str] = []
+    for fname in (".geminiignore", ".gitignore"):
+        target = root / fname
+        if overwrite or not target.is_file():
+            target.write_text(_WORKSPACE_IGNORE_TEMPLATE, encoding="utf-8")
+            written.append(fname)
+    return {
+        "geminiignore_path": str(root / ".geminiignore"),
+        "gitignore_path": str(root / ".gitignore"),
+        "written": written,
+    }
+
+
 def load_or_build_project_assets_index(
     project_dir: str,
     *,
@@ -673,6 +728,7 @@ def load_or_build_project_assets_index(
                 (root / rel).mkdir(parents=True, exist_ok=True)
         else:
             for rel in (
+                "00_Proxies",
                 "01_Footage",
                 "02_Audio/Voiceover",
                 "02_Audio/Music",
@@ -683,8 +739,27 @@ def load_or_build_project_assets_index(
                 "04_Typography",
                 "05_Scripts_Data",
                 "06_Output",
+                "06_Cache/QA_Frames",
             ):
                 (root / rel).mkdir(parents=True, exist_ok=True)
+            glossary_file = root / "05_Scripts_Data" / "glossary.json"
+            if not glossary_file.is_file():
+                glossary_file.write_text(
+                    json.dumps(
+                        {
+                            "language": "ar",
+                            "dialect_hint": "",
+                            "whisper_initial_prompt": "",
+                            "brand_terms": [],
+                            "replacements": {},
+                        },
+                        ensure_ascii=False,
+                        indent=2,
+                    )
+                    + "\n",
+                    encoding="utf-8",
+                )
+        write_project_workspace_ignore_files(root, overwrite=False)
 
     detected_layout = layout
     if layout == "auto":
@@ -909,9 +984,39 @@ def shape_arabic_zero_disconnect(text: str) -> Dict[str, Any]:
         "engine_version": ENGINE_VERSION,
         "logical_text": text,
         "html_harfbuzz_primary": html_safe,
+        "libass_ass_raw_utf8": text,
+        "libass_double_shape_warning": (
+            "Never pass drawtext_visual_fallback (Presentation Forms-B) into .ass/.srt/libass; "
+            "libass shapes via HarfBuzz/FriBidi natively."
+        ),
         "drawtext_visual_fallback": visual_drawtext,
         "fallback_backend": backend,
         "zero_disconnect_verified": bool(visual_drawtext.strip()) if text.strip() else True,
+    }
+
+
+_PRESENTATION_FORMS_RE = re.compile(r"[\uFB50-\uFDFF\uFE70-\uFEFF]")
+
+
+def audit_libass_raw_logical_arabic_guard(
+    subtitle_text: str,
+    *,
+    filename: str = "captions.ass",
+) -> Dict[str, Any]:
+    """Audit `.ass`/`.srt` subtitle text to guarantee zero pre-reshaped Presentation Forms enter FFmpeg `libass`."""
+    raw = str(subtitle_text or "")
+    hits = _PRESENTATION_FORMS_RE.findall(raw)
+    count = len(hits)
+    return {
+        "passed": count == 0,
+        "filename": filename,
+        "presentation_forms_count": count,
+        "issue_code": None if count == 0 else "AR_LIBASS_PRE_RESHAPED_PRESENTATION_FORMS",
+        "remediation": (
+            "OK: raw logical UTF-8 Arabic ready for libass HarfBuzz/FriBidi."
+            if count == 0
+            else "Write raw logical UTF-8 Arabic to .ass/.srt; remove arabic_reshaper and python-bidi before libass."
+        ),
     }
 
 

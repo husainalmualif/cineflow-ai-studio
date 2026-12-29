@@ -1019,7 +1019,7 @@ def get_kinetic_reveal_recipe(
 # ---------------------------------------------------------------------------
 # 5. Shaping-Aware Arabic Typography Linter (12 Rules)
 # ---------------------------------------------------------------------------
-_ARABIC_SCRIPT_RE = re.compile(r"[\u0600-\u06FF]")
+_ARABIC_SCRIPT_RE = re.compile(r"[\u0600-\u06FF\uFB50-\uFDFF\uFE70-\uFEFF]")
 _ARABIC_CTX_MARKER_RE = re.compile(
     r'(?:dir\s*=\s*["\']rtl["\']|lang\s*=\s*["\']ar["\']|\[lang\s*=\s*["\']?ar["\']?\]|:lang\(ar\)|direction\s*:\s*rtl|\.(?:ar|rtl)\b)',
     re.IGNORECASE,
@@ -1309,6 +1309,21 @@ def lint_arabic_typography_code(
                 issues, "AR_MISSING_RTL_DIR", "error",
                 "Markup contains Arabic script without an explicit dir='rtl' or direction: rtl declaration.",
                 filename,
+            )
+
+    # 13. AR_LIBASS_PRE_RESHAPED_PRESENTATION_FORMS
+    is_subtitle_libass = (ext in {".ass", ".ssa", ".srt", ".vtt"}) or bool(
+        re.search(r"\[V4\+\s*Styles\]|\[Events\]|^Dialogue:", text, re.MULTILINE | re.IGNORECASE)
+    )
+    if is_subtitle_libass:
+        m_pf = re.search(r"[\uFB50-\uFDFF\uFE70-\uFEFF]+", text)
+        if m_pf:
+            _add_issue(
+                issues,
+                "AR_LIBASS_PRE_RESHAPED_PRESENTATION_FORMS",
+                "error",
+                "Pre-reshaped Arabic Presentation Forms (arabic_reshaper/python-bidi) inside .ass/.srt corrupt libass HarfBuzz/FriBidi shaping; write raw logical UTF-8 Arabic instead.",
+                m_pf.group(0),
             )
 
     return {

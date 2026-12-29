@@ -25,9 +25,12 @@ SCRIPTS_DIR = REPO_ROOT / "scripts"
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
+import assets_index_and_creative_vault_engine as aicv  # noqa: E402
+import audio_caption_sync_engine as acs  # noqa: E402
 import open_source_video_tools_hub as oshub  # noqa: E402
 import post_production_engine as ppe  # noqa: E402
 import studio_config  # noqa: E402
+import typography_engine as typo_eng  # noqa: E402
 import verify_skill_references as vsr  # noqa: E402
 from typography_engine import scan_privacy_leaks  # noqa: E402
 
@@ -36,7 +39,7 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
     """Verify v18.5.0 prerequisites profile, workstation doctor, 13-app ArtCraft registry & zero leaks."""
 
     def test_version_and_repository_references_parity(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "20.4.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "20.5.0")
         errors = vsr.verify_repository_references(REPO_ROOT)
         self.assertEqual(errors, [], f"Reference verification errors: {errors}")
 
@@ -230,7 +233,7 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
         hs = ppe.verify_craft_mcp_jsonrpc_handshake()
         self.assertTrue(hs["passed"], f"MCP JSON-RPC handshake failed: {hs}")
         self.assertEqual(hs["tool_count"], 61)
-        self.assertEqual(hs["server_version"], "20.4.0")
+        self.assertEqual(hs["server_version"], "20.5.0")
 
         with tempfile.TemporaryDirectory() as td:
             cfg = Path(td) / "mcp_config.json"
@@ -254,13 +257,13 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
                 config_path=str(cfg),
                 probe_gpu_live=False,
             )
-            self.assertEqual(wiz["wizard_version"], "20.4.0")
+            self.assertEqual(wiz["wizard_version"], "20.5.0")
             self.assertEqual(wiz["total_stations"], 6)
             self.assertEqual(len(wiz["stations"]), 6)
             self.assertIsInstance(wiz["ready_to_produce"], bool)
 
         drift = ppe.audit_upstream_tool_drift(check_pypi_live=False)
-        self.assertEqual(drift["studio_version"], "20.4.0")
+        self.assertEqual(drift["studio_version"], "20.5.0")
         self.assertTrue(drift["offline_deterministic_default"])
         for shield in (
             "open_standards_shield",
@@ -275,11 +278,92 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
             leak = scan_privacy_leaks(inst_path)
             self.assertTrue(leak["passed"], f"Privacy leak in {installer_rel}: {leak.get('findings', [])[:3]}")
             inst_txt = inst_path.read_text(encoding="utf-8")
-            self.assertIn("20.4.0", inst_txt)
+            self.assertIn("20.5.0", inst_txt)
             self.assertIn("18", inst_txt)
             self.assertIn("61", inst_txt)
             self.assertNotIn("18.8.1", inst_txt)
             self.assertNotIn("53 tools", inst_txt)
+
+    def test_v20_5_workspace_shield_glossary_libass_guard_safezone_qa_and_uv_probe(self) -> None:
+        # 1. Workspace .geminiignore / .gitignore shield & starter glossary.json
+        with tempfile.TemporaryDirectory() as td:
+            idx = aicv.load_or_build_project_assets_index(td, create_dirs=True)
+            self.assertEqual(idx["resolved_layout"], "project_assets_v2")
+            gi = Path(td) / ".geminiignore"
+            giti = Path(td) / ".gitignore"
+            gl = Path(td) / "05_Scripts_Data" / "glossary.json"
+            self.assertTrue(gi.is_file())
+            self.assertTrue(giti.is_file())
+            self.assertTrue(gl.is_file())
+            gi_txt = gi.read_text(encoding="utf-8")
+            self.assertIn("00_Source_Archive/", gi_txt)
+            self.assertIn("06_Cache/", gi_txt)
+            self.assertTrue(scan_privacy_leaks(gi)["passed"])
+            self.assertTrue(scan_privacy_leaks(gl)["passed"])
+
+            # 2. Whisper glossary.json priming & deterministic timed-word replacements
+            custom_glossary = {
+                "language": "ar",
+                "dialect_hint": "لهجة خليجية طبيعية",
+                "brand_terms": ["سينما فلو", "دافنشي ريزولف"],
+                "replacements": {"سينيما فلو": "سينما فلو", "دافينشي": "دافنشي"},
+            }
+            cfg = acs.compile_whisper_glossary_config(custom_glossary)
+            self.assertIn("سينما فلو", cfg["initial_prompt"])
+            self.assertIn("دافنشي ريزولف", cfg["hotwords"])
+            rep_w = acs.apply_glossary_replacements_to_words(
+                [
+                    {"word": "مرحبا", "start_s": 0.0, "end_s": 0.4},
+                    {"word": "دافينشي،", "start_s": 0.45, "end_s": 0.9},
+                ],
+                custom_glossary,
+            )
+            self.assertEqual(rep_w["replacement_count"], 1)
+            self.assertEqual(rep_w["words"][1]["word"], "دافنشي،")
+            self.assertEqual(rep_w["words"][1]["start_s"], 0.45)
+
+            # 3. libass / .ass double-reshaping ban (Presentation Forms-B detection)
+            shaped = aicv.shape_arabic_zero_disconnect("سينما فلو")
+            self.assertEqual(shaped["libass_ass_raw_utf8"], "سينما فلو")
+            good_ass = "[Events]\nDialogue: 0,0:00:00.00,0:00:02.00,Default,,0,0,0,,سينما فلو\n"
+            bad_ass = f"[Events]\nDialogue: 0,0:00:00.00,0:00:02.00,Default,,0,0,0,,{shaped['drawtext_visual_fallback']}\n"
+            self.assertTrue(aicv.audit_libass_raw_logical_arabic_guard(good_ass, filename="ok.ass")["passed"])
+            bad_guard = aicv.audit_libass_raw_logical_arabic_guard(bad_ass, filename="bad.ass")
+            self.assertFalse(bad_guard["passed"])
+            self.assertEqual(bad_guard["issue_code"], "AR_LIBASS_PRE_RESHAPED_PRESENTATION_FORMS")
+            lint_bad = typo_eng.lint_arabic_typography_code(bad_ass, filename="bad.ass", context="video")
+            self.assertFalse(lint_bad["passed"])
+            self.assertIn("AR_LIBASS_PRE_RESHAPED_PRESENTATION_FORMS", [i["rule_id"] for i in lint_bad["issues"]])
+            self.assertTrue(typo_eng.lint_arabic_typography_code(good_ass, filename="ok.ass", context="video")["passed"])
+
+            # 4. Safe-Zone Visual QA Contact Sheet & 00_Source_Archive protection
+            try:
+                from PIL import Image as _pil_img  # type: ignore
+
+                f_dir = Path(td) / "frames"
+                f_dir.mkdir()
+                for n in range(1, 5):
+                    _pil_img.new("RGB", (180, 320), (30 * n, 50, 90)).save(f_dir / f"f{n}.png")
+                out_qa = Path(td) / "06_Cache" / "QA_Frames" / "qa_safezones.png"
+                qa_res = ppe.render_visual_qa_contact_sheet_with_safezones(
+                    f_dir, out_qa, aspect_ratio="9:16", grid_cols=2, max_frames=4, cell_width=180
+                )
+                self.assertTrue(qa_res["rendered"])
+                self.assertTrue(out_qa.is_file())
+                self.assertEqual(qa_res["frame_count"], 4)
+                with self.assertRaises(PermissionError):
+                    ppe.render_visual_qa_contact_sheet_with_safezones(
+                        f_dir, Path(td) / "00_Source_Archive" / "bad.png"
+                    )
+            except ImportError:
+                pass
+
+        # 5. Optional uv sidecar discovery & archived stable-ts warning
+        hpr = ppe.probe_high_performance_workstation()
+        self.assertIn("uv_and_sidecar_isolation_v20_5", hpr)
+        uv_info = hpr["uv_and_sidecar_isolation_v20_5"]
+        self.assertTrue(uv_info["optional_sidecars_only"])
+        self.assertTrue(any("stable-ts" in pkg for pkg in uv_info["archived_avoid_packages"]))
 
     def test_v18_5_docs_and_manifest_zero_privacy_leaks(self) -> None:
         ref_doc = REPO_ROOT / "references" / "36-workstation-prerequisites-and-high-performance-setup.md"

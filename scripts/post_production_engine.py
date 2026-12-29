@@ -33,6 +33,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 import wave
@@ -511,6 +512,7 @@ def probe_high_performance_workstation(
         enc for enc in ("h264_nvenc", "h264_videotoolbox", "h264_qsv", "h264_amf")
         if hw_encoders.get(enc)
     ]
+    uv_sidecars = _probe_uv_and_optional_sidecars()
 
     return {
         "readiness_tier": readiness_tier,
@@ -533,6 +535,7 @@ def probe_high_performance_workstation(
             "fallback_cpu_encoder": "libx264",
             "whisper_compute_tier": whisper_tier,
         },
+        "uv_and_sidecar_isolation_v20_5": uv_sidecars,
         "missing_recommendations": missing_recommendations,
         "setup_guide": "references/36-workstation-prerequisites-and-high-performance-setup.md",
     }
@@ -1223,7 +1226,7 @@ def build_guided_setup_wizard(
     )
 
     return {
-        "wizard_version": "20.4.0",
+        "wizard_version": "20.5.0",
         "ready_to_produce": ready_to_produce,
         "readiness_tier": hpr["readiness_tier"],
         "hardware_mode_summary": hw_mode_summary,
@@ -1241,7 +1244,7 @@ def audit_upstream_tool_drift(
 ) -> Dict[str, Any]:
     """Audit installed tool & registry versions against upstream snapshots and verify the 3 resilience shields."""
     repo_root = _THIS_DIR.parent
-    studio_ver = "20.4.0"
+    studio_ver = "20.5.0"
     model_verified = "2026-12-26"
     try:
         import studio_config as _sc  # noqa: PLC0415
@@ -1351,9 +1354,228 @@ def audit_upstream_tool_drift(
         "opencv_conflict_detected": bare_opencv is not None and local_packages.get("opencv-python-headless") is not None,
         "local_packages": local_packages,
         "local_clis": local_clis,
+        "uv_and_sidecar_isolation_v20_5": _probe_uv_and_optional_sidecars(),
         "upstream_verified_snapshot": snapshot,
         "pypi_live_check": pypi_live,
         "resilience_shields": resilience_shields,
+    }
+
+
+def _probe_uv_and_optional_sidecars(
+    workspace_dir: Optional[Union[str, Path]] = None,
+) -> Dict[str, Any]:
+    """Detect optional `uv`, isolated ML sidecar venvs, `pedalboard`, and `ChatCut Desktop` without requiring heavy installs."""
+    home = Path.home()
+    local_app = Path(os.environ.get("LOCALAPPDATA") or (home / "AppData" / "Local"))
+
+    uv_candidates = (
+        home / ".local" / "bin" / "uv.exe",
+        home / ".local" / "bin" / "uv",
+        home / ".cargo" / "bin" / "uv.exe",
+        home / ".cargo" / "bin" / "uv",
+    )
+    uv_installed = (shutil.which("uv") is not None) or any(p.is_file() for p in uv_candidates)
+
+    chatcut_candidates = (
+        local_app / "Programs" / "ChatCut",
+        local_app / "ChatCut",
+        Path("/Applications/ChatCut.app"),
+    )
+    chatcut_installed = (shutil.which("chatcut") is not None) or any(p.exists() for p in chatcut_candidates)
+
+    sidecars_found: List[str] = []
+    if workspace_dir:
+        ws = Path(workspace_dir).expanduser()
+        for name in (".venv-core", ".venv-audio", ".venv-vision"):
+            if (ws / name).is_dir():
+                sidecars_found.append(name)
+
+    return {
+        "uv_installed": uv_installed,
+        "pedalboard_installed": _safe_module_installed("pedalboard"),
+        "chatcut_desktop_installed": chatcut_installed,
+        "isolated_sidecar_venvs_detected": sidecars_found,
+        "optional_sidecars_only": True,
+        "archived_avoid_packages": [
+            "stable-ts (archived 2026-05-30; use faster-whisper + glossary.json)",
+        ],
+    }
+
+
+def render_visual_qa_contact_sheet_with_safezones(
+    source_media_or_frames: Union[str, Path, Sequence[Union[str, Path]]],
+    output_png: Union[str, Path],
+    *,
+    aspect_ratio: str = "9:16",
+    grid_cols: int = 3,
+    max_frames: int = 9,
+    cell_width: int = 360,
+) -> Dict[str, Any]:
+    """
+    Build a tiled Visual QA Contact Sheet (`06_Cache/QA_Frames/`) with a semi-transparent
+    Platform UI Safe-Zone wireframe overlay (`9:16` Reels/TikTok/Shorts or `16:9` YouTube)
+    so text/face collisions against UI buttons are immediately obvious.
+    """
+    out_p = Path(output_png).expanduser().resolve()
+    assert_not_source_archive_target(str(out_p))
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+
+    fmt = "16:9" if str(aspect_ratio).strip() == "16:9" else "9:16"
+    cols = max(1, min(6, int(grid_cols)))
+    limit = max(1, min(16, int(max_frames)))
+    cw = max(180, int(cell_width))
+    ch = int(round(cw * (9.0 / 16.0))) if fmt == "16:9" else int(round(cw * (16.0 / 9.0)))
+
+    if fmt == "9:16":
+        safe_spec: Dict[str, Any] = {
+            "reference_resolution": "1080x1920",
+            "top_px": 240,
+            "bottom_px": 420,
+            "right_px": 150,
+            "left_px": 90,
+            "cover_square_y_px": [420, 1500],
+            "top_ratio": 240.0 / 1920.0,
+            "bottom_ratio": 420.0 / 1920.0,
+            "right_ratio": 150.0 / 1080.0,
+            "left_ratio": 90.0 / 1080.0,
+            "cover_y_ratios": (420.0 / 1920.0, 1500.0 / 1920.0),
+        }
+    else:
+        safe_spec = {
+            "reference_resolution": "1920x1080",
+            "top_px": 90,
+            "bottom_px": 140,
+            "right_px": 160,
+            "left_px": 160,
+            "cover_square_y_px": None,
+            "top_ratio": 90.0 / 1080.0,
+            "bottom_ratio": 140.0 / 1080.0,
+            "right_ratio": 160.0 / 1920.0,
+            "left_ratio": 160.0 / 1920.0,
+            "cover_y_ratios": None,
+        }
+
+    img_exts = {".png", ".jpg", ".jpeg", ".webp", ".bmp"}
+    vid_exts = {".mp4", ".mov", ".mkv", ".webm", ".avi"}
+
+    def _draw_cells_with_pillow(frame_files: Sequence[Path]) -> bool:
+        try:
+            from PIL import Image as _pil_img, ImageDraw as _pil_draw  # type: ignore
+        except ImportError:
+            return False
+
+        n_frames = len(frame_files)
+        eff_cols = min(cols, n_frames)
+        rows = max(1, int(math.ceil(n_frames / float(eff_cols))))
+        pad = 12
+        sheet_w = eff_cols * cw + (eff_cols + 1) * pad
+        sheet_h = rows * ch + (rows + 1) * pad
+        canvas = _pil_img.new("RGBA", (sheet_w, sheet_h), (15, 18, 26, 255))
+
+        top_h = int(round(ch * safe_spec["top_ratio"]))
+        bot_h = int(round(ch * safe_spec["bottom_ratio"]))
+        right_w = int(round(cw * safe_spec["right_ratio"]))
+        left_w = int(round(cw * safe_spec["left_ratio"]))
+
+        for idx, fp in enumerate(frame_files):
+            with _pil_img.open(fp) as raw_im:
+                cell = raw_im.convert("RGBA").resize((cw, ch))
+            overlay = _pil_img.new("RGBA", (cw, ch), (0, 0, 0, 0))
+            draw = _pil_draw.Draw(overlay)
+            dead_fill = (220, 38, 38, 68)
+            draw.rectangle([0, 0, cw, top_h], fill=dead_fill)
+            draw.rectangle([0, ch - bot_h, cw, ch], fill=dead_fill)
+            draw.rectangle([cw - right_w, top_h, cw, ch - bot_h], fill=dead_fill)
+            draw.rectangle([0, top_h, left_w, ch - bot_h], fill=(220, 38, 38, 44))
+            draw.rectangle([left_w, top_h, cw - right_w, ch - bot_h], outline=(16, 185, 129, 230), width=2)
+            if safe_spec["cover_y_ratios"] is not None:
+                cy1 = int(round(ch * safe_spec["cover_y_ratios"][0]))
+                cy2 = int(round(ch * safe_spec["cover_y_ratios"][1]))
+                draw.line([(0, cy1), (cw, cy1)], fill=(245, 158, 11, 210), width=2)
+                draw.line([(0, cy2), (cw, cy2)], fill=(245, 158, 11, 210), width=2)
+            draw.rectangle([6, 6, 62, 28], fill=(15, 23, 42, 210))
+            draw.text((12, 10), f"#{idx + 1}", fill=(248, 250, 252, 255))
+            composited = _pil_img.alpha_composite(cell, overlay)
+            r_idx, c_idx = divmod(idx, eff_cols)
+            x0 = pad + c_idx * (cw + pad)
+            y0 = pad + r_idx * (ch + pad)
+            canvas.paste(composited, (x0, y0))
+
+        canvas.convert("RGB").save(out_p)
+        return True
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        resolved_frames: List[Path] = []
+        if isinstance(source_media_or_frames, (str, Path)):
+            src = Path(source_media_or_frames).expanduser().resolve()
+            if src.is_dir():
+                resolved_frames = [
+                    p for p in sorted(src.iterdir())
+                    if p.is_file() and p.suffix.lower() in img_exts
+                ][:limit]
+            elif src.is_file() and src.suffix.lower() in img_exts:
+                resolved_frames = [src]
+            elif src.is_file() and src.suffix.lower() in vid_exts:
+                ffmpeg_bin = shutil.which("ffmpeg")
+                ffprobe_bin = shutil.which("ffprobe")
+                if not ffmpeg_bin:
+                    raise RuntimeError("FFmpeg is required to extract video frames for qa-sheet.")
+                dur = 10.0
+                if ffprobe_bin:
+                    pr = subprocess.run(
+                        [
+                            ffprobe_bin, "-v", "error", "-show_entries", "format=duration",
+                            "-of", "default=noprint_wrappers=1:nokey=1", str(src),
+                        ],
+                        capture_output=True, text=True, timeout=15, check=False,
+                    )
+                    try:
+                        dur = max(0.5, float((pr.stdout or "").strip()))
+                    except ValueError:
+                        dur = 10.0
+                for idx in range(limit):
+                    frac = (idx + 0.5) / float(limit)
+                    ts = max(0.0, min(dur - 0.05, dur * frac))
+                    frame_out = Path(tmpdir) / f"frame_{idx + 1:02d}.png"
+                    subprocess.run(
+                        [
+                            ffmpeg_bin, "-y", "-v", "error", "-ss", f"{ts:.3f}",
+                            "-i", str(src), "-frames:v", "1", str(frame_out),
+                        ],
+                        capture_output=True, timeout=20, check=False,
+                    )
+                    if frame_out.is_file():
+                        resolved_frames.append(frame_out)
+        else:
+            for item in source_media_or_frames:
+                p = Path(item).expanduser().resolve()
+                if p.is_file() and p.suffix.lower() in img_exts:
+                    resolved_frames.append(p)
+                if len(resolved_frames) >= limit:
+                    break
+
+        if not resolved_frames:
+            raise FileNotFoundError("No readable frame images or video frames found for visual QA sheet.")
+
+        rendered = _draw_cells_with_pillow(resolved_frames)
+        eff_cols = min(cols, len(resolved_frames))
+        rows = max(1, int(math.ceil(len(resolved_frames) / float(eff_cols))))
+
+    return {
+        "rendered": rendered,
+        "output_png": str(out_p),
+        "frame_count": len(resolved_frames),
+        "grid": [eff_cols, rows],
+        "aspect_ratio": fmt,
+        "cell_dimensions": [cw, ch],
+        "safe_zone_pixels_ref": {
+            "reference_resolution": safe_spec["reference_resolution"],
+            "top_px": safe_spec["top_px"],
+            "bottom_px": safe_spec["bottom_px"],
+            "right_px": safe_spec["right_px"],
+            "left_px": safe_spec["left_px"],
+            "cover_square_y_px": safe_spec["cover_square_y_px"],
+        },
     }
 
 
@@ -3060,7 +3282,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_ra.add_argument("transcript", help="Path to transcript .json or .srt file")
     p_ra.add_argument("--similarity", type=float, default=0.60)
 
-    p_tb = sub.add_parser("turbo-plan", help="Emit v20.4.0 Zero-Quality-Loss Turbo plan (Multi-GPU/CPU encoder, 4-worker seek(t), External-Browser blob handoff)")
+    p_tb = sub.add_parser("turbo-plan", help="Emit v20.5.0 Zero-Quality-Loss Turbo plan (Multi-GPU/CPU encoder, 4-worker seek(t), External-Browser blob handoff)")
     p_tb.add_argument("--frames", type=int, default=1200)
     p_tb.add_argument("--workers", type=int, default=4)
     p_tb.add_argument("--fps", type=int, default=30)
@@ -3076,6 +3298,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     p_ud = sub.add_parser("upstream-doctor", help="Audit local CLI/Python/Blender/Remotion versions vs upstream snapshots and report 3 resilience shields")
     p_ud.add_argument("--check-pypi-live", action="store_true", help="Optionally query PyPI JSON API for latest Python accelerator releases")
+
+    p_qa = sub.add_parser("qa-sheet", help="Render a 3x3 Visual QA Contact Sheet overlaid with transparent 9:16 or 16:9 Platform UI Safe-Zone guides")
+    p_qa.add_argument("input", help="Input video file, image file, or folder of PNG/JPG frames")
+    p_qa.add_argument("--output", required=True, help="Output contact-sheet PNG path (e.g. 06_Cache/QA_Frames/qa_safezones.png)")
+    p_qa.add_argument("--aspect-ratio", default="9:16", choices=["9:16", "16:9"])
+    p_qa.add_argument("--frames", type=int, default=9)
+    p_qa.add_argument("--cols", type=int, default=3)
 
     args = parser.parse_args(argv)
     if args.command == "probe":
@@ -3216,6 +3445,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         out = audit_upstream_tool_drift(check_pypi_live=bool(args.check_pypi_live))
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0
+    if args.command == "qa-sheet":
+        out = render_visual_qa_contact_sheet_with_safezones(
+            args.input,
+            args.output,
+            aspect_ratio=args.aspect_ratio,
+            grid_cols=args.cols,
+            max_frames=args.frames,
+        )
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0 if out.get("rendered") else 1
     return 1
 
 

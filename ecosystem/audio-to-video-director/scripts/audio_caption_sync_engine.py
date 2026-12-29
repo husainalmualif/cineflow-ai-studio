@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v20.4.0 — Pure-Stdlib Forced Audio-Caption-Visual Tri-Lock,
+CineFlow AI Studio v20.5.0 — Pure-Stdlib Forced Audio-Caption-Visual Tri-Lock,
 Surgical `voice-patch-resync`, Cue-Stability / Single-Focal-Text QA & SFX Transient `peak_ms` Engine.
 
 Eliminates static shot-locked caption drift forever by aligning verbatim spoken script words
@@ -42,7 +42,7 @@ from assets_index_and_creative_vault_engine import assert_not_source_archive_tar
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "20.4.0"
+    STUDIO_VERSION = "20.5.0"
 
 _AR_DIACRITICS_RE = re.compile(r"[\u064B-\u065F\u0670\u0610-\u061A]")
 _NON_WORD_RE = re.compile(r"[^\w\u0600-\u06FF]", re.UNICODE)
@@ -82,6 +82,136 @@ def _word_phonetic_weight(word: str) -> float:
     shadda_cnt = raw.count("\u0651")
     wt = 0.52 * float(base_len) + 0.48 * float(long_vowels) + 0.30 * float(shadda_cnt)
     return max(0.75, wt)
+
+
+def compile_whisper_glossary_config(
+    glossary: Optional[Union[str, Path, Dict[str, Any]]] = None,
+    *,
+    dialect_hint: str = "",
+) -> Dict[str, Any]:
+    """Compile a `glossary.json` into `faster-whisper` `initial_prompt`, `hotwords`, and replacement rules."""
+    raw: Dict[str, Any] = {}
+    if isinstance(glossary, dict):
+        raw = dict(glossary)
+    elif glossary:
+        g_path = Path(glossary).expanduser().resolve()
+        if g_path.is_file():
+            loaded = json.loads(g_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                raw = loaded
+
+    lang = str(raw.get("language") or "ar").strip() or "ar"
+    eff_dialect = str(dialect_hint or raw.get("dialect_hint") or "").strip()
+    brand_terms = [
+        str(t).strip()
+        for t in (raw.get("brand_terms") or [])
+        if str(t).strip()
+    ]
+    replacements: Dict[str, str] = {
+        str(k).strip(): str(v).strip()
+        for k, v in (raw.get("replacements") or {}).items()
+        if str(k).strip() and str(v).strip()
+    }
+    base_prompt = str(raw.get("whisper_initial_prompt") or "").strip()
+    prompt_parts: List[str] = []
+    if base_prompt:
+        prompt_parts.append(base_prompt)
+    if eff_dialect and eff_dialect not in base_prompt:
+        prompt_parts.append(f"اللهجة: {eff_dialect}.")
+    if brand_terms:
+        terms_joined = "، ".join(brand_terms)
+        if terms_joined not in base_prompt:
+            prompt_parts.append(f"التزم بالهجاء الدقيق للأسماء والمصطلحات: {terms_joined}.")
+
+    return {
+        "language": lang,
+        "dialect_hint": eff_dialect,
+        "initial_prompt": " ".join(prompt_parts).strip(),
+        "hotwords": ", ".join(brand_terms),
+        "brand_terms": brand_terms,
+        "replacements": replacements,
+    }
+
+
+def apply_glossary_replacements_to_words(
+    words_or_text: Union[str, Sequence[Dict[str, Any]]],
+    glossary: Optional[Union[str, Path, Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """Apply deterministic `glossary.json` brand/dialect corrections to transcript text or timed word arrays."""
+    cfg = compile_whisper_glossary_config(glossary)
+    repls = cfg["replacements"]
+    sorted_items = sorted(repls.items(), key=lambda kv: len(kv[0]), reverse=True)
+    norm_single_map: Dict[str, Tuple[str, str]] = {}
+    for src_k, dst_v in sorted_items:
+        if " " not in src_k:
+            nk = _normalize_token_for_match(src_k)
+            if nk and nk not in norm_single_map:
+                norm_single_map[nk] = (src_k, dst_v)
+
+    if isinstance(words_or_text, str):
+        corrected = words_or_text
+        applied: List[Dict[str, str]] = []
+        count = 0
+        for src_k, dst_v in sorted_items:
+            if src_k in corrected:
+                hits = corrected.count(src_k)
+                corrected = corrected.replace(src_k, dst_v)
+                count += hits
+                applied.append({"from": src_k, "to": dst_v})
+        # Also catch normalized single-word variants with punctuation preserved
+        out_tokens: List[str] = []
+        for tok in corrected.split():
+            m_tok = re.match(r"^([^\w\u0600-\u06FF]*)(.*?)([^\w\u0600-\u06FF]*)$", tok, re.UNICODE)
+            if m_tok:
+                lead, core, trail = m_tok.groups()
+                nk = _normalize_token_for_match(core)
+                if nk in norm_single_map and core != norm_single_map[nk][1]:
+                    src_k, dst_v = norm_single_map[nk]
+                    out_tokens.append(f"{lead}{dst_v}{trail}")
+                    count += 1
+                    applied.append({"from": core, "to": dst_v})
+                    continue
+            out_tokens.append(tok)
+        return {
+            "corrected_text": " ".join(out_tokens),
+            "replacement_count": count,
+            "applied_rules": applied,
+        }
+
+    updated_words: List[Dict[str, Any]] = []
+    applied_w: List[Dict[str, str]] = []
+    count_w = 0
+    for item in words_or_text:
+        cloned = dict(item)
+        key = "word" if "word" in cloned else ("text" if "text" in cloned else "word")
+        raw_w = str(cloned.get(key) or "")
+        new_w = raw_w
+        replaced_here = False
+        for src_k, dst_v in sorted_items:
+            if src_k in new_w:
+                new_w = new_w.replace(src_k, dst_v)
+                count_w += 1
+                applied_w.append({"from": src_k, "to": dst_v})
+                replaced_here = True
+                break
+        if not replaced_here:
+            m_tok = re.match(r"^([^\w\u0600-\u06FF]*)(.*?)([^\w\u0600-\u06FF]*)$", raw_w.strip(), re.UNICODE)
+            if m_tok:
+                lead, core, trail = m_tok.groups()
+                nk = _normalize_token_for_match(core)
+                if nk in norm_single_map and core != norm_single_map[nk][1]:
+                    _orig, dst_v = norm_single_map[nk]
+                    new_w = f"{lead}{dst_v}{trail}"
+                    count_w += 1
+                    applied_w.append({"from": core, "to": dst_v})
+        cloned[key] = new_w
+        updated_words.append(cloned)
+
+    return {
+        "words": updated_words,
+        "replacement_count": count_w,
+        "applied_rules": applied_w,
+    }
 
 
 def _decode_audio_to_mono_pcm(audio_path: Union[str, Path]) -> Tuple[int, List[int]]:

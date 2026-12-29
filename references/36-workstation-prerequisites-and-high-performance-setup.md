@@ -1,6 +1,6 @@
-# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v20.4.0`)
+# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v20.5.0`)
 
-تم تصميم **`CineFlow AI Studio v20.4.0`** بحيث يكون **مستقلاً تماماً عن نوع العتاد (`100% Hardware-Agnostic`)**؛ إذ تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) على أي لابتوب عادي حتى بدون كرت شاشة منفصل، بينما تتصاعد السرعة تلقائياً عند توفر كرت رسومي (`NVIDIA` / `Apple Silicon` / `Intel` / `AMD`) وتُفعَّل الطبقات الخمس التالية لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`).
+تم تصميم **`CineFlow AI Studio v20.5.0`** بحيث يكون **مستقلاً تماماً عن نوع العتاد (`100% Hardware-Agnostic`)**؛ إذ تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) على أي لابتوب عادي حتى بدون كرت شاشة منفصل، بينما تتصاعد السرعة تلقائياً عند توفر كرت رسومي (`NVIDIA` / `Apple Silicon` / `Intel` / `AMD`) وتُفعَّل الطبقات الخمس التالية لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`).
 
 ---
 
@@ -139,9 +139,9 @@ npm install remotion@4.0.551 @remotion/cli@4.0.551 @remotion/captions@4.0.551 \
 
 ---
 
-## الخطوة 6: التكيّف الشامل مع العتاد (`v20.4.0 Universal Hardware Auto-Scaler`)، وضع التسريع التوربيني، والانتقال التلقائي إلى `External Browser`
+## الخطوة 6: التكيّف الشامل مع العتاد (`v20.5.0 Universal Hardware Auto-Scaler`)، بيئات `uv` الجانبية الاختيارية، ولوحة الفحص البصري بمناطق الأمان (`qa-sheet`)
 
-لا يشترط **`CineFlow AI Studio v20.4.0`** بطاقة رسومية بعينها؛ إذ تفحص الدالة `build_universal_hardware_encode_args()` و`detect_whisper_compute_tier()` جهازك تلقائياً وتختار أسرع مسار مدعوم مع الحفاظ على **نفس الجودة `100%` (`BT.709`، `0.65x`، `12/12` QA، `Gate J`)**:
+لا يشترط **`CineFlow AI Studio v20.5.0`** بطاقة رسومية بعينها؛ إذ تفحص الدالة `build_universal_hardware_encode_args()` و`detect_whisper_compute_tier()` جهازك تلقائياً وتختار أسرع مسار مدعوم مع الحفاظ على **نفس الجودة `100%` (`BT.709`، `0.65x`، `12/12` QA، `Gate J`)**:
 
 | نوع الجهاز / الكرت | ترميز الفيديو التلقائي (`FFmpeg BT.709`) | التفريغ الصوتي (`faster-whisper`) | ملاحظات التثبيت |
 | :--- | :--- | :--- | :--- |
@@ -188,12 +188,21 @@ python scripts/post_production_engine.py upstream-doctor
 # اختياري لفحص أحدث إصدارات حزم بايثون من PyPI مباشرة:
 python scripts/post_production_engine.py upstream-doctor --check-pypi-live
 
-# 3. فحص الجاهزية الخماسية وعدم وجود تضارب أو تسريب خصوصية
+# 3. توليد لوحة فحص بصري 3×3 بشبكة مناطق الأمان الشفافة (9:16 Reels/TikTok/Shorts أو 16:9)
+python scripts/post_production_engine.py qa-sheet out/master.mp4 --output 06_Cache/QA_Frames/qa_safezones.png --aspect-ratio 9:16
+
+# 4. فحص الجاهزية الخماسية وعدم وجود تضارب أو تسريب خصوصية
 python scripts/post_production_engine.py probe
 python scripts/verify_skill_references.py
 python scripts/lint_package.py audit-collisions
 python scripts/lint_package.py privacy-scan
 
-# 3. تشغيل حزمة الاختبارات الآلية الشاملة
+# 5. تشغيل حزمة الاختبارات الآلية الشاملة
 python -m pytest tests -q
 ```
+
+### ملاحظة متقدمة (`v20.5.0`): عزل بيئات الـ ML الاختيارية عبر `uv` وحماية نافذة السياق
+- **درع `.geminiignore` و`.gitignore` + قاموس `glossary.json`:** يُولَّدان تلقائياً داخل كل مشروع جديد عبر `load_or_build_project_assets_index(..., create_dirs=True)` و`scaffold-workspace` لحجب مجلدات الفيديو الضخمة عن الوكيل وتغذية `faster-whisper` بأسماء الأعلام واللهجة (`initial_prompt`/`hotwords`).
+- **حارس `libass` / `.ass`:** يمنع `typo-lint` تلقائياً تمرير حروف `Presentation Forms-B` (`arabic_reshaper`/`python-bidi`) إلى ملفات `.ass`/`.srt` لأن `libass` يشكل العربي بـ `HarfBuzz/FriBidi` تلقائياً.
+- **بيئات `uv` الجانبية الاختيارية (`uv v0.14.0+`):** للمستخدمين المتقدمين الذين يحتاجون حزماً ثقيلة إضافية مثل `pedalboard` (`v0.9.26+`) أو `demucs`، اعزلها في `.venv-audio` مستقل عبر `uv` دون تلويث بيئة النواة، **وتجنّب حزمة `stable-ts` (مؤرشفة رسمياً بتاريخ `2026-05-30`) وحزمة `opencv-python` غير `headless` وخوادم MCP المكررة (`server-filesystem`/`mcp-server-sqlite`/`mcp-server-fetch`)**.
+- **تطبيق `ChatCut Desktop` الاختياري:** يدعم خادم `chatcut_desktop` المحلي وتصدير `1080p` مجاني؛ نفّذ دائماً `lint_package.py audit-collisions` بعد تثبيته للتأكد من عدم تضارب مهاراته في `~/.agents/skills`.
