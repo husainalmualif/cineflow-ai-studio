@@ -1,6 +1,6 @@
-# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v20.5.0`)
+# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v20.7.0`)
 
-تم تصميم **`CineFlow AI Studio v20.5.0`** بحيث يكون **مستقلاً تماماً عن نوع العتاد (`100% Hardware-Agnostic`)**؛ إذ تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) على أي لابتوب عادي حتى بدون كرت شاشة منفصل، بينما تتصاعد السرعة تلقائياً عند توفر كرت رسومي (`NVIDIA` / `Apple Silicon` / `Intel` / `AMD`) وتُفعَّل الطبقات الخمس التالية لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`).
+تم تصميم **`CineFlow AI Studio v20.7.0`** بحيث يكون **مستقلاً تماماً عن نوع العتاد (`100% Hardware-Agnostic`)**؛ إذ تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) على أي لابتوب عادي حتى بدون كرت شاشة منفصل، بينما تتصاعد السرعة تلقائياً عند توفر كرت رسومي (`NVIDIA` / `Apple Silicon` / `Intel` / `AMD`) وتُفعَّل الطبقات الخمس التالية لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`).
 
 ---
 
@@ -127,6 +127,35 @@ npm install remotion@4.0.551 @remotion/cli@4.0.551 @remotion/captions@4.0.551 \
    - اضبط إدارة الألوان على **`"Standard"`** لمشاهد `2.5D / NPR / Anime` (`SHADELESS`) للحفاظ على سطوع الرسوم دون بهتان `AgX`، واستخدم **`"AgX"`** أو **`"ACES 2.0"`** لمشاهد `3D` المضاءة.
    - لا تنفّذ `Apply Transform` (`object.transform_apply`) على كائنات **`3D Gaussian Splats`** (`.ply`/`.spz`) في `Blender 5.3`، ولا تعتمد على `Frame Duration` المعطّل في `Grease Pencil v3` (`5.2.4/5.3`).
 
+### د. محرك الفيديو السينمائي المحلي `ComfyUI Portable + Wan 2.2 A14B` (`Fallback #1` التلقائي — `12GB+ VRAM`)
+يعمل هذا المحرك كمسار بديل محلي حر (`Fallback #1`) داخل `Cinema_Action_Mode` فور حظر فلاتر `Google Flow` لأي لقطة قتال سيوف أو أكشن، أو عند طلب التوليد المحلي الحر عبر جسر بايثون مباشر (`scripts/comfyui_video_bridge.py` + `templates/wan22_i2v_f2l_api.template.json` بصفر خوادم أو أدوات MCP إضافية — مع بقاء سقف `61` أداة MCP ثابتاً):
+
+1. **تثبيت الإضافات الثلاث باستخدام بايثون ComfyUI المدمج حصراً (`python_embeded/python.exe` — وليس بايثون النظام لحماية `PyTorch CUDA cu130`):**
+   ```bash
+   cd <ComfyUI_Portable>/ComfyUI/custom_nodes
+   git clone https://github.com/city96/ComfyUI-GGUF.git
+   git clone https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git
+   git clone https://github.com/ltdrdata/ComfyUI-Manager.git
+   # ثبّت المتطلبات بـ python_embeded مع تجميد نسخة PyTorch CUDA الحالية:
+   <ComfyUI_Portable>/python_embeded/python.exe -m pip install -r ComfyUI-GGUF/requirements.txt
+   <ComfyUI_Portable>/python_embeded/python.exe -m pip install -r ComfyUI-VideoHelperSuite/requirements.txt
+   <ComfyUI_Portable>/python_embeded/python.exe -m pip install -r ComfyUI-Manager/requirements.txt
+   ```
+2. **نماذج `Wan 2.2 I2V A14B` الستة (`GGUF Q4_K_M` المخصّصة لـ `12GB+ VRAM`):**
+   - `ComfyUI/models/diffusion_models/`: `Wan2.2-I2V-A14B-HighNoise-Q4_K_M.gguf` و`Wan2.2-I2V-A14B-LowNoise-Q4_K_M.gguf`
+   - `ComfyUI/models/text_encoders/`: `umt5_xxl_fp8_e4m3fn_scaled.safetensors`
+   - `ComfyUI/models/vae/`: `wan_2.1_vae.safetensors`
+   - `ComfyUI/models/loras/`: `wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors` و`wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors`
+3. **قواعد التشغيل السينمائي الصارمة (`v20.7.0`):**
+   - **سلسلة الحركة العالية ثلاثية المراحل (`--high-motion`):** Pass 1 خبير الضوضاء العالية الخام بلا LoRA (`cfg=3.5`, `0->1`) ➔ Pass 2 مع `High-LoRA 0.75` (`1->3`) ➔ Pass 3 مع `Low-LoRA 1.0` (`3->6`) و`shift=8.0` لكسر تجمّد الأطراف في لقطات القتال.
+   - **حارس استمرارية الكاميرا الواحدة لـ `F2L` (`audit-f2l`):** يُقصر `WanFirstLastFrameToVideo` على حركة متصلة داخل نفس الزاوية ونفس عدد الممثلين؛ أما عند تبدّل زاوية الكاميرا أو المشهد فيرفض الحارس الدمج المشوّه ويلزمك بـ `I2V` مستقل لكل زاوية + قص نظيف (`Hard/J/L Cut`).
+   - **بوابة النطق وحركة الشفاه (`Gate M`) والسرعة السينمائية (`24fps`):** حدّد `--speech-mode` (`offscreen_narrator` / `mos_silent_action` لحقن حارس الفم المغلق تلقائياً، أو `onscreen_character_dialogue` لمحركات مزامنة الشفاه الحقيقية)، وحافظ على **`24fps` أصلي** مع **حظر `FFmpeg CPU minterpolate (mci)`** المسبّب لشبحية السيوف.
+   - **فحص الجاهزية المباشر:**
+     ```bash
+     python scripts/comfyui_video_bridge.py probe
+     python scripts/comfyui_video_bridge.py audit-f2l --start-image kf_a.png --end-image kf_b.png
+     ```
+
 ---
 
 ## الخطوة 5: برامج المونتاج المكتبية المجانية (`Tier 5 — Free Desktop NLEs`)
@@ -139,9 +168,9 @@ npm install remotion@4.0.551 @remotion/cli@4.0.551 @remotion/captions@4.0.551 \
 
 ---
 
-## الخطوة 6: التكيّف الشامل مع العتاد (`v20.5.0 Universal Hardware Auto-Scaler`)، بيئات `uv` الجانبية الاختيارية، ولوحة الفحص البصري بمناطق الأمان (`qa-sheet`)
+## الخطوة 6: التكيّف الشامل مع العتاد (`v20.7.0 Universal Hardware Auto-Scaler`)، بيئات `uv` الجانبية الاختيارية، ولوحة الفحص البصري بمناطق الأمان (`qa-sheet`)
 
-لا يشترط **`CineFlow AI Studio v20.5.0`** بطاقة رسومية بعينها؛ إذ تفحص الدالة `build_universal_hardware_encode_args()` و`detect_whisper_compute_tier()` جهازك تلقائياً وتختار أسرع مسار مدعوم مع الحفاظ على **نفس الجودة `100%` (`BT.709`، `0.65x`، `12/12` QA، `Gate J`)**:
+لا يشترط **`CineFlow AI Studio v20.7.0`** بطاقة رسومية بعينها؛ إذ تفحص الدالة `build_universal_hardware_encode_args()` و`detect_whisper_compute_tier()` جهازك تلقائياً وتختار أسرع مسار مدعوم مع الحفاظ على **نفس الجودة `100%` (`BT.709`، `0.65x`، `12/12` QA، `Gate J`)**:
 
 | نوع الجهاز / الكرت | ترميز الفيديو التلقائي (`FFmpeg BT.709`) | التفريغ الصوتي (`faster-whisper`) | ملاحظات التثبيت |
 | :--- | :--- | :--- | :--- |
@@ -191,8 +220,9 @@ python scripts/post_production_engine.py upstream-doctor --check-pypi-live
 # 3. توليد لوحة فحص بصري 3×3 بشبكة مناطق الأمان الشفافة (9:16 Reels/TikTok/Shorts أو 16:9)
 python scripts/post_production_engine.py qa-sheet out/master.mp4 --output 06_Cache/QA_Frames/qa_safezones.png --aspect-ratio 9:16
 
-# 4. فحص الجاهزية الخماسية وعدم وجود تضارب أو تسريب خصوصية
+# 4. فحص الجاهزية الخماسية، جسر ComfyUI Wan 2.2 المحلي، وعدم وجود تضارب أو تسريب خصوصية
 python scripts/post_production_engine.py probe
+python scripts/comfyui_video_bridge.py probe
 python scripts/verify_skill_references.py
 python scripts/lint_package.py audit-collisions
 python scripts/lint_package.py privacy-scan
@@ -201,7 +231,7 @@ python scripts/lint_package.py privacy-scan
 python -m pytest tests -q
 ```
 
-### ملاحظة متقدمة (`v20.5.0`): عزل بيئات الـ ML الاختيارية عبر `uv` وحماية نافذة السياق
+### ملاحظة متقدمة (`v20.7.0`): عزل بيئات الـ ML الاختيارية عبر `uv` وحماية نافذة السياق
 - **درع `.geminiignore` و`.gitignore` + قاموس `glossary.json`:** يُولَّدان تلقائياً داخل كل مشروع جديد عبر `load_or_build_project_assets_index(..., create_dirs=True)` و`scaffold-workspace` لحجب مجلدات الفيديو الضخمة عن الوكيل وتغذية `faster-whisper` بأسماء الأعلام واللهجة (`initial_prompt`/`hotwords`).
 - **حارس `libass` / `.ass`:** يمنع `typo-lint` تلقائياً تمرير حروف `Presentation Forms-B` (`arabic_reshaper`/`python-bidi`) إلى ملفات `.ass`/`.srt` لأن `libass` يشكل العربي بـ `HarfBuzz/FriBidi` تلقائياً.
 - **بيئات `uv` الجانبية الاختيارية (`uv v0.14.0+`):** للمستخدمين المتقدمين الذين يحتاجون حزماً ثقيلة إضافية مثل `pedalboard` (`v0.9.26+`) أو `demucs`، اعزلها في `.venv-audio` مستقل عبر `uv` دون تلويث بيئة النواة، **وتجنّب حزمة `stable-ts` (مؤرشفة رسمياً بتاريخ `2026-05-30`) وحزمة `opencv-python` غير `headless` وخوادم MCP المكررة (`server-filesystem`/`mcp-server-sqlite`/`mcp-server-fetch`)**.

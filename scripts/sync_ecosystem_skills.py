@@ -61,6 +61,7 @@ SHARED_DIRECTOR_SCRIPTS: Tuple[str, ...] = (
     "auteur_dramaturgy_engine.py",
     "transhuman_imagination_and_jury_engine.py",
     "blender_25d_and_3d_studio_engine.py",
+    "comfyui_video_bridge.py",
 )
 
 CORE_RUNTIME_DIRS: Tuple[str, ...] = (

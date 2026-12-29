@@ -30,9 +30,9 @@ class TestVisualStyles27TaxonomyV1860(unittest.TestCase):
     """Verify all 27 styles, 5 categories, WCAG AAA >=7:1, Vault fonts, firewall, CLI & MCP #52."""
 
     def test_version_reference_37_and_52_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "20.5.0")
-        self.assertEqual(vs27.ENGINE_VERSION, "20.5.0")
-        self.assertEqual(vds.ENGINE_VERSION, "20.5.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "20.7.0")
+        self.assertEqual(vs27.ENGINE_VERSION, "20.7.0")
+        self.assertEqual(vds.ENGINE_VERSION, "20.7.0")
         self.assertTrue((ROOT / "references" / "37-visual-and-editing-27-styles-4d-taxonomy-and-hybrid-recipes.md").is_file())
         self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 61)
         names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}

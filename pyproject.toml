@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cineflow-ai-studio"
-version = "20.5.0"
-description = "Master Autonomous Video Production Showrunner (v20.5.0): Workspace .geminiignore Shield, Whisper glossary.json Priming, libass Double-Reshaping Ban, Safe-Zone Visual QA Sheet, Optional uv Sidecars, Universal Multi-GPU/CPU Auto-Scaler, 6-Station Setup Wizard & Upstream Drift Doctor, Blender 5.1+/5.3+ 2.5D/3D Studio (12 Modes, B1..B7), Auteur Dramaturgy & Gate J, 100 Transitions x 4-Axis, 27-Style 4D Taxonomy, 18 Rust ArtCraft Apps, Remotion v4.0.551, Google Flow (NB3 & Omni 1.2), Lyria 4 (48kHz), 10 NLE Exporters, 12/12 Forensic QA, and 61-Tool Craft MCP."
+version = "20.7.0"
+description = "Master Autonomous Video Production Showrunner (v20.7.0): Local ComfyUI Wan 2.2 A14B Fallback #1, Single-Camera F2L Guard, Anti-minterpolate Cinema Guard, Gate M Character Speech & Lip-Sync Lock, Visual-Impact 48kHz Combat Foley, Two-Stage Gate S1/S2, Universal Multi-GPU/CPU Auto-Scaler, 6-Station Setup Wizard, Blender 5.1+/5.3+ 2.5D/3D Studio (12 Modes, B1..B7), Auteur Dramaturgy & Gate J, 100 Transitions x 4-Axis, 27-Style 4D Taxonomy, 18 Rust ArtCraft Apps, Remotion v4.0.551, Google Flow (NB3 & Omni 1.2), Lyria 4 (48kHz), 10 NLE Exporters, 12/12 Forensic QA, and 61-Tool Craft MCP."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"
@@ -72,6 +72,8 @@ disable = [
 [tool.pylint.typecheck]
 # wave.open(..., "wb") is inferred by astroid as Wave_read instead of Wave_write.
 ignored-classes = ["Wave_read"]
+ignored-modules = ["cv2"]
+generated-members = ["cv2.*"]
 
 [tool.pylint.format]
 max-module-lines = 4500

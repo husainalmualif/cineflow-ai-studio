@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v20.5.0 — Acoustic Worldizing (Walter Murch RIR/FIR Convolution,
+"""CineFlow AI Studio v20.7.0 — Acoustic Worldizing (Walter Murch RIR/FIR Convolution,
 6-Tap Early Reflections, ISO 9613-1 Air Absorption, Binaural ITD/ILD, Occlusion) &
 Physical 48kHz Foley Synthesizer (Modal Resonance Bank, Granular Surface Friction &
 Karplus-Strong Waveguide backing all 42 tactile foley archetypes).
@@ -11,12 +11,13 @@ Clean-room Apache-2.0 pure-stdlib Python 3.9+ engine (100% project-agnostic unde
 from __future__ import annotations
 
 import array
+import importlib
 import json
 import math
 import random
 import wave
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 from assets_index_and_creative_vault_engine import assert_not_source_archive_target
 from studio_config import STUDIO_VERSION
@@ -28,7 +29,7 @@ _REGISTRY_PATH = _RESOURCES_DIR / "acoustic_rir_and_modal_presets.json"
 
 
 def load_acoustic_worldizing_registry() -> Dict[str, Any]:
-    """Load the clean-room v20.5.0 12-space RIR & 42-event physical foley JSON registry."""
+    """Load the clean-room v20.7.0 12-space RIR & 42-event physical foley JSON registry."""
     return json.loads(_REGISTRY_PATH.read_text(encoding="utf-8"))
 
 
@@ -361,4 +362,202 @@ def synthesize_physical_foley_48khz(
         "space_id": space["space_id"],
         "spatial_spec": spatial,
         "wav_path": written_path,
+    }
+
+
+def detect_visual_combat_impact_peaks(
+    frame_scores_or_clip: Union[str, Path, Sequence[float]],
+    *,
+    fps: float = 24.0,
+    min_cooldown_s: float = 0.45,
+    threshold_sigma: float = 1.15,
+) -> Dict[str, Any]:
+    """Detect visual combat impact peaks (blade clashes, spark bursts, thunder flashes) from
+    per-frame motion/flash energy scores or a video clip path for frame-exact 48kHz foley syncing."""
+    eff_fps = max(12.0, float(fps))
+    scores: List[float] = []
+    source_kind = "numeric_scores"
+
+    if isinstance(frame_scores_or_clip, (str, Path)):
+        cp = Path(frame_scores_or_clip)
+        if not cp.is_file():
+            return {
+                "engine_version": ENGINE_VERSION,
+                "valid": False,
+                "error": f"Clip not found for impact peak detection: {cp}",
+                "impact_events": [],
+            }
+        cv2_mod = importlib.import_module("cv2")
+        np_mod = importlib.import_module("numpy")
+
+        cap = cv2_mod.VideoCapture(str(cp))
+        if not cap.isOpened():
+            return {
+                "engine_version": ENGINE_VERSION,
+                "valid": False,
+                "error": f"Unable to open clip for impact peak detection: {cp}",
+                "impact_events": [],
+            }
+        cap_fps = float(cap.get(cv2_mod.CAP_PROP_FPS) or 0.0)
+        if cap_fps > 5.0:
+            eff_fps = cap_fps
+        prev_gray = None
+        while True:
+            ok, bgr = cap.read()
+            if not ok or bgr is None:
+                break
+            gray = cv2_mod.cvtColor(cv2_mod.resize(bgr, (160, 90)), cv2_mod.COLOR_BGR2GRAY).astype(np_mod.float32)
+            if prev_gray is None:
+                scores.append(0.0)
+            else:
+                diff = float(np_mod.mean(np_mod.abs(gray - prev_gray)))
+                bright_sparks = float(np_mod.mean(gray > 215.0)) * 45.0
+                scores.append(diff + bright_sparks)
+            prev_gray = gray
+        cap.release()
+        source_kind = "video_clip"
+    else:
+        scores = [max(0.0, float(v)) for v in frame_scores_or_clip]
+
+    if not scores:
+        return {
+            "engine_version": ENGINE_VERSION,
+            "valid": False,
+            "error": "No frame energy scores available.",
+            "impact_events": [],
+        }
+
+    mean_s = sum(scores) / float(len(scores))
+    var_s = sum((v - mean_s) ** 2 for v in scores) / float(len(scores))
+    std_s = math.sqrt(var_s)
+    thr = max(0.05, mean_s + float(threshold_sigma) * std_s)
+    min_gap_frames = max(1, int(round(float(min_cooldown_s) * eff_fps)))
+
+    peaks: List[Dict[str, Any]] = []
+    last_idx = -min_gap_frames * 2
+    max_score = max(scores) if scores else 1.0
+
+    for idx, val in enumerate(scores):
+        if val < thr:
+            continue
+        left_ok = (idx == 0) or (val >= scores[idx - 1])
+        right_ok = (idx == len(scores) - 1) or (val >= scores[idx + 1])
+        if not (left_ok and right_ok):
+            continue
+        if (idx - last_idx) < min_gap_frames:
+            if peaks and val > peaks[-1]["raw_score"]:
+                norm_int = min(1.0, val / max(max_score, 1e-6))
+                foley_pick = (
+                    "thunder_crack_shockwave"
+                    if norm_int >= 0.88
+                    else ("blade_clash_steel_ring" if norm_int >= 0.55 else "sword_parry_metallic_scrape")
+                )
+                peaks[-1] = {
+                    "frame_idx": idx,
+                    "time_s": round(idx / eff_fps, 4),
+                    "raw_score": round(val, 4),
+                    "intensity": round(norm_int, 3),
+                    "recommended_foley_id": foley_pick,
+                    "peak_ms": 14.0 if foley_pick == "blade_clash_steel_ring" else 22.0,
+                }
+                last_idx = idx
+            continue
+        norm_int = min(1.0, val / max(max_score, 1e-6))
+        foley_pick = (
+            "thunder_crack_shockwave"
+            if norm_int >= 0.88
+            else ("blade_clash_steel_ring" if norm_int >= 0.55 else "sword_parry_metallic_scrape")
+        )
+        peaks.append(
+            {
+                "frame_idx": idx,
+                "time_s": round(idx / eff_fps, 4),
+                "raw_score": round(val, 4),
+                "intensity": round(norm_int, 3),
+                "recommended_foley_id": foley_pick,
+                "peak_ms": 14.0 if foley_pick == "blade_clash_steel_ring" else 22.0,
+            }
+        )
+        last_idx = idx
+
+    return {
+        "engine_version": ENGINE_VERSION,
+        "valid": True,
+        "source_kind": source_kind,
+        "fps": round(eff_fps, 3),
+        "frames_analyzed": len(scores),
+        "threshold_score": round(thr, 4),
+        "impact_count": len(peaks),
+        "impact_events": peaks,
+    }
+
+
+def plan_visual_impact_synced_combat_foley(
+    impact_events: Sequence[Dict[str, Any]],
+    *,
+    edl_fingerprint: str = "",
+    previous_audio_edl_fingerprint: str = "",
+    reused_previous_version_mix: bool = False,
+    fps: int = 24,
+) -> Dict[str, Any]:
+    """Schedule frame-accurate 48kHz combat foley (`t_impact + 1f - peak_ms`) and ban reusing
+    a stale previous-version audio mix whenever the visual EDL changed."""
+    eff_fps = max(12, int(fps))
+    violations: List[Dict[str, Any]] = []
+
+    stale_fp = bool(
+        edl_fingerprint
+        and previous_audio_edl_fingerprint
+        and str(edl_fingerprint).strip() != str(previous_audio_edl_fingerprint).strip()
+    )
+    if bool(reused_previous_version_mix) or stale_fp:
+        violations.append(
+            {
+                "code": "STALE_PREVIOUS_VERSION_FOLEY_MIX_BANNED",
+                "detail": (
+                    "Reusing a previous-version audio mix after visual EDL/cut edits is banned; "
+                    "re-render 48kHz visual-impact-synced combat foley for the current EDL fingerprint."
+                ),
+            }
+        )
+
+    cues: List[Dict[str, Any]] = []
+    for idx, ev in enumerate(impact_events, start=1):
+        t_imp = max(0.0, float(ev.get("time_s", 0.0)))
+        peak_ms = max(0.0, float(ev.get("peak_ms", 16.0)))
+        placement_s = max(0.0, round(t_imp + (1.0 / float(eff_fps)) - (peak_ms / 1000.0), 4))
+        cues.append(
+            {
+                "cue_id": f"combat_foley_{idx:02d}",
+                "foley_id": str(ev.get("foley_id") or ev.get("recommended_foley_id") or "blade_clash_steel_ring"),
+                "impact_time_s": round(t_imp, 4),
+                "peak_ms": round(peak_ms, 2),
+                "placement_s": placement_s,
+                "velocity": round(max(0.25, min(1.0, float(ev.get("intensity", 0.85)))), 3),
+                "azimuth_deg": round(max(-90.0, min(90.0, float(ev.get("azimuth_deg", 0.0)))), 2),
+                "sample_rate_hz": 48000,
+                "sync_formula": "t_impact + 1f - peak_ms",
+            }
+        )
+
+    if not cues:
+        violations.append(
+            {
+                "code": "EMPTY_COMBAT_FOLEY_CUE_LIST",
+                "detail": "At least one visual impact event is required to schedule synced combat foley.",
+            }
+        )
+
+    passed = len(violations) == 0
+    return {
+        "engine_version": ENGINE_VERSION,
+        "passed": passed,
+        "valid": passed,
+        "fps": eff_fps,
+        "sample_rate_hz": 48000,
+        "edl_fingerprint": str(edl_fingerprint or ""),
+        "previous_audio_edl_fingerprint": str(previous_audio_edl_fingerprint or ""),
+        "cue_count": len(cues),
+        "cues": cues,
+        "violations": violations,
     }

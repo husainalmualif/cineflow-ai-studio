@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v20.5.0 — Autonomous Art Director, Anti-Dark-Box Container Law,
+"""CineFlow AI Studio v20.7.0 — Autonomous Art Director, Anti-Dark-Box Container Law,
 Strict Dialect Purity & 1:1 Cultural Micro-Forensics Lock, 4-Stem Onset-Snapped Beat Sync,
 2-Pass Beat-Action Anchor Refinement, Pre-Render Sub-Range Preview & Filtergraph Dry-Run Prover,
 Chrono-Era Progression, Per-Clip CST/High-FPS Routing & Non-Destructive Output Versioning.
@@ -640,9 +640,16 @@ def prove_filtergraph_dry_run(
     *,
     require_setsar_one: bool = True,
     require_bt709: bool = True,
+    production_mode: str = "explainer_motion",
 ) -> Dict[str, Any]:
-    """Static pre-encode FFmpeg filtergraph & sync prover validating SAR=1, BT.709, and zero unsafe looping."""
+    """Static pre-encode FFmpeg filtergraph & sync prover validating SAR=1, BT.709,
+    zero unsafe looping, and zero CPU minterpolate ghosting in Cinema_Action_Mode."""
     expr = str(filtergraph_expr or "")
+    norm_mode = (
+        "cinema_action"
+        if str(production_mode or "").strip().lower() in ("cinema", "cinema_action", "action", "film")
+        else "explainer_motion"
+    )
     errors: List[str] = []
     if not expr.strip():
         errors.append("Empty filtergraph expression.")
@@ -654,8 +661,16 @@ def prove_filtergraph_dry_run(
         errors.append("Forbidden '-stream_loop -1' detected inside visible B-roll filtergraph.")
     if "hflip" in expr and "arabic" in expr.lower():
         errors.append("Forbidden 'hflip' detected on Arabic signage filtergraph.")
+    has_minterpolate = "minterpolate" in expr.lower()
+    if norm_mode == "cinema_action" and has_minterpolate:
+        errors.append(
+            "FORBIDDEN_CPU_MINTERPOLATE_GHOSTING_IN_CINEMA: FFmpeg CPU 'minterpolate' causes "
+            "double-blade ghosting and smeared sparks in Cinema_Action_Mode; deliver native 24fps "
+            "cinema cadence or neural RIFE VFI instead."
+        )
     return {
         "engine_version": ENGINE_VERSION,
+        "production_mode": norm_mode,
         "passed": len(errors) == 0,
         "error_count": len(errors),
         "errors": errors,
@@ -663,6 +678,7 @@ def prove_filtergraph_dry_run(
             "setsar_1": "setsar=1" in expr,
             "bt709": "bt709" in expr,
             "setpts_frame_lock": "setpts=N" in expr,
+            "zero_cpu_minterpolate_in_cinema": not (norm_mode == "cinema_action" and has_minterpolate),
         },
     }
 
@@ -1145,7 +1161,7 @@ def build_split_bus_mastering_spec(
     audio_remux_aac_kbps: int = 256,
     suppress_upper_hud_on_signage: bool = True,
 ) -> Dict[str, Any]:
-    """Return the v20.5.0 Split-Bus Broadcast Mastering, Full-Res Curation & Lossless -c:v copy Audio Remux spec."""
+    """Return the v20.7.0 Split-Bus Broadcast Mastering, Full-Res Curation & Lossless -c:v copy Audio Remux spec."""
     lp_hz = max(8000, min(18000, int(bg_lowpass_hz)))
     aac_k = max(192, min(320, int(audio_remux_aac_kbps)))
     return {
@@ -1190,4 +1206,359 @@ def build_split_bus_mastering_spec(
                 f"-map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a {aac_k}k -ar 48000 -movflags +faststart output_remux.mp4"
             ),
         },
+    }
+
+
+_CINEMA_ACTION_KEYWORDS: Tuple[str, ...] = (
+    "cinema",
+    "short film",
+    "movie",
+    "action",
+    "sword",
+    "duel",
+    "combat",
+    "sci-fi",
+    "scifi",
+    "fantasy",
+    "odyssey",
+    "trailer",
+    "drama",
+    "epic film",
+    "فيلم",
+    "فلم",
+    "سينما",
+    "قتال",
+    "سيوف",
+    "مبارزة",
+    "أكشن",
+    "اكشن",
+    "خيال علمي",
+    "فنتازيا",
+    "الأوديسة",
+    "الاوديسة",
+    "ملحمة",
+)
+
+_EXPLAINER_MOTION_KEYWORDS: Tuple[str, ...] = (
+    "explainer",
+    "tutorial",
+    "slides",
+    "presentation",
+    "capstone",
+    "saas",
+    "ui demo",
+    "bento",
+    "infographic",
+    "reel promo",
+    "شرح",
+    "تعليمي",
+    "عرض تقديمي",
+    "تخرج",
+    "انفوجرافيك",
+    "إعلان",
+)
+
+_CINEMA_ALLOWED_ARTCRAFT_APPS: Tuple[str, ...] = (
+    "lightcraft",
+    "photocraft",
+    "effectcraft",
+    "texturecraft",
+    "materialcraft",
+    "stencilcraft",
+    "soundcraft",
+    "filmcraft",
+)
+
+_CINEMA_BANNED_ARTCRAFT_APPS: Tuple[str, ...] = (
+    "deckcraft",
+    "figcraft",
+    "designcraft",
+    "cadcraft",
+)
+
+_EXPLAINER_ALL_ARTCRAFT_APPS: Tuple[str, ...] = (
+    "photocraft",
+    "vectorcraft",
+    "filmcraft",
+    "lightcraft",
+    "pdfcraft",
+    "effectcraft",
+    "designcraft",
+    "wordcraft",
+    "soundcraft",
+    "deckcraft",
+    "gridcraft",
+    "anicraft",
+    "figcraft",
+    "texturecraft",
+    "materialcraft",
+    "cadcraft",
+    "stencilcraft",
+    "craft-anything",
+)
+
+_GORE_SCRUB_PATTERNS: Tuple[Tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\b(blood|bloody|gore|gory|visceral gore|splatter)\b", re.I), "bright molten golden sparks"),
+    (re.compile(r"\b(kill|killing|murder|slaughter|decapitate|behead|stab|stabbing|impale)\b", re.I), "parry and deflect"),
+    (re.compile(r"\b(violent|brutal|savage|deadly)\b", re.I), "intense athletic choreographed"),
+    (re.compile(r"\b(slash\s+flesh|cut\s+body|wound|bleeding)\b", re.I), "clash steel blades"),
+)
+
+
+def route_production_mode_and_best_tool(
+    brief: str,
+    *,
+    explicit_mode: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Classify strict Mode Separation (Cinema_Action_Mode vs Explainer_Motion_Mode), ArtCraft scoping,
+    Best-Tool-First mandate, Mandatory Motion Pipeline & VFX-without-CG optical compositing spec (v20.7.0)."""
+    text_low = str(brief or "").strip().lower()
+    if explicit_mode:
+        norm = str(explicit_mode).strip().lower()
+        mode = "cinema_action" if norm in ("cinema", "cinema_action", "action", "film") else "explainer_motion"
+    else:
+        cin_hits = sum(1 for kw in _CINEMA_ACTION_KEYWORDS if kw in text_low)
+        exp_hits = sum(1 for kw in _EXPLAINER_MOTION_KEYWORDS if kw in text_low)
+        mode = "cinema_action" if (cin_hits > 0 and cin_hits >= exp_hits) else "explainer_motion"
+
+    if mode == "cinema_action":
+        return {
+            "engine_version": ENGINE_VERSION,
+            "production_mode": "cinema_action",
+            "mode_label": "Cinema_Action_Mode",
+            "best_tool_first_law": True,
+            "shortcuts_banned": True,
+            "mandatory_motion_engines": [
+                "google_flow_i2v_f2l_ingredients_omni_1_2_or_veo_3_1",
+                "comfyui_local_wan2_2_a14b_i2v_f2l",
+                "blender_5_3_real_rigged_physics_or_matchmoved_3d_agx",
+            ],
+            "fallback_chain": {
+                "primary": "google_flow_i2v_f2l_ingredients_omni_1_2_or_veo_3_1",
+                "fallback_1_auto": "comfyui_local_wan2_2_a14b_i2v_f2l",
+                "fallback_1_bridge_script": "scripts/comfyui_video_bridge.py",
+                "fallback_1_workflow_template": "templates/wan22_i2v_f2l_api.template.json",
+                "fallback_1_triggers": [
+                    "google_flow_safety_filter_block_on_combat_or_action",
+                    "free_unrestricted_local_cinema_generation_requested",
+                ],
+                "fallback_2": "blender_5_3_real_rigged_physics_or_matchmoved_3d_agx",
+            },
+            "banned_motion_shortcuts": [
+                "ken_burns_static_photo_zoom",
+                "ffmpeg_zoompan_on_still",
+                "pil_image_transform_affine_slide",
+                "flat_single_plane_blender_character_photo",
+                "ffmpeg_cpu_minterpolate_mci_on_combat",
+                "cross_scene_f2l_keyframe_morph",
+                "unsynced_phantom_character_talking_under_vo",
+            ],
+            "recommended_cinema_fps": 24,
+            "f2l_continuity_contract": "SINGLE_CAMERA_SAME_ACTOR_COUNT_ONLY_ELSE_I2V_PLUS_HARD_CUT",
+            "character_speech_contract": {
+                "mandatory_shot_speech_modes": [
+                    "offscreen_narrator",
+                    "mos_silent_action",
+                    "onscreen_character_dialogue",
+                ],
+                "gate_m_anti_phantom_talking": True,
+                "zero_audio_frankenstein_law": True,
+            },
+            "allowed_artcraft_apps": list(_CINEMA_ALLOWED_ARTCRAFT_APPS),
+            "banned_artcraft_apps": list(_CINEMA_BANNED_ARTCRAFT_APPS),
+            "banned_visual_constructs": [
+                "exploded_3d_layer_stack",
+                "powerpoint_breakdown_slide",
+                "karaoke_bounce_underline_bar_ge_68px",
+                "identity_lock_badge",
+                "turnaround_debug_medallion",
+                "safe_zone_guide_overlay",
+                "isolated_primitive_torus_demo",
+            ],
+            "subtitle_policy": {
+                "combat_action_frame_clean": True,
+                "burn_karaoke_during_action": False,
+                "opening_closing_film_title_allowed": True,
+                "external_srt_required": True,
+                "optional_subtle_cinema_subtitle_px": [42, 46],
+            },
+            "vfx_without_cg_spec": {
+                "atmospheric_rain_mist_smoke_blend": "screen_with_zero_crushed_blacks",
+                "luminous_sparks_embers_blend": "add_linear_dodge_clip_guarded",
+                "optical_halation": "eroded_highlight_only_multiscale_red_orange_blur",
+                "edge_integration": "luminance_gated_lightwrap_fgblur_1_diffuse_15",
+                "final_grain_match": "soft_light_35mm_scanned_grain_unified_last_pass",
+            },
+            "gate_s_contract": {
+                "stage_s1_timing": "PRE_VFX_RAW_CLIPS_BEFORE_RAIN_SPARKS_OR_GRAIN",
+                "stage_s2_timing": "POST_MASTER_CLEAN_FRAME_AND_PRE_VFX_LINKAGE",
+                "vo_production_speed": 1.0,
+                "microscope_065x_qa_only": True,
+            },
+        }
+
+    return {
+        "engine_version": ENGINE_VERSION,
+        "production_mode": "explainer_motion",
+        "mode_label": "Explainer_Motion_Mode",
+        "best_tool_first_law": True,
+        "shortcuts_banned": True,
+        "mandatory_motion_engines": [
+            "remotion_v4_or_hyperframes_harfbuzz_seek_t",
+            "blender_5_3_25d_parallax_or_exploded_3d_stack",
+            "google_flow_broll_when_needed",
+        ],
+        "banned_motion_shortcuts": ["raw_unanimated_slide_dump"],
+        "allowed_artcraft_apps": list(_EXPLAINER_ALL_ARTCRAFT_APPS),
+        "banned_artcraft_apps": [],
+        "banned_visual_constructs": [
+            "identity_lock_badge",
+            "safe_zone_guide_overlay",
+            "debug_watermark",
+        ],
+        "subtitle_policy": {
+            "combat_action_frame_clean": False,
+            "burn_karaoke_during_action": True,
+            "harfbuzz_karaoke_px": [68, 96],
+            "external_srt_required": True,
+        },
+        "vfx_without_cg_spec": None,
+        "gate_s_contract": {
+            "stage_s1_timing": "OPTIONAL_FOR_LIVE_BROLL",
+            "stage_s2_timing": "POST_MASTER_NO_DEBUG_BADGES",
+            "vo_production_speed": 1.0,
+            "microscope_065x_qa_only": True,
+        },
+    }
+
+
+def build_combat_stunt_prompt_variants(raw_prompt: str) -> Dict[str, Any]:
+    """Generate 3 escalating PG-13 Hollywood Stunt Choreography variants for Google Flow combat
+    safety-filter resilience, plus a rigged/physics Blender 5.3+ 3D fallback (never static photos)."""
+    cleaned = str(raw_prompt or "").strip()
+    scrubbed_terms: List[str] = []
+    for pat, repl in _GORE_SCRUB_PATTERNS:
+        if pat.search(cleaned):
+            scrubbed_terms.append(pat.pattern)
+            cleaned = pat.sub(repl, cleaned)
+    base = cleaned or "Two armored heroes performing a fantasy swordsmanship parry on a rain-wet ship deck in a storm."
+
+    variants = [
+        {
+            "attempt": 1,
+            "variant_id": "variant_1_athletic_stunt_clash",
+            "prompt": (
+                f"{base} Choreographed PG-13 Hollywood fantasy stunt swordsmanship, athletic footwork and clean steel blade "
+                "parry deflecting in midair with bright molten golden sparks and wind-driven sea spray, 180-degree cinema axis, "
+                "two natural hands firmly on each sword hilt, photorealistic live-action anamorphic adventure film, no blood, no gore, no injury, no text."
+            ),
+        },
+        {
+            "attempt": 2,
+            "variant_id": "variant_2_defensive_blade_lock_sparks",
+            "prompt": (
+                "Cinematic live-action fantasy adventure sequence on a rain-soaked ancient ship deck at twilight. "
+                "Two armored stage-combat stunt performers cross and lock ornamental bronze and dark-iron broadswords in a dramatic defensive guard; "
+                "bright golden sparks cascade from the vibrating steel crossguards while dark storm waves roll behind them, "
+                "dynamic handheld cinema push-in, clean athletic stunt choreography, PG-13 theatrical action, zero blood, zero injury, zero text."
+            ),
+        },
+        {
+            "attempt": 3,
+            "variant_id": "variant_3_wide_theatrical_choreography",
+            "prompt": (
+                "Wide epic theatrical adventure shot of an ancient wooden vessel sailing through storm lightning. "
+                "Two costumed fantasy heroes in bronze and obsidian armor execute a grand theatrical swordsmanship salute and crossed-blade clash "
+                "illuminated by lightning and golden metallic sparks, sweeping anamorphic crane camera movement, billowing storm cloaks and crashing ocean mist, "
+                "family-safe epic cinema choreography, no violence, no blood, no text."
+            ),
+        },
+    ]
+    return {
+        "engine_version": ENGINE_VERSION,
+        "max_flow_stunt_retries": 3,
+        "scrubbed_trigger_count": len(scrubbed_terms),
+        "variants": variants,
+        "fallback_engine": "comfyui_local_wan2_2_a14b_i2v_f2l",
+        "fallback_1_engine": "comfyui_local_wan2_2_a14b_i2v_f2l",
+        "fallback_1_bridge": "scripts/comfyui_video_bridge.py",
+        "fallback_2_engine": "blender_5_3_rigged_3d_physics_never_static_image",
+        "static_photo_fallback_banned": True,
+    }
+
+
+def route_character_dialogue_and_lipsync_plan(
+    speech_mode: str = "offscreen_narrator",
+    *,
+    speakers: Optional[Sequence[Dict[str, Any]]] = None,
+    engine_preference: str = "auto",
+) -> Dict[str, Any]:
+    """Route Gate M Character Speech, Anti-Phantom-Talking & Multi-Character Lip-Sync contract."""
+    norm_mode = str(speech_mode or "offscreen_narrator").strip().lower()
+    allowed_modes = ("offscreen_narrator", "mos_silent_action", "onscreen_character_dialogue")
+    if norm_mode not in allowed_modes:
+        raise ValueError(f"Unsupported speech_mode '{speech_mode}'; expected one of {allowed_modes}.")
+
+    if norm_mode in ("offscreen_narrator", "mos_silent_action"):
+        return {
+            "engine_version": ENGINE_VERSION,
+            "valid": True,
+            "speech_mode": norm_mode,
+            "gate_m_mode": "anti_phantom_talking",
+            "lip_sync_required": False,
+            "zero_audio_frankenstein_law": True,
+            "character_mouth_policy": "CLOSED_CLENCHED_SILENT_ACTION",
+            "positive_prompt_guard": (
+                "closed mouth, firmly clenched jaw, stoic silent facial expression, zero lip movement"
+            ),
+            "negative_prompt_guard": (
+                "talking, speaking, moving lips, mouth opening and closing, dialogue, "
+                "chattering jaw, singing, unsynced lip movement"
+            ),
+            "audit_function": "audit_character_mouth_speech_lock",
+        }
+
+    pref = str(engine_preference or "auto").strip().lower()
+    engine_map = {
+        "google_flow": "google_flow_ingredients_character_dialogue",
+        "local_comfyui": "aistudio_multispeaker_tts_plus_comfyui_wan22_s2v_or_latentsync_or_musetalk",
+        "blender_3d": "blender_5_3_rigged_48khz_phoneme_mouth_rig",
+    }
+    selected_engine = engine_map.get(pref, "google_flow_ingredients_character_dialogue")
+    speaker_list: List[Dict[str, Any]] = []
+    raw_speakers = list(speakers or [])
+    if not raw_speakers:
+        raw_speakers = [
+            {"speaker_id": "char_a", "voice_profile": "deep_hero_baritone", "dialect": "CLASSICAL_FUSHA"},
+            {"speaker_id": "char_b", "voice_profile": "rival_commander_tenor", "dialect": "CLASSICAL_FUSHA"},
+        ]
+    for idx, sp in enumerate(raw_speakers, start=1):
+        speaker_list.append(
+            {
+                "speaker_id": str(sp.get("speaker_id") or f"speaker_{idx:02d}"),
+                "voice_profile": str(sp.get("voice_profile") or "distinct_actor_voice"),
+                "dialect": str(sp.get("dialect") or "CLASSICAL_FUSHA"),
+                "requires_065x_phoneme_microscope": True,
+                "production_vo_speed": 1.0,
+            }
+        )
+
+    return {
+        "engine_version": ENGINE_VERSION,
+        "valid": True,
+        "speech_mode": "onscreen_character_dialogue",
+        "gate_m_mode": "audio_locked_lipsync_correlation",
+        "lip_sync_required": True,
+        "zero_audio_frankenstein_law": True,
+        "character_mouth_policy": "FRAME_LOCKED_AUDIO_DRIVEN_LIP_SYNC",
+        "selected_engine": selected_engine,
+        "fallback_lipsync_chain": [
+            "google_flow_ingredients_character_dialogue",
+            "aistudio_multispeaker_tts_plus_comfyui_wan22_s2v_or_latentsync_or_musetalk",
+            "blender_5_3_rigged_48khz_phoneme_mouth_rig",
+        ],
+        "tts_voice_engine": "aistudio_gemini_3_8_flash_multispeaker_tts",
+        "speaker_count": len(speaker_list),
+        "speakers": speaker_list,
+        "audit_function": "audit_character_mouth_speech_lock",
     }

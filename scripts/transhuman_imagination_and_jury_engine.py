@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v20.5.0 — Transhuman Lateral-Imagination Engine (Koestler Bisociation,
+"""CineFlow AI Studio v20.7.0 — Transhuman Lateral-Imagination Engine (Koestler Bisociation,
 Fauconnier-Turner Conceptual Blending, De Bono PO Provocation, Top-3 Literal Cliche Ban,
 3-Tier Divergence Pitches, Genie 4 -> NB3 2K -> Omni 1.2 Portal/Scale-Morph Choreography) &
 4-Stream Consciousness Nourishment + Post-Render Festival Jury & Goosebump Gate (Gate J).
@@ -26,7 +26,7 @@ _TOKEN_RE = re.compile(r"[\w\u0600-\u06FF]+", re.UNICODE)
 
 
 def load_transhuman_and_jury_registry() -> Dict[str, Any]:
-    """Load the clean-room v20.5.0 Bisociation, Genie 4 Choreography & Gate J Jury registry."""
+    """Load the clean-room v20.7.0 Bisociation, Genie 4 Choreography & Gate J Jury registry."""
     return json.loads(_REGISTRY_PATH.read_text(encoding="utf-8"))
 
 

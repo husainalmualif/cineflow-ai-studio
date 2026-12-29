@@ -380,6 +380,50 @@ def _probe_blender_studio() -> Dict[str, Any]:
     }
 
 
+def _probe_local_comfyui_wan22(*, probe_live: bool = False) -> Dict[str, Any]:
+    """Path-agnostic readiness descriptor for local ComfyUI Portable + Wan 2.2 A14B (I2V / F2L) Fallback #1."""
+    repo_root = _THIS_DIR.parent
+    bridge_path = repo_root / "scripts" / "comfyui_video_bridge.py"
+    tpl_path = repo_root / "templates" / "wan22_i2v_f2l_api.template.json"
+    base_url = str(os.environ.get("COMFYUI_BASE_URL") or "http://127.0.0.1:8188").strip().rstrip("/")
+    live_probe: Optional[Dict[str, Any]] = None
+    reachable = False
+    ready_live = False
+
+    if probe_live and bridge_path.is_file():
+        try:
+            import comfyui_video_bridge as _cwb  # noqa: PLC0415
+
+            live_probe = _cwb.probe_comfyui_wan22(base_url, timeout_s=2.0)
+            reachable = bool(live_probe.get("reachable"))
+            ready_live = bool(live_probe.get("ready"))
+        except Exception:
+            live_probe = None
+
+    return {
+        "bridge_script_present": bridge_path.is_file(),
+        "workflow_template_present": tpl_path.is_file(),
+        "default_base_url": base_url,
+        "probe_live_executed": bool(probe_live),
+        "reachable": reachable,
+        "ready_live": ready_live,
+        "cinema_fallback_rank": "Fallback #1 (Automatic on Google Flow combat filter block or unrestricted local cinema)",
+        "recommended_vram_gb": 12,
+        "recommended_quantization": "GGUF Q4_K_M (Dual-Expert High-Noise + Low-Noise A14B)",
+        "required_custom_nodes": [
+            "ComfyUI-GGUF",
+            "ComfyUI-VideoHelperSuite",
+            "ComfyUI-Manager",
+        ],
+        "required_models_count": 6,
+        "high_motion_3stage_supported": True,
+        "f2l_single_camera_guard_active": True,
+        "gate_m_anti_phantom_talking_active": True,
+        "zero_extra_mcp_tools": True,
+        "live_probe": live_probe,
+    }
+
+
 def _probe_artcraft_rust_suite() -> Dict[str, Any]:
     """OS-agnostic detection of the optional ArtCraft native Rust desktop suite & MCP gateway."""
     local_app = Path(os.environ.get("LOCALAPPDATA") or (Path.home() / "AppData" / "Local"))
@@ -476,6 +520,7 @@ def probe_high_performance_workstation(
     desktop_nles = _probe_desktop_nles()
     artcraft_suite = _probe_artcraft_rust_suite()
     blender_studio = _probe_blender_studio()
+    comfyui_wan22 = _probe_local_comfyui_wan22(probe_live=False)
 
     core_ready = all(core_clis[k] for k in ("ffmpeg", "ffprobe", "node", "npx"))
     precision_4_ready = all(
@@ -522,6 +567,7 @@ def probe_high_performance_workstation(
         "desktop_nles": desktop_nles,
         "native_rust_artcraft_suite": artcraft_suite,
         "blender_3d_25d_studio": blender_studio,
+        "comfyui_wan22_local_cinema": comfyui_wan22,
         "turbo_pipeline_v20_3": {
             "nvenc_listed": bool(hw_encoders.get("h264_nvenc")),
             "gemini_api_cli": shutil.which("gemini-api") is not None,
@@ -1075,6 +1121,7 @@ def build_guided_setup_wizard(
     py_accels = hpr["python_accelerators"]
     artcraft = hpr["native_rust_artcraft_suite"]
     blender = hpr["blender_3d_25d_studio"]
+    comfyui_wan22 = hpr["comfyui_wan22_local_cinema"]
     desktop_nles = hpr["desktop_nles"]
 
     # Station 1: Core CLIs & Windows Store python alias trap
@@ -1125,6 +1172,10 @@ def build_guided_setup_wizard(
         s4_cmds.append("Optional 18-App ArtCraft: install from https://getartcraft.com/, add `[flags]\\nAI-MCP = true` to ArtCraft/flags.toml, enable Settings > MCP connections.")
     if not blender["installed"] or not blender["official_mcp_addon_installed"]:
         s4_cmds.append("Optional Blender 5.1+/5.3+: install Blender + official Blender Lab MCP 1.0.3+ and enable System > Network > Allow Online Access + Auto Start.")
+    s4_cmds.append(
+        "Optional Local Cinema Engine (12GB+ VRAM): ComfyUI Portable + Wan 2.2 I2V A14B GGUF Q4_K_M "
+        "(python scripts/comfyui_video_bridge.py probe — see Section 4-د in references/36)."
+    )
 
     # Station 5: Cloud Trinity, External Browser & Free Desktop NLEs
     s5_cmds: List[str] = [
@@ -1174,11 +1225,12 @@ def build_guided_setup_wizard(
         {
             "step_number": 4,
             "station_id": "4_rust_artcraft_18_and_blender_53",
-            "title_ar": "تطبيقات ArtCraft Rust الـ 18 واستوديو Blender 5.3 (مع سقوط ثلاثي سلس)",
+            "title_ar": "تطبيقات ArtCraft Rust الـ 18 واستوديو Blender 5.3 ومحرك ComfyUI Wan 2.2 المحلي",
             "status": "ready" if (artcraft["installed_count"] >= 5 and blender["installed"]) else "optional_upgrade",
             "details": {
                 "artcraft_suite": artcraft,
                 "blender_studio": blender,
+                "comfyui_wan22_local_cinema": comfyui_wan22,
                 "graceful_fallback_if_absent": "Clean-Room SVG / HTML5 Canvas 2.5D / FFmpeg",
             },
             "commands": s4_cmds,
@@ -1226,10 +1278,11 @@ def build_guided_setup_wizard(
     )
 
     return {
-        "wizard_version": "20.5.0",
+        "wizard_version": "20.7.0",
         "ready_to_produce": ready_to_produce,
         "readiness_tier": hpr["readiness_tier"],
         "hardware_mode_summary": hw_mode_summary,
+        "comfyui_wan22_local_cinema": comfyui_wan22,
         "passed_stations_count": sum(1 for st in stations if st["status"] == "ready"),
         "total_stations": len(stations),
         "stations": stations,
@@ -1244,7 +1297,7 @@ def audit_upstream_tool_drift(
 ) -> Dict[str, Any]:
     """Audit installed tool & registry versions against upstream snapshots and verify the 3 resilience shields."""
     repo_root = _THIS_DIR.parent
-    studio_ver = "20.5.0"
+    studio_ver = "20.7.0"
     model_verified = "2026-12-26"
     try:
         import studio_config as _sc  # noqa: PLC0415
@@ -1354,6 +1407,7 @@ def audit_upstream_tool_drift(
         "opencv_conflict_detected": bare_opencv is not None and local_packages.get("opencv-python-headless") is not None,
         "local_packages": local_packages,
         "local_clis": local_clis,
+        "comfyui_wan22_local_cinema": _probe_local_comfyui_wan22(probe_live=False),
         "uv_and_sidecar_isolation_v20_5": _probe_uv_and_optional_sidecars(),
         "upstream_verified_snapshot": snapshot,
         "pypi_live_check": pypi_live,
@@ -3282,7 +3336,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_ra.add_argument("transcript", help="Path to transcript .json or .srt file")
     p_ra.add_argument("--similarity", type=float, default=0.60)
 
-    p_tb = sub.add_parser("turbo-plan", help="Emit v20.5.0 Zero-Quality-Loss Turbo plan (Multi-GPU/CPU encoder, 4-worker seek(t), External-Browser blob handoff)")
+    p_tb = sub.add_parser("turbo-plan", help="Emit v20.7.0 Zero-Quality-Loss Turbo plan (Multi-GPU/CPU encoder, 4-worker seek(t), External-Browser blob handoff)")
     p_tb.add_argument("--frames", type=int, default=1200)
     p_tb.add_argument("--workers", type=int, default=4)
     p_tb.add_argument("--fps", type=int, default=30)

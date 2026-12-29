@@ -32,8 +32,8 @@ class TestAutonomousArtDirectorAndDialectLockV19(unittest.TestCase):
     """Verify v19.2.0 engine, Reference 39, SKILL.md byte ceiling, CLI, and 54-tool MCP."""
 
     def test_version_reference_39_skill_bytes_and_54_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "20.5.0")
-        self.assertEqual(aad.ENGINE_VERSION, "20.5.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "20.7.0")
+        self.assertEqual(aad.ENGINE_VERSION, "20.7.0")
         self.assertTrue((ROOT / "references" / "39-autonomous-art-director-anti-darkbox-dialect-lock-and-chrono-era.md").is_file())
         self.assertLessEqual((ROOT / "SKILL.md").stat().st_size, 38912)
         self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 61)

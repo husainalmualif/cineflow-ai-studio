@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Install CineFlow AI Studio v20.5.0 on Windows PowerShell, sync ecosystem skills
+    Install CineFlow AI Studio v20.7.0 on Windows PowerShell, sync ecosystem skills
     and 54 SIL OFL fonts, optionally install requirements-high-perf.txt (plus optional
     NVIDIA CUDA DLLs only when an NVIDIA GPU is detected), additively register
     cineflow-craft-mcp (61 tools) in global mcp_config.json, inspect ArtCraft
@@ -61,7 +61,7 @@ if ($Global) {
     $Dest = Join-Path $ResolvedTarget ".gemini\skills\$SkillName"
 }
 
-Write-Host "=== Installing CineFlow AI Studio v20.5.0 -> $Dest ===" -ForegroundColor Cyan
+Write-Host "=== Installing CineFlow AI Studio v20.7.0 -> $Dest ===" -ForegroundColor Cyan
 $Dirs = @(
     "mcp", "references", "scripts", "templates",
     "resources\arabic-studio", "ecosystem"
@@ -165,6 +165,7 @@ if ((Get-Command blender -ErrorAction SilentlyContinue) -or (Test-Path $BlenderR
 } else {
     Write-Host "[TIP] Optional Blender 5.1+/5.3+ + Official Blender Lab MCP 1.0.3+: https://www.blender.org/download/ (Clean-Room 2.5D Canvas fallback active if absent)." -ForegroundColor Yellow
 }
+Write-Host "[TIP] Optional Local Cinema Engine (12GB+ VRAM, Fallback #1): ComfyUI Portable + Wan 2.2 A14B GGUF Q4_K_M -> python scripts/comfyui_video_bridge.py probe (see Section 4-د in references/36)." -ForegroundColor Cyan
 
 Write-Host ""
 Write-Host "=== Running 6-Station Guided Setup Wizard (Live 61-Tool MCP Handshake) & Upstream Drift Doctor ===" -ForegroundColor Cyan
@@ -175,4 +176,4 @@ if ($Global -or $RegisterGlobalMcp) {
 & $PythonExe @WizardArgs
 & $PythonExe (Join-Path $Dest "scripts\post_production_engine.py") upstream-doctor
 Write-Host ""
-Write-Host "[DONE] CineFlow AI Studio v20.5.0 setup complete." -ForegroundColor Green
+Write-Host "[DONE] CineFlow AI Studio v20.7.0 setup complete." -ForegroundColor Green

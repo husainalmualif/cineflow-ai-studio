@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v20.5.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
+CineFlow AI Studio v20.7.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
 Separation, Asset-Scarcity Adaptation, Standardized AI JSON Montage Spec & 12-Point Forensic QA.
 
 100% pure Python standard library.
@@ -9,7 +9,9 @@ Separation, Asset-Scarcity Adaptation, Standardized AI JSON Montage Spec & 12-Po
 
 from __future__ import annotations
 
+import importlib
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
@@ -22,7 +24,7 @@ from motion_grammar_corpus_and_foley_engine import (
     audit_rendered_motion_and_craft,
 )
 
-ENGINE_VERSION = "20.5.0"
+ENGINE_VERSION = "20.7.0"
 
 _RESOURCES_DIR = Path(__file__).resolve().parent.parent / "resources"
 _PRESETS_PATH = _RESOURCES_DIR / "collage_and_aesthetics_presets.json"
@@ -600,9 +602,19 @@ def audit_12point_forensic_montage_qa(
     flash_count = int(motion_res["motion_audit"]["one_frame_flashes"])
     c1_pass = (orphan_count == 0 and flash_count == 0)
 
-    # 2. AI seam & head/tail freeze trim check
+    # 2. AI seam & head/tail freeze trim check (+ Two-Stage Gate S in Cinema_Action_Mode!)
     max_hold = float(motion_res["motion_audit"]["max_hold_s"])
-    c2_pass = max_hold <= 2.2
+    gate_s_res: Optional[Dict[str, Any]] = None
+    gate_s_ok = True
+    if str(spec_or_plan.get("production_mode", "")).strip().lower() == "cinema_action":
+        gate_s_res = audit_post_master_cinema_clean_frame(
+            edl if edl else scenes,
+            overlay_source=str(spec_or_plan.get("overlay_source_code", "")),
+            mode="cinema_action",
+            pre_vfx_audits=spec_or_plan.get("pre_vfx_gate_s1_audits"),
+        )
+        gate_s_ok = bool(gate_s_res.get("passed", False))
+    c2_pass = (max_hold <= 2.2) and gate_s_ok
 
     # 3. Spatial Eye-Trace continuity across rapid cuts < 1.5s
     et_input: List[Dict[str, Any]] = []
@@ -746,4 +758,608 @@ def audit_12point_forensic_montage_qa(
         "split_screen_audit": split_res,
         "pacing_breathing_audit": pacing_res,
         "festival_jury_gate_j": gate_j_res,
+        "cinema_gate_s_audit": gate_s_res,
+    }
+
+
+_STATIC_IMAGE_EXTS: Tuple[str, ...] = (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff")
+_CINEMA_FORBIDDEN_EDL_PATTERNS: Tuple[Tuple[str, str], ...] = (
+    ("image.transform.affine", "PIL_AFFINE_ZOOM_SLIDESHOW_BANNED_IN_CINEMA"),
+    ("zoompan", "FFMPEG_ZOOMPAN_SLIDESHOW_BANNED_IN_CINEMA"),
+    ("exploded_3d", "EXPLODED_3D_EXPLAINER_SLIDE_BANNED_IN_CINEMA"),
+    ("25d_rupture", "FLAT_25D_PHOTO_PLANE_BANNED_IN_CINEMA"),
+    ("sword_duel_25d", "FLAT_25D_CHARACTER_PHOTO_PLANE_BANNED_IN_CINEMA"),
+    ("endcard_wide", "STATIC_PLATE_ENDCARD_SLIDE_CHECK"),
+)
+_CINEMA_CLEAN_FRAME_BAN_TOKENS: Tuple[Tuple[str, str], ...] = (
+    ("identity lock", "FORBIDDEN_DEBUG_BADGE_IDENTITY_LOCK"),
+    ("safe zone", "FORBIDDEN_DEBUG_BADGE_SAFE_ZONE"),
+    ("turnaround", "FORBIDDEN_STAGE3_TURNAROUND_OVERLAY"),
+    ("layer 01", "FORBIDDEN_EXPLAINER_LAYER_TAG"),
+    ("blender 5.3", "FORBIDDEN_TOOL_WATERMARK_BADGE"),
+    ("deckcraft", "FORBIDDEN_EXPLAINER_APP_DECKCRAFT"),
+    ("figcraft", "FORBIDDEN_EXPLAINER_APP_FIGCRAFT"),
+    ("designcraft", "FORBIDDEN_EXPLAINER_APP_DESIGNCRAFT"),
+    ("تفكيك", "FORBIDDEN_EXPLAINER_SLIDE_HEADER_AR"),
+    ("٠١ البوابة", "FORBIDDEN_EXPLAINER_SLIDE_BULLETS_AR"),
+    ("drawkaraokecue", "FORBIDDEN_REELS_BOUNCING_KARAOKE_IN_CINEMA"),
+)
+
+
+def _decode_gray_frames_320x180(clip_path: Path, max_samples: int = 12) -> Tuple[List[Any], int]:
+    """Decode evenly spaced 320x180 grayscale frames from a raw video clip via OpenCV."""
+    cv2_mod = importlib.import_module("cv2")
+
+    cap = cv2_mod.VideoCapture(str(clip_path))
+    if not cap.isOpened():
+        return [], 0
+    total_f = int(cap.get(cv2_mod.CAP_PROP_FRAME_COUNT) or 0)
+    frames: List[Any] = []
+    if total_f >= 4:
+        lo = max(0, int(total_f * 0.12))
+        hi = max(lo + 1, int(total_f * 0.88))
+        idxs = [int(round(lo + (hi - lo) * i / max(1, max_samples - 1))) for i in range(max_samples)]
+        seen = set()
+        for fi in idxs:
+            if fi in seen:
+                continue
+            seen.add(fi)
+            cap.set(cv2_mod.CAP_PROP_POS_FRAMES, fi)
+            ok, bgr = cap.read()
+            if ok and bgr is not None:
+                gray = cv2_mod.cvtColor(cv2_mod.resize(bgr, (320, 180)), cv2_mod.COLOR_BGR2GRAY)
+                frames.append(gray)
+    else:
+        while len(frames) < max_samples:
+            ok, bgr = cap.read()
+            if not ok or bgr is None:
+                break
+            total_f += 1
+            gray = cv2_mod.cvtColor(cv2_mod.resize(bgr, (320, 180)), cv2_mod.COLOR_BGR2GRAY)
+            frames.append(gray)
+    cap.release()
+    return frames, total_f
+
+
+def audit_raw_clip_pre_vfx_optical_flow(
+    clip_path_or_frames: Union[str, Path, Sequence[Any]],
+    *,
+    clip_id: str = "",
+    min_frames: int = 24,
+) -> Dict[str, Any]:
+    """Stage S1 (Pre-VFX Raw-Clip Optical-Flow + 4-DOF RANSAC Affine Residual Gate — v20.7.0).
+
+    MUST run on RAW Google Flow / Blender 3D video clips BEFORE compositing any VFX-without-CG
+    rain, sparks, halation, or 35mm grain so atmospheric layers cannot spoof non-affine motion.
+    Uses a Two-Regime Discriminator that rejects Ken-Burns affine zooms and frozen frames while
+    preventing false positives on genuine calm live-action shots (gentle sea ripples / cloak breeze).
+    """
+    np_mod = importlib.import_module("numpy")
+
+    label = clip_id or (Path(clip_path_or_frames).name if isinstance(clip_path_or_frames, (str, Path)) else "in_memory_clip")
+    if isinstance(clip_path_or_frames, (str, Path)):
+        cp = Path(clip_path_or_frames)
+        if cp.suffix.lower() in _STATIC_IMAGE_EXTS:
+            return {
+                "engine_version": ENGINE_VERSION,
+                "stage": "S1_PRE_VFX_RAW_CLIP",
+                "clip_id": label,
+                "passed": False,
+                "verdict": "STATIC_IMAGE_FILE_REJECTED",
+                "violations": [{"code": "STATIC_IMAGE_INPUT_IN_CINEMA", "detail": f"Static image file '{cp.name}' cannot enter Cinema_Action_Mode."}],
+            }
+        if not cp.exists():
+            return {
+                "engine_version": ENGINE_VERSION,
+                "stage": "S1_PRE_VFX_RAW_CLIP",
+                "clip_id": label,
+                "passed": False,
+                "verdict": "RAW_CLIP_NOT_FOUND",
+                "violations": [{"code": "MISSING_RAW_CLIP", "detail": str(cp)}],
+            }
+        frames, total_f = _decode_gray_frames_320x180(cp)
+        if total_f < int(min_frames) or len(frames) < 3:
+            return {
+                "engine_version": ENGINE_VERSION,
+                "stage": "S1_PRE_VFX_RAW_CLIP",
+                "clip_id": label,
+                "passed": False,
+                "verdict": "INSUFFICIENT_VIDEO_FRAMES",
+                "total_frames": total_f,
+                "violations": [{"code": "TOO_FEW_FRAMES", "detail": f"Decoded {total_f} frames (< {min_frames})."}],
+            }
+    else:
+        frames = [np_mod.asarray(fr, dtype=np_mod.uint8) for fr in clip_path_or_frames]
+        total_f = len(frames)
+        if total_f < 3:
+            return {
+                "engine_version": ENGINE_VERSION,
+                "stage": "S1_PRE_VFX_RAW_CLIP",
+                "clip_id": label,
+                "passed": False,
+                "verdict": "INSUFFICIENT_VIDEO_FRAMES",
+                "total_frames": total_f,
+                "violations": [{"code": "TOO_FEW_FRAMES", "detail": f"Provided {total_f} frames (< 3)."}],
+            }
+
+    cv2_mod = importlib.import_module("cv2")
+
+    obs_means: List[float] = []
+    res_rmss: List[float] = []
+    res_p95s: List[float] = []
+    res_p99s: List[float] = []
+    frac_gt_1p5s: List[float] = []
+    inlier_ratios: List[float] = []
+
+    h_img, w_img = frames[0].shape[:2]
+    xx, yy = np_mod.meshgrid(np_mod.arange(w_img, dtype=np_mod.float32), np_mod.arange(h_img, dtype=np_mod.float32))
+    step = max(2, min(h_img, w_img) // 36)
+    xs = xx[::step, ::step].reshape(-1)
+    ys = yy[::step, ::step].reshape(-1)
+    pts_src = np_mod.stack([xs, ys], axis=1).astype(np_mod.float32)
+
+    for idx in range(len(frames) - 1):
+        prev = frames[idx]
+        nxt = frames[idx + 1]
+        flow = cv2_mod.calcOpticalFlowFarneback(prev, nxt, None, 0.5, 3, 15, 3, 5, 1.2, 0)
+        mag_obs = np_mod.sqrt(flow[:, :, 0] ** 2 + flow[:, :, 1] ** 2)
+        obs_means.append(float(np_mod.mean(mag_obs)))
+
+        dx_s = flow[::step, ::step, 0].reshape(-1)
+        dy_s = flow[::step, ::step, 1].reshape(-1)
+        pts_dst = np_mod.stack([xs + dx_s, ys + dy_s], axis=1).astype(np_mod.float32)
+
+        mat, inliers = cv2_mod.estimateAffinePartial2D(
+            pts_src, pts_dst, method=cv2_mod.RANSAC, ransacReprojThreshold=2.0, maxIters=1500, confidence=0.99,
+        )
+        if mat is not None:
+            pred_x = mat[0, 0] * xx + mat[0, 1] * yy + mat[0, 2]
+            pred_y = mat[1, 0] * xx + mat[1, 1] * yy + mat[1, 2]
+            glob_dx = pred_x - xx
+            glob_dy = pred_y - yy
+            inlier_ratios.append(float(np_mod.mean(inliers > 0)) if inliers is not None else 1.0)
+        else:
+            glob_dx = np_mod.zeros_like(xx)
+            glob_dy = np_mod.zeros_like(yy)
+            inlier_ratios.append(0.0)
+
+        rx = flow[:, :, 0] - glob_dx
+        ry = flow[:, :, 1] - glob_dy
+        rmag = np_mod.sqrt(rx * rx + ry * ry)
+        # Ignore 4px border padding where optical flow boundary wrap occurs
+        if h_img > 16 and w_img > 16:
+            rmag = rmag[4:-4, 4:-4]
+        res_rmss.append(float(np_mod.sqrt(np_mod.mean(rmag * rmag))))
+        res_p95s.append(float(np_mod.percentile(rmag, 95)))
+        res_p99s.append(float(np_mod.percentile(rmag, 99)))
+        frac_gt_1p5s.append(float(np_mod.mean(rmag > 1.5)))
+
+    mean_obs = float(np_mod.median(obs_means))
+    rms_res = float(np_mod.median(res_rmss))
+    p95_res = float(np_mod.median(res_p95s))
+    p99_res = float(np_mod.median(res_p99s))
+    frac_1p5 = float(np_mod.median(frac_gt_1p5s))
+    inlier_r = float(np_mod.median(inlier_ratios))
+    res_to_obs = rms_res / max(mean_obs, 1e-4)
+
+    # Corner-Tear Detector (catches sudden mid-clip black triangle / polygon artifacts)
+    ch_box = max(8, int(round(h_img * 0.18)))
+    cw_box = max(8, int(round(w_img * 0.18)))
+    corner_slices = (
+        ("top_left", (slice(0, ch_box), slice(0, cw_box))),
+        ("top_right", (slice(0, ch_box), slice(w_img - cw_box, w_img))),
+        ("bottom_left", (slice(h_img - ch_box, h_img), slice(0, cw_box))),
+        ("bottom_right", (slice(h_img - ch_box, h_img), slice(w_img - cw_box, w_img))),
+    )
+    corner_tears: List[Dict[str, Any]] = []
+    min_mid_corner_luma = 255.0
+    if len(frames) >= 3:
+        for cname, (yslc, xslc) in corner_slices:
+            c_means = [float(np_mod.mean(fr[yslc, xslc])) for fr in frames]
+            edge_ref = max(c_means[0], c_means[-1])
+            mid_vals = c_means[1:-1]
+            min_mid = min(mid_vals)
+            min_idx = 1 + mid_vals.index(min_mid)
+            min_mid_corner_luma = min(min_mid_corner_luma, min_mid)
+            if edge_ref > 35.0 and min_mid < 5.0 and (edge_ref - min_mid) >= 30.0:
+                corner_tears.append(
+                    {
+                        "corner": cname,
+                        "sample_index": min_idx,
+                        "edge_baseline_luma": round(edge_ref, 2),
+                        "collapsed_luma": round(min_mid, 2),
+                    }
+                )
+
+    violations: List[Dict[str, Any]] = []
+    # Regime B: Dead frozen static image
+    if p95_res < 0.16 and mean_obs < 0.10:
+        verdict = "FROZEN_STATIC_IMAGE_DETECTED"
+        violations.append({
+            "code": verdict,
+            "detail": f"No real pixel motion detected (mean_obs={mean_obs:.3f}px, p95_res={p95_res:.3f}px).",
+        })
+    # Regime A: Ken-Burns / flat-plane global 2D affine zoom/pan trap (calibrated against real H.264 encode noise!)
+    elif (
+        mean_obs >= 0.30
+        and inlier_r >= 0.94
+        and rms_res < 0.65
+        and p95_res < 1.15
+        and frac_1p5 < 0.025
+    ):
+        verdict = "KEN_BURNS_AFFINE_SLIDESHOW_DETECTED"
+        violations.append({
+            "code": verdict,
+            "detail": (
+                f"Global 2D affine zoom/pan explains {inlier_r * 100:.1f}% of motion with negligible non-rigid residual "
+                f"(mean_obs={mean_obs:.3f}px, rms_res={rms_res:.3f}px, p95_res={p95_res:.3f}px, frac>1.5px={frac_1p5:.4f})."
+            ),
+        })
+    # Calm or Active Genuine Live-Action Motion Pass
+    elif p95_res >= 0.22 or p99_res >= 0.50 or res_to_obs >= 0.32:
+        verdict = "GENUINE_LIVE_ACTION_MOTION"
+    else:
+        verdict = "INSUFFICIENT_NON_RIGID_MOTION"
+        violations.append({
+            "code": verdict,
+            "detail": f"Residual motion below calm live-action threshold (rms_res={rms_res:.3f}px, p95_res={p95_res:.3f}px).",
+        })
+
+    if corner_tears:
+        if verdict == "GENUINE_LIVE_ACTION_MOTION":
+            verdict = "MID_CLIP_BLACK_CORNER_TEAR_DETECTED"
+        violations.append({
+            "code": "MID_CLIP_BLACK_CORNER_TEAR_DETECTED",
+            "detail": (
+                f"Sudden mid-clip black corner/polygon tear detected in {len(corner_tears)} corner(s): "
+                f"{corner_tears}."
+            ),
+        })
+
+    return {
+        "engine_version": ENGINE_VERSION,
+        "stage": "S1_PRE_VFX_RAW_CLIP",
+        "clip_id": label,
+        "passed": len(violations) == 0,
+        "verdict": verdict,
+        "total_frames": total_f,
+        "pairs_analyzed": len(obs_means),
+        "metrics": {
+            "mean_obs_flow_px": round(mean_obs, 4),
+            "ransac_inlier_ratio": round(inlier_r, 4),
+            "non_affine_rms_px": round(rms_res, 4),
+            "non_affine_p95_px": round(p95_res, 4),
+            "non_affine_p99_px": round(p99_res, 4),
+            "frac_residual_gt_1p5px": round(frac_1p5, 5),
+            "residual_to_global_ratio": round(res_to_obs, 4),
+            "mid_clip_corner_tears": len(corner_tears),
+            "min_mid_corner_luma": round(min_mid_corner_luma, 2),
+        },
+        "violations": violations,
+    }
+
+
+def _extract_gray_2d_frames_stdlib(
+    clip_path_or_frames: Union[str, Path, Sequence[Any]],
+    max_samples: int = 16,
+) -> List[List[List[float]]]:
+    """Decode video path via OpenCV or convert in-memory 2D/3D frames to pure-Python float grayscale grids."""
+    if isinstance(clip_path_or_frames, (str, Path)):
+        raw_frames, _ = _decode_gray_frames_320x180(Path(clip_path_or_frames), max_samples=max_samples)
+        return [[list(map(float, row)) for row in fr] for fr in raw_frames]
+
+    out: List[List[List[float]]] = []
+    for fr in clip_path_or_frames:
+        rows_out: List[List[float]] = []
+        for row in fr:
+            r_vals: List[float] = []
+            for pix in row:
+                if isinstance(pix, (int, float)):
+                    r_vals.append(float(pix))
+                else:
+                    seq = list(pix)
+                    if len(seq) >= 3:
+                        r_vals.append(0.299 * float(seq[0]) + 0.587 * float(seq[1]) + 0.114 * float(seq[2]))
+                    else:
+                        r_vals.append(float(seq[0]))
+            rows_out.append(r_vals)
+        out.append(rows_out)
+    return out
+
+
+def audit_character_mouth_speech_lock(
+    clip_path_or_frames: Union[str, Path, Sequence[Any]],
+    *,
+    speech_mode: str = "offscreen_narrator",
+    audio_rms_envelope: Optional[Sequence[float]] = None,
+    mouth_roi_norm: Tuple[float, float, float, float] = (0.38, 0.42, 0.62, 0.68),
+    clip_id: str = "",
+) -> Dict[str, Any]:
+    """Gate M — Character Speech, Anti-Phantom-Talking & On-Screen Lip-Sync Correlation Gate.
+
+    - Under `offscreen_narrator` / `mos_silent_action`: rejects oscillatory unsynced jaw/mouth
+      flapping inside `mouth_roi_norm` (`PHANTOM_UNSYNCED_CHARACTER_TALKING_DETECTED`).
+    - Under `onscreen_character_dialogue`: verifies mouth motion correlates with the active
+      character dialogue `audio_rms_envelope` (`Zero Audio-Frankenstein Law`).
+    """
+    norm_mode = str(speech_mode or "offscreen_narrator").strip().lower()
+    allowed_modes = ("offscreen_narrator", "mos_silent_action", "onscreen_character_dialogue")
+    if norm_mode not in allowed_modes:
+        raise ValueError(f"Unsupported speech_mode '{speech_mode}'; expected one of {allowed_modes}.")
+
+    label = clip_id or (Path(clip_path_or_frames).name if isinstance(clip_path_or_frames, (str, Path)) else "in_memory_clip")
+    frames = _extract_gray_2d_frames_stdlib(clip_path_or_frames)
+    if len(frames) < 3 or not frames[0] or not frames[0][0]:
+        return {
+            "engine_version": ENGINE_VERSION,
+            "stage": "GATE_M_CHARACTER_SPEECH_LOCK",
+            "clip_id": label,
+            "speech_mode": norm_mode,
+            "passed": False,
+            "verdict": "INSUFFICIENT_FRAMES_FOR_GATE_M",
+            "violations": [{"code": "INSUFFICIENT_FRAMES_FOR_GATE_M", "detail": f"Need >= 3 frames, got {len(frames)}."}],
+        }
+
+    h_img = len(frames[0])
+    w_img = len(frames[0][0])
+    x0_n, y0_n, x1_n, y1_n = mouth_roi_norm
+    x0 = max(0, min(w_img - 1, int(round(x0_n * w_img))))
+    x1 = max(x0 + 1, min(w_img, int(round(x1_n * w_img))))
+    y0 = max(0, min(h_img - 1, int(round(y0_n * h_img))))
+    y1 = max(y0 + 1, min(h_img, int(round(y1_n * h_img))))
+
+    mouth_means: List[float] = []
+    mouth_deltas: List[float] = []
+    bg_deltas: List[float] = []
+    mouth_excess: List[float] = []
+
+    for fr in frames:
+        m_vals = [fr[r][c] for r in range(y0, y1) for c in range(x0, x1)]
+        mouth_means.append(sum(m_vals) / max(1, len(m_vals)))
+
+    for idx in range(len(frames) - 1):
+        f_a = frames[idx]
+        f_b = frames[idx + 1]
+        m_diffs = [abs(f_b[r][c] - f_a[r][c]) for r in range(y0, y1) for c in range(x0, x1)]
+        m_delta = sum(m_diffs) / max(1, len(m_diffs))
+
+        # Background outer border strips (top 15% and bottom 15% rows)
+        top_n = max(1, int(round(h_img * 0.15)))
+        bg_diffs: List[float] = []
+        for r in list(range(0, top_n)) + list(range(max(top_n, h_img - top_n), h_img)):
+            for c in range(0, w_img, max(1, w_img // 16)):
+                bg_diffs.append(abs(f_b[r][c] - f_a[r][c]))
+        b_delta = sum(bg_diffs) / max(1, len(bg_diffs))
+
+        mouth_deltas.append(m_delta)
+        bg_deltas.append(b_delta)
+        mouth_excess.append(max(0.0, m_delta - b_delta))
+
+    # Count oscillatory open/close jaw reversals across mouth mean trajectory
+    signed_steps = [mouth_means[i + 1] - mouth_means[i] for i in range(len(mouth_means) - 1)]
+    osc_cycles = 0
+    prev_sign = 0
+    for step_v in signed_steps:
+        if abs(step_v) < 2.0:
+            continue
+        cur_sign = 1 if step_v > 0 else -1
+        if prev_sign not in (0, cur_sign):
+            osc_cycles += 1
+        prev_sign = cur_sign
+
+    mean_m_delta = sum(mouth_deltas) / max(1, len(mouth_deltas))
+    mean_m_excess = sum(mouth_excess) / max(1, len(mouth_excess))
+    peak_m_excess = max(mouth_excess) if mouth_excess else 0.0
+    active_ratio = sum(1 for v in mouth_excess if v >= 4.0) / float(max(1, len(mouth_excess)))
+
+    violations: List[Dict[str, Any]] = []
+    corr_val: Optional[float] = None
+
+    if norm_mode in ("offscreen_narrator", "mos_silent_action"):
+        phantom = (mean_m_excess >= 4.5 and osc_cycles >= 2) or (
+            peak_m_excess >= 9.0 and active_ratio >= 0.45
+        )
+        if phantom:
+            violations.append(
+                {
+                    "code": "PHANTOM_UNSYNCED_CHARACTER_TALKING_DETECTED",
+                    "detail": (
+                        f"Unsynced oscillatory mouth/jaw movement detected during '{norm_mode}' "
+                        f"(mean_mouth_excess={mean_m_excess:.2f}, peak={peak_m_excess:.2f}, "
+                        f"oscillation_cycles={osc_cycles}). Re-generate with closed-mouth prompt guard."
+                    ),
+                }
+            )
+        verdict = "SILENT_MOUTH_LOCK_VERIFIED" if not violations else "PHANTOM_UNSYNCED_CHARACTER_TALKING_DETECTED"
+    else:
+        if not audio_rms_envelope or len(audio_rms_envelope) < 2:
+            violations.append(
+                {
+                    "code": "MISSING_DIALOGUE_AUDIO_RMS_ENVELOPE",
+                    "detail": "onscreen_character_dialogue requires a per-frame audio_rms_envelope to verify lip-sync.",
+                }
+            )
+            verdict = "MISSING_DIALOGUE_AUDIO_RMS_ENVELOPE"
+        else:
+            env = [max(0.0, float(v)) for v in audio_rms_envelope]
+            n_pairs = len(mouth_deltas)
+            # Resample envelope to n_pairs
+            pair_rms = [
+                env[min(len(env) - 1, int(round(i * (len(env) - 1) / max(1, n_pairs - 1))))]
+                for i in range(n_pairs)
+            ]
+            max_rms = max(pair_rms) if pair_rms else 0.0
+            speech_thr = max(0.05, max_rms * 0.30)
+            speech_m = [mouth_deltas[i] for i in range(n_pairs) if pair_rms[i] >= speech_thr]
+            silent_m = [mouth_deltas[i] for i in range(n_pairs) if pair_rms[i] < speech_thr * 0.5]
+
+            speech_mean = sum(speech_m) / max(1, len(speech_m)) if speech_m else 0.0
+            silent_mean = sum(silent_m) / max(1, len(silent_m)) if silent_m else 0.0
+
+            # Pearson correlation between mouth_deltas and pair_rms
+            mx = sum(mouth_deltas) / float(n_pairs)
+            my = sum(pair_rms) / float(n_pairs)
+            vx = sum((x - mx) ** 2 for x in mouth_deltas)
+            vy = sum((y - my) ** 2 for y in pair_rms)
+            if vx > 1e-9 and vy > 1e-9:
+                corr_val = sum((mouth_deltas[i] - mx) * (pair_rms[i] - my) for i in range(n_pairs)) / math.sqrt(vx * vy)
+            else:
+                corr_val = 0.0
+
+            if speech_m and speech_mean < 2.5:
+                violations.append(
+                    {
+                        "code": "CHARACTER_LIPSYNC_FROZEN_DURING_SPEECH",
+                        "detail": f"Mouth remained nearly static during active character speech (mean_delta={speech_mean:.2f} < 2.5).",
+                    }
+                )
+            if len(silent_m) >= 2 and silent_mean >= 6.0 and silent_mean >= 0.85 * max(speech_mean, 1e-3):
+                violations.append(
+                    {
+                        "code": "CHARACTER_MOUTH_MOVING_DURING_SILENCE",
+                        "detail": f"Mouth continued flapping during silent audio intervals (silent_delta={silent_mean:.2f} vs speech={speech_mean:.2f}).",
+                    }
+                )
+            if vx > 1e-9 and vy > 1e-9 and corr_val < 0.25:
+                violations.append(
+                    {
+                        "code": "CHARACTER_LIPSYNC_CORRELATION_TOO_LOW",
+                        "detail": f"Mouth articulation to dialogue audio RMS correlation {corr_val:.3f} < 0.25.",
+                    }
+                )
+            verdict = "CHARACTER_LIPSYNC_CORRELATION_VERIFIED" if not violations else violations[0]["code"]
+
+    return {
+        "engine_version": ENGINE_VERSION,
+        "stage": "GATE_M_CHARACTER_SPEECH_LOCK",
+        "clip_id": label,
+        "speech_mode": norm_mode,
+        "passed": len(violations) == 0,
+        "verdict": verdict,
+        "metrics": {
+            "frames_analyzed": len(frames),
+            "mean_mouth_delta": round(mean_m_delta, 3),
+            "mean_mouth_excess": round(mean_m_excess, 3),
+            "peak_mouth_excess": round(peak_m_excess, 3),
+            "oscillation_cycles": osc_cycles,
+            "active_mouth_ratio": round(active_ratio, 3),
+            "mouth_audio_correlation": round(corr_val, 4) if corr_val is not None else None,
+        },
+        "violations": violations,
+    }
+
+
+def audit_post_master_cinema_clean_frame(
+    edl_segments: Sequence[Dict[str, Any]],
+    *,
+    overlay_source: str = "",
+    mode: str = "cinema_action",
+    pre_vfx_audits: Optional[Sequence[Dict[str, Any]]] = None,
+    filtergraph_source: str = "",
+    foley_sync_audit: Optional[Dict[str, Any]] = None,
+    mouth_speech_audits: Optional[Sequence[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
+    """Stage S2 (Post-Master Clean-Frame Banlist, Pre-VFX Stage S1 Linkage, Anti-minterpolate,
+    Combat Foley Sync & Gate M Mouth Lock — v20.7.0).
+
+    Verifies that in Cinema_Action_Mode:
+      1. Every shot in the EDL carries a PASSED Pre-VFX Stage S1 raw-clip Optical-Flow audit
+         (preventing post-VFX rain/sparks/grain from spoofing motion over a static image!).
+      2. Zero static images, Ken-Burns zoompans, CPU minterpolate, or flat 2.5D character photo cards appear.
+      3. Zero Explainer slides, debug badges (IDENTITY LOCK / SAFE ZONE), or bouncing karaoke appear in overlays.
+      4. Optional Gate M mouth-speech audits and visual-impact combat foley audits are 100% passed.
+    """
+    norm_mode = str(mode or "cinema_action").strip().lower()
+    violations: List[Dict[str, Any]] = []
+    ov_low = str(overlay_source or "").lower()
+    fg_low = str(filtergraph_source or "").lower()
+
+    # Always ban debug badges even in Explainer mode
+    for tok, code in (
+        ("identity lock", "FORBIDDEN_DEBUG_BADGE_IDENTITY_LOCK"),
+        ("safe zone", "FORBIDDEN_DEBUG_BADGE_SAFE_ZONE"),
+    ):
+        if tok in ov_low:
+            violations.append({"code": code, "detail": f"Forbidden debug token '{tok}' leaked into overlay."})
+
+    if norm_mode != "cinema_action":
+        return {
+            "engine_version": ENGINE_VERSION,
+            "stage": "S2_POST_MASTER_CLEAN_FRAME",
+            "mode": norm_mode,
+            "passed": len(violations) == 0,
+            "violation_count": len(violations),
+            "violations": violations,
+        }
+
+    if "minterpolate" in fg_low:
+        violations.append({
+            "code": "FORBIDDEN_CPU_MINTERPOLATE_GHOSTING_IN_CINEMA",
+            "detail": "FFmpeg CPU 'minterpolate' is banned in Cinema_Action_Mode (causes double-blade ghosting); use native 24fps or neural RIFE.",
+        })
+
+    if isinstance(foley_sync_audit, dict) and foley_sync_audit.get("passed") is False:
+        violations.append({
+            "code": "COMBAT_FOLEY_SYNC_OR_STALE_MIX_FAILED",
+            "detail": "Visual-impact combat foley audit failed or reused a stale previous-version audio mix.",
+        })
+
+    if mouth_speech_audits:
+        failed_m = [
+            str(aud.get("clip_id") or "clip")
+            for aud in mouth_speech_audits
+            if isinstance(aud, dict) and aud.get("passed") is False
+        ]
+        if failed_m:
+            violations.append({
+                "code": "GATE_M_CHARACTER_MOUTH_SPEECH_LOCK_FAILED",
+                "detail": f"Gate M mouth-speech lock failed on clip(s): {', '.join(failed_m)}.",
+            })
+
+    # Cinema_Action_Mode strict banlist scan on overlay/subtitle code
+    seen_codes = {v["code"] for v in violations}
+    for tok, code in _CINEMA_CLEAN_FRAME_BAN_TOKENS:
+        if tok in ov_low and code not in seen_codes:
+            violations.append({"code": code, "detail": f"Forbidden Cinema_Action_Mode construct '{tok}' found in overlay."})
+            seen_codes.add(code)
+
+    # EDL source check + mandatory Pre-VFX Stage S1 certificate linkage
+    passed_s1_ids = set()
+    if pre_vfx_audits:
+        for aud in pre_vfx_audits:
+            if isinstance(aud, dict) and aud.get("stage") == "S1_PRE_VFX_RAW_CLIP" and aud.get("passed") is True:
+                cid = str(aud.get("clip_id", "")).strip().lower()
+                if cid:
+                    passed_s1_ids.add(cid)
+
+    if not pre_vfx_audits:
+        violations.append({
+            "code": "MISSING_PRE_VFX_GATE_S1_AUDITS",
+            "detail": "Cinema_Action_Mode requires Stage S1 Pre-VFX raw-clip optical-flow audits BEFORE VFX compositing.",
+        })
+
+    for seg in edl_segments:
+        sid = str(seg.get("id") or seg.get("scene_id") or "").strip()
+        fpath = str(seg.get("file") or seg.get("media_path") or "").strip()
+        combined = f"{sid} {fpath}".lower()
+        if any(fpath.lower().endswith(ext) for ext in _STATIC_IMAGE_EXTS):
+            violations.append({"code": "STATIC_IMAGE_IN_CINEMA_EDL", "detail": f"Segment '{sid}' uses static image '{fpath}'."})
+        for pat, code in _CINEMA_FORBIDDEN_EDL_PATTERNS:
+            if pat in combined:
+                violations.append({"code": code, "detail": f"Segment '{sid}' references forbidden slideshow/explainer source '{fpath}'."})
+        if pre_vfx_audits:
+            fname_low = Path(fpath).name.lower() if fpath else ""
+            if sid.lower() not in passed_s1_ids and fname_low not in passed_s1_ids:
+                violations.append({
+                    "code": "UNVERIFIED_PRE_VFX_RAW_CLIP",
+                    "detail": f"Segment '{sid}' ({fname_low}) lacks a PASSED Stage S1 Pre-VFX Optical-Flow audit.",
+                })
+
+    return {
+        "engine_version": ENGINE_VERSION,
+        "stage": "S2_POST_MASTER_CLEAN_FRAME",
+        "mode": "cinema_action",
+        "passed": len(violations) == 0,
+        "violation_count": len(violations),
+        "violations": violations,
     }
