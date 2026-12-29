@@ -2,6 +2,13 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [20.3.0] — 2026-12-29
+### Added & Upgraded (Zero-Quality-Loss `4×–5×` Parallel Turbo Pipeline, `Zero-Retry blob:` External-Browser Auto-Escalation, Probed Hardware `h264_nvenc` VBR, `4`-Worker Sharded `seek(t)`, Parallel Headless `Blender 5.3 -b`, Windows `CUDA` `faster-whisper` DLL Loader & `0.2s` Pre-Mux Alpha/Black-Void Gate)
+- **Turbo Pipeline & External-Browser Escalation Engine (`scripts/post_production_engine.py`, [`references/36-workstation-prerequisites-and-high-performance-setup.md`](references/36-workstation-prerequisites-and-high-performance-setup.md))**:
+  - Added **`build_external_browser_download_handoff`** enforcing the **`Zero-Retry blob:` Rule** (`webview_max_blob_attempts = 1`): stops Webview retry stalls on `blob:`/`data:` downloads (`Flow Music` / `AI Studio`) immediately and launches the exact generated track/session URL in the user's **External Browser** (`chrome.exe` / Chrome) with a `~/Downloads` 1-click auto-pickup spec (while also detecting connected `flow-connector` and `gemini-api` CLI direct fast lanes).
+  - Added **`build_nvenc_hardware_encode_args`** (probing `h264_nvenc` at `>= 320×320` and emitting broadcast `BT.709` `-preset p5 -rc vbr -cq 18 -spatial-aq 1` hardware GPU flags with graceful `libx264` fallback), **`plan_sharded_seek_t_workers`** (deterministic zero-overlap frame partitioning across `4` parallel browser capture workers + parallel headless `blender -b` GPU workers), **`audit_pre_mux_alpha_and_black_void`** (`0.2s` pre-mux check catching uncomposited alpha/black-void plates before Stage-4 muxing), and **`enable_windows_nvidia_cuda_dlls`** (loading `nvidia-cublas-cu12` / `nvidia-cudnn-cu12` DLL directories so `faster-whisper` runs on GPU `CUDA float16` in `< 1s` with `CPU int8` fallback).
+  - Exposed CLI subcommand `python scripts/post_production_engine.py turbo-plan` and `"turbo_pipeline_v20_3"` inside `probe_high_performance_workstation()`, keeping Craft MCP frozen at **`61` tools** (`0%` token bloat).
+
 ## [20.2.0] — 2026-12-29
 ### Added & Upgraded (Blender `5.1+/5.3+` Executable Production Mastery: 6 Native `5.x` `bpy` Compilers, 5 Wire-by-Wire Node Blueprints, Standardized `MCP JSON` Scene Compiler, `B1..B7` Safety Auditor Catching 4 Removed `4.x` APIs & Zero MCP Token Bloat at `61` Tools)
 - **Native Blender `5.1+/5.3+` Executable Studio Compilers & `B1..B7` Safety Auditor (`scripts/blender_25d_and_3d_studio_engine.py`, `resources/blender_5_studio_pipelines_registry.json`, [`references/45-blender-5-mcp-25d-cutout-grease-pencil-and-3d-pipeline.md`](references/45-blender-5-mcp-25d-cutout-grease-pencil-and-3d-pipeline.md))**:

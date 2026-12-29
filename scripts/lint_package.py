@@ -2900,7 +2900,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     ada_p = sub.add_parser(
         "art-director-audit",
-        help="run v20.2.0 Autonomous Art Director 4-step self-critique, Anti-Dark-Box law, Strict Dialect Purity Lock, 4-Stem onset sync & filtergraph dry-run prover",
+        help="run v20.3.0 Autonomous Art Director 4-step self-critique, Anti-Dark-Box law, Strict Dialect Purity Lock, 4-Stem onset sync & filtergraph dry-run prover",
     )
     ada_p.add_argument("--dialect", default="CLASSICAL_FUSHA")
     ada_p.add_argument("--script", default="")
@@ -2929,7 +2929,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     tr_p = sub.add_parser(
         "transitions-100-and-craft",
-        help="run v20.2.0 100-Transition x 4-Axis compiler, 85-Skill Pro Craft Matrix, Constant-Power Spatial Pan, VBR/4K Delivery Matrix & 18-App Rust ArtCraft router",
+        help="run v20.3.0 100-Transition x 4-Axis compiler, 85-Skill Pro Craft Matrix, Constant-Power Spatial Pan, VBR/4K Delivery Matrix & 18-App Rust ArtCraft router",
     )
     tr_p.add_argument("--transition", default="whip_pan_lr")
     tr_p.add_argument("--direction", default="rtl")
@@ -2945,7 +2945,7 @@ def build_parser() -> argparse.ArgumentParser:
     tr_p.add_argument("--out", default=None)
     tr_p.set_defaults(func=_cmd_transitions_100_and_craft)
 
-    aw_p = sub.add_parser("acoustic-worldize-foley", help="run v20.2.0 Acoustic Worldizing (FFmpeg afir RIR/ITD/ISO-9613-1) & physical 48kHz foley synthesis")
+    aw_p = sub.add_parser("acoustic-worldize-foley", help="run v20.3.0 Acoustic Worldizing (FFmpeg afir RIR/ITD/ISO-9613-1) & physical 48kHz foley synthesis")
     aw_p.add_argument("--space", default="stone_courtyard")
     aw_p.add_argument("--distance", type=float, default=1.8)
     aw_p.add_argument("--azimuth", type=float, default=0.0)
@@ -2955,7 +2955,7 @@ def build_parser() -> argparse.ArgumentParser:
     aw_p.add_argument("--out", default=None)
     aw_p.set_defaults(func=_cmd_acoustic_worldize_foley)
 
-    sv_p = sub.add_parser("semantic-vector-motif", help="run v20.2.0 Semantic Vector Motif SVG/RoughJS/Qalam generator & cubic Bezier Lottie morph")
+    sv_p = sub.add_parser("semantic-vector-motif", help="run v20.3.0 Semantic Vector Motif SVG/RoughJS/Qalam generator & cubic Bezier Lottie morph")
     sv_p.add_argument("--concept", default="transformation")
     sv_p.add_argument("--to-concept", default="harmony")
     sv_p.add_argument("--style", default="qalam_calligraphic", choices=["clean_editorial", "rough_sketch", "qalam_calligraphic"])
@@ -2964,7 +2964,7 @@ def build_parser() -> argparse.ArgumentParser:
     sv_p.add_argument("--out", default=None)
     sv_p.set_defaults(func=_cmd_semantic_vector_motif)
 
-    ad_p = sub.add_parser("auteur-dramaturgy", help="run v20.2.0 Auteur Dramaturgy (Kishotenketsu, Chion Counterpoint & Lens Psychology)")
+    ad_p = sub.add_parser("auteur-dramaturgy", help="run v20.3.0 Auteur Dramaturgy (Kishotenketsu, Chion Counterpoint & Lens Psychology)")
     ad_p.add_argument("--topic", default="Human craft and memory")
     ad_p.add_argument("--mode", default="kishotenketsu", choices=["kishotenketsu", "counterpoint", "lens"])
     ad_p.add_argument("--emotion", default="epic_awe_insignificance")
@@ -2972,7 +2972,7 @@ def build_parser() -> argparse.ArgumentParser:
     ad_p.add_argument("--out", default=None)
     ad_p.set_defaults(func=_cmd_auteur_dramaturgy)
 
-    tl_p = sub.add_parser("transhuman-lateral-pitch", help="run v20.2.0 Koestler Bisociation, De Bono PO, Top-3 Cliche Ban, 3-Tier Pitches & Genie 4 Portal Choreography")
+    tl_p = sub.add_parser("transhuman-lateral-pitch", help="run v20.3.0 Koestler Bisociation, De Bono PO, Top-3 Cliche Ban, 3-Tier Pitches & Genie 4 Portal Choreography")
     tl_p.add_argument("--brief", default="Architectural memory across generations")
     tl_p.add_argument("--matrix-b", default="horology")
     tl_p.add_argument("--po-op", default="reversal")
@@ -2981,7 +2981,7 @@ def build_parser() -> argparse.ArgumentParser:
     tl_p.add_argument("--out", default=None)
     tl_p.set_defaults(func=_cmd_transhuman_lateral_pitch)
 
-    fj_p = sub.add_parser("festival-jury-gate", help="run v20.2.0 Post-Render Festival Jury & ITPRA Goosebump Gate (Gate J)")
+    fj_p = sub.add_parser("festival-jury-gate", help="run v20.3.0 Post-Render Festival Jury & ITPRA Goosebump Gate (Gate J)")
     fj_p.add_argument("--scores-json", default=None)
     fj_p.add_argument("--min-score-fill", type=float, default=8.2)
     fj_p.add_argument("--tech-failed", action="store_true")
@@ -2990,7 +2990,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     bl_p = sub.add_parser(
         "blender-25d-studio",
-        help="run v20.2.0 Blender 5.1+/5.3+ 2.5D/3D Studio (12 modes: 2.5D Rig, Exploded Stack, VFX EXR 5.x, Batch Product, Audio 48kHz, 85mm Turntable, Hygiene, MCP JSON, 5 Node Blueprints & B1..B7 Auditor)",
+        help="run v20.3.0 Blender 5.1+/5.3+ 2.5D/3D Studio (12 modes: 2.5D Rig, Exploded Stack, VFX EXR 5.x, Batch Product, Audio 48kHz, 85mm Turntable, Hygiene, MCP JSON, 5 Node Blueprints & B1..B7 Auditor)",
     )
     bl_p.add_argument(
         "--mode",

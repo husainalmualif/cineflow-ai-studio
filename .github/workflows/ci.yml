@@ -1,4 +1,4 @@
-name: CineFlow AI Studio CI v20.2.0 (Blender 5.3 2.5D/3D & Lab MCP, Auteur Dramaturgy, Transhuman Imagination, Acoustic Worldizing, Semantic Motifs, Gate J & 61-Tool MCP)
+name: CineFlow AI Studio CI v20.3.0 (Blender 5.3 2.5D/3D & Lab MCP, Auteur Dramaturgy, Transhuman Imagination, Acoustic Worldizing, Semantic Motifs, Gate J & 61-Tool MCP)
 
 on:
   push:
@@ -12,7 +12,7 @@ env:
 
 jobs:
   validate-skill-and-compiler:
-    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v20.2.0 CLI/MCP
+    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v20.3.0 CLI/MCP
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false

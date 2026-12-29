@@ -34,7 +34,7 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
     """Verify v18.5.0 prerequisites profile, workstation doctor, 13-app ArtCraft registry & zero leaks."""
 
     def test_version_and_repository_references_parity(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "20.2.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "20.3.0")
         errors = vsr.verify_repository_references(REPO_ROOT)
         self.assertEqual(errors, [], f"Reference verification errors: {errors}")
 
@@ -165,6 +165,47 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
         matched_ids = [m["id"] for m in matched]
         self.assertIn("anicraft", matched_ids)
         self.assertIn("figcraft", matched_ids)
+
+    def test_v20_3_turbo_pipeline_nvenc_sharding_void_gate_and_external_browser(self) -> None:
+        handoff = ppe.build_external_browser_download_handoff(
+            "https://www.flowmusic.app/song/demo-id",
+            platform="flowmusic",
+            expected_ext=".wav",
+            auto_open=False,
+        )
+        self.assertEqual(handoff["webview_max_blob_attempts"], 1)
+        self.assertEqual(handoff["expected_extension"], ".wav")
+        self.assertIn("https://www.flowmusic.app/song/demo-id", handoff["external_browser_launch_command"])
+
+        nv_dry = ppe.build_nvenc_hardware_encode_args(probe_live=False)
+        self.assertEqual(nv_dry["encoder"], "libx264")
+        self.assertIn("bt709", nv_dry["ffmpeg_video_args"])
+
+        nv_live = ppe.build_nvenc_hardware_encode_args(probe_live=True)
+        self.assertIn(nv_live["encoder"], {"h264_nvenc", "libx264"})
+        self.assertIn("bt709", nv_live["ffmpeg_video_args"])
+
+        plan = ppe.plan_sharded_seek_t_workers(1182, workers=4, fps=30)
+        self.assertEqual(plan["worker_count"], 4)
+        self.assertEqual(sum(s["frame_count"] for s in plan["shards"]), 1182)
+        for idx in range(len(plan["shards"]) - 1):
+            self.assertEqual(plan["shards"][idx]["end_frame_exclusive"], plan["shards"][idx + 1]["start_frame"])
+
+        try:
+            import tempfile
+            from PIL import Image as _pil_img  # type: ignore
+
+            with tempfile.TemporaryDirectory() as td:
+                bad_p = Path(td) / "black_void.png"
+                good_p = Path(td) / "bright_plate.png"
+                _pil_img.new("RGB", (64, 64), (0, 0, 0)).save(bad_p)
+                _pil_img.new("RGB", (64, 64), (120, 90, 60)).save(good_p)
+                bad_res = ppe.audit_pre_mux_alpha_and_black_void([str(bad_p)])
+                good_res = ppe.audit_pre_mux_alpha_and_black_void([str(good_p)])
+                self.assertFalse(bad_res["passed"])
+                self.assertTrue(good_res["passed"])
+        except ImportError:
+            pass
 
     def test_v18_5_docs_and_manifest_zero_privacy_leaks(self) -> None:
         ref_doc = REPO_ROOT / "references" / "36-workstation-prerequisites-and-high-performance-setup.md"

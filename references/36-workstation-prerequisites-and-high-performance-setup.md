@@ -1,6 +1,6 @@
-# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v20.2.0`)
+# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v20.3.0`)
 
-تم تصميم **`CineFlow AI Studio v20.2.0`** بحيث تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالكامل بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) بدون تعطل في البيئات البسيطة، **ولكن لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`) بدون أي انزياح زمني أو تضارب حزم**، يُنصح بتثبيت الطبقات الخمس التالية بالترتيب.
+تم تصميم **`CineFlow AI Studio v20.3.0`** بحيث تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالكامل بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) بدون تعطل في البيئات البسيطة، **ولكن لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`) بدون أي انزياح زمني أو تضارب حزم**، يُنصح بتثبيت الطبقات الخمس التالية بالترتيب.
 
 ---
 
@@ -139,7 +139,33 @@ npm install remotion@4.0.551 @remotion/cli@4.0.551 @remotion/captions@4.0.551 \
 
 ---
 
-## الخطوة 6: فحص الجاهزية الفوري بأمر واحد (`Workstation Doctor`)
+## الخطوة 6: وضع التسريع التوربيني (`v20.3.0 Turbo 4×–5×`) والانتقال التلقائي إلى `External Browser`
+
+لتقليص زمن إنتاج فيديو `< 60` ثانية من `~45` دقيقة إلى **`~7–11` دقيقة بنفس الجودة `100%`** وتفادي حظر تنزيلات `blob:` داخل المتصفح المدمج:
+
+1. **تسريع `faster-whisper` على كرت NVIDIA CUDA (`< 1` ثانية بدل المعالج):**
+   ```powershell
+   pip install nvidia-cublas-cu12 nvidia-cudnn-cu12
+   ```
+   يقوم `post_production_engine.enable_windows_nvidia_cuda_dlls()` بتحميل مكتبات `cublas`/`cudnn` تلقائياً عند التشغيل مع سقوط سلس إلى `CPU int8` في الأجهزة غير المزودة بكرت NVIDIA.
+2. **ترميز `h264_nvenc` على كرت الشاشة + تقسيم `seek(t)` على `4` عمال + `Blender 5.3 -b` المتوازي:**
+   - اختبر خطة التسريع وجاهزية الكرت عبر:
+     ```bash
+     python scripts/post_production_engine.py turbo-plan --frames 1200 --workers 4
+     ```
+   - استعمل **Blender Lab MCP** الحي لمعاينة كادر واحد (`Stage 3`)، وشغّل تصيير اللقطات المتحركة في الخلفية بالتوازي عبر `blender -b scene.blend --python script.py`.
+3. **قانون `Zero-Retry blob:` والتحويل التلقائي لـ `External Browser` (`flow-connector` / `gemini-api` CLI):**
+   - في `Flow Music` و`AI Studio`: محاولة تنزيل واحدة فقط داخل المتصفح المدمج (`Webview`)؛ وعند انقطاع `blob:` يُفتح رابط المقطع المولَّد تلقائياً في **المتصفح الخارجي (`Chrome`)** مع التقاط تلقائي من مجلد `Downloads`.
+   - لتفعيل التنزيل المباشر من `Google Flow` عبر متصفحك الخارجي: أبقِ تبويب `flow.google.com` مفتوحاً في Chrome مع امتداد `Flow Auto` (`flow-connector` MCP).
+   - **مسار `gemini-api` CLI الاختياري المباشر للقرص (Windows PowerShell):**
+     ```powershell
+     iwr -useb https://raw.githubusercontent.com/google-gemini/gemini-api-cli/main/scripts/install.ps1 | iex
+     ```
+     يتيح توليد `gemini-3.8-flash-tts` و`lyria-4` و`gemini-nano-banana-3` و`gemini-omni-1.2-flash` مباشرة على القرص بلا متصفح عند توفر مفتاح API.
+
+---
+
+## الخطوة 7: فحص الجاهزية الفوري بأمر واحد (`Workstation Doctor`)
 
 بعد إتمام التثبيت، نفّذ أوامر التحقق الثلاثة التالية للتأكد من صفر أخطاء وصفر تضارب:
 

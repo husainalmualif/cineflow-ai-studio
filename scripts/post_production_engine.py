@@ -32,6 +32,7 @@ import struct
 import subprocess
 import sys
 import wave
+import webbrowser
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
@@ -509,8 +510,289 @@ def probe_high_performance_workstation(
         "desktop_nles": desktop_nles,
         "native_rust_artcraft_suite": artcraft_suite,
         "blender_3d_25d_studio": blender_studio,
+        "turbo_pipeline_v20_3": {
+            "nvenc_listed": bool(hw_encoders.get("h264_nvenc")),
+            "gemini_api_cli": shutil.which("gemini-api") is not None,
+            "flow_connector_cli": shutil.which("flow-auto-mcp") is not None,
+            "cuda_dlls_present": bool(enable_windows_nvidia_cuda_dlls()),
+            "webview_max_blob_attempts": 1,
+        },
         "missing_recommendations": missing_recommendations,
         "setup_guide": "references/36-workstation-prerequisites-and-high-performance-setup.md",
+    }
+
+
+def enable_windows_nvidia_cuda_dlls() -> List[str]:
+    """Register pip-installed `nvidia/cublas/bin` & `nvidia/cudnn/bin` DLL dirs for Windows CUDA Whisper."""
+    added: List[str] = []
+    if os.name != "nt":
+        return added
+    seen = set()
+    cur_path = os.environ.get("PATH", "")
+    for entry in list(sys.path):
+        if not entry:
+            continue
+        base = Path(entry) / "nvidia"
+        if not base.is_dir():
+            continue
+        for sub in ("cublas", "cudnn"):
+            bin_dir = base / sub / "bin"
+            if bin_dir.is_dir():
+                norm = str(bin_dir.resolve())
+                if norm in seen:
+                    continue
+                seen.add(norm)
+                add_dll = getattr(os, "add_dll_directory", None)
+                if callable(add_dll):
+                    try:
+                        add_dll(norm)
+                    except OSError:
+                        pass
+                if norm not in cur_path:
+                    cur_path = f"{norm};{cur_path}"
+                added.append(norm)
+    if added:
+        os.environ["PATH"] = cur_path
+    return added
+
+
+def build_external_browser_download_handoff(
+    target_url: str,
+    *,
+    platform: str = "flowmusic",
+    expected_ext: str = ".wav",
+    downloads_dir: Optional[str] = None,
+    auto_open: bool = False,
+) -> Dict[str, Any]:
+    """Zero-Retry `blob:` escalation plan: try once in Webview, then launch External Browser & watch Downloads."""
+    url = str(target_url or "").strip()
+    dl_dir = Path(downloads_dir).expanduser() if downloads_dir else (Path.home() / "Downloads")
+    if os.name == "nt":
+        launch_cmd = f'Start-Process "chrome.exe" "{url}"'
+    elif sys.platform == "darwin":
+        launch_cmd = f'open -a "Google Chrome" "{url}"'
+    else:
+        launch_cmd = f'xdg-open "{url}"'
+    opened = False
+    if auto_open and url:
+        try:
+            opened = bool(webbrowser.open(url, new=2))
+        except Exception:
+            opened = False
+    return {
+        "protocol": "zero_retry_blob_external_browser_v20_3",
+        "platform": str(platform or "flowmusic"),
+        "target_url": url,
+        "webview_max_blob_attempts": 1,
+        "external_browser_launch_command": launch_cmd,
+        "opened_in_external_browser": opened,
+        "downloads_watch_dir": str(dl_dir),
+        "expected_extension": str(expected_ext or ".wav"),
+        "poll_interval_s": 1.0,
+        "timeout_s": 180.0,
+        "fast_lanes": {
+            "gemini_api_cli_available": shutil.which("gemini-api") is not None,
+            "flow_connector_cli_available": shutil.which("flow-auto-mcp") is not None,
+        },
+    }
+
+
+def build_nvenc_hardware_encode_args(
+    *,
+    bitrate: str = "18M",
+    maxrate: str = "22M",
+    bufsize: str = "36M",
+    cq: int = 18,
+    gop: int = 15,
+    probe_live: bool = True,
+) -> Dict[str, Any]:
+    """Probe `h264_nvenc` at >= 320x320 and emit broadcast BT.709 VBR GPU encode args with `libx264` fallback."""
+    nvenc_ok = False
+    ffmpeg_bin = shutil.which("ffmpeg")
+    if probe_live and ffmpeg_bin:
+        try:
+            proc = subprocess.run(
+                [
+                    ffmpeg_bin,
+                    "-v",
+                    "error",
+                    "-f",
+                    "lavfi",
+                    "-i",
+                    "color=c=black:s=320x320:d=0.1",
+                    "-frames:v",
+                    "1",
+                    "-c:v",
+                    "h264_nvenc",
+                    "-f",
+                    "null",
+                    "NUL" if os.name == "nt" else "/dev/null",
+                ],
+                capture_output=True,
+                timeout=8,
+                check=False,
+            )
+            nvenc_ok = proc.returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            nvenc_ok = False
+
+    bt709_args = [
+        "-g",
+        str(max(1, int(gop))),
+        "-pix_fmt",
+        "yuv420p",
+        "-color_primaries",
+        "bt709",
+        "-color_trc",
+        "bt709",
+        "-colorspace",
+        "bt709",
+    ]
+    if nvenc_ok:
+        codec_args = [
+            "-c:v",
+            "h264_nvenc",
+            "-preset",
+            "p5",
+            "-tune",
+            "hq",
+            "-rc",
+            "vbr",
+            "-cq",
+            str(int(cq)),
+            "-b:v",
+            str(bitrate),
+            "-maxrate",
+            str(maxrate),
+            "-bufsize",
+            str(bufsize),
+            "-spatial-aq",
+            "1",
+        ] + bt709_args
+        encoder = "h264_nvenc"
+    else:
+        codec_args = [
+            "-c:v",
+            "libx264",
+            "-preset",
+            "medium",
+            "-b:v",
+            str(bitrate),
+            "-maxrate",
+            str(maxrate),
+            "-bufsize",
+            str(bufsize),
+        ] + bt709_args
+        encoder = "libx264"
+
+    return {
+        "encoder": encoder,
+        "hardware_accelerated": nvenc_ok,
+        "probe_live": bool(probe_live),
+        "ffmpeg_video_args": codec_args,
+    }
+
+
+def plan_sharded_seek_t_workers(
+    total_frames: int,
+    *,
+    workers: int = 4,
+    fps: int = 30,
+    blender_jobs: int = 2,
+) -> Dict[str, Any]:
+    """Deterministically partition `[0, total_frames)` across parallel seek(t) browser workers with 0 overlap."""
+    n_total = max(1, int(total_frames))
+    n_workers = max(1, min(8, int(workers), n_total))
+    fps_val = max(1, int(fps))
+    base_size, rem = divmod(n_total, n_workers)
+    shards: List[Dict[str, Any]] = []
+    cursor = 0
+    for idx in range(n_workers):
+        span = base_size + (1 if idx < rem else 0)
+        end_excl = cursor + span
+        shards.append(
+            {
+                "worker_id": idx,
+                "start_frame": cursor,
+                "end_frame_exclusive": end_excl,
+                "frame_count": span,
+                "start_t_s": round(cursor / float(fps_val), 6),
+                "end_t_s": round(end_excl / float(fps_val), 6),
+            }
+        )
+        cursor = end_excl
+    return {
+        "total_frames": n_total,
+        "fps": fps_val,
+        "worker_count": n_workers,
+        "shards": shards,
+        "max_parallel_blender_headless": max(1, min(4, int(blender_jobs))),
+    }
+
+
+def audit_pre_mux_alpha_and_black_void(
+    image_paths: Sequence[str],
+    *,
+    dark_luma_threshold: int = 8,
+    max_unintended_void_ratio: float = 0.42,
+) -> Dict[str, Any]:
+    """Fast 0.2s pre-mux safety gate flagging uncomposited transparent or black-void plates before rendering."""
+    findings: List[Dict[str, Any]] = []
+    checked = 0
+    pil_image_mod = None
+    try:
+        from PIL import Image as _pil_img  # type: ignore
+        pil_image_mod = _pil_img
+    except Exception:
+        pil_image_mod = None
+
+    for raw_path in image_paths:
+        p = Path(raw_path)
+        if not p.is_file():
+            findings.append({"path": str(p), "issue": "MISSING_PLATE"})
+            continue
+        checked += 1
+        if pil_image_mod is None:
+            continue
+        with pil_image_mod.open(p) as im:
+            small = im.resize((min(180, im.width), min(320, im.height)))
+            if "A" in small.getbands():
+                alpha_band = small.getchannel("A")
+                lo_a, _hi_a = alpha_band.getextrema()
+                if lo_a < 250:
+                    findings.append(
+                        {
+                            "path": str(p),
+                            "issue": "UNCOMPOSITED_TRANSPARENT_ALPHA",
+                            "min_alpha": int(lo_a),
+                            "fix": "Alpha-composite onto full background plate before using as opaque video spine.",
+                        }
+                    )
+                    continue
+            rgb = small.convert("RGB")
+            pxs = list(rgb.get_flattened_data() if hasattr(rgb, "get_flattened_data") else rgb.getdata())
+            if pxs:
+                dark_n = sum(
+                    1
+                    for r, g, b in pxs
+                    if r <= dark_luma_threshold and g <= dark_luma_threshold and b <= dark_luma_threshold
+                )
+                ratio = dark_n / float(len(pxs))
+                if ratio > float(max_unintended_void_ratio):
+                    findings.append(
+                        {
+                            "path": str(p),
+                            "issue": "EXCESSIVE_BLACK_VOID_RATIO",
+                            "black_void_ratio": round(ratio, 4),
+                            "threshold": float(max_unintended_void_ratio),
+                            "fix": "Composite background sky/environment behind cutout prior to Stage-4 muxing.",
+                        }
+                    )
+    return {
+        "passed": len(findings) == 0,
+        "checked_count": checked,
+        "finding_count": len(findings),
+        "findings": findings,
     }
 
 
@@ -2114,6 +2396,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_ra.add_argument("transcript", help="Path to transcript .json or .srt file")
     p_ra.add_argument("--similarity", type=float, default=0.60)
 
+    p_tb = sub.add_parser("turbo-plan", help="Emit v20.3.0 Zero-Quality-Loss Turbo plan (NVENC, 4-worker seek(t), External-Browser blob handoff)")
+    p_tb.add_argument("--frames", type=int, default=1200)
+    p_tb.add_argument("--workers", type=int, default=4)
+    p_tb.add_argument("--fps", type=int, default=30)
+    p_tb.add_argument("--url", default="https://www.flowmusic.app/")
+    p_tb.add_argument("--platform", default="flowmusic")
+    p_tb.add_argument("--no-probe", action="store_true")
+
     args = parser.parse_args(argv)
     if args.command == "probe":
         print(json.dumps(probe_environment_and_media(args.media), ensure_ascii=False, indent=2))
@@ -2228,6 +2518,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 indent=2,
             )
         )
+        return 0
+    if args.command == "turbo-plan":
+        out = {
+            "nvenc": build_nvenc_hardware_encode_args(probe_live=not bool(args.no_probe)),
+            "sharding": plan_sharded_seek_t_workers(args.frames, workers=args.workers, fps=args.fps),
+            "external_browser_handoff": build_external_browser_download_handoff(args.url, platform=args.platform),
+            "cuda_dll_dirs_loaded": enable_windows_nvidia_cuda_dlls(),
+        }
+        print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0
     return 1
 

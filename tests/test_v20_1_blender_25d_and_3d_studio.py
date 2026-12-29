@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Regression suite for CineFlow AI Studio v20.2.0:
+"""Regression suite for CineFlow AI Studio v20.3.0:
 Official Blender 5.1+/5.3+ & Blender Lab MCP Executable Studio Integration
 (2.5D Multi-Plane Parallax & Cutout Armatures, 3D Exploded Glass Layer Stack,
 Turnaround+Expression Sheet Compiler, Batch Commercial Product Renderer,
@@ -36,11 +36,11 @@ import studio_config  # noqa: E402  # pylint: disable=wrong-import-position
 
 
 class TestV201Blender25DAnd3DStudio(unittest.TestCase):
-    """Verify v20.2.0 Blender 5.1+/5.3+ engine, guardrails B1..B7, 5 Node Blueprints, CLI #80 & Craft MCP #61."""
+    """Verify v20.3.0 Blender 5.1+/5.3+ engine, guardrails B1..B7, 5 Node Blueprints, CLI #80 & Craft MCP #61."""
 
     def test_version_and_registry_integrity(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "20.2.0")
-        self.assertEqual(bl_eng.ENGINE_VERSION, "20.2.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "20.3.0")
+        self.assertEqual(bl_eng.ENGINE_VERSION, "20.3.0")
         reg = bl_eng.load_blender_studio_registry()
         self.assertEqual(reg["min_blender_version"], "5.1.0")
         self.assertEqual(len(reg["six_pillars"]), 6)
