@@ -1024,13 +1024,16 @@ def generate_wan22_clip(
         video_backend = str(probe.get("video_output_backend") or "vhs")
 
     start_upload = upload_image_to_comfyui(start_image, base_url=root)
-    end_upload = upload_image_to_comfyui(eff_end_image, base_url=root) if eff_end_image else None
+    end_image_ref: Optional[str] = None
+    if eff_end_image:
+        end_upload = upload_image_to_comfyui(eff_end_image, base_url=root)
+        end_image_ref = str(end_upload["load_image_ref"])
 
     safe_shot_id = "".join(c if (c.isalnum() or c in ("-", "_")) else "_" for c in str(shot_id).strip()) or "wan22_shot"
     workflow = build_wan22_api_workflow(
         prompt=prompt,
         start_image_name=start_upload["load_image_ref"],
-        end_image_name=end_upload["load_image_ref"] if end_upload else None,
+        end_image_name=end_image_ref,
         mode=eff_mode,
         speech_mode=speech_mode,
         negative_prompt=negative_prompt,
@@ -1079,7 +1082,7 @@ def generate_wan22_clip(
     return {
         "engine_version": ENGINE_VERSION,
         "engine": "comfyui_local_wan2_2_a14b_i2v_f2l",
-        "mode": "f2l" if end_upload else "i2v",
+        "mode": "f2l" if end_image_ref else "i2v",
         "speech_mode": speech_guard["speech_mode"],
         "speech_guard": speech_guard,
         "f2l_continuity_audit": f2l_continuity,
