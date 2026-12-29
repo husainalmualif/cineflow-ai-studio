@@ -13,8 +13,10 @@
 
 from __future__ import annotations
 
+import json
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -34,7 +36,7 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
     """Verify v18.5.0 prerequisites profile, workstation doctor, 13-app ArtCraft registry & zero leaks."""
 
     def test_version_and_repository_references_parity(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "20.3.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "20.4.0")
         errors = vsr.verify_repository_references(REPO_ROOT)
         self.assertEqual(errors, [], f"Reference verification errors: {errors}")
 
@@ -192,7 +194,6 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
             self.assertEqual(plan["shards"][idx]["end_frame_exclusive"], plan["shards"][idx + 1]["start_frame"])
 
         try:
-            import tempfile
             from PIL import Image as _pil_img  # type: ignore
 
             with tempfile.TemporaryDirectory() as td:
@@ -206,6 +207,79 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
                 self.assertTrue(good_res["passed"])
         except ImportError:
             pass
+
+    def test_v20_4_universal_hw_scaler_setup_wizard_mcp_linker_and_upstream_doctor(self) -> None:
+        u_dry = ppe.build_universal_hardware_encode_args(probe_live=False)
+        self.assertEqual(u_dry["encoder"], "libx264")
+        self.assertEqual(u_dry["vendor_tier"], "universal_cpu_libx264")
+        self.assertFalse(u_dry["hardware_accelerated"])
+        self.assertIn("bt709", u_dry["ffmpeg_video_args"])
+
+        u_live = ppe.build_universal_hardware_encode_args(probe_live=True)
+        self.assertIn(
+            u_live["encoder"],
+            {"h264_nvenc", "h264_videotoolbox", "h264_qsv", "h264_amf", "libx264"},
+        )
+        self.assertIn("bt709", u_live["ffmpeg_video_args"])
+
+        wt = ppe.detect_whisper_compute_tier()
+        self.assertIn(wt["recommended_device"], {"cuda", "cpu"})
+        self.assertIn(wt["compute_type"], {"float16", "int8"})
+        self.assertTrue(wt["install_cuda_dlls_only_if_nvidia"])
+
+        hs = ppe.verify_craft_mcp_jsonrpc_handshake()
+        self.assertTrue(hs["passed"], f"MCP JSON-RPC handshake failed: {hs}")
+        self.assertEqual(hs["tool_count"], 61)
+        self.assertEqual(hs["server_version"], "20.4.0")
+
+        with tempfile.TemporaryDirectory() as td:
+            cfg = Path(td) / "mcp_config.json"
+            cfg.write_text(
+                json.dumps({"mcpServers": {"existing-server": {"command": "echo", "args": ["ok"]}}}),
+                encoding="utf-8",
+            )
+            reg_res = ppe.register_antigravity_mcp_servers(
+                config_path=str(cfg),
+                register_artcraft_gateway=False,
+                dry_run=False,
+            )
+            self.assertTrue(reg_res["written"])
+            saved = json.loads(cfg.read_text(encoding="utf-8"))
+            self.assertIn("existing-server", saved["mcpServers"])
+            self.assertIn("cineflow-craft-mcp", saved["mcpServers"])
+
+            wiz = ppe.build_guided_setup_wizard(
+                verify_mcp_live=True,
+                register_global_mcp=False,
+                config_path=str(cfg),
+                probe_gpu_live=False,
+            )
+            self.assertEqual(wiz["wizard_version"], "20.4.0")
+            self.assertEqual(wiz["total_stations"], 6)
+            self.assertEqual(len(wiz["stations"]), 6)
+            self.assertIsInstance(wiz["ready_to_produce"], bool)
+
+        drift = ppe.audit_upstream_tool_drift(check_pypi_live=False)
+        self.assertEqual(drift["studio_version"], "20.4.0")
+        self.assertTrue(drift["offline_deterministic_default"])
+        for shield in (
+            "open_standards_shield",
+            "dynamic_runtime_discovery_shield",
+            "centralized_registry_shield",
+        ):
+            self.assertTrue(drift["resilience_shields"][shield]["active"])
+
+        for installer_rel in ("mcp/Install-CineFlowStudio.ps1", "mcp/project-setup.sh"):
+            inst_path = REPO_ROOT / installer_rel
+            self.assertTrue(inst_path.is_file(), f"Missing {installer_rel}")
+            leak = scan_privacy_leaks(inst_path)
+            self.assertTrue(leak["passed"], f"Privacy leak in {installer_rel}: {leak.get('findings', [])[:3]}")
+            inst_txt = inst_path.read_text(encoding="utf-8")
+            self.assertIn("20.4.0", inst_txt)
+            self.assertIn("18", inst_txt)
+            self.assertIn("61", inst_txt)
+            self.assertNotIn("18.8.1", inst_txt)
+            self.assertNotIn("53 tools", inst_txt)
 
     def test_v18_5_docs_and_manifest_zero_privacy_leaks(self) -> None:
         ref_doc = REPO_ROOT / "references" / "36-workstation-prerequisites-and-high-performance-setup.md"

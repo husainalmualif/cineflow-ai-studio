@@ -1,6 +1,6 @@
-# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v20.3.0`)
+# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v20.4.0`)
 
-تم تصميم **`CineFlow AI Studio v20.3.0`** بحيث تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالكامل بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) بدون تعطل في البيئات البسيطة، **ولكن لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`) بدون أي انزياح زمني أو تضارب حزم**، يُنصح بتثبيت الطبقات الخمس التالية بالترتيب.
+تم تصميم **`CineFlow AI Studio v20.4.0`** بحيث يكون **مستقلاً تماماً عن نوع العتاد (`100% Hardware-Agnostic`)**؛ إذ تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) على أي لابتوب عادي حتى بدون كرت شاشة منفصل، بينما تتصاعد السرعة تلقائياً عند توفر كرت رسومي (`NVIDIA` / `Apple Silicon` / `Intel` / `AMD`) وتُفعَّل الطبقات الخمس التالية لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`).
 
 ---
 
@@ -139,7 +139,17 @@ npm install remotion@4.0.551 @remotion/cli@4.0.551 @remotion/captions@4.0.551 \
 
 ---
 
-## الخطوة 6: وضع التسريع التوربيني (`v20.3.0 Turbo 4×–5×`) والانتقال التلقائي إلى `External Browser`
+## الخطوة 6: التكيّف الشامل مع العتاد (`v20.4.0 Universal Hardware Auto-Scaler`)، وضع التسريع التوربيني، والانتقال التلقائي إلى `External Browser`
+
+لا يشترط **`CineFlow AI Studio v20.4.0`** بطاقة رسومية بعينها؛ إذ تفحص الدالة `build_universal_hardware_encode_args()` و`detect_whisper_compute_tier()` جهازك تلقائياً وتختار أسرع مسار مدعوم مع الحفاظ على **نفس الجودة `100%` (`BT.709`، `0.65x`، `12/12` QA، `Gate J`)**:
+
+| نوع الجهاز / الكرت | ترميز الفيديو التلقائي (`FFmpeg BT.709`) | التفريغ الصوتي (`faster-whisper`) | ملاحظات التثبيت |
+| :--- | :--- | :--- | :--- |
+| **NVIDIA GPU** (`GTX 1050` ➔ `RTX 50xx`) | `h264_nvenc` (تُفحص حياً عند `320×320`) | `CUDA float16` (`< 1` ثانية) | على Windows ثبّت اختيارياً `pip install nvidia-cublas-cu12 nvidia-cudnn-cu12`. |
+| **Apple Silicon Mac** (`M1`–`M4`) | `h264_videotoolbox` | `CPU int8` | يعمل فورياً بلا أي مكتبات CUDA. |
+| **Intel Integrated / Arc** | `h264_qsv` (QuickSync) | `CPU int8` | يعمل تلقائياً في اللابتوبات المكتبية. |
+| **AMD Radeon GPU** | `h264_amf` | `CPU int8` | تسريع عتادي فوري مع سقوط سلس لـ `libx264`. |
+| **لابتوب بمعالج فقط (بدون كرت منفصل)** | `libx264` (سقوط تلقائي بلا أخطاء) | `CPU int8` | الثالوث السحابي يعمل على خوادم Google، والأدوات المحلية تسقط لـ `SVG/Canvas/FFmpeg`. |
 
 لتقليص زمن إنتاج فيديو `< 60` ثانية من `~45` دقيقة إلى **`~7–11` دقيقة بنفس الجودة `100%`** وتفادي حظر تنزيلات `blob:` داخل المتصفح المدمج:
 
@@ -165,15 +175,21 @@ npm install remotion@4.0.551 @remotion/cli@4.0.551 @remotion/captions@4.0.551 \
 
 ---
 
-## الخطوة 7: فحص الجاهزية الفوري بأمر واحد (`Workstation Doctor`)
+## الخطوة 7: معالج التهيئة التفاعلي ذو المحطات الست (`setup-wizard`) وفاحص تحديثات الأدوات (`upstream-doctor`)
 
-بعد إتمام التثبيت، نفّذ أوامر التحقق الثلاثة التالية للتأكد من صفر أخطاء وصفر تضارب:
+يقود الوكيل أي مستخدم جديد خطوة بخطوة قبل البدء بالإنتاج عبر **معالج المحطات الست** (فحص النواة وتجاوز فخ `WindowsApps` لبايثون ➔ التكيّف مع العتاد وحزمة بايثون ➔ ربط `mcp_config.json` تلقائياً وفحص استجابة الـ `61` أداة عبر JSON-RPC حياً ➔ فحص `ArtCraft` الـ `18` و`Blender 5.3` ➔ جاهزية الثالوث السحابي والـ `NLE` ➔ **شهادة الجاهزية الخضراء**):
 
 ```bash
-# 1. فحص جاهزية الجهاز والطبقات الخمس (الهدف: readiness_tier = "tier_3_super_studio_full")
-python scripts/post_production_engine.py probe
+# 1. تشغيل معالج التهيئة التفاعلي + تسجيل cineflow-craft-mcp (& artcraft) عالمياً + فحص حي للـ 61 أداة
+python scripts/post_production_engine.py setup-wizard --register-global-mcp
 
-# 2. فحص تطابق المراجع والملفات وعدم وجود تضارب مهارات أو تسريب مسارات شخصية
+# 2. فحص استقرار التحديثات الخارجية (3 دروع حماية: Open Standards / Dynamic Discovery / Registry Freshness)
+python scripts/post_production_engine.py upstream-doctor
+# اختياري لفحص أحدث إصدارات حزم بايثون من PyPI مباشرة:
+python scripts/post_production_engine.py upstream-doctor --check-pypi-live
+
+# 3. فحص الجاهزية الخماسية وعدم وجود تضارب أو تسريب خصوصية
+python scripts/post_production_engine.py probe
 python scripts/verify_skill_references.py
 python scripts/lint_package.py audit-collisions
 python scripts/lint_package.py privacy-scan

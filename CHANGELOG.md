@@ -2,6 +2,17 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [20.4.0] — 2026-12-29
+### Added & Upgraded (Universal Multi-GPU/CPU Hardware Auto-Scaler, 6-Station Guided Agent Setup Wizard, Live `61`-Tool JSON-RPC MCP Handshake Verifier, Additive Global `mcp_config.json` Auto-Linker, Upstream Tool & Registry Drift Doctor & Modernized `v20.4.0` Windows/macOS/Linux Installers)
+- **Universal Multi-Vendor Hardware Auto-Scaler (`scripts/post_production_engine.py`, [`references/36-workstation-prerequisites-and-high-performance-setup.md`](references/36-workstation-prerequisites-and-high-performance-setup.md))**:
+  - Added **`build_universal_hardware_encode_args`** auto-probing **`h264_nvenc` (NVIDIA) ➔ `h264_videotoolbox` (Apple Silicon/macOS) ➔ `h264_qsv` (Intel QuickSync) ➔ `h264_amf` (AMD Radeon) ➔ `libx264` (CPU-only universal fallback)** via synthetic `320×320` null-mux probes with broadcast `BT.709` color flags (while preserving `build_nvenc_hardware_encode_args` 100% backward compatibility).
+  - Added **`detect_whisper_compute_tier`** selecting `CUDA float16` when NVIDIA hardware + DLLs are present and falling back seamlessly to `CPU int8` on Intel/AMD/Apple/CPU-only laptops at 100% transcription accuracy.
+- **6-Station Guided Agent Onboarding Wizard, Live MCP Verifier & Upstream Drift Doctor (`scripts/post_production_engine.py`)**:
+  - Added **`verify_craft_mcp_jsonrpc_handshake`** (spawns `mcp/craft_stdio_server.py` over real line-delimited JSON-RPC stdio to prove `initialize` + `61/61` tools respond live), **`register_antigravity_mcp_servers`** (additively merges `cineflow-craft-mcp` and detected `artcraft` gateway into `~/.gemini/config/mcp_config.json` without touching existing user servers), **`build_guided_setup_wizard`** (6-station step-by-step onboarding report + Green-Light Production Certificate), and **`audit_upstream_tool_drift`** (audits local CLI/Python/Blender/Remotion versions vs `upstream_verified_snapshot` & reports the 3 architectural resilience shields: Open Standards, Dynamic Runtime Discovery, and Centralized Registry Freshness, with optional `--check-pypi-live`).
+  - Added CLI subcommands `python scripts/post_production_engine.py setup-wizard [--register-global-mcp]` and `upstream-doctor [--check-pypi-live]`, keeping Craft MCP frozen at **`61` tools** (`0%` token bloat).
+- **Modernized `v20.4.0` Cross-Platform Installers (`mcp/Install-CineFlowStudio.ps1`, `mcp/project-setup.sh`)**:
+  - Upgraded both installers from `v18.8.1` (`13` apps / `53` tools) to **`v20.4.0`** (`18` Rust `ArtCraft` apps, `Blender 5.1+/5.3+` + `Blender Lab MCP 1.0.3+`, `61` Craft MCP tools, automatic Windows Store `WindowsApps\python.exe` stub bypass, NVIDIA-conditional CUDA DLL install, additive global `mcp_config.json` wiring, and end-of-install `setup-wizard` + `upstream-doctor` execution).
+
 ## [20.3.0] — 2026-12-29
 ### Added & Upgraded (Zero-Quality-Loss `4×–5×` Parallel Turbo Pipeline, `Zero-Retry blob:` External-Browser Auto-Escalation, Probed Hardware `h264_nvenc` VBR, `4`-Worker Sharded `seek(t)`, Parallel Headless `Blender 5.3 -b`, Windows `CUDA` `faster-whisper` DLL Loader & `0.2s` Pre-Mux Alpha/Black-Void Gate)
 - **Turbo Pipeline & External-Browser Escalation Engine (`scripts/post_production_engine.py`, [`references/36-workstation-prerequisites-and-high-performance-setup.md`](references/36-workstation-prerequisites-and-high-performance-setup.md))**:

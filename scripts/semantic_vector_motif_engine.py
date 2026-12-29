@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v20.3.0 — Semantic Vector Motifs & Cubic Bezier Kinematics Engine:
+"""CineFlow AI Studio v20.4.0 — Semantic Vector Motifs & Cubic Bezier Kinematics Engine:
 Script-to-Motif Semantic Resolver, Parameterized SVG + RoughJS Multi-Pass Sketchy Strokes +
 Arabic Qalam Calligraphic Splines, RTL stroke-dashoffset Draw-On, Arc-Length Cubic Bezier
 Topological Path Morphing, and Bodymovin/Lottie v5 JSON Export.
@@ -26,7 +26,7 @@ _REGISTRY_PATH = _RESOURCES_DIR / "semantic_vector_motifs_registry.json"
 
 
 def load_semantic_vector_motifs_registry() -> Dict[str, Any]:
-    """Load the clean-room v20.3.0 16-concept Semantic Vector Motifs registry."""
+    """Load the clean-room v20.4.0 16-concept Semantic Vector Motifs registry."""
     return json.loads(_REGISTRY_PATH.read_text(encoding="utf-8"))
 
 

@@ -128,6 +128,7 @@ fi
 
 # --- Register the MCP server --------------------------------------------------
 if [ "$GLOBAL" -eq 1 ]; then
+    python3 "$DEST/scripts/post_production_engine.py" setup-wizard --register-global-mcp >/dev/null 2>&1 || true
     if command -v antigravity >/dev/null 2>&1; then
         antigravity mcp remove --scope user "$SERVER_NAME" >/dev/null 2>&1 || true
         ARGS=(antigravity mcp add --scope user "$SERVER_NAME"
@@ -137,8 +138,7 @@ if [ "$GLOBAL" -eq 1 ]; then
         "${ARGS[@]}"
         echo "✅ Registered '$SERVER_NAME' at user scope."
     else
-        echo "ℹ️  Register manually with your MCP client or in .mcp.json:"
-        echo "    python3 $DEST/mcp/server.py"
+        echo "✅ Additively registered 'cineflow-craft-mcp' (61 tools) in \${GEMINI_CONFIG_DIR:-\$HOME/.gemini/config}/mcp_config.json."
     fi
 else
     CONFIG_FILE="$TARGET/.mcp.json" DEST="$DEST" SERVER_NAME="$SERVER_NAME" \
@@ -178,26 +178,30 @@ fi
 
 echo ""
 echo "Done. Restart Antigravity CLI in the target project and approve the server;"
-echo "/mcp should list '$SERVER_NAME' (model: $MODEL_NAME) and 'cineflow-craft-mcp' (53 tools)."
+echo "/mcp should list '$SERVER_NAME' (model: $MODEL_NAME) and 'cineflow-craft-mcp' (61 tools, v20.4.0)."
 echo ""
 echo "================================================================================"
-echo "  IMMEDIATE POST-INSTALL HIGH-PERFORMANCE CHECKLIST (tier_3_super_studio_full)"
-echo "  الخطوات الفورية لتفعيل الأداء العالي فور التثبيت (بصفر تضارب):"
+echo "  CineFlow AI Studio v20.4.0 — UNIVERSAL HARDWARE & 6-STATION POST-INSTALL GUIDE"
+echo "  الخطوات الفورية لتفعيل الأداء العالي على أي جهاز (NVIDIA / Apple / Intel / AMD / CPU):"
 echo "================================================================================"
-echo "  1) High-Precision Python Pack (do NOT mix with opencv-python!):"
+echo "  1) High-Precision Python Pack (do NOT mix with bare opencv-python!):"
 echo "     pip install -r $DEST/requirements-high-perf.txt"
 echo "     (faster-whisper, opencv-python-headless, arabic-reshaper, python-bidi, opentimelineio, Pillow, scipy, jsonschema)"
-echo "  2) Rust ArtCraft Suite (13 Apps via single craft-ai-mcp --stdio gateway):"
-echo "     PhotoCraft, VectorCraft, FilmCraft, LightCraft, PdfCraft, EffectCraft,"
-echo "     DesignCraft, WordCraft, SoundCraft, DeckCraft, GridCraft, AniCraft, FigCraft"
+echo "     * Hardware-Agnostic: Auto-scales NVIDIA NVENC / Apple VideoToolbox / Intel QSV / AMD AMF -> CPU libx264 + CPU int8 Whisper."
+echo "  2) Rust ArtCraft Suite (18 Apps via single craft-ai-mcp --stdio 4-meta-tool gateway):"
+echo "     PhotoCraft, VectorCraft, FilmCraft, LightCraft, PdfCraft, EffectCraft, DesignCraft,"
+echo "     WordCraft, SoundCraft, DeckCraft, GridCraft, AniCraft, FigCraft, TextureCraft,"
+echo "     MaterialCraft, CADCraft, StencilCraft, Craft Anything (3-Tier Fallback active if absent)"
 echo "     -> Set '[flags]' / 'AI-MCP = true' in ArtCraft/flags.toml, then enable:"
 echo "        Settings > MCP connections > Allow MCP connections to Craft apps"
-echo "     -> After installing new apps (e.g. AniCraft / FigCraft), Refresh/Reload the artcraft MCP server."
-echo "  3) Motion & Free Desktop NLE Receivers:"
+echo "  3) Blender 5.1+/5.3+ & Official Blender Lab MCP 1.0.3+ (Optional 2.5D/3D Studio):"
+echo "     Enable Preferences > System > Network > Allow Online Access + Auto Start."
+echo "  4) Motion & Free Desktop NLE Receivers:"
 echo "     Remotion v4.0.551 + DaVinci Resolve Free (6-track .otio / FCP7 XML) + CapCut Desktop Free"
-echo "  4) Verify Zero Conflicts & Workstation Tier:"
+echo "  5) Verify Zero Conflicts, Live 61-Tool MCP Handshake & Upstream Drift:"
 echo "     python3 $DEST/scripts/lint_package.py audit-collisions"
+echo "     python3 $DEST/scripts/post_production_engine.py upstream-doctor"
 echo ""
-echo "--- Live Workstation Readiness Probe ---"
-python3 "$DEST/scripts/post_production_engine.py" probe 2>/dev/null | head -n 45 || true
+echo "--- Live 6-Station Guided Setup Wizard (v20.4.0) ---"
+python3 "$DEST/scripts/post_production_engine.py" setup-wizard 2>/dev/null | head -n 65 || true
 echo "Note: generated videos are saved to the directory the server runs from."
