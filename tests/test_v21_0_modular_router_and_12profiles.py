@@ -272,7 +272,7 @@ def test_gate_3_split_bus_loudnorm_and_all_intra_proxies(tmp_path: Path) -> None
     fg = build_split_bus_ducking_filtergraph(-12.0, split_bus=True)
     assert "[0:a]aresample=48000,adeclick=w=25:o=75:t=2.5,asplit=2[vo_main][vo_sc];" in fg
     assert "lowpass=f=13500:poles=2" in fg
-    assert "[0:a]" in fg and "lowpass" not in fg.split(";")[0]
+    assert "[0:a]" in fg and "lowpass" not in fg.split(";", maxsplit=1)[0]
 
     if not shutil.which("ffmpeg"):
         pytest.skip("FFmpeg not installed")
