@@ -1,0 +1,105 @@
+# packs/cinematography/transitions_catalog.yaml
+# 6-Category Intentional Editorial & Cinematic Transitions Matrix with Audio Bridges
+
+pack_id: "transitions_catalog"
+version: "21.0.0"
+editorial_rule: "Every transition must be motivated by rhythm, space, time, or narrative logic—avoid random decorative presets."
+
+categories:
+  01_essential_editorial_cuts:
+    description: "القطع السردي والإيقاعي الأساسي (يمثل القاعدة الرئيسية لأغلب القطاعات)"
+    transitions:
+      hard_cut:
+        label: "القطع المستقيم النظيف"
+        audio_bridge: "Continuous ambient room tone (-22 dB) across cut to mask audio seam"
+        allowed_profiles: ["ALL"]
+      beat_locked_cut:
+        label: "القطع المقفل على نبرة الإيقاع (Beat-Grid Cut)"
+        audio_bridge: "Cut lands exactly 1-2 frames prior to drum transient or musical downbeat"
+        allowed_profiles: ["01_commercial_ads", "02_product_showcase_cgi", "04_tourism_hospitality", "05_events_exhibitions_recap", "08_action_scifi_vfx", "10_social_reels_sketches", "12_music_poetic_visuals"]
+      j_cut_audio_lead:
+        label: "تقديم صوت اللقطة القادمة قبل صورتها (0.4s - 1.2s)"
+        audio_bridge: "Incoming dialogue, sizzle, or ambient sound rises before visual cut pulls viewer forward"
+        allowed_profiles: ["03_corporate_b2b_promo", "04_tourism_hospitality", "07_cinema_short_films", "09_documentary_investigative", "11_vodcast_edutainment"]
+      l_cut_narration_trail:
+        label: "استمرار صوت اللقطة السابقة فوق صورة اللقطة الجديدة"
+        audio_bridge: "Outgoing narrator sentence or emotional resonance resolves over incoming B-roll"
+        allowed_profiles: ["03_corporate_b2b_promo", "07_cinema_short_films", "09_documentary_investigative", "11_vodcast_edutainment", "12_music_poetic_visuals"]
+      jump_cut_silence_trim:
+        label: "قص الوقفات الصامتة مع تحريك طفيف في الكادر (Punch-In 108%)"
+        audio_bridge: "Zero-crossing waveform cut with 2-frame micro crossfade"
+        allowed_profiles: ["10_social_reels_sketches", "11_vodcast_edutainment"]
+        forbidden_profiles: ["07_cinema_short_films", "09_documentary_investigative", "06_real_estate_architecture"]
+
+  02_continuity_and_match_cuts:
+    description: "انتقالات التطابق الحركي والشكلي والزمني"
+    transitions:
+      action_match_cut:
+        label: "القطع على ذروة الفعل الحركي بين زاويتين"
+        audio_bridge: "Single unified impact or motion foley spans across both angles"
+        allowed_profiles: ["01_commercial_ads", "02_product_showcase_cgi", "07_cinema_short_films", "08_action_scifi_vfx"]
+      graphic_shape_match:
+        label: "تطابق التكوين الهندسي بين عنصرين في بيئتين مختلفتين"
+        audio_bridge: "Tonal resonance swell or smooth acoustic morph"
+        allowed_profiles: ["01_commercial_ads", "02_product_showcase_cgi", "04_tourism_hospitality", "09_documentary_investigative", "12_music_poetic_visuals"]
+      temporal_era_first_last_morph:
+        label: "التحول الزمني لنفس المعلم من الماضي إلى الحاضر (First/Last Frame Lock)"
+        audio_bridge: "Vintage warm ambience seamlessly cross-filters into vibrant modern city atmosphere"
+        allowed_profiles: ["04_tourism_hospitality", "09_documentary_investigative", "07_cinema_short_films"]
+
+  03_spatial_mask_and_occlusion:
+    description: "انتقالات الحجب المكاني والعبور خلف عناصر المقدمة"
+    transitions:
+      foreground_pillar_mask_wipe:
+        label: "المسح الطبيعي بعبور الكاميرا خلف عمود أو باب أو شخص في المقدمة"
+        audio_bridge: "Subtle low-frequency air pass whoosh (-18 dB) synced to frame occlusion"
+        allowed_profiles: ["04_tourism_hospitality", "05_events_exhibitions_recap", "06_real_estate_architecture", "07_cinema_short_films"]
+      threshold_doorway_glide:
+        label: "العبور المتصل عبر البوابات والمداخل المعمارية"
+        audio_bridge: "Acoustic reverb shifts naturally from exterior open air to interior room acoustics"
+        allowed_profiles: ["04_tourism_hospitality", "06_real_estate_architecture"]
+
+  04_kinetic_camera_and_speed:
+    description: "انتقالات التسارع الديناميكي وحركة الكاميرا الخاطفة"
+    transitions:
+      whip_pan_directional:
+        label: "الالتفاتة الخاطفة متطابقة الاتجاه (يمين-إلى-يمين أو يسار-إلى-يسار)"
+        audio_bridge: "Crisp organic cloth/air swish (avoid overused cartoon whooshes)"
+        allowed_profiles: ["01_commercial_ads", "05_events_exhibitions_recap", "08_action_scifi_vfx", "10_social_reels_sketches"]
+        forbidden_profiles: ["06_real_estate_architecture", "09_documentary_investigative"]
+      speed_ramp_impact_push:
+        label: "تسارع الحركة عند الانتقال ثم التباطؤ اللحظي عند نقطة التركيز"
+        audio_bridge: "Low sub-bass riser resolving into clean transient hit"
+        allowed_profiles: ["01_commercial_ads", "02_product_showcase_cgi", "05_events_exhibitions_recap", "08_action_scifi_vfx"]
+
+  05_optical_and_light_organic:
+    description: "الانتقالات الضوئية والزمنية العضوية"
+    transitions:
+      cross_dissolve_time_passage:
+        label: "المزج التدريجي البطيء للدلالة حصراً على مرور الزمن أو الحلم"
+        audio_bridge: "Long musical sustain pad bridging both scenes"
+        allowed_profiles: ["07_cinema_short_films", "09_documentary_investigative", "12_music_poetic_visuals"]
+      dip_to_black_chapter_break:
+        label: "التلاشي إلى الأسود للفصل بين الفصول الرئيسية"
+        audio_bridge: "Reverb tail decay with 1.0s intentional breathing silence"
+        allowed_profiles: ["07_cinema_short_films", "08_action_scifi_vfx", "09_documentary_investigative", "12_music_poetic_visuals"]
+      warm_ember_or_sun_flare_bridge:
+        label: "وميض ضوئي عضوي مبرر من مصدر ضوء داخل اللقطة (شمس أو جمر)"
+        audio_bridge: "Warm analog shimmer or fire crackle swell"
+        allowed_profiles: ["01_commercial_ads", "02_product_showcase_cgi", "04_tourism_hospitality", "12_music_poetic_visuals"]
+
+  06_programmatic_and_graphic:
+    description: "الانتقالات البرمجية وتقسيم الشاشة وعناصر البيانات (Remotion / Manim)"
+    transitions:
+      remotion_clean_split_screen:
+        label: "تقسيم الشاشة الهندسي النظيف للمقارنات أو الحوار الثنائي"
+        audio_bridge: "Subtle tactile UI click (-24 dB) or clean voice handoff"
+        allowed_profiles: ["01_commercial_ads", "10_social_reels_sketches", "11_vodcast_edutainment"]
+      manim_map_to_location_dive:
+        label: "التقريب من خريطة تحليلية إلى اللقطة الميدانية للموقع"
+        audio_bridge: "Deep atmospheric drone transitioning into real location ambience"
+        allowed_profiles: ["03_corporate_b2b_promo", "09_documentary_investigative"]
+      solid_brand_endcard_reveal:
+        label: "انتقال البطاقة الختامية أحادية اللون عالية التباين (CTA Card)"
+        audio_bridge: "Final musical cadence resolve + clear voiceover call-to-action"
+        allowed_profiles: ["01_commercial_ads", "03_corporate_b2b_promo", "05_events_exhibitions_recap"]

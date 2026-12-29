@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/husainalmualif/cineflow-ai-studio/schemas/03_post_master.schema.json",
+  "title": "CineFlow Post-Production Mastering & NLE Delivery Contract",
+  "type": "object",
+  "required": ["project_id", "video_master_spec", "proxy_pipeline_spec", "audio_ebur128_certificate", "nle_exports"],
+  "properties": {
+    "project_id": { "type": "string" },
+    "video_master_spec": {
+      "type": "object",
+      "required": ["resolution", "fps", "codec", "rate_control", "color_space"],
+      "properties": {
+        "resolution": { "type": "string", "enum": ["1080x1920", "1920x1080", "3840x2160"] },
+        "fps": { "type": "integer", "enum": [24, 25, 30, 60] },
+        "codec": { "type": "string", "enum": ["H.264", "H.265", "ProRes_422_HQ"] },
+        "rate_control": { "type": "string", "default": "VBR_2_PASS" },
+        "target_bitrate_mbps": { "type": "number", "minimum": 8.0 },
+        "color_space": { "type": "string", "default": "Rec.709" },
+        "output_master_path": { "type": "string" }
+      }
+    },
+    "proxy_pipeline_spec": {
+      "type": "object",
+      "required": ["resolution_short_edge", "gop_keyint", "encoder_used", "proxies_dir"],
+      "properties": {
+        "resolution_short_edge": { "type": "integer", "const": 720 },
+        "gop_keyint": { "type": "integer", "const": 1 },
+        "encoder_used": {
+          "type": "string",
+          "enum": ["h264_nvenc", "h264_videotoolbox", "h264_qsv", "h264_amf", "libx264", "libx264_fallback"]
+        },
+        "proxies_dir": { "type": "string", "default": "05_Proxies_and_Timelines/proxies" }
+      }
+    },
+    "audio_ebur128_certificate": {
+      "type": "object",
+      "required": ["passed", "integrated_lufs", "true_peak_dbtp", "sample_rate_hz", "normalization_mode"],
+      "properties": {
+        "passed": { "type": "boolean", "const": true },
+        "integrated_lufs": { "type": "number", "minimum": -21.0, "maximum": -13.0 },
+        "true_peak_dbtp": { "type": "number", "maximum": -0.75 },
+        "sample_rate_hz": { "type": "integer", "const": 48000 },
+        "normalization_mode": { "type": "string", "enum": ["1-pass", "2-pass"] },
+        "split_bus_applied": { "type": "boolean", "default": true },
+        "master_wav_path": { "type": "string" }
+      }
+    },
+    "nle_exports": {
+      "type": "object",
+      "properties": {
+        "exporter_engine": {
+          "type": "string",
+          "const": "scripts/nle_project_exporters.py"
+        },
+        "otio_timeline_path": { "type": ["string", "null"] },
+        "davinci_fcp7_xml_path": { "type": ["string", "null"] },
+        "fcpxml_davinci_path": { "type": ["string", "null"] },
+        "cmx3600_edl_path": { "type": ["string", "null"] },
+        "capcut_draft_dir": { "type": ["string", "null"] },
+        "blender_rig_path": { "type": ["string", "null"] },
+        "target_nle": {
+          "type": "string",
+          "enum": [
+            "OpenTimelineIO_6Track",
+            "DaVinci_Resolve_Free",
+            "DaVinci_Resolve_Studio",
+            "CapCut_Desktop_Free",
+            "Blender_VSE"
+          ],
+          "default": "DaVinci_Resolve_Free"
+        }
+      }
+    }
+  }
+}

@@ -65,6 +65,12 @@ SHARED_DIRECTOR_SCRIPTS: Tuple[str, ...] = (
 )
 
 CORE_RUNTIME_DIRS: Tuple[str, ...] = (
+    "config",
+    "profiles",
+    "adapters",
+    "packs",
+    "gates",
+    "schemas",
     "scripts",
     "mcp",
     "references",
@@ -348,12 +354,26 @@ def sync_ecosystem(
             creative_studio_submirrors.append({"target": label, "files_count": count})
 
         cine_guide_src = root / "SKILL.md"
-        cine_guide_dst = cps_root / "domains" / "video" / "cineflow-ai-studio" / "GUIDE.md"
+        cine_domain_root = cps_root / "domains" / "video" / "cineflow-ai-studio"
+        cine_guide_dst = cine_domain_root / "GUIDE.md"
+        cine_domain_count = 0
+        for dirname in ("config", "profiles", "adapters", "packs", "gates", "schemas"):
+            src_sub = root / dirname
+            if src_sub.is_dir():
+                cine_domain_count += _copy_tree_additive(
+                    src_sub,
+                    cine_domain_root / dirname,
+                    dry_run=dry_run,
+                    skip_rel_names={"SKILL.md"},
+                )
         if cine_guide_src.is_file():
+            cine_domain_count += 1
             if not dry_run:
                 cine_guide_dst.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(cine_guide_src, cine_guide_dst)
-            creative_studio_submirrors.append({"target": "domains/video/cineflow-ai-studio/GUIDE.md", "files_count": 1})
+            creative_studio_submirrors.append(
+                {"target": "domains/video/cineflow-ai-studio/GUIDE.md", "files_count": cine_domain_count}
+            )
 
     # 5. Additive Arabic Studio font vault & metadata sync
     fonts_dst = cfg_root / "fonts" / "arabic-studio"

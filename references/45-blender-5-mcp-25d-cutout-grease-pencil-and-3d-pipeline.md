@@ -1,6 +1,6 @@
 # Reference #45 — Blender `5.1+/5.3+` & Official `Blender Lab MCP` Executable Studio (`2.5D Multi-Plane / Cutout Armatures`, `3D Exploded Layer Stack`, `VFX Multi-Layer EXR`, `48kHz Audio/Lip-Sync`, `85mm Commercial Studio`, `5 Node Blueprints`, `MCP JSON Compiler` & `B1..B7`)
 
-> **Version:** `CineFlow AI Studio v20.7.0` • **Engine:** [`scripts/blender_25d_and_3d_studio_engine.py`](../scripts/blender_25d_and_3d_studio_engine.py) • **Registry:** [`resources/blender_5_studio_pipelines_registry.json`](../resources/blender_5_studio_pipelines_registry.json) • **CLI `#80`:** `python scripts/lint_package.py blender-25d-studio` (`12` modes) • **Craft MCP `#61`:** `cineflow_blender_25d_and_3d_studio` (`61` tools total — zero schema bloat)
+> **Version:** `CineFlow AI Studio v21.0.0` • **Engine:** [`scripts/blender_25d_and_3d_studio_engine.py`](../scripts/blender_25d_and_3d_studio_engine.py) • **Registry:** [`resources/blender_5_studio_pipelines_registry.json`](../resources/blender_5_studio_pipelines_registry.json) • **CLI `#80`:** `python scripts/lint_package.py blender-25d-studio` (`12` modes) • **Craft MCP `#61`:** `cineflow_blender_25d_and_3d_studio` (`61` tools total — zero schema bloat)
 
 ---
 
@@ -56,7 +56,7 @@ python scripts/lint_package.py blender-25d-studio --mode turnaround_plan --aspec
 python scripts/lint_package.py blender-25d-studio --mode 25d_rig --aspect-ratio 9:16 --duration 5 --out-py out/scene_25d.py
 python scripts/lint_package.py blender-25d-studio --mode exploded_stack --aspect-ratio 9:16 --out-py out/exploded_stack.py
 
-# Executable Blender 5.1+/5.3+ Commercial, VFX, Audio, Hygiene, MCP JSON & Node Blueprints (v20.7.0)
+# Executable Blender 5.1+/5.3+ Commercial, VFX, Audio, Hygiene, MCP JSON & Node Blueprints (v21.0.0)
 python scripts/lint_package.py blender-25d-studio --mode batch_product --aspect-ratio 9:16 --out-py out/batch_sku.py
 python scripts/lint_package.py blender-25d-studio --mode vfx_exr_compositor --solve-error-px 0.25 --out-py out/vfx_exr_5x.py
 python scripts/lint_package.py blender-25d-studio --mode audio_reactive_sync --fps 30 --out-py out/audio_sync_5x.py

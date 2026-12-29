@@ -69,7 +69,7 @@ else
     DEST="$TARGET/.gemini/skills/$SKILL_NAME"
 fi
 
-mkdir -p "$DEST/mcp" "$DEST/references" "$DEST/scripts" "$DEST/templates" "$DEST/resources/arabic-studio" "$DEST/ecosystem"
+mkdir -p "$DEST/config" "$DEST/profiles" "$DEST/adapters" "$DEST/packs" "$DEST/gates" "$DEST/schemas" "$DEST/mcp" "$DEST/references" "$DEST/scripts" "$DEST/templates" "$DEST/resources/arabic-studio" "$DEST/ecosystem"
 cp "$SKILL_SRC/SKILL.md" "$DEST/SKILL.md"
 [ -f "$SKILL_SRC/requirements-high-perf.txt" ] && cp "$SKILL_SRC/requirements-high-perf.txt" "$DEST/requirements-high-perf.txt" || true
 cp "$SKILL_SRC/mcp/server.py" "$DEST/mcp/server.py"
@@ -83,6 +83,15 @@ cp "$SKILL_SRC"/templates/*.json "$DEST/templates/"
 cp "$SKILL_SRC"/resources/*.json "$DEST/resources/"
 if [ -d "$SKILL_SRC/resources/arabic-studio" ]; then
     cp -R "$SKILL_SRC"/resources/arabic-studio/* "$DEST/resources/arabic-studio/"
+fi
+for mod_dir in config profiles adapters packs gates schemas; do
+    if [ -d "$SKILL_SRC/$mod_dir" ]; then
+        cp -R "$SKILL_SRC/$mod_dir"/* "$DEST/$mod_dir/"
+    fi
+done
+if [ -d "$SKILL_SRC/templates/project_workspace" ]; then
+    mkdir -p "$DEST/templates/project_workspace"
+    cp -R "$SKILL_SRC/templates/project_workspace"/* "$DEST/templates/project_workspace/"
 fi
 if [ -d "$SKILL_SRC/ecosystem" ]; then
     cp -R "$SKILL_SRC"/ecosystem/* "$DEST/ecosystem/"
@@ -178,10 +187,10 @@ fi
 
 echo ""
 echo "Done. Restart Antigravity CLI in the target project and approve the server;"
-echo "/mcp should list '$SERVER_NAME' (model: $MODEL_NAME) and 'cineflow-craft-mcp' (61 tools, v20.7.0)."
+echo "/mcp should list '$SERVER_NAME' (model: $MODEL_NAME) and 'cineflow-craft-mcp' (61 tools, v21.0.0)."
 echo ""
 echo "================================================================================"
-echo "  CineFlow AI Studio v20.7.0 — UNIVERSAL HARDWARE & 6-STATION POST-INSTALL GUIDE"
+echo "  CineFlow AI Studio v21.0.0 — UNIVERSAL HARDWARE & 6-STATION POST-INSTALL GUIDE"
 echo "  الخطوات الفورية لتفعيل الأداء العالي على أي جهاز (NVIDIA / Apple / Intel / AMD / CPU):"
 echo "================================================================================"
 echo "  1) High-Precision Python Pack (do NOT mix with bare opencv-python!):"
@@ -204,6 +213,6 @@ echo "  5) Verify Zero Conflicts, Live 61-Tool MCP Handshake & Upstream Drift:"
 echo "     python3 $DEST/scripts/lint_package.py audit-collisions"
 echo "     python3 $DEST/scripts/post_production_engine.py upstream-doctor"
 echo ""
-echo "--- Live 6-Station Guided Setup Wizard (v20.7.0) ---"
+echo "--- Live 6-Station Guided Setup Wizard (v21.0.0) ---"
 python3 "$DEST/scripts/post_production_engine.py" setup-wizard 2>/dev/null | head -n 65 || true
 echo "Note: generated videos are saved to the directory the server runs from."

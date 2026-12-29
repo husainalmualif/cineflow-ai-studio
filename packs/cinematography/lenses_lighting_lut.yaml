@@ -1,0 +1,98 @@
+# packs/cinematography/lenses_lighting_lut.yaml
+# Optical Rig, Motivated Lighting & Color Grading Library for CineFlow v21.0.0
+
+pack_id: "lenses_lighting_lut"
+version: "21.0.0"
+
+anti_plastic_realism_tokens:
+  mandatory_positive:
+    - "natural micro-skin texture and subtle pores"
+    - "authentic physical material wear and surface imperfections"
+    - "true 180-degree shutter natural motion blur"
+    - "motivated directional light falloff with realistic contact shadows"
+    - "organic optical lens breathing and subtle film halation"
+  mandatory_negative:
+    - "waxy plastic skin, airbrushed oversmoothed faces"
+    - "oversaturated HDR neon clipping"
+    - "garbled text, fake watermarks, viewfinder UI overlays"
+    - "floating weightless feet or objects without contact shadows"
+
+lenses_catalog:
+  16mm_rectilinear_architectural:
+    focal_length_mm: 16
+    aperture_typical: "f/4.0 - f/5.6"
+    perspective: "Expansive spatial volume with strict vertical line preservation (zero fisheye barrel distortion)"
+    recommended_profiles: ["06_real_estate_architecture", "03_corporate_b2b_promo"]
+
+  24mm_spatial_gimbal:
+    focal_length_mm: 24
+    aperture_typical: "f/2.8 - f/4.0"
+    perspective: "Immersive sense of place, smooth walkthrough parallax, strong foreground-to-background depth"
+    recommended_profiles: ["04_tourism_hospitality", "05_events_exhibitions_recap", "06_real_estate_architecture"]
+
+  28mm_anamorphic_kinetic:
+    focal_length_mm: 28
+    aperture_typical: "f/2.0 - f/2.8"
+    perspective: "Exaggerated kinetic speed, intense close-quarters combat presence, wide horizontal field"
+    recommended_profiles: ["08_action_scifi_vfx", "07_cinema_short_films"]
+
+  35mm_storyteller_prime:
+    focal_length_mm: 35
+    aperture_typical: "f/2.0 - f/2.8"
+    perspective: "Balanced human context, connects actor/presenter naturally with surrounding environment"
+    recommended_profiles: ["01_commercial_ads", "04_tourism_hospitality", "09_documentary_investigative", "10_social_reels_sketches"]
+
+  50mm_natural_cinema:
+    focal_length_mm: 50
+    aperture_typical: "f/1.8 - f/2.8"
+    perspective: "Honest human-eye compression, observational documentary truth, intimate dialogue framing"
+    recommended_profiles: ["07_cinema_short_films", "09_documentary_investigative", "11_vodcast_edutainment", "12_music_poetic_visuals"]
+
+  85mm_sensory_portrait:
+    focal_length_mm: 85
+    aperture_typical: "f/1.4 - f/2.2"
+    perspective: "Creamy background separation, emotional facial micro-expressions, appetizing culinary hero framing"
+    recommended_profiles: ["01_commercial_ads", "04_tourism_hospitality", "07_cinema_short_films", "12_music_poetic_visuals"]
+
+  100mm_tabletop_macro:
+    focal_length_mm: 100
+    aperture_typical: "f/2.8 - f/8.0 (stacked focus for product clarity)"
+    perspective: "Extreme tactile detail: meat marbling, grill sear droplets, perfume glass refraction, fabric weave"
+    recommended_profiles: ["02_product_showcase_cgi", "01_commercial_ads"]
+
+lighting_rigs:
+  commercial_crisp_sculpted:
+    key_light: "Soft diffused 5200K key at 45 degrees"
+    fill_and_rim: "Clean negative fill on shadow side + warm/neutral crisp rim backlight to separate product/subject"
+    best_for: ["01_commercial_ads", "02_product_showcase_cgi"]
+
+  gulf_golden_courtyard:
+    key_light: "Low-angle warm 3200K-3800K late afternoon sun or warm heritage lantern practicals"
+    fill_and_rim: "Soft ambient sky bounce in shadows, gentle specular warmth on stone, wood, and food steam"
+    best_for: ["04_tourism_hospitality", "06_real_estate_architecture"]
+
+  industrial_precision_daylight:
+    key_light: "Clean neutral 5000K overhead architectural/industrial bays with controlled reflections on stainless steel"
+    fill_and_rim: "Balanced shadow detail showing facility scale, cleanliness, and operational order"
+    best_for: ["03_corporate_b2b_promo", "05_events_exhibitions_recap"]
+
+  kinetic_storm_contrast:
+    key_light: "Hard directional cross-light (moonlight, firelight, or sci-fi practical source) carving muscle and armor silhouette"
+    fill_and_rim: "Deep dramatic shadows (4:1 to 8:1 contrast ratio) + high-energy edge rim for fast motion readability"
+    best_for: ["08_action_scifi_vfx", "07_cinema_short_films"]
+
+  chiaroscuro_documentary:
+    key_light: "Motivated window light or soft book-light at 4600K with natural falloff"
+    fill_and_rim: "Subtle atmospheric haze/dust motes only where motivated, honest skin tones without beauty filters"
+    best_for: ["09_documentary_investigative", "12_music_poetic_visuals"]
+
+color_grading_targets:
+  commercial_appetizing_punch:
+    color_space: "Rec.709 (2.4 Gamma)"
+    palette_notes: "Clean whites, rich natural reds and warm ambers for food/hospitality, protected natural skin tones"
+  cinema_kodak_2383_emulation:
+    color_space: "Rec.709 / DCI-P3 Master"
+    palette_notes: "Rolled-off highlights, dense neutral blacks, subtle split-toning (cool shadows / warm skin key)"
+  documentary_neutral_truth:
+    color_space: "Rec.709"
+    palette_notes: "Restrained saturation, high mid-tone clarity, consistent archival-to-modern scene matching"

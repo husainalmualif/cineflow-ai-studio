@@ -27,6 +27,12 @@ from typography_engine import scan_privacy_leaks  # noqa: E402  # pylint: disabl
 ROOT_DIR = Path(__file__).resolve().parent.parent
 CHECKED_PREFIXES = (
     "assets/",
+    "config/",
+    "profiles/",
+    "adapters/",
+    "packs/",
+    "gates/",
+    "schemas/",
     "scripts/",
     "references/",
     "templates/",
@@ -61,7 +67,7 @@ def extract_referenced_paths(markdown_text: str) -> Set[str]:
             if cleaned.startswith("./"):
                 cleaned = cleaned[2:]
             if any(cleaned.startswith(prefix) for prefix in CHECKED_PREFIXES):
-                if "*" in cleaned or "<" in cleaned or ">" in cleaned or "$" in cleaned:
+                if "*" in cleaned or "<" in cleaned or ">" in cleaned or "$" in cleaned or ".." in cleaned:
                     continue
                 if cleaned in EPHEMERAL_PATHS:
                     continue

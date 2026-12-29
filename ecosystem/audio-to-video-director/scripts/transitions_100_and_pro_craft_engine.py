@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v20.7.0 — 100-Transition x 4-Axis Combinatorial Engine (59 FFmpeg xfade /
+"""CineFlow AI Studio v21.0.0 — 100-Transition x 4-Axis Combinatorial Engine (59 FFmpeg xfade /
 maskedmerge / displace + gl-transitions GLSL / Canvas + Remotion v4 + OTIO Transition.1),
 80% Clean-Cut Spice Governor, Asymmetric Short-Clip Handle Solver, Synchronized Multi-Panel
 Split-Screen Choreography Validator, 7-Pillar Pacing & Visual Breathing Room Auditor,
@@ -49,7 +49,7 @@ _OPTICAL_LAYER_SPECS: Dict[str, Dict[str, Any]] = {
 
 
 def load_transitions_100_and_craft_85_registry() -> Dict[str, Any]:
-    """Load the clean-room v20.7.0 100-transition, 59-xfade, 85-skill & 18-ArtCraft JSON registry."""
+    """Load the clean-room v21.0.0 100-transition, 59-xfade, 85-skill & 18-ArtCraft JSON registry."""
     return json.loads(_REGISTRY_PATH.read_text(encoding="utf-8"))
 
 

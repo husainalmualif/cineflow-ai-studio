@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v20.7.0 — Autonomous Art Director, Anti-Dark-Box Container Law,
+"""CineFlow AI Studio v21.0.0 — Autonomous Art Director, Anti-Dark-Box Container Law,
 Strict Dialect Purity & 1:1 Cultural Micro-Forensics Lock, 4-Stem Onset-Snapped Beat Sync,
 2-Pass Beat-Action Anchor Refinement, Pre-Render Sub-Range Preview & Filtergraph Dry-Run Prover,
 Chrono-Era Progression, Per-Clip CST/High-FPS Routing & Non-Destructive Output Versioning.
@@ -1161,7 +1161,7 @@ def build_split_bus_mastering_spec(
     audio_remux_aac_kbps: int = 256,
     suppress_upper_hud_on_signage: bool = True,
 ) -> Dict[str, Any]:
-    """Return the v20.7.0 Split-Bus Broadcast Mastering, Full-Res Curation & Lossless -c:v copy Audio Remux spec."""
+    """Return the v21.0.0 Split-Bus Broadcast Mastering, Full-Res Curation & Lossless -c:v copy Audio Remux spec."""
     lp_hz = max(8000, min(18000, int(bg_lowpass_hz)))
     aac_k = max(192, min(320, int(audio_remux_aac_kbps)))
     return {
@@ -1311,7 +1311,7 @@ def route_production_mode_and_best_tool(
     explicit_mode: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Classify strict Mode Separation (Cinema_Action_Mode vs Explainer_Motion_Mode), ArtCraft scoping,
-    Best-Tool-First mandate, Mandatory Motion Pipeline & VFX-without-CG optical compositing spec (v20.7.0)."""
+    Best-Tool-First mandate, Mandatory Motion Pipeline & VFX-without-CG optical compositing spec (v21.0.0)."""
     text_low = str(brief or "").strip().lower()
     if explicit_mode:
         norm = str(explicit_mode).strip().lower()

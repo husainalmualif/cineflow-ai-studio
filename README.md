@@ -1,10 +1,10 @@
 <div align="center">
 
-![CineFlow AI Studio v20.7.0](assets/cineflow_hero_banner.png)
+![CineFlow AI Studio v21.0.0](assets/cineflow_hero_banner.png)
 
-# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v20.7.0`)
+# استوديو سينما فلو الذكي — CineFlow AI Studio 🎬 (`v21.0.0`)
 
-[![Release](https://img.shields.io/badge/Release-v20.7.0-E63950?style=for-the-badge)](https://github.com/husainalmualif/cineflow-ai-studio/releases/tag/v20.7.0)
+[![Release](https://img.shields.io/badge/Release-v21.0.0-E63950?style=for-the-badge)](https://github.com/husainalmualif/cineflow-ai-studio/releases/tag/v21.0.0)
 [![CI](https://img.shields.io/github/actions/workflow/status/husainalmualif/cineflow-ai-studio/ci.yml?branch=main&style=for-the-badge&label=CI%20Tests)](https://github.com/husainalmualif/cineflow-ai-studio/actions)
 [![License](https://img.shields.io/badge/License-Apache--2.0-10B981?style=for-the-badge)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.9%20%7C%203.11%20%7C%203.12-3B82F6?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
@@ -12,9 +12,9 @@
 [![Blender](https://img.shields.io/badge/Blender%205.3-2.5D%20%26%20Lab%20MCP-EA7600?style=for-the-badge&logo=blender&logoColor=white)](references/45-blender-5-mcp-25d-cutout-grease-pencil-and-3d-pipeline.md)
 [![Craft MCP](https://img.shields.io/badge/Craft%20MCP-61%20Tools-A855F7?style=for-the-badge)](mcp/craft_stdio_server.py)
 [![4D Styles](https://img.shields.io/badge/Visual%20Styles-27%20(4D%20Lock)-F59E0B?style=for-the-badge)](#-4-دليل-الأساليب-الـ-27-والعناصر-الإبداعية-الكاملة)
-[![Gate J](https://img.shields.io/badge/Auteur%20%26%20Gate%20J-v20.7.0-0F766E?style=for-the-badge)](references/44-transhuman-bisociation-genie4-choreography-and-jury-gate.md)
+[![Gate J](https://img.shields.io/badge/Auteur%20%26%20Gate%20J-v21.0.0-0F766E?style=for-the-badge)](references/44-transhuman-bisociation-genie4-choreography-and-jury-gate.md)
 
-**الإصدار `20.7.0`** — المنسّق الأعلى والمؤلف والمخرج السينمائي المستقل (`Auteur Screenwriter & Autonomous Showrunner`) — **يضيف في `v20.7.0` بوابات السينما الصارمة الكاملة: جسر `ComfyUI Portable + Wan 2.2 A14B (I2V/F2L)` كمسار `Fallback #1` محلي مع سلسلة الحركة الثلاثية (`3-Stage High-Motion`) وحارس استمرارية الكاميرا الواحدة لـ `F2L`، وحظر `FFmpeg CPU minterpolate` المسبّب لشبحية القتال (`24fps` أصلي / `RIFE`)، وبوابة `Gate M` لحماية حركة الشفاه ومنع «الكلام الشبحي» غير المتزامن ومزامنة حوار الشخصيات المتعددة، ومزامنة فولي القتال `48kHz` على ذروة الاصطدام البصري مع حظر إعادة استخدام مكساج قديم وكاشف تمزّق الزوايا السوداء في `Gate S1`** — مع بقاءه **مستقلاً `100%` عن العتاد (`NVIDIA NVENC` ➔ `Apple VideoToolbox` ➔ `Intel QSV` ➔ `AMD AMF` ➔ `CPU libx264` + `CUDA/CPU int8` Whisper + `glossary.json` + درع `.geminiignore` + حارس `libass`/`.ass` + لوحة مناطق الأمان `qa-sheet` + معالج التهيئة التفاعلي `setup-wizard` وفاحص `upstream-doctor`)**، ويجمع **استوديو `Blender 5.1+/5.3+` و`Blender Lab MCP` بـ `12` وضعاً**، و**التجسيد الصوتي (`FFmpeg afir` RIR + `48kHz` فولي)**، و**الموتيفات الدلالية (`SVG`/`Qalam`/`Lottie v5`)**، و**الدراماتورجيا السينمائية والخيال الجانبي وبوابة `Gate J >= 7.5/10`**، إلى جانب **الثالوث السحابي الرائد**، و**`18` تطبيق Rust محلي (`ArtCraft`)**، و**`100` انتقال × `4` محاور**، و**`85` مهارة مونتير**، و**`27` أسلوباً رباعي الأبعاد**، و**`48` حركة نص عربي متّصل**، و**`10` صيغ NLE**، و**`61` أداة MCP ثابتة بلا تضخم**.
+**الإصدار `21.0.0`** — المنسّق الأعلى والمؤلف والمخرج السينمائي المستقل (`Auteur Screenwriter & Autonomous Showrunner`) — **يقدّم في `v21.0.0` معمارية «محرك التوجيه المعياري خماسي الطبقات» (`5-Layer Modular Router Engine`) بـ `12` مساراً إنتاجياً معزولاً (`profiles/01..12` + `config/routing_matrix.yaml`)، وعزل سياق تلقائي للمراجع `references/01..45` وقت التشغيل، و`6` محوّلات أدوات (`adapters/01..06`)، وحزم سينمائية ولغوية قابلة للقفل بدون تسريب خصوصية (`packs/dialects/natural_arabic_dialects_and_gulf.md`)، و`3` عقود مخططات قياسية (`schemas/01..03`)، ومولّد بروكسي `720p All-Intra (-g 1)` (`scripts/router_cli.py`)، و`5` بوابات جودة متتابعة (`Gate 0..4`) مربوطة فعلياً بـ `Gate S1` (التدفق البصري وتمزّق الزوايا السوداء) و`Gate M` (قفل الكلام والشفاه) وحظر `CPU minterpolate` وماسترنغ `Split-Bus` وتصدير التايملاين حصراً عبر `scripts/nle_project_exporters.py` (`OpenTimelineIO 6-Track`, `DaVinci Resolve Free/Studio`, `CapCut Desktop Free`, `Blender VSE`)** — فوق كامل ترسانة `ComfyUI + Wan 2.2 A14B` (`3-Stage High-Motion` + حارس `F2L`) و`Blender 5.1+/5.3+` (`12` وضعاً + `Blender Lab MCP`) والتجسيد الصوتي (`FFmpeg afir`) والموتيفات الدلالية وبوابة `Gate J >= 7.5/10` والثالوث السحابي الرائد و`18` تطبيق Rust محلي (`ArtCraft`) و`100` انتقال × `4` محاور و`27` أسلوباً رباعي الأبعاد و`61` أداة MCP مجمدة بلا تضخم.
 
 [🎬 المعاينات الحية المتحركة](#-معرض-المعاينات-الحية-المتحركة--live-animated-v2000-showcase) • [🏆 لماذا يتفوق هندسياً؟](#-لماذا-يتفوق-cineflow-هندسياً-التوافق-المجاني-وفلسفة-الاحتواء) • [🚀 التثبيت والتفعيل الفوري](#-1-التثبيت-وخطوات-التفعيل-الفوري-للأداء-العالي) • [🦀 ArtCraft الـ 18 وBlender 5.3](#-2-تطبيقات-rust-المحلية-الـ-18-artcraft--blender-53--remotion--davinci-resolve) • [🧭 طريقة الاستخدام بالصور](#-3-طريقة-الاستخدام-بالصور-خطوة-بخطوة) • [🎨 الأساليب الـ 27 والعناصر](#-4-دليل-الأساليب-الـ-27-والعناصر-الإبداعية-الكاملة) • [🏗️ معمارية المراحل الـ 5](#-5-معمارية-المراحل-الخمس-وبوابة-الفحص-الجنائي-1212) • [⚡ أوامر CLI و MCP](#-6-التشغيل-السريع-عبر-cli-وإعداد-mcp) • [📁 هيكل المستودع](#-7-هيكل-ملفات-المستودع-v2010)
 
@@ -170,7 +170,7 @@ pip install -r requirements-high-perf.txt
 - **`DaVinci Resolve Free 18.5+`:** يستقبل ملف `timeline.otio` ذي المسارات الستة (`V1/V2/V3 + A1/A2/A3`) أو `davinci_fcp7.xml` عبر `File > Import > Timeline`.
 - **`CapCut Desktop Free`:** يستقبل `capcut_draft/draft_content.json` بالميكروثانية (فعّل خادم `capcut-drafts` وأبقِ `capcut-pro-api` معطّلاً ما لم يعمل `VectCutAPI` على المنفذ `9001`).
 
-### ج. معالج التهيئة التفاعلي وفاحص التحديثات ولوحة مناطق الأمان (`v20.7.0`)
+### ج. معالج التهيئة التفاعلي وفاحص التحديثات ولوحة مناطق الأمان (`v21.0.0`)
 ```bash
 python scripts/post_production_engine.py setup-wizard --register-global-mcp  # تهيئة 6 محطات + ربط MCP العام + فحص حي للـ 61 أداة
 python scripts/post_production_engine.py upstream-doctor                     # فحص الإصدارات ودروع الحماية الثلاثة (اختياري: --check-pypi-live)
@@ -335,6 +335,13 @@ python scripts/lint_package.py privacy-scan                                  # �
 ```
 
 ```bash
+# محرك التوجيه المعياري خماسي الطبقات (v21.0.0 — تصنيف، تهيئة 01..06، تدقيق، بروكسي -g 1، وبوابات 0..4)
+python scripts/router_cli.py classify --prompt "فيلم أكشن قتال سيوف ملحمي 16:9"
+python scripts/router_cli.py init --id demo_action_01 --title "Action Demo" --profile 08_action_scifi_vfx --out out/projects
+python scripts/router_cli.py validate --edl out/projects/demo_action_01/01_Brief_and_Script/02_shotlist_edl.json
+python scripts/router_cli.py run-gates --workspace out/projects/demo_action_01
+python scripts/nle_project_exporters.py export-all out/projects/demo_action_01/01_Brief_and_Script/02_shotlist_edl.json --output out/nle_exports
+
 # فحص الجاهزية الخماسية، جدوى اللقطة، و3 أساليب متباينة من الـ 27
 python scripts/post_production_engine.py probe
 python scripts/lint_package.py style-taxonomy-route --brief "Editorial cultural showcase" --genre cultural_event_coverage --recommend-top-3
@@ -355,15 +362,15 @@ python -m unittest discover -s tests -p "test_*.py" -v
 
 ---
 
-## 📁 7. هيكل ملفات المستودع (`v20.7.0`)
+## 📁 7. هيكل ملفات المستودع (`v21.0.0`)
 
 ```text
 cineflow-ai-studio/
-├── SKILL.md                                     # الدستور الرئيسي للمهارة (v20.7.0)
-├── README.md                                    # الواجهة المرئية ودليل التثبيت والـ 18 تطبيق Rust وBlender 5.3 ومحركات v20.7.0
+├── SKILL.md                                     # الدستور الرئيسي للمهارة (v21.0.0)
+├── README.md                                    # الواجهة المرئية ودليل التثبيت والـ 18 تطبيق Rust وBlender 5.3 ومحركات v21.0.0
 ├── CHANGELOG.md                                 # سجل تغييرات الإصدارات الكامل
 ├── LICENSE                                      # رخصة Apache-2.0
-├── pyproject.toml                               # إعدادات المشروع الموحدة (v20.7.0)
+├── pyproject.toml                               # إعدادات المشروع الموحدة (v21.0.0)
 ├── requirements-high-perf.txt                   # حزمة الدقة العالية (faster-whisper, opencv-headless, arabic-reshaper, bidi, otio)
 ├── assets/                                      # 6 لوحات عالية الدقة + 8 معاينات حركية Animated WebP
 │   ├── cineflow_hero_banner.png
@@ -373,6 +380,12 @@ cineflow-ai-studio/
 │   ├── cineflow_4worlds_style_gallery.png
 │   ├── cineflow_5stage_architecture.png
 │   └── previews/                                # 8 معاينات حركية Animated WebP (الأساليب، HarfBuzz، الانتقالات، v20.0)
+├── config/                                      # مصفوفة التوجيه المعزولة للـ 12 مساراً ومحدد قدرات الأدوات
+├── profiles/                                    # 12 مساراً إنتاجياً معزولاً (01..12: إعلانات، منتجات، سينما، أكشن، وثائقي، ريلز...)
+├── adapters/                                    # 6 محوّلات تنفيذية (Nano Banana 3، Flow Omni 1.2، Wan 2.2، Blender 5.3، Remotion/Manim، Lyria 4)
+├── packs/                                       # حزم السينما والعدسات والانتقالات واللهجات القابلة للقفل والهوية البصرية
+├── gates/                                       # 5 بوابات جودة متتابعة (Gate 0..4 مربوطة بـ Gate S1/M وSplit-Bus وlibass)
+├── schemas/                                     # 3 عقود JSON Schema (01_project_brief، 02_shotlist_edl، 03_post_master)
 ├── mcp/
 │   ├── project-setup.sh                         # مثبّت macOS / Linux + فحص الجاهزية الفوري
 │   ├── Install-CineFlowStudio.ps1               # مثبّت Windows PowerShell + فحص ArtCraft flags.toml
@@ -387,12 +400,14 @@ cineflow-ai-studio/
 
 ---
 
-## 📜 8. سجل تطوّر الإصدارات (`v11.0.0 ➔ v20.7.0`) & نسب المصادر والترخيص
+## 📜 8. سجل تطوّر الإصدارات (`v11.0.0 ➔ v21.0.0`) & نسب المصادر والترخيص
 
 <details>
-<summary><strong>اضغط لعرض سجل الإصدارات التفصيلي (v11.0.0 ➔ v20.7.0)</strong></summary>
+<summary><strong>اضغط لعرض سجل الإصدارات التفصيلي (v11.0.0 ➔ v21.0.0)</strong></summary>
 
-- **`v20.7.0`:** درع `.geminiignore`/`.gitignore` التلقائي لحماية نافذة السياق والأسرار داخل مجلدات المشاريع، محرك قاموس `glossary.json` (`initial_prompt`/`hotwords` لـ `faster-whisper` + استبدال إملائي حتمي مع الحفاظ على توقيت الكلمات)، حارس منع التشكيل المزدوج في ملفات `libass`/`.ass` (`AR_LIBASS_PRE_RESHAPED_PRESENTATION_FORMS` داخل `typo-lint` و`shape_arabic_zero_disconnect`)، لوحة الفحص البصري المدمجة بشبكة مناطق الأمان الشفافة `9:16/16:9` (`qa-sheet`)، واكتشاف بيئات `uv` (`v0.14.0`) و`pedalboard` (`v0.9.26`) و`ChatCut Desktop` مع التحذير من أرشفة `stable-ts`.
+- **`v21.0.0`:** دمج هجين بدون فقدان لـ **محرك التوجيه المعياري خماسي الطبقات (`5-Layer Modular Router`)**: `12` مساراً إنتاجياً معزولاً (`profiles/01..12` + `config/routing_matrix.yaml`)، عزل سياق وقت التشغيل للمراجع `references/01..45`، `6` محوّلات (`adapters/01..06` محدّثة لـ `Blender 5.1+/5.3+` و`Wan 2.2` و`18-App ArtCraft`)، حزمة لهجات عربية وخليجية قابلة للقفل بدون تسريب خصوصية (`packs/dialects/natural_arabic_dialects_and_gulf.md`)، `3` عقود مخططات (`schemas/01..03` بدون `Filmora` ومربوطة بـ `scripts/nle_project_exporters.py`)، هيكل مشروع مرقّم `01..06` مع `.geminiignore` ومولّد بروكسي `720p -g 1` (`scripts/router_cli.py`)، و`5` بوابات (`gates/0..4`) مربوطة بـ `Gate S1/M` و`Split-Bus` وحارس `AR_LIBASS_DOUBLE_RESHAPE_GUARD` مع تجميد Craft MCP عند `61` أداة.
+- **`v20.7.0`:** جسر `ComfyUI Portable + Wan 2.2 A14B (I2V/F2L)` مع سلسلة `3-Stage High-Motion` وحارس استمرارية الكاميرا الواحدة `F2L`، وحظر `CPU FFmpeg minterpolate`، وبوابة `Gate M` لقفل الشفاه ومنع الكلام الشبحي، ومزامنة فولي القتال `48kHz` على ذروة الاصطدام البصري وكاشف تمزّق الزوايا السوداء في `Gate S1`.
+- **`v20.5.0`:** درع `.geminiignore`/`.gitignore` التلقائي لحماية نافذة السياق والأسرار داخل مجلدات المشاريع، محرك قاموس `glossary.json` (`initial_prompt`/`hotwords` لـ `faster-whisper` + استبدال إملائي حتمي مع الحفاظ على توقيت الكلمات)، حارس منع التشكيل المزدوج في ملفات `libass`/`.ass` (`AR_LIBASS_PRE_RESHAPED_PRESENTATION_FORMS` داخل `typo-lint` و`shape_arabic_zero_disconnect`)، لوحة الفحص البصري المدمجة بشبكة مناطق الأمان الشفافة `9:16/16:9` (`qa-sheet`)، واكتشاف بيئات `uv` (`v0.14.0`) و`pedalboard` (`v0.9.26`) و`ChatCut Desktop` مع التحذير من أرشفة `stable-ts`.
 - **`v20.4.0`:** محوّل العتاد الشامل (`build_universal_hardware_encode_args`: `NVIDIA NVENC` ➔ `Apple VideoToolbox` ➔ `Intel QuickSync` ➔ `AMD AMF` ➔ `CPU libx264` + `detect_whisper_compute_tier`: `CUDA float16` ➔ `CPU int8`)، معالج التهيئة التفاعلي ذو المحطات الست (`setup-wizard --register-global-mcp`) مع ربط تلقائي غير متلف لـ `~/.gemini/config/mcp_config.json` وفحص حي عبر JSON-RPC للـ `61` أداة (`verify_craft_mcp_jsonrpc_handshake`)، فاحص التحديثات الخارجية (`upstream-doctor`) مع دروع الاستقرار الثلاثة، وترقية مثبّتَي `mcp/Install-CineFlowStudio.ps1` و`mcp/project-setup.sh` إلى `v20.4.0` (`18` تطبيق ArtCraft، `Blender 5.3`، `61` أداة، وتجاوز فخ `WindowsApps\python.exe`).
 - **`v20.3.0`:** خط التسريع التوربيني (`4×–5×` Zero-Quality-Loss Parallel Turbo Pipeline)، قانون `Zero-Retry blob:` والتحويل التلقائي لـ `External Browser`، `h264_nvenc` (`>= 320×320`)، تقسيم `seek(t)` على `4` عمال + `blender -b`، تحميل `cublas`/`cudnn` على Windows، وبوابة `0.2s` لفحص الألفا والفراغ الأسود.
 - **`v20.2.0` / `v20.1.0`:** استوديو **`Blender 5.1+/5.3+` وإضافة `Blender Lab MCP 1.0.3+` الرسمية** بـ `12` وضعاً (`2.5D` Multi-Plane + `Cutout Puppet Rig`، `6` مولّدات `bpy 5.x` إنتاجية، `5` مخططات عُقد، وحراس الأمان `B1..B7` الكاشفين لـ `4` واجهات `4.x` ملغاة مع تجميد Craft MCP عند `61` أداة).
@@ -415,6 +430,6 @@ cineflow-ai-studio/
 </details>
 
 - **مكتبة قواعد `Remotion` الرسمية ([`references/remotion_skills_official/`](references/remotion_skills_official/UPSTREAM_ATTRIBUTION.md)):** من [`remotion-dev/remotion`](https://github.com/remotion-dev/remotion/tree/v4.0.551/packages/skills/skills) (**`v4.0.551`**).
-- **الإلهامات المعمارية النظيفة (`Clean-Room Apache-2.0`):** جميع محركات `v20.7.0` مكتوبة من الصفر برخصة `Apache-2.0` مع تقدير المفاهيم المفتوحة (`MIT`) والنظريات الكلاسيكية في التجسيد الصوتي والدراما والخيال الجانبي وهندسة `2.5D/3D`.
+- **الإلهامات المعمارية النظيفة (`Clean-Room Apache-2.0`):** جميع محركات `v21.0.0` مكتوبة من الصفر برخصة `Apache-2.0` مع تقدير المفاهيم المفتوحة (`MIT`) والنظريات الكلاسيكية في التجسيد الصوتي والدراما والخيال الجانبي وهندسة `2.5D/3D`.
 - **الإصدارات الخارجية الموثّقة حيّاً (`2026-12-29`):** `Blender` (`v5.3`) • `Blender Lab MCP` (`v1.0.3`) • `remotion` (`v4.0.551`) • `storytold/craft-launcher` (`ArtCraft v0.21.3` — `18` تطبيق Rust رسمي) • `uv` (`v0.14.0`) • `pedalboard` (`v0.9.26`) • `ChatCut Desktop` (`chatcut_desktop` MCP) • `hyperframes` (`v0.10.72`) • `faster-whisper` (`v1.2.1`) • `OpenTimelineIO` (`v0.18.1`) • `yt-dlp` (`2026.12.12`) • `Orkas-VideoStudio` (`v2026.12.24`) • `craft-flow` (`v0.5.8`) • `openfilm` (`v0.5.8`) • `capcut-cli` (`v0.39.3`) • `antigravity-studio` (`v0.3.3`).
 - **الترخيص:** مرخص بالكامل بموجب رخصة [**Apache License 2.0**](LICENSE).

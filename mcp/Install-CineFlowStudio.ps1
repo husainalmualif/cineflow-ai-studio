@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Install CineFlow AI Studio v20.7.0 on Windows PowerShell, sync ecosystem skills
+    Install CineFlow AI Studio v21.0.0 on Windows PowerShell, sync ecosystem skills
     and 54 SIL OFL fonts, optionally install requirements-high-perf.txt (plus optional
     NVIDIA CUDA DLLs only when an NVIDIA GPU is detected), additively register
     cineflow-craft-mcp (61 tools) in global mcp_config.json, inspect ArtCraft
@@ -61,8 +61,9 @@ if ($Global) {
     $Dest = Join-Path $ResolvedTarget ".gemini\skills\$SkillName"
 }
 
-Write-Host "=== Installing CineFlow AI Studio v20.7.0 -> $Dest ===" -ForegroundColor Cyan
+Write-Host "=== Installing CineFlow AI Studio v21.0.0 -> $Dest ===" -ForegroundColor Cyan
 $Dirs = @(
+    "config", "profiles", "adapters", "packs", "gates", "schemas",
     "mcp", "references", "scripts", "templates",
     "resources\arabic-studio", "ecosystem"
 )
@@ -94,6 +95,19 @@ if (Test-Path $RemotionRef) {
 $FontsSrc = Join-Path $SkillSrc "resources\arabic-studio"
 if (Test-Path $FontsSrc) {
     Copy-Item -Recurse -Force (Join-Path $FontsSrc "*") (Join-Path $Dest "resources\arabic-studio")
+}
+$ModularDirs = @("config", "profiles", "adapters", "packs", "gates", "schemas")
+foreach ($md in $ModularDirs) {
+    $SrcMod = Join-Path $SkillSrc $md
+    if (Test-Path $SrcMod) {
+        Copy-Item -Recurse -Force (Join-Path $SrcMod "*") (Join-Path $Dest $md)
+    }
+}
+$TplWsSrc = Join-Path $SkillSrc "templates\project_workspace"
+if (Test-Path $TplWsSrc) {
+    $TplWsDst = Join-Path $Dest "templates\project_workspace"
+    New-Item -ItemType Directory -Force -Path $TplWsDst | Out-Null
+    Copy-Item -Recurse -Force (Join-Path $TplWsSrc "*") $TplWsDst
 }
 $EcoSrc = Join-Path $SkillSrc "ecosystem"
 if (Test-Path $EcoSrc) {
@@ -176,4 +190,4 @@ if ($Global -or $RegisterGlobalMcp) {
 & $PythonExe @WizardArgs
 & $PythonExe (Join-Path $Dest "scripts\post_production_engine.py") upstream-doctor
 Write-Host ""
-Write-Host "[DONE] CineFlow AI Studio v20.7.0 setup complete." -ForegroundColor Green
+Write-Host "[DONE] CineFlow AI Studio v21.0.0 setup complete." -ForegroundColor Green

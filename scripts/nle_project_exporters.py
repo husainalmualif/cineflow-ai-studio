@@ -31,7 +31,74 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 MICROSECONDS_PER_SEC: int = 1_000_000
 
 
+def _normalize_v21_edl_to_package(package: Dict[str, Any]) -> Dict[str, Any]:
+    """Accepts either legacy `06_package.json` or v21.0.0 `02_shotlist_edl.json` seamlessly."""
+    if "blocks" in package or "project_meta" not in package:
+        return package
+
+    meta = package.get("project_meta") or {}
+    shots = list(package.get("shots") or [])
+    fps = int(meta.get("fps", 30) or 30)
+    aspect_ratio = str(meta.get("aspect_ratio", "9:16") or "9:16")
+    title = str(meta.get("title") or meta.get("project_id") or "CineFlow_Master")
+
+    blocks: List[Dict[str, Any]] = []
+    for idx, shot in enumerate(shots, start=1):
+        if not isinstance(shot, dict):
+            continue
+        dur_s = float(shot.get("duration_sec", 3.0) or 3.0)
+        cam = shot.get("camera_rig") or {}
+        audio_cue = shot.get("audio_cue") or {}
+        overlay = shot.get("programmatic_overlay") or {}
+        dialogue_ar = str(
+            audio_cue.get("vo_or_dialogue_text")
+            or overlay.get("arabic_text")
+            or ""
+        ).strip()
+        raw_sfx = audio_cue.get("sfx_layers")
+        sfx_list = [str(x) for x in raw_sfx] if isinstance(raw_sfx, list) else []
+        shot_rec: Dict[str, Any] = {
+            "shot_id": str(shot.get("shot_id") or f"SH{idx:03d}"),
+            "dialogue_ar": dialogue_ar,
+            "overlay_text_ar": str(overlay.get("arabic_text") or "").strip(),
+            "camera_movement": str(cam.get("movement") or "Controlled dolly push-in"),
+            "visual_prompt": str(shot.get("keyframe_clean_prompt") or ""),
+            "sfx": sfx_list,
+        }
+        raw_clip_path = shot.get("raw_clip_path")
+        if isinstance(raw_clip_path, str) and raw_clip_path.strip():
+            shot_rec["asset_rel_path"] = raw_clip_path.strip()
+
+        block_rec: Dict[str, Any] = {
+            "block_id": idx,
+            "duration_s": dur_s,
+            "dialogue_ar": dialogue_ar,
+            "shots": [shot_rec],
+        }
+        trans_out = str(shot.get("transition_out") or "").strip()
+        if idx > 1 and trans_out and trans_out != "hard_cut":
+            block_rec["transition_in"] = trans_out
+        blocks.append(block_rec)
+
+    return {
+        "title": title,
+        "project": {
+            "title": title,
+            "aspect_ratio": aspect_ratio,
+            "primary_profile": str(meta.get("primary_profile") or ""),
+            "montage": {
+                "beat_map": {
+                    "fps": fps,
+                    "beats_s": [],
+                }
+            },
+        },
+        "blocks": blocks,
+    }
+
+
 def _resolve_dimensions(package: Dict[str, Any]) -> Tuple[int, int, int, str]:
+    package = _normalize_v21_edl_to_package(package)
     project = package.get("project") or {}
     aspect = str(project.get("aspect_ratio", "9:16"))
     if aspect == "9:16":
@@ -48,7 +115,8 @@ def _resolve_dimensions(package: Dict[str, Any]) -> Tuple[int, int, int, str]:
 
 
 def _iter_timeline_clips(package: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Flatten package `blocks` into sequential NLE timeline clip records."""
+    """Flatten package `blocks` (or v21.0.0 `02_shotlist_edl.json` shots) into sequential NLE clip records."""
+    package = _normalize_v21_edl_to_package(package)
     clips: List[Dict[str, Any]] = []
     cursor_s = 0.0
     blocks = list(package.get("blocks") or [])
@@ -66,8 +134,8 @@ def _iter_timeline_clips(package: Dict[str, Any]) -> List[Dict[str, Any]]:
         clip_rec: Dict[str, Any] = {
             "index": idx,
             "block_id": block.get("block_id", idx),
-            "name": f"Shot_{idx:02d}",
-            "asset_rel_path": f"assets/shot_{idx:02d}.mp4",
+            "name": str(first_shot.get("shot_id") or f"Shot_{idx:02d}"),
+            "asset_rel_path": str(first_shot.get("asset_rel_path") or f"assets/shot_{idx:02d}.mp4"),
             "alpha_overlay_path": f"overlays/card_{idx:02d}_prores4444.mov",
             "start_s": round(cursor_s, 4),
             "duration_s": round(dur_s, 4),
@@ -503,6 +571,7 @@ cam_obj.keyframe_insert(data_path="location", frame={total_frames})
 
 def _extract_scene_extras(package: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Extract per-block visual prompt and SFX metadata for agent/CLI timeline exporters."""
+    package = _normalize_v21_edl_to_package(package)
     extras: List[Dict[str, Any]] = []
     blocks = list(package.get("blocks") or [])
     for idx, block in enumerate(blocks, start=1):
@@ -961,7 +1030,7 @@ def export_opentimelineio_otio(
         "OTIO_SCHEMA": "Timeline.1",
         "metadata": {
             "cineflow_studio": {
-                "version": "20.7.0",
+                "version": "21.0.0",
                 "width": width,
                 "height": height,
                 "aspect_ratio": aspect_ratio,
@@ -1429,7 +1498,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--output", required=True, help="Output file or directory path")
     args = parser.parse_args(argv)
 
-    pkg = json.loads(Path(args.package).read_text(encoding="utf-8"))
+    pkg = _normalize_v21_edl_to_package(json.loads(Path(args.package).read_text(encoding="utf-8")))
     dispatch = {
         "capcut": export_capcut_project,
         "fcpxml": export_fcpxml_timeline,

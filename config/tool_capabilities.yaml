@@ -1,0 +1,49 @@
+# config/tool_capabilities.yaml
+# Best-Tool-First Capability Selector (Cloud Creative Trinity + Universal Local GPU/CPU Hybrid Pipeline)
+
+selection_policy: "best_capability_over_convenience"
+
+hardware_profile:
+  local_gpu: "Universal Hardware Auto-Scaler (12GB+ VRAM Local GPU / Multi-Vendor NVENC-VideoToolbox-QSV-AMF / CPU Fallback)"
+  system_ram_gb_recommended: 32
+  local_comfyui_bridge: true
+  local_blender_cli: true
+  local_ffmpeg_hw_encoder_auto: true
+
+shot_routing_rules:
+  clean_keyframe_and_character_lock:
+    primary_adapter: "adapters/nano_banana_keyframes.md"
+    engine: "Nano Banana 3"
+    execution: "cloud"
+    mandatory_rule: "Generate zero-text, artifact-free reference plates and multi-angle character sheets before any I2V step."
+
+  narrative_continuity_and_location_lock:
+    primary_adapter: "adapters/flow_omni_scenebuilder.md"
+    engine: "Google Flow (Omni 1.2 + Scenebuilder)"
+    execution: "cloud"
+    mandatory_rule: "Apply 4-Method Location Lock and explicit camera control vectors for multi-shot scene continuity."
+
+  kinetic_combat_and_complex_physics:
+    primary_adapter: "adapters/comfy_wan_kinetic.md"
+    engine: "ComfyUI + Wan 2.2 I2V A14B (GGUF Q4_K_M / 3-Stage High-Motion)"
+    execution: "local_gpu"
+    pre_stage_adapter: "adapters/blender_3d_stage.md"
+    mandatory_rule: "Never rely on simple cloud camera pans or CPU minterpolate for combat, impacts, or rapid body mechanics; block spatial motion in Blender 5.1+/5.3+ if needed and drive kinetic motion via local Wan 2.2 I2V under Gate S1 and Gate M."
+
+  spatial_3d_camera_and_lipsync:
+    primary_adapter: "adapters/blender_3d_stage.md"
+    engine: "Blender 5.1+/5.3+ & Official Blender Lab MCP 1.0.3+ (BLENDER_EEVEE Vulkan / CYCLES, 2.5D/3D, AgX/Standard & 48kHz WAV Lip Sync)"
+    execution: "local_gpu"
+    mandatory_rule: "Lock timeline FPS first, use uncompressed 48kHz WAV with AV-sync/Scrubbing keeping production VO at 1.00x, and drive facial/object motion via Shape Keys, Lip Sync add-ons, or Sound to Samples."
+
+  arabic_typography_and_data_motion:
+    primary_adapter: "adapters/programmatic_motion.md"
+    engine: "Remotion v4 (React Video) + Manim + Scoped 18-App ArtCraft"
+    execution: "local_cpu_gpu"
+    mandatory_rule: "Never render Arabic titles inside raw AI video diffusion models; composite crisp programmatic Arabic typography, word-by-word captions, and charts in Remotion/Manim under AR_LIBASS_DOUBLE_RESHAPE_GUARD and profile-scoped ArtCraft apps."
+
+  cinematic_scoring_and_stems:
+    primary_adapter: "adapters/lyria_audio_scoring.md"
+    engine: "Google Flow Music (Lyria 4 48kHz) + Split-Bus Mastering"
+    execution: "cloud_and_local_dsp"
+    mandatory_rule: "Export 48kHz audio tracks aligned to mood and beat grid; keep dialogue/vocals isolated for Split-Bus mastering and clean post-production ducking."

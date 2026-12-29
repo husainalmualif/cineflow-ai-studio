@@ -1,0 +1,37 @@
+{
+  "brand_kit_id": "default_brand_lock_v21",
+  "brand_identity": {
+    "brand_name_ar": "اسم العلامة التجارية",
+    "brand_name_en": "Brand Name",
+    "industry_sector": "food_and_beverage | hospitality | real_estate | healthcare | retail | corporate",
+    "exact_spelling_lock": [
+      "التدقيق الحرفي لاسم العلامة وأسماء المنتجات والأفرع قبل التصدير النهائي"
+    ]
+  },
+  "visual_minimalism_spec": {
+    "primary_bg_hex": "#111111",
+    "secondary_accent_hex": "#C8102E",
+    "text_high_contrast_hex": "#FFFFFF",
+    "endcard_layout_style": "single_solid_color_high_contrast",
+    "logo_asset_path": "02_Keyframes_and_Assets/brand_assets/logo_primary.png",
+    "forbid_watermarks_and_clutter": true,
+    "forbid_ai_generated_logos": true
+  },
+  "typography_lock": {
+    "arabic_headline_font": "IBM Plex Sans Arabic",
+    "arabic_headline_weight": 700,
+    "arabic_body_font": "IBM Plex Sans Arabic",
+    "arabic_body_weight": 500,
+    "enforce_platform_safe_zones": true
+  },
+  "commercial_cta_defaults": {
+    "primary_channel": "WhatsApp / Direct Visit / Website",
+    "cta_phrase_ar": "اطلب الآن وتواصل معنا مباشرة",
+    "contact_display": "+XXX XXXXXXXX"
+  },
+  "visual_taboos": [
+    "أي نصوص عربية مولدة داخل نموذج الصور أو الفيديو",
+    "تزاحم أكثر من ثلاثة عناصر بصرية في بطاقة الإغلاق",
+    "ألوان تخالف الهوية اللونية المعتمدة للعلامة"
+  ]
+}

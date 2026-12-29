@@ -1,0 +1,355 @@
+# config/routing_matrix.yaml
+# Master Routing & Isolation Matrix for CineFlow AI Studio v21.0.0
+
+engine_version: "21.0.0"
+strict_single_profile: true
+workspace_template: "templates/project_workspace"
+
+global_defaults:
+  target_lufs: -14.0
+  true_peak_dbtp: -1.0
+  sample_rate_hz: 48000
+  proxy_spec:
+    resolution: "1280x720"
+    gop_keyint: 1
+    preferred_encoder: "h264_nvenc"
+    fallback_encoder: "libx264"
+
+profiles:
+  01_commercial_ads:
+    title: "الإعلانات التجارية السريعة وإعلانات الأداء (TVC & Performance Ads)"
+    profile_file: "profiles/01_commercial_ads.md"
+    trigger_keywords: ["إعلان", "حملة إعلانية", "ترويج منتج", "عرض ترويجي", "commercial", "ad", "promo", "CTA"]
+    aspect_ratio_default: "9:16"
+    shot_duration_sec: { min: 1.0, max: 3.0, target_avg: 1.8 }
+    hook_deadline_sec: 2.0
+    allowed_adapters:
+      - "adapters/nano_banana_keyframes.md"
+      - "adapters/flow_omni_scenebuilder.md"
+      - "adapters/comfy_wan_kinetic.md"
+      - "adapters/programmatic_motion.md"
+      - "adapters/lyria_audio_scoring.md"
+    blocked_modules:
+      - "slow_documentary_breathing"
+      - "long_interview_talking_head"
+      - "academic_manim_proofs"
+    default_packs:
+      - "packs/dialects/natural_arabic_dialects_and_gulf.md"
+      - "packs/dialects/arabic_typography_rules.md"
+      - "packs/brand_kits/brand_lock_template.json"
+    gates_config:
+      active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
+      motion_intensity_min: "medium_high"
+      music_ducking_db: -10.0
+      enforce_safe_zones: true
+      use_beat_grid: true
+
+  02_product_showcase_cgi:
+    title: "تصوير المنتجات الدقيق، الأغذية، والعطور (Tabletop, Macro & CGI)"
+    profile_file: "profiles/02_product_showcase_cgi.md"
+    trigger_keywords: ["تصوير منتج", "ماكرو", "عطر", "أغذية", "لحوم", "مشويات", "tabletop", "packshot", "CGI product"]
+    aspect_ratio_default: "9:16"
+    shot_duration_sec: { min: 1.5, max: 4.0, target_avg: 2.5 }
+    allowed_adapters:
+      - "adapters/blender_3d_stage.md"
+      - "adapters/nano_banana_keyframes.md"
+      - "adapters/comfy_wan_kinetic.md"
+      - "adapters/flow_omni_scenebuilder.md"
+      - "adapters/lyria_audio_scoring.md"
+    blocked_modules:
+      - "talking_head_captions_word_by_word"
+      - "archival_documentary_maps"
+      - "handheld_shaky_combat_cam"
+    default_packs:
+      - "packs/cinematography/lenses_lighting_lut.yaml"
+      - "packs/brand_kits/brand_lock_template.json"
+    gates_config:
+      active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
+      motion_intensity_min: "fluid_macro_physics"
+      music_ducking_db: -8.0
+      enforce_safe_zones: true
+      use_beat_grid: true
+
+  03_corporate_b2b_promo:
+    title: "الأفلام المؤسسية، المصانع، وسلاسل الإمداد (Corporate & Industrial)"
+    profile_file: "profiles/03_corporate_b2b_promo.md"
+    trigger_keywords: ["فيلم مؤسسي", "مصنع", "شركة", "خط إنتاج", "corporate video", "B2B", "factory profile"]
+    aspect_ratio_default: "16:9"
+    shot_duration_sec: { min: 2.5, max: 5.5, target_avg: 3.8 }
+    allowed_adapters:
+      - "adapters/flow_omni_scenebuilder.md"
+      - "adapters/nano_banana_keyframes.md"
+      - "adapters/programmatic_motion.md"
+      - "adapters/blender_3d_stage.md"
+      - "adapters/lyria_audio_scoring.md"
+    blocked_modules:
+      - "tiktok_plot_twist_hook"
+      - "meme_sfx_pack"
+      - "combat_vfx_choreography"
+    default_packs:
+      - "packs/dialects/classical_arabic_msa.md"
+      - "packs/dialects/arabic_typography_rules.md"
+      - "packs/brand_kits/brand_lock_template.json"
+    gates_config:
+      active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
+      motion_intensity_min: "steady_industrial"
+      music_ducking_db: -12.0
+      enforce_safe_zones: true
+      use_beat_grid: false
+
+  04_tourism_hospitality:
+    title: "التغطيات الإعلانية والسياحية والمطاعم والفنادق (Tourism & Hospitality)"
+    profile_file: "profiles/04_tourism_hospitality.md"
+    trigger_keywords: ["تغطية سياحية", "تغطية مطعم", "فندق", "وجهة سياحية", "جولة", "تراث", "سوق قديم", "معلم تاريخي", "tourism", "hospitality"]
+    aspect_ratio_default: "9:16"
+    shot_duration_sec: { min: 2.0, max: 4.5, target_avg: 3.0 }
+    allowed_adapters:
+      - "adapters/flow_omni_scenebuilder.md"
+      - "adapters/nano_banana_keyframes.md"
+      - "adapters/programmatic_motion.md"
+      - "adapters/lyria_audio_scoring.md"
+    blocked_modules:
+      - "heavy_sci_fi_vfx"
+      - "academic_charts_manim"
+      - "aggressive_hard_sell_sirens"
+    default_packs:
+      - "packs/dialects/natural_arabic_dialects_and_gulf.md"
+      - "packs/dialects/arabic_typography_rules.md"
+      - "packs/cinematography/transitions_catalog.yaml"
+    gates_config:
+      active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
+      motion_intensity_min: "smooth_spatial_walkthrough"
+      music_ducking_db: -11.0
+      ambient_bed_preserve: true
+      enforce_safe_zones: true
+      use_beat_grid: true
+
+  05_events_exhibitions_recap:
+    title: "تغطيات المعارض الدولية، المؤتمرات، والفعاليات (Events & Exhibitions Recap)"
+    profile_file: "profiles/05_events_exhibitions_recap.md"
+    trigger_keywords: ["تغطية معرض", "مؤتمر", "فعالية", "جناح معرض", "افتتاح فرع", "event recap", "exhibition", "expo"]
+    aspect_ratio_default: "9:16"
+    shot_duration_sec: { min: 1.2, max: 3.5, target_avg: 2.2 }
+    allowed_adapters:
+      - "adapters/programmatic_motion.md"
+      - "adapters/flow_omni_scenebuilder.md"
+      - "adapters/lyria_audio_scoring.md"
+    blocked_modules:
+      - "fictional_character_sheets"
+      - "fantasy_worldbuilding"
+      - "slow_meditative_pacing"
+    default_packs:
+      - "packs/dialects/natural_arabic_dialects_and_gulf.md"
+      - "packs/dialects/arabic_typography_rules.md"
+      - "packs/cinematography/transitions_catalog.yaml"
+    gates_config:
+      active_gates: ["gate_0", "gate_3", "gate_4"]
+      motion_intensity_min: "dynamic_crowd_energy"
+      music_ducking_db: -12.0
+      enforce_safe_zones: true
+      use_beat_grid: true
+
+  06_real_estate_architecture:
+    title: "التغطيات العقارية والمعمارية والجولات المكانية (Real Estate & Architecture)"
+    profile_file: "profiles/06_real_estate_architecture.md"
+    trigger_keywords: ["عقار", "فيلا", "مشروع سكني", "معماري", "شقق", "real estate", "architecture tour", "property"]
+    aspect_ratio_default: "9:16"
+    shot_duration_sec: { min: 2.5, max: 5.0, target_avg: 3.5 }
+    allowed_adapters:
+      - "adapters/blender_3d_stage.md"
+      - "adapters/flow_omni_scenebuilder.md"
+      - "adapters/nano_banana_keyframes.md"
+      - "adapters/programmatic_motion.md"
+      - "adapters/lyria_audio_scoring.md"
+    blocked_modules:
+      - "whip_pan_glitch_transitions"
+      - "fisheye_distortion"
+      - "comedic_sketch_hooks"
+    default_packs:
+      - "packs/dialects/natural_arabic_dialects_and_gulf.md"
+      - "packs/cinematography/lenses_lighting_lut.yaml"
+      - "packs/dialects/arabic_typography_rules.md"
+    gates_config:
+      active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
+      motion_intensity_min: "gimbal_architectural_glide"
+      music_ducking_db: -11.0
+      enforce_safe_zones: true
+      use_beat_grid: false
+
+  07_cinema_short_films:
+    title: "الأفلام القصيرة والدراما والسينما الروائية (Narrative Cinema & Short Films)"
+    profile_file: "profiles/07_cinema_short_films.md"
+    trigger_keywords: ["فيلم قصير", "مشهد درامي", "فيلم روائي", "سينما", "قصة مصورة", "short film", "narrative drama"]
+    aspect_ratio_default: "16:9"
+    shot_duration_sec: { min: 2.5, max: 8.0, target_avg: 4.5 }
+    allowed_adapters:
+      - "adapters/nano_banana_keyframes.md"
+      - "adapters/flow_omni_scenebuilder.md"
+      - "adapters/comfy_wan_kinetic.md"
+      - "adapters/blender_3d_stage.md"
+      - "adapters/lyria_audio_scoring.md"
+    blocked_modules:
+      - "promo_cta_endcard"
+      - "social_stickers_and_emojis"
+      - "fast_beat_edl_slicing"
+      - "word_by_word_pop_subtitles"
+    default_packs:
+      - "packs/cinematography/lenses_lighting_lut.yaml"
+      - "packs/cinematography/transitions_catalog.yaml"
+    blocked_reference_patterns:
+      - "creative_strategy_and_marketing"
+      - "15-unified-editing-craft"
+      - "17-depth-reels"
+      - "20-typography-design-schools"
+      - "26-kinetic-video-typography"
+      - "38-tactile-paper-world"
+    gates_config:
+      active_gates: ["gate_0", "gate_1", "gate_2", "gate_3"]
+      motion_intensity_min: "natural_acting_blocking"
+      music_ducking_db: -14.0
+      enforce_safe_zones: false
+      use_beat_grid: false
+
+  08_action_scifi_vfx:
+    title: "أفلام الأكشن، القتال الحركي، والخيال العلمي (Kinetic Action, Combat & Sci-Fi VFX)"
+    profile_file: "profiles/08_action_scifi_vfx.md"
+    trigger_keywords: ["أكشن", "قتال", "معركة", "خيال علمي", "مطاردة", "ملحمي", "الأوديسة", "action", "combat", "sci-fi", "VFX"]
+    aspect_ratio_default: "16:9"
+    shot_duration_sec: { min: 1.0, max: 4.0, target_avg: 2.2 }
+    allowed_adapters:
+      - "adapters/blender_3d_stage.md"
+      - "adapters/comfy_wan_kinetic.md"
+      - "adapters/nano_banana_keyframes.md"
+      - "adapters/flow_omni_scenebuilder.md"
+      - "adapters/lyria_audio_scoring.md"
+    blocked_modules:
+      - "static_image_ken_burns_pan"
+      - "promo_discount_badges"
+      - "podcast_split_screen"
+    default_packs:
+      - "packs/cinematography/lenses_lighting_lut.yaml"
+      - "packs/cinematography/transitions_catalog.yaml"
+    blocked_reference_patterns:
+      - "creative_strategy_and_marketing"
+      - "15-unified-editing-craft"
+      - "17-depth-reels"
+      - "20-typography-design-schools"
+      - "26-kinetic-video-typography"
+      - "38-tactile-paper-world"
+    gates_config:
+      active_gates: ["gate_0", "gate_1", "gate_2", "gate_3"]
+      motion_intensity_min: "high_kinetic_gate_s_strict"
+      require_3d_or_wan_for_combat: true
+      music_ducking_db: -9.0
+      enforce_safe_zones: false
+      use_beat_grid: true
+
+  09_documentary_investigative:
+    title: "الأفلام الوثائقية، التاريخية، والسرد الاستقصائي (Documentary & Historical)"
+    profile_file: "profiles/09_documentary_investigative.md"
+    trigger_keywords: ["وثائقي", "فيلم تاريخي", "تحقيق", "سيرة", "أرشيف", "documentary", "historical", "investigative"]
+    aspect_ratio_default: "16:9"
+    shot_duration_sec: { min: 3.5, max: 11.0, target_avg: 6.0 }
+    allowed_adapters:
+      - "adapters/flow_omni_scenebuilder.md"
+      - "adapters/nano_banana_keyframes.md"
+      - "adapters/programmatic_motion.md"
+      - "adapters/lyria_audio_scoring.md"
+    blocked_modules:
+      - "commercial_hard_cta"
+      - "hyper_fast_tiktok_cuts"
+      - "neon_pop_captions"
+    default_packs:
+      - "packs/dialects/classical_arabic_msa.md"
+      - "packs/dialects/arabic_typography_rules.md"
+      - "packs/cinematography/lenses_lighting_lut.yaml"
+    blocked_reference_patterns:
+      - "creative_strategy_and_marketing"
+      - "17-depth-reels"
+    gates_config:
+      active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
+      motion_intensity_min: "measured_cinematic_observation"
+      music_ducking_db: -15.0
+      enforce_safe_zones: true
+      use_beat_grid: false
+
+  10_social_reels_sketches:
+    title: "ريلز السوشيال ميديا وسكتشات التحول المفاجئ (Social Reels & Twist Sketches)"
+    profile_file: "profiles/10_social_reels_sketches.md"
+    trigger_keywords: ["ريلز", "تيك توك", "سكتش", "تحول مفاجئ", "مونتاج متحدث", "reels", "shorts", "sketch", "plot twist"]
+    aspect_ratio_default: "9:16"
+    shot_duration_sec: { min: 0.8, max: 3.0, target_avg: 1.7 }
+    hook_deadline_sec: 1.5
+    allowed_adapters:
+      - "adapters/programmatic_motion.md"
+      - "adapters/flow_omni_scenebuilder.md"
+      - "adapters/nano_banana_keyframes.md"
+      - "adapters/comfy_wan_kinetic.md"
+    blocked_modules:
+      - "slow_cinematic_opening_credits"
+      - "long_unbroken_wide_takes"
+    default_packs:
+      - "packs/dialects/natural_arabic_dialects_and_gulf.md"
+      - "packs/dialects/arabic_typography_rules.md"
+    gates_config:
+      active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
+      motion_intensity_min: "snappy_cut_and_zoom"
+      silence_trim_mandatory: true
+      music_ducking_db: -12.0
+      enforce_safe_zones: true
+      use_beat_grid: true
+
+  11_vodcast_edutainment:
+    title: "الفودكاست المرئي والشروحات التعليمية والبيانات (Vodcast & Edutainment)"
+    profile_file: "profiles/11_vodcast_edutainment.md"
+    trigger_keywords: ["فودكاست", "بودكاست مرئي", "شرح تعليمي", "حلقة", "تحليل", "vodcast", "podcast", "explainer", "tutorial"]
+    aspect_ratio_default: "9:16"
+    shot_duration_sec: { min: 2.0, max: 6.0, target_avg: 3.5 }
+    allowed_adapters:
+      - "adapters/programmatic_motion.md"
+      - "adapters/blender_3d_stage.md"
+      - "adapters/nano_banana_keyframes.md"
+    blocked_modules:
+      - "heavy_music_over_dialogue"
+      - "aggressive_glitch_transitions"
+    default_packs:
+      - "packs/dialects/natural_arabic_dialects_and_gulf.md"
+      - "packs/dialects/arabic_typography_rules.md"
+      - "packs/brand_kits/brand_lock_template.json"
+    gates_config:
+      active_gates: ["gate_0", "gate_3", "gate_4"]
+      motion_intensity_min: "clean_broll_and_infographics"
+      music_ducking_db: -18.0
+      enforce_safe_zones: true
+      use_beat_grid: false
+
+  12_music_poetic_visuals:
+    title: "الكليبات الموسيقية، القصائد المرئية، والأعمال الإنشادية (Music & Poetic Visuals)"
+    profile_file: "profiles/12_music_poetic_visuals.md"
+    trigger_keywords: ["فيديو كليب", "قصيدة مرئية", "نشيد", "رثاء", "موسيقى تصويرية", "music video", "poetic visual", "nasheed"]
+    aspect_ratio_default: "16:9"
+    shot_duration_sec: { min: 2.0, max: 7.0, target_avg: 3.8 }
+    allowed_adapters:
+      - "adapters/lyria_audio_scoring.md"
+      - "adapters/nano_banana_keyframes.md"
+      - "adapters/flow_omni_scenebuilder.md"
+      - "adapters/comfy_wan_kinetic.md"
+      - "adapters/programmatic_motion.md"
+    blocked_modules:
+      - "sales_cta_overlays"
+      - "corporate_kpi_charts"
+      - "comedic_sound_effects"
+    default_packs:
+      - "packs/dialects/classical_arabic_msa.md"
+      - "packs/dialects/arabic_typography_rules.md"
+      - "packs/cinematography/lenses_lighting_lut.yaml"
+    blocked_reference_patterns:
+      - "creative_strategy_and_marketing"
+      - "20-typography-design-schools"
+    gates_config:
+      active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
+      motion_intensity_min: "poetic_atmospheric_flow"
+      vocal_priority_mastering: true
+      music_ducking_db: 0.0
+      enforce_safe_zones: true
+      use_beat_grid: true
