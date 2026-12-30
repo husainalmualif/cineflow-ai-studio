@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v21.0.1 — Sequential Forensic Quality Gates Package (`Gate 0..4`)."""
+"""CineFlow AI Studio v21.0.2 — Sequential Forensic Quality Gates Package (`Gate 0..4`)."""
 
 from __future__ import annotations
 

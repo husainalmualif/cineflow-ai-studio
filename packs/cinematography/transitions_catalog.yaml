@@ -2,7 +2,7 @@
 # 6-Category Intentional Editorial & Cinematic Transitions Matrix with Audio Bridges
 
 pack_id: "transitions_catalog"
-version: "21.0.1"
+version: "21.0.2"
 editorial_rule: "Every transition must be motivated by rhythm, space, time, or narrative logic—avoid random decorative presets."
 
 categories:

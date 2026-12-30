@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v21.0.1 — Local ComfyUI Wan 2.2 A14B (I2V / F2L) Direct Python API Bridge.
+"""CineFlow AI Studio v21.0.2 — Local ComfyUI Wan 2.2 A14B (I2V / F2L) Direct Python API Bridge.
 
 Zero new MCP servers/tools (preserves the frozen 61-tool MCP budget).
 Provides a 100% project-agnostic, path-agnostic Python API and CLI that:
@@ -40,7 +40,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
 DEFAULT_TEMPLATE_PATH = REPO_ROOT / "templates" / "wan22_i2v_f2l_api.template.json"
 DEFAULT_BASE_URL = "http://127.0.0.1:8188"
-ENGINE_VERSION = "21.0.1"
+ENGINE_VERSION = "21.0.2"
 
 DEFAULT_NEGATIVE_PROMPT = (
     "static image, frozen frame, slideshow, zoompan, blurry, low quality, deformed hands, "
@@ -940,7 +940,7 @@ def download_comfyui_output(
 
 
 def run_pre_vfx_gate_s1_on_clip(clip_path: Union[str, Path], *, clip_id: Optional[str] = None) -> Dict[str, Any]:
-    """Run CineFlow v21.0.1 Stage S1 Pre-VFX Optical-Flow + 4-DOF RANSAC gate on a raw clip."""
+    """Run CineFlow v21.0.2 Stage S1 Pre-VFX Optical-Flow + 4-DOF RANSAC gate on a raw clip."""
     if str(SCRIPT_DIR) not in sys.path:
         sys.path.insert(0, str(SCRIPT_DIR))
     from collage_25d_aesthetics_and_12point_qa_engine import audit_raw_clip_pre_vfx_optical_flow
@@ -1108,7 +1108,7 @@ def generate_wan22_clip(
 def build_cli_parser() -> argparse.ArgumentParser:
     """Build CLI parser for probe, compile-workflow, and generate commands."""
     parser = argparse.ArgumentParser(
-        description="CineFlow AI Studio v21.0.1 — Local ComfyUI Wan 2.2 A14B (I2V / F2L) API Bridge"
+        description="CineFlow AI Studio v21.0.2 — Local ComfyUI Wan 2.2 A14B (I2V / F2L) API Bridge"
     )
     parser.add_argument("--base-url", default=None, help="ComfyUI server URL (default: http://127.0.0.1:8188)")
     sub = parser.add_subparsers(dest="command", required=True)

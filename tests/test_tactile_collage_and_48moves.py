@@ -30,8 +30,8 @@ class TestTactileCollageAnd48MovesV1870(unittest.TestCase):
     """Verify v19.2.0 registry, 48 Arabic moves, 6 grammars, firewall, frame-exact sync, BT.709, ASR QA, CLI & MCP #53."""
 
     def test_version_reference_38_and_53_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "21.0.1")
-        self.assertEqual(tac.ENGINE_VERSION, "21.0.1")
+        self.assertEqual(studio_config.STUDIO_VERSION, "21.0.2")
+        self.assertEqual(tac.ENGINE_VERSION, "21.0.2")
         self.assertTrue((ROOT / "references" / "38-tactile-paper-world-48-arabic-moves-and-6-motion-grammars.md").is_file())
         self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 61)
         names = {t["name"] for t in craft_stdio_server.TOOL_DEFINITIONS}
@@ -39,7 +39,7 @@ class TestTactileCollageAnd48MovesV1870(unittest.TestCase):
 
     def test_48_arabic_moves_and_6_grammars_completeness(self) -> None:
         reg = tac.load_tactile_and_48moves_registry()
-        self.assertEqual(reg["registry_version"], "21.0.1")
+        self.assertEqual(reg["registry_version"], "21.0.2")
         self.assertEqual(reg["total_arabic_text_moves"], 48)
         self.assertEqual(reg["total_motion_grammars"], 6)
 

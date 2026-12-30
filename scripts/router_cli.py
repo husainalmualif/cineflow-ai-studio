@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v21.0.1 — Master 5-Layer Modular Router CLI & All-Intra Proxy Engine.
+CineFlow AI Studio v21.0.2 — Master 5-Layer Modular Router CLI & All-Intra Proxy Engine.
 
 Capabilities:
 - Pure-stdlib YAML loader fallback (zero PyYAML requirement on Python 3.9 CI).
@@ -296,7 +296,7 @@ def init_workspace(
         "project_id": project_id,
         "title": title,
         "created_at": datetime.now().isoformat(timespec="seconds"),
-        "engine_version": matrix.get("engine_version", "21.0.1"),
+        "engine_version": matrix.get("engine_version", "21.0.2"),
         "primary_profile": profile_key,
         "secondary_hybrid_profile": None,
         "profile_file": cfg.get("profile_file"),
@@ -673,8 +673,8 @@ def run_active_gates(
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """CLI entry point for the CineFlow v21.0.1 5-Layer Modular Router."""
-    parser = argparse.ArgumentParser(description="CineFlow AI Studio v21.0.1 — Master Router CLI")
+    """CLI entry point for the CineFlow v21.0.2 5-Layer Modular Router."""
+    parser = argparse.ArgumentParser(description="CineFlow AI Studio v21.0.2 — Master Router CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_cls = sub.add_parser("classify", help="Classify project prompt into an isolated profile")

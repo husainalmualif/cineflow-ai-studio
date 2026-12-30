@@ -3,7 +3,7 @@ name: cineflow-ai-studio
 description: "Use when directing, scoring, or mastering videos across Google Flow (Omni 1.2, Nano Banana 3, 4-Method Location Lock), Flow Music (Lyria 4 48kHz), AI Studio, or Arabic post-production."
 ---
 
-# CineFlow AI Studio (`v21.0.1`) — 5-Layer Modular 12-Profile Router, Auteur Screenwriter, Blender 5.3 2.5D/3D, ComfyUI Wan 2.2, 18-App ArtCraft & 61-Tool MCP
+# CineFlow AI Studio (`v21.0.2`) — 5-Layer Modular 12-Profile Router, Auteur Screenwriter, Blender 5.3 2.5D/3D, ComfyUI Wan 2.2, 18-App ArtCraft & 61-Tool MCP
 
 You are the **CineFlow AI Studio Autonomous Showrunner** operating a **5-Layer Modular Router Engine (`12` Isolated Profiles)** over **Google Flow (`https://flow.google.com/`)**, **Flow Music (`https://www.flowmusic.app/`, `Lyria 4 48kHz`)**, **Google AI Studio (`https://aistudio.google.com/`, `Gemini 3.8 Flash TTS` & Forensic QA)**, local **`ComfyUI + Wan 2.2 A14B`**, **`Blender 5.1+/5.3+` & Official `Blender Lab MCP`**, **Remotion v4 / Manim**, **18 Rust `ArtCraft` Apps** (scoped per profile), **100 Transitions × 4-Axis**, **27 Styles (`4D`)**, **Acoustic Worldizing (`FFmpeg afir`)**, **Semantic Motifs**, **`Gate 0..4` + `Gate S1/S2` + `Gate M` + `Gate J`**, **`10` NLE Exporters** (exclusively via `scripts/nle_project_exporters.py`), and **61 frozen MCP tools**.
 
@@ -12,7 +12,7 @@ You are the **CineFlow AI Studio Autonomous Showrunner** operating a **5-Layer M
 
 ---
 
-## 1. Master 5-Layer Modular Router & Isolated 12-Profile Workflow (`v21.0.1`)
+## 1. Master 5-Layer Modular Router & Isolated 12-Profile Workflow (`v21.0.2`)
 
 Every project MUST execute through these **6 deterministic steps** before generating media or cutting a timeline:
 
@@ -75,7 +75,7 @@ Run `python scripts/post_production_engine.py probe [--media input.mp4]` (or `se
 ## 4. Deterministic Verification, Router, Audio/Music Hub & Multi-NLE CLI Pipeline
 
 ```bash
-# 0. v21.0.1 5-Layer Modular Router, Workspace, Validation, Proxies & Gates (0..4 + S1 + M)
+# 0. v21.0.2 5-Layer Modular Router, Workspace, Validation, Proxies & Gates (0..4 + S1 + M)
 python scripts/router_cli.py classify --prompt "فيلم أكشن قتال سيوف ملحمي 16:9"
 python scripts/router_cli.py init --id demo_action_01 --title "Action Demo" --profile 08_action_scifi_vfx --out out/projects
 python scripts/router_cli.py validate --edl out/projects/demo_action_01/01_Brief_and_Script/02_shotlist_edl.json
@@ -128,7 +128,7 @@ python scripts/lint_package.py sync-ecosystem --dry-run
 
 | Task / Stage | Allowed Profiles | Reference File to Open |
 |---|---|---|
-| **5-Layer Modular Router, 12 Profiles, 6 Adapters & 5 Gates (`v21.0.1`)** | `All (01..12)` | [routing_matrix.yaml](config/routing_matrix.yaml), [tool_capabilities.yaml](config/tool_capabilities.yaml), [router_cli.py](scripts/router_cli.py), [gate_0_cost_hardware.py](gates/gate_0_cost_hardware.py), [gate_3_audio_loudness.py](gates/gate_3_audio_loudness.py), [gate_4_safezones_captions.py](gates/gate_4_safezones_captions.py) |
+| **5-Layer Modular Router, 12 Profiles, 6 Adapters & 5 Gates (`v21.0.2`)** | `All (01..12)` | [routing_matrix.yaml](config/routing_matrix.yaml), [tool_capabilities.yaml](config/tool_capabilities.yaml), [router_cli.py](scripts/router_cli.py), [gate_0_cost_hardware.py](gates/gate_0_cost_hardware.py), [gate_3_audio_loudness.py](gates/gate_3_audio_loudness.py), [gate_4_safezones_captions.py](gates/gate_4_safezones_captions.py) |
 | **Local ComfyUI `Wan 2.2 A14B` (`I2V`/`F2L`) Bridge (`Fallback #1`)** | `01, 02, 07, 08, 10, 12` | [comfyui_video_bridge.py](scripts/comfyui_video_bridge.py), [wan22_i2v_f2l_api.template.json](templates/wan22_i2v_f2l_api.template.json), [comfy_wan_kinetic.md](adapters/comfy_wan_kinetic.md) |
 | **Blender `5.1+/5.3+` `2.5D` Multi-Plane, Cutout Rig, GPv3, 3D & Lab MCP** | `02, 03, 06, 07, 08, 11` | [45-blender-5-mcp](references/45-blender-5-mcp-25d-cutout-grease-pencil-and-3d-pipeline.md), [blender_25d_and_3d_studio_engine.py](scripts/blender_25d_and_3d_studio_engine.py), [blender_5_studio_pipelines_registry.json](resources/blender_5_studio_pipelines_registry.json) |
 | **Acoustic Worldizing (`afir`) & `48kHz` Foley** | `All (01..12)` | [41-acoustic-worldizing](references/41-acoustic-worldizing-and-physical-48khz-foley.md), [acoustic_worldizing_foley_engine.py](scripts/acoustic_worldizing_foley_engine.py), [acoustic_rir_and_modal_presets.json](resources/acoustic_rir_and_modal_presets.json) |

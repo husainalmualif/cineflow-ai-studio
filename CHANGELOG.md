@@ -2,6 +2,11 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [21.0.2] — 2026-12-30
+### Visual Showcase & GitHub Profile Synchronization (`ComfyUI + Wan 2.2 I2V A14B GGUF` & `5-Layer 12-Profile Modular Router`)
+- **New Architecture Board & 2 Live Animated WebP Previews (`assets/`):** Added HD `1280×680` architecture infographic `assets/cineflow_comfyui_wan22_and_5layer_router.png` plus two seamless-loop `Animated WebP` video previews placed as the top row of `README.md`: `assets/previews/09_v21_comfyui_wan22_3stage_gate_s1_m.webp` (`3-Stage High-Motion`, `F2L` continuity lock, `Gate S1` RANSAC optical-flow, `Gate M` closed-mouth guard, native `24fps`) and `assets/previews/10_v21_5layer_12profile_router_and_gates.webp` (`12` isolated profiles, sequential `Gate 0..4`, `720p -g 1` proxies, `6-Track OTIO` export).
+- **Refreshed Repo Boards & GitHub Profile Sync:** Re-rendered `cineflow_hero_banner.png`, `cineflow_18rust_and_5tier_stack.png`, `cineflow_27styles_and_elements_map.png`, and `cineflow_5stage_architecture.png` from `v20.1.0` to `v21.0.2`, added dedicated `ComfyUI + Wan 2.2 A14B GGUF` CLI showcase & top badges to `README.md`, and synchronized the flagship GitHub profile repository (`husainalmualif/husainalmualif`) banner, badges, stack table, and live animated WebP previews from `v18.8.1` to `v21.0.2`.
+
 ## [21.0.1] — 2026-12-30
 ### Cleaned & Upgraded (Purged All 8 Unused Closed/Proprietary Tools & Upgraded `ECOSYSTEM_22_TOOLS_REGISTRY` to 100% Active Studio Engines)
 - **Zero Unused Closed/Proprietary Tools (`scripts/studio_config.py`, `scripts/arabic_helpers.py`, `references/11`, `references/08`, `references/model-registry.md`):** Purged all 8 unused proprietary/SaaS entries (`cinema_4d`, `apple_motion`, `filmora`, `heygen` Avatar SaaS, `synthesia`, `magiclight_ai`, `veed_io`, `opusclip`) and replaced them 1-for-1 inside `ECOSYSTEM_22_TOOLS_REGISTRY` (preserving `22` tools) with our active production engines: `remotion_v4`, `artcraft_18_suite`, `opentimelineio_6track`, `google_ai_studio_tts`, `lyria_flow_music`, `faster_whisper_trilock`, `acoustic_worldizing_afir`, and `comfyui_wan22`, while upgrading `blender` to `Blender 5.1+/5.3+ & Official Blender Lab MCP` (`BLENDER_EEVEE` Vulkan / `CYCLES`, removing stale `EEVEE Next` mentions).
