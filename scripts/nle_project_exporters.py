@@ -32,7 +32,7 @@ MICROSECONDS_PER_SEC: int = 1_000_000
 
 
 def _normalize_v21_edl_to_package(package: Dict[str, Any]) -> Dict[str, Any]:
-    """Accepts either legacy `06_package.json` or v21.0.0 `02_shotlist_edl.json` seamlessly."""
+    """Accepts either legacy `06_package.json` or v21.0.1 `02_shotlist_edl.json` seamlessly."""
     if "blocks" in package or "project_meta" not in package:
         return package
 
@@ -115,7 +115,7 @@ def _resolve_dimensions(package: Dict[str, Any]) -> Tuple[int, int, int, str]:
 
 
 def _iter_timeline_clips(package: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Flatten package `blocks` (or v21.0.0 `02_shotlist_edl.json` shots) into sequential NLE clip records."""
+    """Flatten package `blocks` (or v21.0.1 `02_shotlist_edl.json` shots) into sequential NLE clip records."""
     package = _normalize_v21_edl_to_package(package)
     clips: List[Dict[str, Any]] = []
     cursor_s = 0.0
@@ -1030,7 +1030,7 @@ def export_opentimelineio_otio(
         "OTIO_SCHEMA": "Timeline.1",
         "metadata": {
             "cineflow_studio": {
-                "version": "21.0.0",
+                "version": "21.0.1",
                 "width": width,
                 "height": height,
                 "aspect_ratio": aspect_ratio,

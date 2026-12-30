@@ -65,7 +65,7 @@ VIDEO_LAYOUT_MAX_FOCAL_POINTS_PER_SCENE: int = 1
 
 # Gemini Omni Flash Stateful Interactions API & FastMCP Agent (`omni-skill-agy`)
 # Single Source of Truth for Model IDs and Verification Metadata
-STUDIO_VERSION: str = "21.0.0"
+STUDIO_VERSION: str = "21.0.1"
 MODEL_REGISTRY_LAST_VERIFIED: str = "2026-12-26"
 OMNI_FLASH_MODEL_DEFAULT: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_STABLE_MODEL: str = "gemini-omni-1.2-flash"
@@ -166,19 +166,55 @@ OMNI_1_2_FLASH_DIRECTOR_SPEC: Dict[str, Any] = {
 }
 
 ECOSYSTEM_22_TOOLS_REGISTRY: Dict[str, Dict[str, Any]] = {
-    "blender": {"category": "3d_motion", "name": "Blender", "automation": "bpy headless CLI + Cycles/AgX"},
-    "cinema_4d": {"category": "3d_motion", "name": "Cinema 4D", "automation": "c4d Python SDK + MoGraph Fields + Redshift AOVs"},
+    "blender": {
+        "category": "3d_motion",
+        "name": "Blender 5.1+/5.3+ & Official Blender Lab MCP",
+        "automation": "bpy live MCP & headless CLI + BLENDER_EEVEE Vulkan / CYCLES (AgX / Standard)",
+    },
+    "remotion_v4": {
+        "category": "3d_motion",
+        "name": "Remotion v4.0.551 (React Video & Captions)",
+        "automation": "Programmatic RTL HarfBuzz motion, @remotion/transitions & OpenTimelineIO 6-track import",
+    },
     "after_effects": {"category": "3d_motion", "name": "Adobe After Effects", "automation": "aerender CLI + JS Expressions + .mogrt"},
-    "apple_motion": {"category": "3d_motion", "name": "Apple Motion", "automation": ".motn XML + Behaviors + FCP Rig publishing"},
+    "artcraft_18_suite": {
+        "category": "3d_motion",
+        "name": "ArtCraft 18-App Native Rust Suite",
+        "automation": "craft-ai-mcp --stdio 4-meta-tool gateway (PhotoCraft, VectorCraft, EffectCraft, AniCraft, SoundCraft, FilmCraft exportOtio)",
+    },
     "premiere_pro": {"category": "nle_post", "name": "Adobe Premiere Pro", "automation": "ExtendScript/UXP + FCPXML + Essential Sound ducking"},
     "davinci_resolve": {"category": "nle_post", "name": "DaVinci Resolve Studio", "automation": "DaVinciResolveScript + DWG 7-Node CST + Fairlight -14 LUFS"},
     "capcut": {"category": "nle_post", "name": "CapCut", "automation": "draft_content.json generator (µs timeline + RTL Cairo captions)"},
-    "filmora": {"category": "nle_post", "name": "Wondershare Filmora", "automation": ".wfp + Silence Detection (-32dB) + AI Audio Stretch"},
-    "heygen": {"category": "avatar_repurpose", "name": "HeyGen", "automation": "Avatar IV API v2 + vocalized Arabic viseme sync"},
-    "synthesia": {"category": "avatar_repurpose", "name": "Synthesia", "automation": "Express-2 Avatars API v2 + multi-avatar scenes"},
-    "magiclight_ai": {"category": "avatar_repurpose", "name": "MagicLight.AI", "automation": "Asset Store Character Bible + Nano Storyboard 30-50m pipeline"},
-    "veed_io": {"category": "avatar_repurpose", "name": "Veed.io", "automation": "Eye Contact + Clean Audio (80%) + Magic Cut"},
-    "opusclip": {"category": "avatar_repurpose", "name": "OpusClip", "automation": "ClipAnything virality score + 9:16 active-speaker face tracking"},
+    "opentimelineio_6track": {
+        "category": "nle_post",
+        "name": "OpenTimelineIO 6-Track & DaVinci Resolve Free",
+        "automation": "nle_project_exporters.py timeline.otio (Transition.1, V1-V3 + A1-A3) & FCP7 XML for DaVinci Resolve Free 18.5+",
+    },
+    "google_ai_studio_tts": {
+        "category": "voice_audio",
+        "name": "Google AI Studio (Gemini 3.8 Flash TTS & QA)",
+        "automation": "48kHz dialect-locked Arabic Neural TTS + 0.65x phoneme microscope + Genie 4 + Forensic QA",
+    },
+    "lyria_flow_music": {
+        "category": "voice_audio",
+        "name": "Google Flow Music (Lyria 4 48kHz)",
+        "automation": "48kHz instrumental scoring, 4-Way Stem Split (1-4kHz vocal pocket) & beat_grid.py sync",
+    },
+    "faster_whisper_trilock": {
+        "category": "voice_audio",
+        "name": "Faster-Whisper + HarfBuzz Audio-Caption Tri-Lock",
+        "automation": "audio_caption_sync_engine.py (<= 50ms word timestamps, glossary.json & Split-Bus -14/-20 LUFS)",
+    },
+    "acoustic_worldizing_afir": {
+        "category": "voice_audio",
+        "name": "Acoustic Worldizing (FFmpeg afir) & 48kHz Foley",
+        "automation": "acoustic_worldizing_foley_engine.py (12 RIR spaces, ISO 9613-1, ITD/ILD & 42 physical foley events)",
+    },
+    "comfyui_wan22": {
+        "category": "generative_video",
+        "name": "ComfyUI Portable + Wan 2.2 I2V A14B (GGUF)",
+        "automation": "comfyui_video_bridge.py 3-Stage High-Motion + Single-Camera F2L Guard + Gate S1/Gate M",
+    },
     "google_veo": {"category": "generative_video", "name": "Google Veo 3.1", "automation": "Lite/Fast (4/6/8s), Quality (8s), Extend (+8s Lite)"},
     "google_flow": {
         "category": "generative_video",

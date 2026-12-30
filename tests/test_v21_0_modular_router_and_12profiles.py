@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Comprehensive test suite for CineFlow AI Studio v21.0.0 (5-Layer Modular Router & 12 Profiles)."""
+"""Comprehensive test suite for CineFlow AI Studio v21.0.1 (5-Layer Modular Router & 12 Profiles)."""
 
 from __future__ import annotations
 
 import json
 import math
+import re
 import shutil
 import struct
 import subprocess
@@ -24,6 +25,7 @@ for _p in (str(ROOT_DIR), str(SCRIPTS_DIR), str(MCP_DIR)):
         sys.path.insert(0, _p)
 
 import craft_stdio_server  # noqa: E402
+from arabic_helpers import compile_multi_platform_tool_payload  # noqa: E402
 from nle_project_exporters import export_all_nle_bundles  # noqa: E402
 from post_production_engine import build_guided_setup_wizard  # noqa: E402
 from router_cli import (  # noqa: E402
@@ -35,6 +37,7 @@ from router_cli import (  # noqa: E402
     run_active_gates,
     validate_edl,
 )
+from studio_config import ECOSYSTEM_22_TOOLS_REGISTRY  # noqa: E402
 from typography_engine import scan_privacy_leaks  # noqa: E402
 from verify_skill_references import verify_repository_references  # noqa: E402
 
@@ -65,7 +68,7 @@ def _write_sine_wav(path: Path, freq_hz: float = 440.0, dur_s: float = 2.0, amp:
 def test_12_profiles_adapters_schemas_and_zero_filmora_guardrail_1() -> None:
     """Verify all 12 profiles, 6 adapters, 3 schemas exist and Filmora is completely excluded (Guardrail #1)."""
     matrix = load_routing_matrix()
-    assert matrix["engine_version"] == "21.0.0"
+    assert matrix["engine_version"] == "21.0.1"
     profiles = matrix["profiles"]
     assert len(profiles) == 12
 
@@ -178,7 +181,7 @@ def test_init_workspace_validate_gates_and_nle_export(tmp_path: Path) -> None:
     assert brief_path.is_file() and edl_path.is_file()
 
     brief = json.loads(brief_path.read_text(encoding="utf-8"))
-    assert brief["engine_version"] == "21.0.0"
+    assert brief["engine_version"] == "21.0.1"
     assert "allowed_legacy_references" in brief
     assert "references/creative_strategy_and_marketing.md" in brief["blocked_legacy_references"]
 
@@ -188,7 +191,7 @@ def test_init_workspace_validate_gates_and_nle_export(tmp_path: Path) -> None:
     gates_ok = run_active_gates(ws, edl_path, matrix)
     assert gates_ok["overall_passed"], gates_ok
 
-    # Direct export from v21.0.0 02_shotlist_edl.json via nle_project_exporters.py
+    # Direct export from v21.0.1 02_shotlist_edl.json via nle_project_exporters.py
     edl_data = json.loads(edl_path.read_text(encoding="utf-8"))
     nle_out = tmp_path / "nle_out"
     nle_res = export_all_nle_bundles(edl_data, str(nle_out))
@@ -337,3 +340,52 @@ def test_invariants_frozen_61_mcp_tools_6_wizard_stations_and_skill_size() -> No
     assert wiz["total_stations"] == 6
     assert (ROOT_DIR / "SKILL.md").stat().st_size <= 38912
     assert not verify_repository_references(ROOT_DIR)
+
+
+def test_purged_unused_proprietary_tools_and_active_22_registry() -> None:
+    """Verify all 8 unused proprietary tools are purged and replaced by active studio engines (v21.0.1)."""
+    assert len(ECOSYSTEM_22_TOOLS_REGISTRY) == 22
+    purged_keys = (
+        "cinema_4d",
+        "apple_motion",
+        "filmora",
+        "heygen",
+        "synthesia",
+        "magiclight_ai",
+        "veed_io",
+        "opusclip",
+    )
+    for key in purged_keys:
+        assert key not in ECOSYSTEM_22_TOOLS_REGISTRY, f"Purged tool still registered: {key}"
+
+    active_replacements = (
+        "remotion_v4",
+        "artcraft_18_suite",
+        "opentimelineio_6track",
+        "google_ai_studio_tts",
+        "lyria_flow_music",
+        "faster_whisper_trilock",
+        "acoustic_worldizing_afir",
+        "comfyui_wan22",
+    )
+    for key in active_replacements:
+        assert key in ECOSYSTEM_22_TOOLS_REGISTRY, f"Missing active replacement engine: {key}"
+        payload = compile_multi_platform_tool_payload("Cinematic showcase scene", tool_id=key)
+        assert payload["tool_id"] == key
+        assert payload["compiled_prompt"]
+
+    purged_re = re.compile(
+        r"\b(filmora|wondershare|cinema[\s_]*4d|c4d|apple[\s_]*motion|"
+        r"veed[\s_.]*io|synthesia|magiclight|opusclip)\b",
+        re.IGNORECASE,
+    )
+    scan_files = [ROOT_DIR / "SKILL.md"]
+    for dname in ("scripts", "references", "config", "profiles", "adapters", "packs", "gates", "schemas"):
+        for fp in sorted((ROOT_DIR / dname).rglob("*")):
+            if fp.is_file() and fp.suffix in (".py", ".md", ".json", ".yaml", ".yml"):
+                scan_files.append(fp)
+
+    for fp in scan_files:
+        txt = fp.read_text(encoding="utf-8", errors="ignore")
+        match = purged_re.search(txt)
+        assert match is None, f"Unused proprietary tool '{match.group(0)}' found in {fp.relative_to(ROOT_DIR)}"

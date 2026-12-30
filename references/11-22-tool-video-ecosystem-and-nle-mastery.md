@@ -1,37 +1,33 @@
-# 11 — Complete 22-Tool Creative Video, 3D, NLE & Generative AI Ecosystem Mastery
+# 11 — Complete 22-Tool Active Creative Video, 3D, Audio, NLE & Generative AI Ecosystem Mastery
 
-This reference provides exact, zero-error operational workflows, CLI/API automation hooks, prompt grammars, camera command tokens, and post-production interchange rules across all **22 industry-standard tools** in the CineFlow AI Studio ecosystem.
+This reference provides exact, zero-error operational workflows, CLI/API automation hooks, prompt grammars, camera command tokens, and post-production interchange rules across all **22 active studio and generative tools** in the CineFlow AI Studio ecosystem (with zero unused closed proprietary apps).
 
 ---
 
-## Category A — 3D & Motion Graphics Engines (`4 Tools`)
+## Category A — 3D, Native Rust Craft & Programmatic Motion Engines (`4 Tools`)
 
-### 1. Blender (`bpy` Headless Python 4.x/5.x & Cycles / EEVEE Next)
-- **Headless CLI Render Command (Zero GUI Overhead)**:
+### 1. Blender `5.1+/5.3+` & Official `Blender Lab MCP 1.0.3+` (`BLENDER_EEVEE` Vulkan / `CYCLES`)
+- **Headless CLI Render & Live MCP Protocol**:
   ```bash
   blender -b scene.blend -P scripts/setup_render.py -E CYCLES -o //renders/frame_#### -F OPEN_EXR_MULTILAYER -a
   ```
-- **Color Management & Compositing Law**:
-  - Set View Transform to **`AgX`** (Look: `AgX - Medium High Contrast` or `Punchy`) for direct MP4 delivery, or export **16-bit half-float `OpenEXR MultiLayer`** in **`ACEScg`** when compositing in DaVinci Resolve Fusion / After Effects.
+- **Color Management & Native `5.0+` API Law (`B1..B7`)**:
+  - Set View Transform to **`AgX`** / **`ACES 2.0`** for photorealistic 3D and **16-bit half-float `OpenEXR MultiLayer`** VFX Shadow-Catcher renders, or **`Standard`** for `2.5D` NPR cutout rigs (`import_as_mesh_planes`, `SHADELESS`).
+  - Use `BLENDER_EEVEE` (Vulkan) or `CYCLES`, native `5.0+` `scene.compositing_node_group`, `file_output_items`, `sequence_editor.strips`, and Slotted `Action` channelbags; **never** call `read_factory_settings()` in live MCP sessions and **never** apply transforms to `5.3` `3D Gaussian Splats (.ply/.spz)`.
 - **Programmatic `bpy` Camera Rig & Dolly Automation**:
-  - Parent the camera (`bpy.data.objects["Camera"]`) to an `Empty` focus target with a `TRACK_TO` constraint (`track_axis='TRACK_NEGATIVE_Z'`, `up_axis='UP_Y'`), keyframe focal length (`35mm -> 85mm`) and `dof.aperture_fstop = 1.8`, and set interpolation to `BEZIER` (`handle_left_type = 'AUTO_CLAMPED'`).
-- **Geometry Nodes & Grease Pencil 3.0**:
-  - Drive procedural mograph instances via `Scene Time -> Seconds` or baked audio f-curves (`Sound to Samples`), and use Grease Pencil `LineArt` modifier for 2D/3D hybrid editorial outlines.
+  - Parent the camera (`bpy.data.objects["Camera"]`) to an `Empty` focus target with a `TRACK_TO` constraint (`track_axis='TRACK_NEGATIVE_Z'`, `up_axis='UP_Y'`), keyframe focal length (`35mm -> 85mm`) and `dof.aperture_fstop = 1.8`, and keep production `48kHz WAV` VO at `1.00x`.
 
-### 2. Cinema 4D (`c4d` Python SDK, MoGraph & Redshift)
-- **MoGraph Procedural Hierarchy**:
-  - `Cloner` (Grid / Radial / Object mode) -> driven by **`Plain` + `Shader` + `Random` Effectors** -> attenuated by **Fields** (`Linear Field` + `Delay Layer` in **`Spring`** mode at `35%–55%` strength for organic physical overshoot).
-- **Redshift Multi-Pass AOV Pipeline**:
-  - Always enable: `Beauty`, `DiffuseFilter`, `Reflections`, `SpecLighting`, `Emission`, `Z-Depth` (unfiltered), `MotionVectors`, and **`Cryptomatte`** (Material + Object ID) for instant matte isolation in After Effects / Nuke / Fusion.
-- **Cineware Live Bridge**:
-  - Import `.c4d` scenes directly into Adobe After Effects via **Cineware**, extract the C4D 3D Camera and Nulls (`Extract`), and pin 2D Arabic HUD callouts to 3D Null coordinates in screen space.
+### 2. Remotion `v4.0.551` (`React Video`, `@remotion/captions`, `@remotion/transitions` & `.otio`)
+- **Deterministic Arabic RTL & Caption Pipeline**:
+  - Render frame-accurate HarfBuzz-shaped Arabic headlines (`direction: 'rtl'`, `letter-spacing: 0px`, `<bdi>` numeric isolation, zero pre-reshaped Presentation Forms under `AR_LIBASS_DOUBLE_RESHAPE_GUARD`), word-by-word karaoke synced within `<= 50ms` via `@remotion/captions`, and `remotion open-timeline import` directly from CineFlow 6-track `.otio` timelines.
+- **Official Skills Reference**: Backed by `14` verified upstream skills inside [`references/remotion_skills_official/`](remotion_skills_official/UPSTREAM_ATTRIBUTION.md).
 
 ### 3. Adobe After Effects (`ExtendScript .jsx`, `aerender` & Expressions)
-- **Headless CLI Render (`aerender`)**:
+- **Headless CLI Render (`aerender`) & NLE Exporter Interchange**:
   ```bash
   aerender -project project.aep -comp "Main_9x16_Master" -RStemplate "Best Settings" -OMtemplate "Lossless with Alpha" -output out/master.mov
   ```
-- **Modern JavaScript Expression Engine Rules**:
+- **Generated `.jsx` Interchange (`scripts/nle_project_exporters.py after-effects`)**:
   - **Dynamic Self-Sizing RTL Arabic Text Pill (`sourceRectAtTime`)**:
     ```javascript
     const s = thisComp.layer("AR_Caption").sourceRectAtTime(time, false);
@@ -54,18 +50,15 @@ This reference provides exact, zero-error operational workflows, CLI/API automat
     }
     ```
   - **Posterized Editorial Collage Motion (`Vox` Style)**: `posterizeTime(15); wiggle(2, 6);`
-- **Roto Brush 3.0 & 3D Camera Tracker**:
-  - Freeze Roto Brush 3.0 propagation before final render to lock alpha mattes (`Feather: 3px`, `Shift Edge: -15%`, `Decontaminate Edge Colors: ON`).
 
-### 4. Apple Motion (`.motn` XML, Behaviors & Final Cut Pro Rigs)
-- **Keyframe-Free Behavior Architecture**:
-  - Prefer **Behaviors** over manual keyframes: **`Overshoot`** (for springy title/card reveals), **`Logarithmic`** (for smooth deceleration), **`Ramp`**, and **`Sequence Text`** (`Animate: Word` or `Character` with `Direction: Right to Left` for Arabic).
-- **Publishing `.moti` / `.motr` Templates to Final Cut Pro**:
-  - Bind layout switches (`9:16` vs `16:9`), brand colors, and text fields to a **Rig** (`Pop-up` or `Slider` widget) and check `Publish` so editors can customize inside Final Cut Pro without opening Motion.
+### 4. ArtCraft `18`-App Native Rust Suite (`craft-ai-mcp --stdio` — `4` Meta-Tools)
+- **Single Zero-Bloat Gateway (`"Eighteen Apps. One Craft."`)**:
+  - Routes across all `18` native Rust apps (`PhotoCraft`, `VectorCraft`, `FilmCraft`, `LightCraft`, `PdfCraft`, `EffectCraft`, `DesignCraft`, `WordCraft`, `SoundCraft`, `DeckCraft`, `GridCraft`, `AniCraft`, `FigCraft`, `TextureCraft`, `MaterialCraft`, `CADCraft`, `StencilCraft`, `Craft Anything`) with graceful 3-tier fallback (`Open GUI -> Headless CLI -> Clean-Room SVG/Canvas/FFmpeg`).
+- **Strict Mode Separation**: In cinema profiles (`07_cinema_short_films`, `08_action_scifi_vfx`), restrict routing strictly to `LightCraft`, `PhotoCraft`, `EffectCraft` (`VFX without CG`), `TextureCraft`/`MaterialCraft`, `StencilCraft`, `SoundCraft`, and `FilmCraft` (`exportOtio` only; `tts.*` banned).
 
 ---
 
-## Category B — Professional NLEs & Post-Production Suites (`4 Tools`)
+## Category B — Open-Standard NLEs & Post-Production Interchange (`4 Tools`)
 
 ### 5. DaVinci Resolve Studio (`DaVinciResolveScript`, Color & Fairlight)
 - **Fixed 7-Node Color Pipeline (`DaVinci Wide Gamut / Intermediate`)**:
@@ -79,60 +72,53 @@ This reference provides exact, zero-error operational workflows, CLI/API automat
 - **Fairlight Broadcast Audio Mastering**:
   - Dialogue Track: High-pass filter at `80 Hz` (`18 dB/oct`), De-Esser at `6.5 kHz`, Compressor (`3:1`, `-18 dB` threshold, `+3 dB` makeup).
   - Music Bus: Sidechain Compressor keyed from Dialogue Bus (`-9.5 dB` ducking, `15 ms` attack, `450 ms` release).
-  - Master Bus: Loudness Meter locked to **`-14.0 LUFS` integrated** and **`-1.5 dBTP` True Peak** for social/web delivery.
+  - Master Bus: Loudness Meter locked to **`-14.0 LUFS` integrated** and **`-1.0 dBTP` True Peak** for web/social delivery (or `-20.0 LUFS` for `own` human voice).
 
-### 6. Adobe Premiere Pro (`ExtendScript`, FCPXML & Essential Sound)
-- **Timeline Interchange (`FCPXML` / `EDL`)**:
-  - Import beat markers generated by `scripts/beat_grid.py` as sequence markers, use **Scene Edit Detection** on pre-rendered AI compilation reels, and enable **Optical Flow** time interpolation on speed ramps (`0.25x..4.0x`).
-- **Lumetri & Essential Sound Order**:
-  - Tag dialogue clips as `Dialogue` (Clarity: `Dynamic`, `DeNoise: 25%`) and music bed as `Music` (`Duck against Dialogue: Sensitivity 6, Duck Amount -9.5 dB, Fades 450 ms`).
+### 6. Adobe Premiere Pro (`FCPXML v1.10`, `FCP7 XML` & `CMX 3600 EDL`)
+- **Timeline Interchange (`scripts/nle_project_exporters.py fcpxml / fcp7-xml / edl`)**:
+  - Import beat markers generated by `scripts/beat_grid.py` as sequence markers, preserve J/L-cut audio tracks, and use standards-compliant `FCPXML v1.10` or `<xmeml version="5">` interchange.
 
-### 7. CapCut (`draft_content.json` Programmatic Project Generator)
+### 7. CapCut Desktop Free (`draft_content.json` Programmatic Project Generator)
 - **Programmatic Draft Folder Anatomy**:
   - A CapCut project directory requires `draft_content.json` and `draft_meta_info.json`.
   - All timeline positions (`start`, `duration`) inside `draft_content.json` are stored in **microseconds (`1 second = 1,000,000 µs`)**:
     - `tracks[0]`: Main video spine (`type: "video"`).
-    - `tracks[1]`: Overlay / B-Roll / PIP (`type: "video"`).
+    - `tracks[1]`: ProRes 4444 alpha overlays (`type: "video"`).
     - `tracks[2]`: RTL Arabic captions (`type: "text"`, `font_title: "Cairo"`, `check_flag: 7` for fill + stroke + background pill).
-    - `tracks[3..4]`: Voiceover + ducked music + SFX (`type: "audio"`).
+    - `tracks[3]`: Voiceover + ducked music + SFX (`type: "audio"`).
 
-### 8. Wondershare Filmora (`.wfp` & Smart Editing Workflow)
-- **Rapid Social Assembly**:
-  - Use **Silence Detection** (`Threshold: -32 dB`, `Minimum Duration: 0.35s`, `Buffer: 0.12s`), **AI Audio Stretch** to re-time music beds to exact `15s` / `30s` / `60s` cuts while preserving musical outro cadences, and **Auto Beat Sync** for fast B-roll placement.
-
----
-
-## Category C — AI Avatar, Long-Form Storyboard & Cloud Repurposing (`5 Tools`)
-
-### 9. HeyGen (`Avatar IV` & Video Agent API v2)
-- **Avatar IV Realism & Arabic Lip-Sync Contract**:
-  - Supply fully vocalized Arabic text (`dialogue_tts_ar` with pause-final `ة -> هْ` or pre-mastered `48 kHz` WAV audio) so visemes match pharyngeal and emphatic Arabic consonants (`ع، ح، ق، ص، ض، ط، ظ`).
-  - Insert `<break time="0.3s"/>` between clauses (`<= 8 words`) to prevent robotic continuous mouth movement, and enable micro-head nods and eye-blink naturalism.
-
-### 10. Synthesia (`Express-2 Avatars` & API v2)
-- **Enterprise & Multi-Avatar Training Videos**:
-  - Use **Express-2 full-body avatars** with explicit script markers for camera framing (`Close-up` on key takeaways, `Medium` on explanations, `Two-shot` for conversational Q&A) and export SCORM / `.srt` localized tracks.
-
-### 11. MagicLight.AI (`magiclight.ai` Long-Form Story-to-Video Pipeline)
-- **5-Stage Long-Form Narrative Workflow (Up to 30–50 Minutes)**:
-  1. **Phase 1 — Character Bible (`Asset Store`)**: Pre-build and save recurring characters (`up to 1,000 chars` visual DNA + reference portraits) and lock one of the **20+ global visual styles** (`3D Animation`, `Cinematic Realism`, `Anime`, `Pixar-style`, `Cyberpunk`, `Watercolor`).
-  2. **Phase 2 — Script-to-Storyboard Parsing (`up to 12,000 chars` per chapter)**: Paste or upload `.txt`/`.docx` script; MagicLight segments it into sequential **Nano Storyboard (`Nano Banana 2`) Cards** with **50+ preset poses**.
-  3. **Phase 3 — Panel Pose & Angle Refinement**: Verify cast assignment in every card, adjust camera angle/expression presets, and fix individual panel prompts before spending video credits.
-  4. **Phase 4 — Multi-Model Video Animation**: Route approved storyboard cards to the integrated video engine (`Veo 3`, `Kling 3.0`, `Seedance 2.5 / 2.0`, `Wan 3.0`, `MiniMax Hailuo H3`, or `Sora 2`) while maintaining locked character embeddings across 100+ shots.
-  5. **Phase 5 — Voice Casting & Subtitle Compilation**: Assign character-matched voices, background music, and synchronized captions.
-
-### 12. Veed.io (Cloud NLE, Eye Contact & Clean Audio)
-- **Talking-Head Polish Pipeline**:
-  - Apply **Clean Audio** (`75%–85%` strength so voice warmth is preserved without metallic artifacts), **Eye Contact Correction** for teleprompter reads, and **Magic Cut** to remove bad takes before exporting burned-in or `.srt` captions.
-
-### 13. OpusClip (`ClipAnything` Multimodal Virality Engine)
-- **Virality Score (`0–100`) & `9:16` Auto-Reframe Contract**:
-  - Use `ClipAnything` visual + audio + sentiment prompts (e.g., `"Extract 30-45s segments with a strong contrarian hook, high vocal energy, or a concrete product demonstration"`).
-  - Lock **Active Speaker Face-Tracking (`9:16` Center-Cut)** with `Split-Screen` fallback for two-speaker podcast turns, enable **AI B-Roll** only on non-hero explanatory beats, and export XML to Premiere Pro / DaVinci Resolve for final color and `-14 LUFS` audio polish.
+### 8. OpenTimelineIO 6-Track (`.otio`) & DaVinci Resolve Free `18.5+`
+- **Zero-License Open-Standard Delivery (`scripts/nle_project_exporters.py export-all`)**:
+  - Emits standards-compliant `Timeline.1` (`timeline.otio`) with 6 isolated tracks (`V1_Primary_Footage`, `V2_B_Roll`, `V3_Typography_and_Icons`, `A1_Voiceover`, `A2_Music_Ducked`, `A3_SFX`), `Gap.1` spacing, `Transition.1` nodes, and `davinci_fcp7.xml` importing directly into **DaVinci Resolve Free** (`File > Import > Timeline`) from either `06_package.json` or `v21.0.1` `02_shotlist_edl.json`.
 
 ---
 
-## Category D — Frontier Generative Video Foundation Models (`9 Tools`)
+## Category C — Flagship Voice, Scoring, Audio-Caption Tri-Lock & Acoustic DSP (`4 Tools`)
+
+### 9. Google AI Studio (`Gemini 3.8 Flash TTS`, `Genie 4` & Forensic QA Trinity)
+- **Dialect-Locked Arabic Neural TTS & `0.65x` Microscope**:
+  - Lock `100%` of vocabulary and Tashkeel to the project's target dialect (`packs/dialects/natural_arabic_dialects_and_gulf.md` or `classical_arabic_msa.md`) via `audit_dialect_purity_lock`.
+  - Audit every spoken turn via a temporary `0.65x` QA microscope (`vo_065x_microscope.mp3`) while keeping production VO at natural **`1.00x`** unwarped speed, and run full-MP4 forensic visual QA.
+
+### 10. Google Flow Music (`Lyria 4 48kHz` & 4-Way Stem Split)
+- **Bespoke 48kHz Instrumental Scoring (`adapters/lyria_audio_scoring.md`)**:
+  - Generate instrumental stems aligned to target `BPM` (`50–200 BPM`) with `Memories: OFF`, carve the `1–4 kHz` vocal pocket via `4-Way Stem Split` (mute `Vocals`, duck `Keys` `-28 dB`), and feed `scripts/beat_grid.py`.
+
+### 11. Faster-Whisper + HarfBuzz Audio-Caption Tri-Lock (`<= 50ms`)
+- **Word-Anchored EDL, `glossary.json` & Split-Bus Mastering**:
+  - Decode audio via `16kHz f32le` FFmpeg pipe into `CUDA float16` / `CPU int8` `faster-whisper` primed with `glossary.json` (`initial_prompt` / `hotwords`) for `<= 50ms` verbatim Arabic word timestamps, `silence-cut` (`>= 120ms` pre / `>= 150ms` post), and Split-Bus Mastering (`adeclick`-only VO preserving `5–12kHz` Arabic sibilants; `adeclick + 13.5kHz LPF` on BG).
+
+### 12. Acoustic Worldizing (`FFmpeg afir` RIR) & `48kHz` Physical Foley
+- **Spatial Audio Realism (`scripts/acoustic_worldizing_foley_engine.py`)**:
+  - Seat dry VO/SFX inside `12` physical spaces via `FFmpeg afir` RIR convolution (`6-tap` early reflections, `ISO 9613-1` air absorption, Woodworth `ITD/ILD`) and synthesize `48kHz` stereo Modal, Granular, and Karplus-Strong physical foley locked to `t_impact + 1f - peak_ms`.
+
+---
+
+## Category D — Frontier Cloud & Local Generative Video Engines (`10 Tools`)
+
+### 13. ComfyUI Portable + `Wan 2.2 I2V A14B (GGUF)` (`Fallback #1` Local Cinema Engine)
+- **3-Stage High-Motion Sampling, `F2L` Continuity Guard & `Gate M` (`scripts/comfyui_video_bridge.py`)**:
+  - Runs local `Wan 2.2 I2V A14B` (`Q4_K_M` + `4-Step Lightning` LoRA + `VAEDecodeTiled` + `UMT5-XXL` RAM offload) with `--high-motion` (`shift=8.0`, Pass 1 un-damped Base `cfg=3.5` ➔ High-LoRA `0.75` ➔ Low-LoRA `1.0`), enforcing single-camera `F2L` spatial continuity (`audit_f2l_keyframe_spatial_continuity`), `Gate M` speech-lock (`--speech-mode`), native `24fps` (zero CPU `minterpolate`), and Pre-VFX `Gate S1` optical-flow + black-corner tear QA.
 
 ### 14. Google Veo (`Veo 3.1` Lite / Fast / Quality)
 - **Allowed Durations & Modes (`FLOW_SURFACE_MODE_DURATIONS`)**:
@@ -140,55 +126,36 @@ This reference provides exact, zero-error operational workflows, CLI/API automat
   - `veo-3.1-quality`: `8s` (`text-to-video`, `first-frame`, `first-last-frame`) — highest photorealistic texture and physics.
   - `Extend`: Routes through `veo-3.1-lite` (`+8s` on Flow, `+7s` on Gemini API).
 
-### 15. Google Flow (`flow.google.com` + `Gemini Omni 1.2 Flash` + `Nano Banana Pro`)
-- **Multimodal Production Rules (`google-flow-director v3.0.0 — Pure Gemini Omni 1.2 Flash Native Edition`)**:
-  - `Gemini Omni 1.2 Flash` (`macaron_cookie` / `gemini-omni-1.2-flash`): **`3s` to `15s` in `1-second` increments** on Flow (`3..15s` slider for `t2v/i2v/r2v`, `3..10s` for `Frames` First-to-Last Interpolation & `Extend`), combining **front-and-back garment/product photos + `3s` motion reference clips + `1s` voice cues** and routing distinct voices across **`4+` speakers** in a single `15s` clip with `يتحدث باللهجة الخليجية: "<النص>"` (or target regional dialect).
-  - **Credit Optimization (Pillar 1)**: Generate character/product sheets in `Nano Banana Pro` (`0 credits`), draft motion at `360p` (`1 credit/s` for `3..10s`) or `720p` (`$0.07/s` on API, `30%` cheaper than Omni 1.1), refine turn-by-turn via **`0-credit` Multi-Turn Conversational Editing & Motion Transfer**, and run the **`1080p` upscale for `0 credits`** (`4K` upscale = `50 credits`).
+### 15. Google Flow (`flow.google.com` + `Gemini Omni 1.2 Flash` + `Nano Banana 3`)
+- **Multimodal Production Rules (`4-Method Location Lock` & `Scenebuilder`)**:
+  - `Gemini Omni 1.2 Flash` (`gemini-omni-1.2-flash`): **`3s` to `15s` in `1-second` increments** on Flow (`3..15s` slider for `t2v/i2v/r2v`, `3..10s` for `Frames` First-to-Last Interpolation & `Extend`), combining front-and-back garment/product plates + `3s` motion reference clips + `1s` voice cues across multi-speaker scenes.
+  - Generate `2K` zero-text reference plates and 4-angle identity sheets in `Nano Banana 3` before I2V, keep `Flow Agent` ON, and run `GATE 1B` feasibility checks prior to video generation.
 
 ### 16. Runway (`Gen-4` / `Gen-4 Turbo` / `Act-One` / `Frames`)
 - **Gen-4 Prompt Grammar (Motion-Delta Only & No Negative Prompts)**:
-  - When animating a `Frames` keyframe image in `Gen-4` / `Gen-4 Turbo`, describe **only the motion delta** (`[Camera Framing & Movement] + [Subject Physical Action] + [Environmental Motion]`) — never re-describe static clothing/background details already visible in the reference image.
-  - **Never** include negative clauses (`no blur, no distortion`) in Runway prompts — they cause positive token bleed.
-  - **`Act-One`**: Transfer subtle human facial micro-expressions and eye darts from a smartphone driving video onto any generated character still or video (keep both driving video and target portrait within **`<= 30°` off-axis head rotation** with clean frontal lighting).
+  - Describe **only the motion delta** (`[Camera Framing & Movement] + [Subject Physical Action] + [Environmental Motion]`) and omit negative clauses (`no blur, no distortion`) to avoid positive token bleed.
+  - **`Act-One`**: Transfer human facial micro-expressions onto a target portrait keeping both within `<= 30°` off-axis rotation.
 
 ### 17. Kling AI (`Kling 2.0 / 2.1 / 3.0 Master`)
 - **`Elements` Multi-Subject Consistency & 6-Axis Camera Control**:
-  - **`Elements` Mode**: Upload up to **4 cropped subject/object cutouts** (`@CharA`, `@ProductB`, `@PropC`, `@EnvD`) and describe their exact spatial interaction in a `5s` or `10s` shot.
-  - **6-Axis Camera Control**: Explicitly set `Horizontal (-10..+10)`, `Vertical (-10..+10)`, `Pan (-10..+10)`, `Tilt (-10..+10)`, `Roll (-10..+10)`, and `Zoom (-10..+10)` sliders, or use **Motion Brush** (up to 6 regions) + **Static Mask** to lock architectural backgrounds against warping.
+  - Upload up to **4 cropped subject/object cutouts** (`@CharA`, `@ProductB`, `@PropC`, `@EnvD`) and configure 6-axis camera sliders or **Motion Brush** + **Static Mask**.
 
 ### 18. Hailuo AI / MiniMax (`I2V-01-Director` / `T2V-01-Director` / `S2V-01`)
 - **Mandatory Bracketed Camera Command Grammar (`[Command]`)**:
-  - `I2V-01-Director` and `T2V-01-Director` execute exact camera trajectories when placed inside square brackets at the exact timestamp/position in the prompt:
-    - **Horizontal / Lateral**: `[Truck left]`, `[Truck right]`, `[Pan left]`, `[Pan right]`
-    - **Depth / Focal**: `[Push in]`, `[Pull out]`, `[Zoom in]`, `[Zoom out]`
-    - **Vertical**: `[Pedestal up]`, `[Pedestal down]`, `[Tilt up]`, `[Tilt down]`
-    - **Dynamic / Cinema**: `[Tracking shot]`, `[Shake]`, `[Static shot]`
-  - **Combination Rule**: Combine at most **2–3 compatible commands inside one bracket** (e.g., `[Push in, Pan right]` or `[Truck left, Tilt up]`) at the start of the shot description:
-    > `[Push in, Pan right] @Kwame lifts the @AmberFlacon toward the warm golden-hour window light, condensation glistening on the glass.`
-  - **`S2V-01` (Subject Reference)**: Locks a single human face identity from 1 reference photo across arbitrary new angles and lighting setups.
+  - Place up to 2–3 compatible commands inside square brackets (`[Push in, Pan right]`, `[Truck left, Tilt up]`, `[Tracking shot]`, `[Static shot]`) at the start of the shot description, and use `S2V-01` for single-photo face identity lock.
 
 ### 19. Wan (`Wan 2.1 / 2.6 / 3.0` & `VACE` All-in-One Video Creation & Editing)
 - **`VACE` Video Condition Unit (`VCU`) & First-Last-Frame (`FLF2V`)**:
-  - **`VCU` 4-Tuple Architecture**: `V = [T, F_c, M_c, I_r]` unifying `T` (text prompt), `F_c` (active/inactive context frames), `M_c` (binary spatiotemporal mask where `1` = regenerate and `0` = preserve), and `I_r` (reference subject/object cutouts).
-  - **`FLF2V` (`First-Last-Frame-to-Video`)**: Supply both `start_frame.png` and `end_frame.png` with an explicit motion bridge prompt (`720p` / `1080p`).
-  - **Task Composition**: Combines **Reference-to-Video (`R2V`)**, **Video-to-Video (`V2V`)**, **Masked Video Inpainting**, and **Video Outpainting** (`16:9 <-> 9:16`) in a single pass.
+  - `V = [T, F_c, M_c, I_r]` unifying text prompt, context frames, binary spatiotemporal mask, and reference cutouts across `R2V`, `V2V`, masked inpainting, and `FLF2V` (`start_frame.png` + `end_frame.png`).
 
-### 20. Dreamina (`Jimeng AI` by ByteDance — `Seedream 3.0` & `Seedance 2.0 / 2.5`)
-- **Native Bilingual Typography & Micro-Acting**:
-  - `Seedream 3.0` renders crisp poster/title typography and high-fashion editorial keyframes; `Seedance 2.0 / 2.5` animates them with nuanced micro-expressions (subtle eyebrow lifts, natural breathing chest motion, and tear/sweat specular physics).
+### 20. Dreamina (`Jimeng AI` — `Seedream 3.0` & `Seedance 2.0 / 2.5`)
+- **Native Bilingual Keyframes & Micro-Acting**:
+  - `Seedream 3.0` renders editorial keyframes; `Seedance 2.0 / 2.5` animates nuanced micro-expressions and specular fluid physics.
 
 ### 21. Seedance (`Seedance 2.0 / 2.5` Multimodal `@` Tag & Multi-Shot Engine)
 - **Multimodal `@Image1..@Image9` / `@Video1..@Video3` / `@Audio1..@Audio3` (`<= 12` Files Total) + Multi-Shot Syntax**:
-  - In **All Reference Mode**, upload up to **12 multimodal files** (`@Image1..@Image9` for cast/props, `@Video1..@Video3` for camera/choreography transfer, `@Audio1..@Audio3` for beat/lip-sync) and script **2 to 4 sequential cuts** inside a single generation:
-    ```text
-    Use @Image1 for the main presenter's appearance, @Image2 for the hero perfume bottle, @Video1 for camera tracking energy, and @Audio1 for beat rhythm.
-    Shot 1 (0s-3s): Medium close-up. @Image1 reaches across the walnut table and lifts @Image2 into warm key light as the camera pushes in.
-    Shot 2 (3s-6s): Hard cut to extreme macro close-up of @Image2 spraying a fine golden mist in slow motion, matching the motion rhythm of @Video1.
-    Shot 3 (6s-10s): Cut to medium wide shot as @Image1 smiles confidently on the final beat drop of @Audio1.
-    ```
+  - Script **2 to 4 sequential cuts** inside a single generation anchored to `@Image`, `@Video`, and `@Audio` references.
 
 ### 22. Higgsfield AI Studio (`Cinema Studio 4.0` / `Soul 2.0` / `DoP I2V-01` & MCP)
 - **Two-Stage `Soul` -> `DoP` Workflow + Inline `#` Camera Hashtag Stacking**:
-  1. Lock character identity using **`Soul ID`** (`Higgsfield Soul 2.0` photorealistic fashion/lifestyle image model) and color grade via **`Soul HEX`** (palette lock) or **Era Regrading (`1960..2020`)**.
-  2. Animate with **`Higgsfield DoP` (`Director of Photography`)** by selecting one of the physical cinema-rig presets (`Crash Zoom In`, `Crash Zoom Out`, `Bullet Time`, `SnorriCam`, `RoboArm`, `FPV Drone`, `Whip Pan`, `Dutch Angle`, `Arc Left`, `Arc Right`, `Super Dolly`, `Lazy Susan`, `Handheld`) or stacking up to **2 inline `#` camera hashtags** (`#snorricam`, `#crash_zoom`, `#bullet_time`, `#roboarm`, `#fpv_drone`, `#whip_pan`, `#dutch_angle`, `#handheld`), and describe **only the subject's internal physical action**.
-  3. **Programmatic / Agentic Integration**: Supports the official Higgsfield MCP server (`https://mcp.higgsfield.ai/mcp`) for automated image-to-video generation.
+  - Lock character identity using **`Soul ID`** and animate via **`Higgsfield DoP`** cinema-rig presets (`Crash Zoom In`, `Bullet Time`, `SnorriCam`, `RoboArm`, `FPV Drone`, `Whip Pan`, `Arc Left/Right`, `Super Dolly`) stacking up to 2 inline `#` hashtags.

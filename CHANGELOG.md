@@ -2,6 +2,11 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [21.0.1] — 2026-12-30
+### Cleaned & Upgraded (Purged All 8 Unused Closed/Proprietary Tools & Upgraded `ECOSYSTEM_22_TOOLS_REGISTRY` to 100% Active Studio Engines)
+- **Zero Unused Closed/Proprietary Tools (`scripts/studio_config.py`, `scripts/arabic_helpers.py`, `references/11`, `references/08`, `references/model-registry.md`):** Purged all 8 unused proprietary/SaaS entries (`cinema_4d`, `apple_motion`, `filmora`, `heygen` Avatar SaaS, `synthesia`, `magiclight_ai`, `veed_io`, `opusclip`) and replaced them 1-for-1 inside `ECOSYSTEM_22_TOOLS_REGISTRY` (preserving `22` tools) with our active production engines: `remotion_v4`, `artcraft_18_suite`, `opentimelineio_6track`, `google_ai_studio_tts`, `lyria_flow_music`, `faster_whisper_trilock`, `acoustic_worldizing_afir`, and `comfyui_wan22`, while upgrading `blender` to `Blender 5.1+/5.3+ & Official Blender Lab MCP` (`BLENDER_EEVEE` Vulkan / `CYCLES`, removing stale `EEVEE Next` mentions).
+- **Regression Guard (`tests/test_v21_0_modular_router_and_12profiles.py`):** Added `test_purged_unused_proprietary_tools_and_active_22_registry()` asserting zero occurrences of purged closed tools across `SKILL.md`, `scripts/`, `references/`, and all modular layers.
+
 ## [21.0.0] — 2026-12-30
 ### Added & Upgraded (Zero-Data-Loss Hybrid 5-Layer Modular Router Engine, 12 Isolated Production Profiles, Runtime Reference Context Isolation, 6 Hardened Tool Adapters, Generalized Lockable Arabic/Gulf Dialect Pack, 3 JSON Schemas Without Filmora, `720p -g 1` All-Intra Proxies & Sequential Gates `0..4` Fused with `Gate S1/M` + `Split-Bus`)
 - **Layer 1 & Layer 2 — Central Dispatcher & 12 Isolated Production Profiles (`config/routing_matrix.yaml`, `config/tool_capabilities.yaml`, `profiles/01..12`, `scripts/router_cli.py`):** Added pure-stdlib `router_cli.py` (`classify`, `init`, `validate`, `proxies`, `run-gates`) routing projects into exactly ONE isolated profile from `01_commercial_ads` through `12_music_poetic_visuals` with explicit `allowed_adapters`, `blocked_modules`, and Guardrail #2 runtime context isolation (`resolve_isolated_references_for_profile()` partitioning `references/01..45` into `allowed_legacy_references` and `blocked_legacy_references`).

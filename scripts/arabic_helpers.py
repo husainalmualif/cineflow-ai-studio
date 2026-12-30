@@ -812,9 +812,9 @@ def compile_multi_platform_tool_payload(
         dop = _HIGGSFIELD_DOP_PRESETS.get(camera_preset.lower(), "Super Dolly")
         hashtag = f"#{camera_preset.lower()}"
         formatted = f"[Soul ID Locked | DoP Preset: {dop} | {hashtag}] {clean_prompt}"
-    elif norm_tool == "magiclight":
+    elif norm_tool == "comfyui_wan22":
         b1 = h_list[0] if h_list else "@LeadSubject"
-        formatted = f"[MagicLight Nano Storyboard | Character Lock: {b1}] {clean_prompt}"
+        formatted = f"[Wan 2.2 A14B 3-Stage High-Motion | SpeechLock: offscreen_narrator | Ref: {b1}] {clean_prompt}"
     elif norm_tool == "wan_vace":
         b1 = h_list[0] if h_list else "@LeadSubject"
         formatted = f"[Wan VACE VCU | Ref: {b1} | Motion: {camera_preset}] {clean_prompt}"

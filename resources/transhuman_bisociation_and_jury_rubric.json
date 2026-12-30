@@ -1,5 +1,5 @@
 {
-  "registry_version": "21.0.0",
+  "registry_version": "21.0.1",
   "schema_name": "cineflow_transhuman_bisociation_and_gate_j_rubric",
   "bisociation_matrix_b_domains": [
     {
