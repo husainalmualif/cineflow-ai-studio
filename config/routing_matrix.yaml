@@ -1,7 +1,7 @@
 # config/routing_matrix.yaml
-# Master Routing & Isolation Matrix for CineFlow AI Studio v21.0.2
+# Master Routing & Isolation Matrix for CineFlow AI Studio v21.0.3
 
-engine_version: "21.0.2"
+engine_version: "21.0.3"
 strict_single_profile: true
 workspace_template: "templates/project_workspace"
 

@@ -1,5 +1,5 @@
 {
-  "engine_version": "21.0.2",
+  "engine_version": "21.0.3",
   "schema": "cineflow.blender_5_studio_pipelines.v2",
   "min_blender_version": "5.1.0",
   "recommended_blender_version": "5.3.0",
@@ -282,6 +282,22 @@
         "5. Fast noise-free glass shadows: ShaderNodeLightPath (Is Shadow Ray) -> Mix Shader (Fac) blending Glass/Principled BSDF (Shader 1) with Transparent BSDF (Shader 2) -> Material Output"
       ]
     },
+    "shader_02_anime_npr_53_and_face_normals": {
+      "id": "shader_02_anime_npr_53_and_face_normals",
+      "editor": "Shader Editor (BLENDER_EEVEE 5.3 NPR) + Modifiers & NLA",
+      "blender_version_note": "ShaderNodeShaderToRGB is exclusive to BLENDER_EEVEE (renders black in CYCLES). Use view_transform='Standard', Blender 5.3 EEVEE Material Lighting & Light Accumulation zones, and GPv3 Line Art Line_Radius = Legacy_Thickness / 2000.",
+      "name": "Anime Cel Shading (EEVEE 5.3 Material Lighting), Custom Face Normals & Dual-Framerate NLA",
+      "name_ar": "تظليل الأنمي الاحترافي (EEVEE 5.3 Material Lighting) وتصحيح ظلال الوجه وتحريك NLA المزدوج",
+      "use_case": "Crisp 2-to-3 band anime cel shading without harsh nose/cheek shadows, clean silhouette outlines, and authentic 12fps character acting over smooth 24fps camera moves.",
+      "node_flow": [
+        "1. View Transform = Standard + Render Engine = BLENDER_EEVEE (Vulkan); isolate per-light response with Blender 5.3 Material Lighting & Light Accumulation node zones",
+        "2. Diffuse BSDF -> ShaderNodeShaderToRGB -> ColorRamp (Interpolation: CONSTANT, threshold 0.35-0.50) to split lit and shadow bands crisply",
+        "3. Mix Color (MULTIPLY) blending Base Color with a warm/cool Shadow Tint via ColorRamp Fac; add Fresnel/Layer Weight rim highlight + Anisotropic hair sheen -> Material Output",
+        "4. Face Shadow Cleanup: create hidden smooth ellipsoid matching face volume -> add Data Transfer modifier (Face Corner Data: Custom Normals, Mapping: Nearest Corner and Best Matching Normal) masked by 'Face_Normals' Vertex Group",
+        "5. Outlines: Solidify Inverted Hull (Thickness: 0.002-0.005m, Flip Normals ON, Backface Culling ON, Emission Black Material Offset) OR GPv3 Line Art modifier using Line_Radius = Legacy_Thickness / 2000",
+        "6. Rigify & Dual-Framerate NLA: model limbs with 5-10 deg pre-bend + Corrective Smooth modifier; bake character F-Curves with Stepped Interpolation (Frame Step = 2 -> 12fps) while keeping active camera animation smooth at 24fps"
+      ]
+    },
     "comp_01_vfx_cgi_live_action_integration": {
       "id": "comp_01_vfx_cgi_live_action_integration",
       "editor": "Compositor (Blender 5.0+ CompositorNodeTree)",
@@ -358,8 +374,53 @@
       "source": "external_github",
       "min_blender": "4.2+",
       "capabilities": "Peak-correlation multi-track VSE audio alignment (camera reference + external recorder)."
+    },
+    {
+      "name": "Rhubarb Lip Sync NG (External GitHub)",
+      "slug": "Premik/blender_rhubarb_lipsync_ng",
+      "source": "https://github.com/Premik/blender_rhubarb_lipsync_ng",
+      "latest_verified_release": "v1.8.1",
+      "min_blender": "4.2+ (tested through 5.2.0 LTS; 5.3 not yet listed in upstream test table)",
+      "capabilities": "Language-independent 'phonetic' recognizer for Arabic & non-English 48kHz WAV lip-sync via Rhubarb CLI + Pose Library visemes (>= 2f hold); optional Dialog text file is English-only."
     }
   ],
+  "studio_modeling_physics_and_caustics_rules": {
+    "version_strategy_52lts_vs_53": {
+      "long_term_client_production": "Blender 5.2 LTS (supported until July 2028) for locked commercial/client deliverables.",
+      "cutting_edge_features": "Blender 5.3 for Vulkan default (+8.9% viewport/render throughput), EEVEE Material Lighting & Light Accumulation, GPv3 Carver, VSE Ripple, Compositor Effects Stack, and Storypencil.",
+      "backward_compatibility_warning": "Blender 5.0+ .blend files cannot open directly in Blender <= 4.4; Blender 4.5 LTS is the sole backward bridge."
+    },
+    "hard_surface_modifier_order": [
+      "1. Apply Scale (Ctrl+A) and build curved cylinders with 64 segments to avoid faceting",
+      "2. Mirror",
+      "3. Boolean (Solver: EXACT)",
+      "4. Array / Solidify",
+      "5. Bevel (Width: 0.002-0.01m, Segments: 2-3, Angle Limit: 30 deg, Clamp Overlap ON)",
+      "6. Weighted Normal (Face Area + Keep Sharp) ALWAYS at stack bottom + Smooth by Angle + Blender 5.3 LoopTools/Quad-Sphere"
+    ],
+    "sculpt_hierarchy": [
+      "1. Separate Blocking meshes",
+      "2. Voxel Remesh (<= 1.5x detail step increments; avoid Dyntopo on riggable meshes)",
+      "3. Clean Quad Retopology",
+      "4. Multiresolution (1M-40M polys) + Normal/Displacement Bake"
+    ],
+    "cycles_mnee_caustics_4switches": {
+      "required_switches": [
+        "Light source: Cast Shadow Caustics ON",
+        "Refractive glass/liquid mesh: Cast Shadow Caustics ON",
+        "Receiving surface: Receive Shadow Caustics ON",
+        "Smooth shading enabled on refractive mesh (Shade Smooth)"
+      ],
+      "render_settings": "Transmission Bounces = 16, use Light Linking to isolate hero highlights, Blender 5.2 Thin Wall for single-sheet glass, and Blender 5.3 Principled BSDF Dispersion for crystal/jewelry."
+    },
+    "physics_anti_explosion_trio": {
+      "mantaflow": "Emitter volume must exceed 1 full voxel cell; iterate at Resolution 64-128 before final 256-512 bake; enable Adaptive Domain and Modular OpenVDB cache.",
+      "cloth_5x_10x_alembic": "Scale tiny/thin garments 5x-10x during simulation to stabilize collision margins, then bake to Alembic (.abc) and rescale back to 1.0x.",
+      "cell_fracture_convex_hull_0002m": "Use Convex Hull rigid-body collision shape with Sensitivity Margin = 0.0002m and activate Dynamic physics exactly 1 frame before impact."
+    },
+    "vfx_double_agx_guard": "Keep live-action footage plates in Raw colorspace inside the Compositor and apply Convert Colorspace (AgX) strictly to the linear 3D CGI layer so AgX is never applied twice to filmed backgrounds.",
+    "social_seamless_loop_9x16": "1080x1920 @ 60fps: match keyframe state on frame 1 == frame 301 (or periodic 4D Noise W) and export frames 1..300 as PNG/EXR image sequences before muxing with 48kHz WAV in VSE/FFmpeg."
+  },
   "default_mcp_scene_spec": {
     "pipeline_action": "build_and_render_commercial_scene",
     "scene_settings": {

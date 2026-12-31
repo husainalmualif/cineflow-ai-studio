@@ -21,6 +21,7 @@ blocking: true
 قبل دمج أي طبقات `VFX without CG` (مطر، شرر، تحبب)، يُمرر المقطع الخام في `03_Raw_Generations_and_3D/` تلقائياً عبر `scripts/router_cli.py run-gates` لخوض الفحصين البرمجيين:
 - **Stage `S1` (`audit_raw_clip_pre_vfx_optical_flow`):** فصل حركة الكاميرا العالمية (`Affine RANSAC`) عن الحركة الحقيقية غير الأفينية (`Non-Affine Residual Flow`) + رصد تمزقات الزوايا السوداء (`Mid-Clip Black-Corner Tear`).
 - **Stage `M` (`audit_character_mouth_speech_lock`):** رفض حركة الفك/الشفاه الشبحية في اللقطات الصامتة أو التي يرويها معلق خارج الكادر.
+  - **ملاحظة الحركة السريعة (Action Translation Guard):** عند اندفاع الشخصيات أو التفاف الكاميرا/الأمواج عبر صندوق `mouth_roi_norm` الثابت في لقطات `offscreen_narrator` / `mos_silent_action`، يُلزم إجراء مشاهدة بصرية مباشرة كاملة للمقطع عبر `read_file` للتحقق من إغلاق الفم فعلياً وتوثيق النتيجة بشفافية في سجل `gate_m_visual_qa_ledger.json` دون تعديل ملف الفحص الآلي الخام `.gate_m.json`.
 - **حارس `F2L` (`audit_f2l_keyframe_spatial_continuity`):** تقييد `WanFirstLastFrameToVideo` بلقطات الكاميرا الواحدة المتصلة إضاءةً وموقعاً.
 - **المراجعة البصرية (`GATE 1B`):** حفظ الكتلة والزخم، الجاذبية ونقاط التماس، استمرارية محور `180°`، وانعدام التجمّد في نهاية المقطع (`Zero Tail-Freeze`).
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v21.0.2 — Official Blender 5.1+/5.3+ & Blender Lab MCP Studio Engine.
+"""CineFlow AI Studio v21.0.3 — Official Blender 5.1+/5.3+ & Blender Lab MCP Studio Engine.
 
 Pure-stdlib Python 3.9+ compiler and safety auditor enforcing Zero-Conflict Guardrails B1..B7:
 - B1: Bans crude primitive 3D humanoid/monkey hero meshes while authorizing NB3 Turnaround+Expression
@@ -33,7 +33,7 @@ import tokenize
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-ENGINE_VERSION: str = "21.0.2"
+ENGINE_VERSION: str = "21.0.3"
 
 _REGISTRY_PATH = (
     Path(__file__).resolve().parent.parent
@@ -43,7 +43,7 @@ _REGISTRY_PATH = (
 
 
 def load_blender_studio_registry() -> Dict[str, Any]:
-    """Load the clean-room v21.0.2 Blender 5.1+/5.3+ studio pipelines registry."""
+    """Load the clean-room v21.0.3 Blender 5.1+/5.3+ studio pipelines registry."""
     if _REGISTRY_PATH.is_file():
         return json.loads(_REGISTRY_PATH.read_text(encoding="utf-8"))
     return {
@@ -233,6 +233,59 @@ def audit_blender_bpy_script_safety(
                 f"VFX solve_error_px={err_val:.2f}px passes standard (< 0.50px) but exceeds cinema-grade (< 0.30px)."
             )
 
+    # Six Empirical Blender 5.2 LTS / 5.3 Studio Trap Detectors (v21.0.3)
+    if "shadernodeshadertorgb" in low_code and (
+        "engine = 'cycles'" in low_code or 'engine = "cycles"' in low_code or mode == "cycles_pbr"
+    ):
+        violations.append({
+            "code": "B2_SHADERTORGB_IN_CYCLES",
+            "severity": "error",
+            "message": "ShaderNodeShaderToRGB is exclusive to BLENDER_EEVEE and renders black in CYCLES.",
+        })
+
+    if "compositornodezcombine" in low_code:
+        violations.append({
+            "code": "B4_BLENDER5_REMOVED_ZCOMBINE",
+            "severity": "error",
+            "message": "Blender 5.0+ replaced legacy CompositorNodeZcombine with Depth Combine inside CompositorNodeTree.",
+        })
+
+    shutter_match = re.search(
+        r"motion_blur_shutter\s*=\s*([0-9]*\.?[0-9]+)(?:\s*/\s*([0-9]*\.?[0-9]+))?",
+        code_only,
+    )
+    if shutter_match:
+        shutter_val = float(shutter_match.group(1))
+        if shutter_match.group(2):
+            denom = float(shutter_match.group(2))
+            if denom > 0.0:
+                shutter_val = shutter_val / denom
+        if shutter_val < 0.1:
+            warnings.append(
+                "B4_MOTION_BLUR_SHUTTER_SECONDS_BUG: motion_blur_shutter uses frame-fraction (0.5 = 180-deg shutter), "
+                "NOT seconds (1/48 = 0.0208 nearly disables motion blur)."
+            )
+
+    if "compositornodeglare" in low_code and re.search(r"\.\s*threshold\s*=\s*0(?:\.0+)?\b", code_only):
+        warnings.append(
+            "B4_GLARE_ZERO_THRESHOLD_HAZARD: Set CompositorNodeGlare.threshold to 0.9-1.5 and link the Image socket "
+            "(not Glare socket) to avoid black-screen glow artifacts."
+        )
+
+    lineart_match = re.search(r"\bthickness\s*=\s*([0-9]+(?:\.[0-9]+)?)", code_only)
+    if "lineart" in low_all and lineart_match and float(lineart_match.group(1)) >= 2.0:
+        warnings.append(
+            "B4_LINEART_LEGACY_THICKNESS_SCALE: Blender 4.5+/5.x GPv3 Line Art uses Line Radius "
+            "(Line_Radius = Legacy_Thickness / 2000)."
+        )
+
+    if "use_guiding" in low_code and re.search(r"use_guiding\s*=\s*True\b", code_only) and (
+        "device = 'gpu'" in low_code or 'device = "gpu"' in low_code
+    ):
+        warnings.append(
+            "B7_PATH_GUIDING_ON_GPU_NOOP: Cycles Path Guiding is CPU-only; on GPU use OptiX + Light Tree + OIDN."
+        )
+
     if "frame_duration" in low_code and "grease" in low_all:
         warnings.append("Blender 5.2.4+/5.3 disabled Grease Pencil Frame Duration; insert explicit blank keyframes instead.")
 
@@ -247,7 +300,7 @@ def audit_blender_bpy_script_safety(
 
 
 def get_blender_node_tree_blueprint(blueprint_id: str = "all") -> Dict[str, Any]:
-    """Return one or all 5 wire-by-wire Blender 5.1+/5.3+ Geometry/Shader/Compositor blueprints."""
+    """Return one or all 6 wire-by-wire Blender 5.1+/5.3+ Geometry/Shader/Compositor blueprints."""
     reg = load_blender_studio_registry()
     all_bps = dict(reg.get("node_tree_blueprints") or {})
     key = str(blueprint_id or "all").strip()

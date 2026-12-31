@@ -16,7 +16,7 @@ Freezes flat metadata-only SFX bloat and upgrades `CineFlow AI Studio` to physic
   - **ISO 9613-1** HF atmospheric absorption (`dB/m` at `1/2/4/8 kHz`).
   - **Binaural `ITD`** (`0.0–0.65 ms` Woodworth formula) + constant-power `cos/sin` **ILD** (`L² + R² = 1`).
   - **Acoustic Occlusion** (`none`, `curtain_fabric`, `glass_pane`, `wooden_door`, `concrete_wall`) lowering cutoff and boosting diffracted wet reflection.
-  - Emits native multi-branch `FFmpeg afir=dry=0:wet=...:irnorm=1:again=1` filtergraphs.
+  - Emits native multi-branch `FFmpeg afir=dry=0:wet=...:irnorm=1` filtergraphs (FFmpeg 7/8 compatible, preserving stereo buses when `input_channels=2`).
 
 ## 4. Physical `48kHz` Foley Synthesis (`42` Archetypes)
 - **Modal Resonance Bank** ($\sum A_n e^{-t/\tau_n}\sin(2\pi f_n t)$ + mallet impulse): stamps, shutters, glass/UI clicks, cinema sub hits.

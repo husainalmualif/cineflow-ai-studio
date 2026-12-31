@@ -58,7 +58,20 @@ class TestV20AuteurImaginationWorldizingAndJury(unittest.TestCase):
         )
         self.assertTrue(sp["valid"])
         self.assertIn("afir=dry=0:wet=", sp["ffmpeg_afir_filtergraph"])
+        self.assertNotIn(":again=1", sp["ffmpeg_afir_filtergraph"])
+        self.assertIn("pan=stereo", sp["ffmpeg_afir_filtergraph"])
         self.assertGreater(sp["iso_9613_1_8khz_loss_db"], 0.0)
+
+        sp_stereo = aw.compile_worldizing_afir_and_spatial_spec(
+            "stone_courtyard",
+            distance_m=2.0,
+            azimuth_deg=20.0,
+            input_channels=2,
+        )
+        self.assertTrue(sp_stereo["valid"])
+        self.assertIn("afir=dry=0:wet=", sp_stereo["ffmpeg_afir_filtergraph"])
+        self.assertNotIn(":again=1", sp_stereo["ffmpeg_afir_filtergraph"])
+        self.assertNotIn("pan=stereo", sp_stereo["ffmpeg_afir_filtergraph"])
         self.assertGreater(sp["binaural"]["itd_ms"], 0.0)
         self.assertLessEqual(sp["binaural"]["itd_ms"], 0.65)
         self.assertAlmostEqual(sp["binaural"]["constant_power_sum"], 1.0, places=5)

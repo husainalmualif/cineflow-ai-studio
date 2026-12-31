@@ -1,4 +1,4 @@
-name: CineFlow AI Studio CI v21.0.2 (5-Layer Modular 12-Profile Router, Gates 0..4 + Gate S1/M + Split-Bus, Wan 2.2 A14B, Blender 5.3 & 61-Tool MCP)
+name: CineFlow AI Studio CI v21.0.3 (5-Layer Modular 12-Profile Router, Gates 0..4 + Gate S1/M + Split-Bus, Wan 2.2 A14B, Blender 5.3 & 61-Tool MCP)
 
 on:
   push:
@@ -12,7 +12,7 @@ env:
 
 jobs:
   validate-skill-and-compiler:
-    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v21.0.2 Router/CLI/MCP
+    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v21.0.3 Router/CLI/MCP
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Regression suite for CineFlow AI Studio v21.0.2:
+"""Regression suite for CineFlow AI Studio v21.0.3:
 Official Blender 5.1+/5.3+ & Blender Lab MCP Executable Studio Integration
 (2.5D Multi-Plane Parallax & Cutout Armatures, 3D Exploded Glass Layer Stack,
 Turnaround+Expression Sheet Compiler, Batch Commercial Product Renderer,
@@ -36,18 +36,27 @@ import studio_config  # noqa: E402  # pylint: disable=wrong-import-position
 
 
 class TestV201Blender25DAnd3DStudio(unittest.TestCase):
-    """Verify v21.0.2 Blender 5.1+/5.3+ engine, guardrails B1..B7, 5 Node Blueprints, CLI #80 & Craft MCP #61."""
+    """Verify v21.0.3 Blender 5.1+/5.3+ engine, guardrails B1..B7, 5 Node Blueprints, CLI #80 & Craft MCP #61."""
 
     def test_version_and_registry_integrity(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "21.0.2")
-        self.assertEqual(bl_eng.ENGINE_VERSION, "21.0.2")
+        self.assertEqual(studio_config.STUDIO_VERSION, "21.0.3")
+        self.assertEqual(bl_eng.ENGINE_VERSION, "21.0.3")
         reg = bl_eng.load_blender_studio_registry()
         self.assertEqual(reg["min_blender_version"], "5.1.0")
         self.assertEqual(len(reg["six_pillars"]), 6)
         self.assertEqual(len(reg["turnaround_sheet_spec"]["angles"]), 3)
         self.assertEqual(len(reg["turnaround_sheet_spec"]["expressions"]), 6)
-        self.assertEqual(len(reg["node_tree_blueprints"]), 5)
-        self.assertGreaterEqual(len(reg["verified_audio_lipsync_extensions"]), 4)
+        self.assertEqual(len(reg["node_tree_blueprints"]), 6)
+        self.assertGreaterEqual(len(reg["verified_audio_lipsync_extensions"]), 7)
+        ext_slugs = {e["slug"] for e in reg["verified_audio_lipsync_extensions"]}
+        self.assertIn("Premik/blender_rhubarb_lipsync_ng", ext_slugs)
+        rules = reg.get("studio_modeling_physics_and_caustics_rules") or {}
+        self.assertIn("version_strategy_52lts_vs_53", rules)
+        self.assertIn("hard_surface_modifier_order", rules)
+        self.assertIn("cycles_mnee_caustics_4switches", rules)
+        self.assertIn("physics_anti_explosion_trio", rules)
+        self.assertIn("vfx_double_agx_guard", rules)
+        self.assertIn("social_seamless_loop_9x16", rules)
 
     def test_guardrails_b1_b7_safety_auditor(self) -> None:
         # 1. Catch live MCP read_factory_settings hazard (B4)
@@ -121,6 +130,58 @@ class TestV201Blender25DAnd3DStudio(unittest.TestCase):
 
         good_solve = bl_eng.audit_blender_bpy_script_safety("import bpy", mode="lit_3d", solve_error_px=0.28)
         self.assertTrue(good_solve["passed"])
+
+        # 7. Six Empirical Blender 5.2 LTS / 5.3 Studio Trap Detectors (v21.0.3)
+        bad_s2rgb = bl_eng.audit_blender_bpy_script_safety(
+            "scene.render.engine = 'CYCLES'\nnt.nodes.new('ShaderNodeShaderToRGB')",
+            mode="lit_3d",
+        )
+        self.assertFalse(bad_s2rgb["passed"])
+        self.assertIn("B2_SHADERTORGB_IN_CYCLES", {v["code"] for v in bad_s2rgb["violations"]})
+
+        bad_zcomb = bl_eng.audit_blender_bpy_script_safety(
+            "tree.nodes.new('CompositorNodeZcombine')",
+            mode="lit_3d",
+        )
+        self.assertFalse(bad_zcomb["passed"])
+        self.assertIn("B4_BLENDER5_REMOVED_ZCOMBINE", {v["code"] for v in bad_zcomb["violations"]})
+
+        warn_shutter_dec = bl_eng.audit_blender_bpy_script_safety(
+            "scene.render.motion_blur_shutter = 0.0208",
+            mode="lit_3d",
+        )
+        self.assertTrue(warn_shutter_dec["passed"])
+        self.assertTrue(any("B4_MOTION_BLUR_SHUTTER_SECONDS_BUG" in w for w in warn_shutter_dec["warnings"]))
+
+        warn_shutter_frac = bl_eng.audit_blender_bpy_script_safety(
+            "scene.render.motion_blur_shutter = 1/48",
+            mode="lit_3d",
+        )
+        self.assertTrue(any("B4_MOTION_BLUR_SHUTTER_SECONDS_BUG" in w for w in warn_shutter_frac["warnings"]))
+
+        ok_shutter = bl_eng.audit_blender_bpy_script_safety(
+            "scene.render.motion_blur_shutter = 0.5",
+            mode="lit_3d",
+        )
+        self.assertFalse(any("B4_MOTION_BLUR_SHUTTER_SECONDS_BUG" in w for w in ok_shutter["warnings"]))
+
+        warn_glare = bl_eng.audit_blender_bpy_script_safety(
+            "g = tree.nodes.new('CompositorNodeGlare')\ng.threshold = 0.0",
+            mode="lit_3d",
+        )
+        self.assertTrue(any("B4_GLARE_ZERO_THRESHOLD_HAZARD" in w for w in warn_glare["warnings"]))
+
+        warn_lineart = bl_eng.audit_blender_bpy_script_safety(
+            "# GPv3 LineArt outline\nmod.thickness = 25",
+            mode="npr_25d",
+        )
+        self.assertTrue(any("B4_LINEART_LEGACY_THICKNESS_SCALE" in w for w in warn_lineart["warnings"]))
+
+        warn_guiding = bl_eng.audit_blender_bpy_script_safety(
+            "scene.cycles.device = 'GPU'\nscene.cycles.use_guiding = True",
+            mode="lit_3d",
+        )
+        self.assertTrue(any("B7_PATH_GUIDING_ON_GPU_NOOP" in w for w in warn_guiding["warnings"]))
 
     def test_perspective_compensated_frustum_math(self) -> None:
         res = bl_eng.compute_perspective_compensated_planes(aspect_ratio="9:16", camera_y=-6.0, ref_plane_y=0.0)
@@ -207,13 +268,16 @@ class TestV201Blender25DAnd3DStudio(unittest.TestCase):
         self.assertIn("file_output_items", mcp_scene["bpy_script"])
         self.assertTrue(mcp_scene["export_timeline_otio"])
 
-        # 7. Five Wire-by-Wire Node-Tree Blueprints
+        # 7. Six Wire-by-Wire Node-Tree Blueprints (including Anime NPR 5.3 Blueprint #6)
         all_bps = bl_eng.get_blender_node_tree_blueprint("all")
         self.assertTrue(all_bps["valid"])
-        self.assertEqual(all_bps["blueprint_count"], 5)
+        self.assertEqual(all_bps["blueprint_count"], 6)
         comp_bp = bl_eng.get_blender_node_tree_blueprint("comp_01_vfx_cgi_live_action_integration")
         self.assertTrue(comp_bp["valid"])
         self.assertIn("NodeGroupOutput", " ".join(comp_bp["blueprint"]["node_flow"]))
+        anime_bp = bl_eng.get_blender_node_tree_blueprint("shader_02_anime_npr_53_and_face_normals")
+        self.assertTrue(anime_bp["valid"])
+        self.assertIn("ShaderNodeShaderToRGB", " ".join(anime_bp["blueprint"]["node_flow"]))
 
     def test_6pillar_router_workstation_probe_and_exporter(self) -> None:
         r_anime = bl_eng.route_blender_6pillar_studio_workflow("2.5D anime multi-plane parallax and cutout rig")

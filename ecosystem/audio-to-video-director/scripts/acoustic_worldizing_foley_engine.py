@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v21.0.2 — Acoustic Worldizing (Walter Murch RIR/FIR Convolution,
+"""CineFlow AI Studio v21.0.3 — Acoustic Worldizing (Walter Murch RIR/FIR Convolution,
 6-Tap Early Reflections, ISO 9613-1 Air Absorption, Binaural ITD/ILD, Occlusion) &
 Physical 48kHz Foley Synthesizer (Modal Resonance Bank, Granular Surface Friction &
 Karplus-Strong Waveguide backing all 42 tactile foley archetypes).
@@ -29,7 +29,7 @@ _REGISTRY_PATH = _RESOURCES_DIR / "acoustic_rir_and_modal_presets.json"
 
 
 def load_acoustic_worldizing_registry() -> Dict[str, Any]:
-    """Load the clean-room v21.0.2 12-space RIR & 42-event physical foley JSON registry."""
+    """Load the clean-room v21.0.3 12-space RIR & 42-event physical foley JSON registry."""
     return json.loads(_REGISTRY_PATH.read_text(encoding="utf-8"))
 
 
@@ -175,6 +175,7 @@ def compile_worldizing_afir_and_spatial_spec(
     occlusion_material: str = "none",
     temperature_c: float = 22.0,
     humidity_pct: float = 50.0,
+    input_channels: int = 1,
 ) -> Dict[str, Any]:
     """Compile Murch-style FFmpeg afir convolution graph + ISO 9613-1 + binaural ITD/ILD + occlusion."""
     reg = load_acoustic_worldizing_registry()
@@ -214,10 +215,17 @@ def compile_worldizing_afir_and_spatial_spec(
     delay_l = itd_ms if az_clamped > 0 else 0.0
     delay_r = itd_ms if az_clamped < 0 else 0.0
 
+    if int(input_channels) >= 2:
+        spatial_chain = f"lowpass=f={eff_lp_hz},adelay={delay_l:.2f}|{delay_r:.2f}"
+    else:
+        spatial_chain = (
+            f"lowpass=f={eff_lp_hz},adelay={delay_l:.2f}|{delay_r:.2f},"
+            f"pan=stereo|c0={ild_l:.5f}*c0|c1={ild_r:.5f}*c1"
+        )
+
     filtergraph = (
-        f"[0:a]lowpass=f={eff_lp_hz},adelay={delay_l:.2f}|{delay_r:.2f},"
-        f"pan=stereo|c0={ild_l:.5f}*c0|c1={ild_r:.5f}*c1,asplit=2[dry_sig][wet_in];"
-        f"[wet_in][1:a]afir=dry=0:wet={wet_gain:.3f}:irnorm=1:again=1[wet_sig];"
+        f"[0:a]{spatial_chain},asplit=2[dry_sig][wet_in];"
+        f"[wet_in][1:a]afir=dry=0:wet={wet_gain:.3f}:irnorm=1[wet_sig];"
         f"[dry_sig]volume={dry_gain:.3f}[dry_out];"
         f"[dry_out][wet_sig]amix=inputs=2:normalize=0[worldized_out]"
     )

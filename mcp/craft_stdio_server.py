@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v21.0.2 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
+"""CineFlow AI Studio v21.0.3 — Zero-Dependency Stdio MCP Server (`cineflow-craft-mcp`).
 
 Exposes CineFlow's 61 deterministic tools: Official Blender 5.1+/5.3+ & Blender Lab MCP Studio (`2.5D` Multi-Plane Parallax & Cutout Armatures, `3D` Exploded Glass Layer Stacks, Turnaround+Expression Sheets, `Grease Pencil v3`, `Geometry Nodes / Gaussian Splatting`, `AgX` vs `Standard`, & `B1..B6` Safety Audit); Acoustic Worldizing (`FFmpeg afir` RIR/ITD/ISO-9613-1) & Physical 48kHz Foley Synthesis, Semantic Vector Motifs (SVG/RoughJS/Qalam/Bezier Morph/Lottie v5), Auteur Screenwriter & Dramaturgy (Chion Counterpoint, Dramatic Gap, Kishotenketsu, Evolving Leitmotif, Lens Psychology), Transhuman Lateral-Imagination (Koestler Bisociation, De Bono PO, Top-3 Cliche Ban, 3-Tier Pitches, Genie 4 -> NB3 -> Omni 1.2 Portals), and Post-Render Festival Jury & ITPRA Goosebump Gate (`Gate J`); plus 100-Transition x 4-Axis Combinatorial Engine (59 FFmpeg xfade / maskedmerge / displace + gl-transitions GLSL / Canvas + Remotion v4 + OTIO Transition.1), 80% Clean-Cut Spice Governor, Asymmetric Clip Handles, Synchronized Split-Screen Choreography Validator, 7-Pillar Pacing & Visual Breathing Room Auditor, Constant-Power Spatial Stereo Panning & 3-Layer SFX, Spectral-Centroid VO Patch Seam Auditor, 85-Skill Pro-Editor Craft Matrix, Platform VBR 2-Pass / YouTube 4K Delivery Matrix, and "Eighteen Apps. One Craft." 18-App Agentic Micro-Crafting Router; plus Autonomous Art Director, Anti-Dark-Box Law, Strict Dialect Purity Lock, Voice-First Word-Anchored EDL & Split-Bus Mastering, Tactile Two-Layer Paper-World Collage, 48 Whole-Layer HarfBuzz-Shaped Arabic Canvas Moves, 6 Deterministic seek(t) Motion Grammars, CDP sRGB->BT.709 Pipe & Dual-Pass Post-Mix ASR Intelligibility QA, 27-Style 5-Category 4D Visual & Editing Taxonomy Director, Algorithmic Soviet/Murch Montage Theory, Zero-Drift Beat Math,
 Spatial Eye-Trace (x,y) & Cross-Cut 400-800% Peak Speed-Ramps, 5-Archetype Multi-Layer Collage (V1-V7),
@@ -1232,7 +1232,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_autonomous_art_director_and_dialect_lock",
-        "description": "Execute the v21.0.2 Autonomous Art Director 4-step silent self-critique (Anti-Dark-Box law, 70-96px 2-3 word typography, 0:00-0:03.5 rhythmic beat-hook, Cloud Trinity x 13 Rust ArtCraft x DaVinci Resolve 6-track orchestration), Strict Dialect Purity Lock & 1:1 cultural micro-forensics, Voice-First Word-to-Clip Semantic Sync & Upper-HUD Signage Yield audit, Split-Bus Broadcast Mastering & lossless -c:v copy remux spec, 4-Stem Onset-Snapped Beat Sync, 2-Pass Beat-Action Anchor Refinement, <15s Sub-Range Preview spec, and Filtergraph Dry-Run Prover (setsar=1, bt709).",
+        "description": "Execute the v21.0.3 Autonomous Art Director 4-step silent self-critique (Anti-Dark-Box law, 70-96px 2-3 word typography, 0:00-0:03.5 rhythmic beat-hook, Cloud Trinity x 13 Rust ArtCraft x DaVinci Resolve 6-track orchestration), Strict Dialect Purity Lock & 1:1 cultural micro-forensics, Voice-First Word-to-Clip Semantic Sync & Upper-HUD Signage Yield audit, Split-Bus Broadcast Mastering & lossless -c:v copy remux spec, 4-Stem Onset-Snapped Beat Sync, 2-Pass Beat-Action Anchor Refinement, <15s Sub-Range Preview spec, and Filtergraph Dry-Run Prover (setsar=1, bt709).",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -1266,7 +1266,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_100_transitions_and_85_craft_matrix",
-        "description": "Execute the v21.0.2 100-Transition x 4-Axis Combinatorial Engine (59 FFmpeg xfade / maskedmerge / displace + gl-transitions GLSL/Canvas + Remotion v4 + OTIO Transition.1), 80% Clean-Cut Spice Governor, Asymmetric Short-Clip Handle Solver, Synchronized Multi-Panel Split-Screen Choreography Validator, 7-Pillar Pacing & Visual Breathing Room Auditor, Constant-Power Spatial Stereo Panning & 3-Layer SFX Synthesizer Spec, Spectral-Centroid VO Patch Seam Auditor, 85-Skill Pro-Editor Craft Matrix (7 domains x 3 specialization axes), Platform VBR 2-Pass & YouTube 4K VP9/AV1 Delivery Matrix, and 'Eighteen Apps. One Craft.' 18-App Rust ArtCraft Agentic Micro-Crafting Router.",
+        "description": "Execute the v21.0.3 100-Transition x 4-Axis Combinatorial Engine (59 FFmpeg xfade / maskedmerge / displace + gl-transitions GLSL/Canvas + Remotion v4 + OTIO Transition.1), 80% Clean-Cut Spice Governor, Asymmetric Short-Clip Handle Solver, Synchronized Multi-Panel Split-Screen Choreography Validator, 7-Pillar Pacing & Visual Breathing Room Auditor, Constant-Power Spatial Stereo Panning & 3-Layer SFX Synthesizer Spec, Spectral-Centroid VO Patch Seam Auditor, 85-Skill Pro-Editor Craft Matrix (7 domains x 3 specialization axes), Platform VBR 2-Pass & YouTube 4K VP9/AV1 Delivery Matrix, and 'Eighteen Apps. One Craft.' 18-App Rust ArtCraft Agentic Micro-Crafting Router.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -1296,7 +1296,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_acoustic_worldize_and_foley",
-        "description": "Execute v21.0.2 Walter Murch Acoustic Worldizing (48kHz stereo synthetic RIR, 6-tap early reflections, ISO 9613-1 air absorption, binaural ITD/ILD, occlusion LPF & FFmpeg afir filtergraph) plus Modal/Granular/Karplus-Strong physical 48kHz foley synthesis for all 42 tactile foley archetypes.",
+        "description": "Execute v21.0.3 Walter Murch Acoustic Worldizing (48kHz stereo synthetic RIR, 6-tap early reflections, ISO 9613-1 air absorption, binaural ITD/ILD, occlusion LPF & FFmpeg afir filtergraph) plus Modal/Granular/Karplus-Strong physical 48kHz foley synthesis for all 42 tactile foley archetypes.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -1312,7 +1312,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_semantic_vector_motif",
-        "description": "Execute v21.0.2 Semantic Vector Motif resolution from Arabic/English script concepts, parameterized SVG / RoughJS sketchy / Arabic Qalam calligraphic spline generation with RTL stroke-dashoffset draw-on, and 1:1 cubic Bezier morphing with Bodymovin/Lottie v5 JSON export.",
+        "description": "Execute v21.0.3 Semantic Vector Motif resolution from Arabic/English script concepts, parameterized SVG / RoughJS sketchy / Arabic Qalam calligraphic spline generation with RTL stroke-dashoffset draw-on, and 1:1 cubic Bezier morphing with Bodymovin/Lottie v5 JSON export.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -1329,7 +1329,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_auteur_dramaturgy_plan",
-        "description": "Execute v21.0.2 Auteur Screenwriter & Dramaturgy planning: Michel Chion audiovisual counterpoint (counterpoint_exempt), Epistemic Dramatic Gap Payoff Debt audit, Kishotenketsu (Ki-Sho-Ten-Ketsu) 4-act non-conflict compiler, evolving Visual/Sonic Leitmotif lifecycle tracker, and Mise-en-Scene Lens Psychology bridged to borderless Google Flow prose.",
+        "description": "Execute v21.0.3 Auteur Screenwriter & Dramaturgy planning: Michel Chion audiovisual counterpoint (counterpoint_exempt), Epistemic Dramatic Gap Payoff Debt audit, Kishotenketsu (Ki-Sho-Ten-Ketsu) 4-act non-conflict compiler, evolving Visual/Sonic Leitmotif lifecycle tracker, and Mise-en-Scene Lens Psychology bridged to borderless Google Flow prose.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -1345,7 +1345,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_transhuman_lateral_pitch",
-        "description": "Execute v21.0.2 Transhuman Lateral-Imagination Engine: Koestler Bisociation & Fauconnier-Turner Conceptual Blending, De Bono PO Provocation, Top-3 Literal Cliche semantic-distance ban, 3-Tier Divergence Pitches, 3-stage Genie 4 -> NB3 2K -> Omni 1.2 portal choreography, and Streams 1-3 Consciousness Nourishment.",
+        "description": "Execute v21.0.3 Transhuman Lateral-Imagination Engine: Koestler Bisociation & Fauconnier-Turner Conceptual Blending, De Bono PO Provocation, Top-3 Literal Cliche semantic-distance ban, 3-Tier Divergence Pitches, 3-stage Genie 4 -> NB3 2K -> Omni 1.2 portal choreography, and Streams 1-3 Consciousness Nourishment.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -1362,7 +1362,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_festival_jury_goosebump_gate",
-        "description": "Execute v21.0.2 Stream 4 Post-Render Festival Jury & ITPRA Goosebump Gate (Gate J) after 12/12 technical QA, auditing 6 affective/aesthetic axes (mean >= 7.5/10, min_axis >= 6.0/10) and emitting targeted repair directives on predictable or flat renders.",
+        "description": "Execute v21.0.3 Stream 4 Post-Render Festival Jury & ITPRA Goosebump Gate (Gate J) after 12/12 technical QA, auditing 6 affective/aesthetic axes (mean >= 7.5/10, min_axis >= 6.0/10) and emitting targeted repair directives on predictable or flat renders.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -1373,7 +1373,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
     },
     {
         "name": "cineflow_blender_25d_and_3d_studio",
-        "description": "Execute v21.0.2 Blender 5.1+/5.3+ & Official Blender Lab MCP Studio compiler across 12 modes (zero tool-schema bloat): 2.5D Multi-Plane & Cutout Armature rigs, 3D Exploded Glass Layer Stacks, NB3 2K Turnaround+Expression Sheets, Batch Product Renderer, VFX Shadow Catcher + 16-bit DWAA Multi-Layer EXR (5.0+ compositing_node_group & file_output_items), 48kHz WAV Audio-Reactive VSE strips & Slotted Actions, 85mm 3-Point Turntable Studio, VRAM Hygiene, Declarative MCP JSON compiler, 5 wire-by-wire Node Blueprints, 6-Pillar Routing, and B1..B7 Safety Auditing.",
+        "description": "Execute v21.0.3 Blender 5.1+/5.3+ & Official Blender Lab MCP Studio compiler across 12 modes (zero tool-schema bloat): 2.5D Multi-Plane & Cutout Armature rigs, 3D Exploded Glass Layer Stacks, NB3 2K Turnaround+Expression Sheets, Batch Product Renderer, VFX Shadow Catcher + 16-bit DWAA Multi-Layer EXR (5.0+ compositing_node_group & file_output_items), 48kHz WAV Audio-Reactive VSE strips & Slotted Actions, 85mm 3-Point Turntable Studio, VRAM Hygiene, Declarative MCP JSON compiler, 6 wire-by-wire Node Blueprints, 6-Pillar Routing, and B1..B7 Safety Auditing.",
         "inputSchema": {
             "type": "object",
             "properties": {
