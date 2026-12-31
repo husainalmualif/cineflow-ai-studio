@@ -17,7 +17,7 @@
     "project_id": { "type": "string", "minLength": 2 },
     "title": { "type": "string", "minLength": 2 },
     "created_at": { "type": "string" },
-    "engine_version": { "type": "string", "const": "21.0.3" },
+    "engine_version": { "type": "string", "const": "21.1.0" },
     "primary_profile": {
       "type": "string",
       "enum": [

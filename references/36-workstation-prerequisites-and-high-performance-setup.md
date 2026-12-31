@@ -1,6 +1,6 @@
-# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v21.0.3`)
+# دليل متطلبات التشغيل والأداء العالي — Workstation Prerequisites & High-Performance Setup (`v21.1.0`)
 
-تم تصميم **`CineFlow AI Studio v21.0.3`** بحيث يكون **مستقلاً تماماً عن نوع العتاد (`100% Hardware-Agnostic`)**؛ إذ تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) على أي لابتوب عادي حتى بدون كرت شاشة منفصل، بينما تتصاعد السرعة تلقائياً عند توفر كرت رسومي (`NVIDIA` / `Apple Silicon` / `Intel` / `AMD`) وتُفعَّل الطبقات الخمس التالية لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`).
+تم تصميم **`CineFlow AI Studio v21.1.0`** بحيث يكون **مستقلاً تماماً عن نوع العتاد (`100% Hardware-Agnostic`)**؛ إذ تعمل نواته البرمجية (`scripts/*.py` و`mcp/craft_stdio_server.py`) بالمكتبة القياسية لبايثون (`Python 3.9+ stdlib`) على أي لابتوب عادي حتى بدون كرت شاشة منفصل، بينما تتصاعد السرعة تلقائياً عند توفر كرت رسومي (`NVIDIA` / `Apple Silicon` / `Intel` / `AMD`) وتُفعَّل الطبقات الخمس التالية لتحقيق الأداء الخارق الكامل (`tier_3_super_studio_full`).
 
 ---
 
@@ -146,7 +146,7 @@ npm install remotion@4.0.551 @remotion/cli@4.0.551 @remotion/captions@4.0.551 \
    - `ComfyUI/models/text_encoders/`: `umt5_xxl_fp8_e4m3fn_scaled.safetensors`
    - `ComfyUI/models/vae/`: `wan_2.1_vae.safetensors`
    - `ComfyUI/models/loras/`: `wan2.2_i2v_lightx2v_4steps_lora_v1_high_noise.safetensors` و`wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors`
-3. **قواعد التشغيل السينمائي الصارمة (`v21.0.3`):**
+3. **قواعد التشغيل السينمائي الصارمة (`v21.1.0`):**
    - **سلسلة الحركة العالية ثلاثية المراحل (`--high-motion`):** Pass 1 خبير الضوضاء العالية الخام بلا LoRA (`cfg=3.5`, `0->1`) ➔ Pass 2 مع `High-LoRA 0.75` (`1->3`) ➔ Pass 3 مع `Low-LoRA 1.0` (`3->6`) و`shift=8.0` لكسر تجمّد الأطراف في لقطات القتال.
    - **حارس استمرارية الكاميرا الواحدة لـ `F2L` (`audit-f2l`):** يُقصر `WanFirstLastFrameToVideo` على حركة متصلة داخل نفس الزاوية ونفس عدد الممثلين؛ أما عند تبدّل زاوية الكاميرا أو المشهد فيرفض الحارس الدمج المشوّه ويلزمك بـ `I2V` مستقل لكل زاوية + قص نظيف (`Hard/J/L Cut`).
    - **بوابة النطق وحركة الشفاه (`Gate M`) والسرعة السينمائية (`24fps`):** حدّد `--speech-mode` (`offscreen_narrator` / `mos_silent_action` لحقن حارس الفم المغلق تلقائياً، أو `onscreen_character_dialogue` لمحركات مزامنة الشفاه الحقيقية)، وحافظ على **`24fps` أصلي** مع **حظر `FFmpeg CPU minterpolate (mci)`** المسبّب لشبحية السيوف.
@@ -168,9 +168,9 @@ npm install remotion@4.0.551 @remotion/cli@4.0.551 @remotion/captions@4.0.551 \
 
 ---
 
-## الخطوة 6: التكيّف الشامل مع العتاد (`v21.0.3 Universal Hardware Auto-Scaler`)، بيئات `uv` الجانبية الاختيارية، ولوحة الفحص البصري بمناطق الأمان (`qa-sheet`)
+## الخطوة 6: التكيّف الشامل مع العتاد (`v21.1.0 Universal Hardware Auto-Scaler`)، بيئات `uv` الجانبية الاختيارية، ولوحة الفحص البصري بمناطق الأمان (`qa-sheet`)
 
-لا يشترط **`CineFlow AI Studio v21.0.3`** بطاقة رسومية بعينها؛ إذ تفحص الدالة `build_universal_hardware_encode_args()` و`detect_whisper_compute_tier()` جهازك تلقائياً وتختار أسرع مسار مدعوم مع الحفاظ على **نفس الجودة `100%` (`BT.709`، `0.65x`، `12/12` QA، `Gate J`)**:
+لا يشترط **`CineFlow AI Studio v21.1.0`** بطاقة رسومية بعينها؛ إذ تفحص الدالة `build_universal_hardware_encode_args()` و`detect_whisper_compute_tier()` جهازك تلقائياً وتختار أسرع مسار مدعوم مع الحفاظ على **نفس الجودة `100%` (`BT.709`، `0.65x`، `12/12` QA، `Gate J`)**:
 
 | نوع الجهاز / الكرت | ترميز الفيديو التلقائي (`FFmpeg BT.709`) | التفريغ الصوتي (`faster-whisper`) | ملاحظات التثبيت |
 | :--- | :--- | :--- | :--- |
@@ -231,7 +231,7 @@ python scripts/lint_package.py privacy-scan
 python -m pytest tests -q
 ```
 
-### ملاحظة متقدمة (`v21.0.3`): عزل بيئات الـ ML الاختيارية عبر `uv` وحماية نافذة السياق
+### ملاحظة متقدمة (`v21.1.0`): عزل بيئات الـ ML الاختيارية عبر `uv` وحماية نافذة السياق
 - **درع `.geminiignore` و`.gitignore` + قاموس `glossary.json`:** يُولَّدان تلقائياً داخل كل مشروع جديد عبر `load_or_build_project_assets_index(..., create_dirs=True)` و`scaffold-workspace` لحجب مجلدات الفيديو الضخمة عن الوكيل وتغذية `faster-whisper` بأسماء الأعلام واللهجة (`initial_prompt`/`hotwords`).
 - **حارس `libass` / `.ass`:** يمنع `typo-lint` تلقائياً تمرير حروف `Presentation Forms-B` (`arabic_reshaper`/`python-bidi`) إلى ملفات `.ass`/`.srt` لأن `libass` يشكل العربي بـ `HarfBuzz/FriBidi` تلقائياً.
 - **بيئات `uv` الجانبية الاختيارية (`uv v0.14.0+`):** للمستخدمين المتقدمين الذين يحتاجون حزماً ثقيلة إضافية مثل `pedalboard` (`v0.9.26+`) أو `demucs`، اعزلها في `.venv-audio` مستقل عبر `uv` دون تلويث بيئة النواة، **وتجنّب حزمة `stable-ts` (مؤرشفة رسمياً بتاريخ `2026-05-30`) وحزمة `opencv-python` غير `headless` وخوادم MCP المكررة (`server-filesystem`/`mcp-server-sqlite`/`mcp-server-fetch`)**.

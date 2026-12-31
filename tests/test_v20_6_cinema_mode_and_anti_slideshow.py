@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Regression suite for CineFlow AI Studio v21.0.3 & v21.0.3:
+"""Regression suite for CineFlow AI Studio v21.1.0 & v21.1.0:
 - Strict Mode Separation (Cinema_Action_Mode vs Explainer_Motion_Mode + 18-App ArtCraft Scoping + VFX without CG)
 - Best-Tool-First Law & 3-Retry PG-13 Combat Stunt Choreography Prompt Variants + ComfyUI Wan 2.2 A14B Fallback #1
 - F2L Single-Camera Spatial-Continuity Guard (rejects cross-scene/cross-angle morphs, recommends I2V + NLE Hard Cuts)
@@ -71,14 +71,14 @@ def _make_synthetic_face_frames(mouth_luma_seq: List[float], h: int = 24, w: int
 
 
 class TestV206AndV207CinemaModeGates(unittest.TestCase):
-    """Verify v21.0.3 & v21.0.3 Cinema Mode, Gate S1/S2, Gate M, F2L Guard, Anti-minterpolate & Impact Foley."""
+    """Verify v21.1.0 & v21.1.0 Cinema Mode, Gate S1/S2, Gate M, F2L Guard, Anti-minterpolate & Impact Foley."""
 
     def test_version_size_budget_and_frozen_61_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "21.0.3")
-        self.assertEqual(aad.ENGINE_VERSION, "21.0.3")
-        self.assertEqual(cqa.ENGINE_VERSION, "21.0.3")
-        self.assertEqual(cvb.ENGINE_VERSION, "21.0.3")
-        self.assertEqual(awf.ENGINE_VERSION, "21.0.3")
+        self.assertEqual(studio_config.STUDIO_VERSION, "21.1.0")
+        self.assertEqual(aad.ENGINE_VERSION, "21.1.0")
+        self.assertEqual(cqa.ENGINE_VERSION, "21.1.0")
+        self.assertEqual(cvb.ENGINE_VERSION, "21.1.0")
+        self.assertEqual(awf.ENGINE_VERSION, "21.1.0")
         self.assertLessEqual((ROOT / "SKILL.md").stat().st_size, 38912)
         self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 61)
 

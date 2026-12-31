@@ -1,8 +1,8 @@
 # packs/cinematography/lenses_lighting_lut.yaml
-# Optical Rig, Motivated Lighting & Color Grading Library for CineFlow v21.0.3
+# Optical Rig, Motivated Lighting & Color Grading Library for CineFlow v21.1.0
 
 pack_id: "lenses_lighting_lut"
-version: "21.0.3"
+version: "21.1.0"
 
 anti_plastic_realism_tokens:
   mandatory_positive:

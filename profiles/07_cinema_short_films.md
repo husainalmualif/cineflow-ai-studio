@@ -35,6 +35,8 @@ active_gates: ["gate_0", "gate_1", "gate_2", "gate_3"]
    - لا يُترك توليد الصوت الحواري لنموذج الفيديو البصري بشكل عشوائي يؤدي لظهور حوار إنجليزي بدلاً من اللهجة العربية المحددة أو الفصحى؛ يُفصل المسار الصوتي التمثيلي كملف `WAV` معزول بتردد `48kHz` ويُزامن مع حركة الشفاه عبر `adapters/blender_3d_stage.md` أو مسار المزامنة الصوتية الدقيقة، مع صياغة وصف التوليد البصري ليركز على الأداء الجسدي وتعبيرات الوجه المحددة.
 3. **احترام محور الـ `180 درجة` وتتابع اللقطات (`Scene Continuity Axis`):**
    - يبدأ كل مشهد بلقطة تأسيسية (`Master Establishing Shot`)، ثم يتدرج إلى اللقطات المتوسطة واللقطات القريبة العكسية (`Over-the-Shoulder / Shot-Reverse-Shot`) عبر أداة الاشتقاق العكسي في `4-Method Location Lock`.
+4. **محرك الإخراج السينمائي الشامل والأنمي والـ 3D (`8-Pillar Omni-Cinema & 12-VFX Director`):**
+   - للأفلام الروائية (`auteur_theatrical_cinema`)، وأفلام `3D` (`3d_feature_animation`)، والأنمي `2D Sakuga` (`2d_cel_and_anime_cinema` بمعدل `12fps` على حركة كاميرا `24fps` دون استيفاء `60fps`)، والواقعية الفائقة (`hyper_real_live_action`)، والأسطورية (`mythological_and_legendary_fantasy`)، ولّد دليل الأقسام الستة وافصل لقطات الحوار (`Flow Ingredients` لقفل الصوت) عن جسور الخدع البصرية الصامتة (`VFX_01 / VFX_04 / VFX_09`) ودقق عبر `10-Point Genius Audit` بواسطة `python scripts/lint_package.py cinema-vfx-direct` (`scripts/omni_cinema_vfx_and_genre_director.py`، راجع `references/46-omni-cinema-3d-2d-hyperreal-vfx-scifi-mythic-and-epic-directing.md`).
 
 ## 3. البنية السردية للمشهد والفيلم القصير
 - **الفصل الأول (التأسيس والاضطراب):** تقديم الشخصية في عالمها المألوف ثم وقوع الحدث المحفز بصرياً دون شرح لفظي زائد (`Show, Don't Tell`).

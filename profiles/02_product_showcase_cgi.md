@@ -41,6 +41,7 @@ active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
 - **الألواح الحسية للأغذية والخامات العضوية:** تُصمَّم عبر `adapters/nano_banana_keyframes.md` مع تفعيل رموز الملمس الواقعي (`anti_plastic_realism_tokens`) واجتياز فحص النظافة `Gate 1`.
 - **فيزياء السوائل، الدخان، وتفاعل المكونات:** تُوجَّه إلى `adapters/comfy_wan_kinetic.md` محلياً (`Wan 2.2 I2V`) لإنتاج حركة فيزيائية حقيقية غير جامدة.
 - **دمج المنتج في سياق مائدة أو يد مستخدم:** عبر `adapters/flow_omni_scenebuilder.md` مع ثبات الإضاءة والمكان.
+- **خدع الماكرو البصرية وخامات CGI الفائقة (`8-Pillar Omni-Cinema & 12-VFX Director`):** لتصميم تحولات الخامات السلسة (`VFX_02`)، تجميد القطرات والتوابل المداري `1000fps` (`VFX_03`)، عزل الكروما/Cryptomatte بدون تسرب لوني (`VFX_07`)، وزوم الماكرو المتصل (`VFX_10`) مع قوانين `3d_feature_animation` و`hyper_real_live_action`، شغّل `python scripts/lint_package.py cinema-vfx-direct` (`scripts/omni_cinema_vfx_and_genre_director.py`، راجع `references/46-omni-cinema-3d-2d-hyperreal-vfx-scifi-mythic-and-epic-directing.md`).
 
 ## 4. العدسات، الانتقالات، والصوت الحسي (ASMR Foley)
 - **العدسات والإضاءة:** عدسة `100mm Macro` بعمق ميدان محسوب يبقي مركز المنتج حاداً، وعدسة `85mm` لكادر البطولة، مع منظومة إضاءة `commercial_crisp_sculpted` (`Key 5200K` + `Negative Fill` + `Crisp Rim Backlight`).

@@ -1,0 +1,551 @@
+{
+  "schema_version": "21.1.0",
+  "registry_id": "cineflow_omni_cinema_genres_vfx_and_animation_v21_1",
+  "pipeline_route": "route_21_omni_cinema_vfx_and_epic_film",
+  "supported_router_profiles": [
+    "02_product_showcase_cgi",
+    "07_cinema_short_films",
+    "08_action_scifi_vfx",
+    "12_music_poetic_visuals"
+  ],
+  "preferred_nle_targets": [
+    "opentimelineio_6track_otio",
+    "davinci_resolve_studio_and_free",
+    "blender_5_2_5_3_vse_eevee_cycles_agx",
+    "capcut_desktop_free"
+  ],
+  "excluded_legacy_nle_classes": [
+    "legacy_consumer_non_otio_editors"
+  ],
+  "aspect_ratio_contracts": {
+    "2.39:1": {
+      "label": "Anamorphic Theatrical Scope (2.39:1)",
+      "width": 2048,
+      "height": 858,
+      "flow_canvas_aspect": "16:9_with_2_39_scope_framing_guides",
+      "optical_signature": "full-bleed borderless anamorphic widescreen framing with oval background bokeh, subtle horizontal amber-cyan highlight streak flares, and deep architectural horizon composition",
+      "title_safe_x": [140, 1908],
+      "title_safe_y": [76, 782]
+    },
+    "16:9": {
+      "label": "Theatrical & Streaming Widescreen (16:9)",
+      "width": 1920,
+      "height": 1080,
+      "flow_canvas_aspect": "16:9",
+      "optical_signature": "full-bleed borderless widescreen cinema framing filling 100% of the canvas edge-to-edge with balanced negative space",
+      "title_safe_x": [120, 1800],
+      "title_safe_y": [64, 1016]
+    },
+    "9:16": {
+      "label": "Vertical Mobile Cinema Safe-Zone Stack (9:16)",
+      "width": 1080,
+      "height": 1920,
+      "flow_canvas_aspect": "9:16",
+      "optical_center_x": 510,
+      "optical_signature": "full-bleed borderless vertical cinema composition with tall architectural verticality and subject headroom clear of lower social UI",
+      "title_safe_x": [90, 930],
+      "title_safe_y": [240, 1500]
+    },
+    "4:5": {
+      "label": "Editorial Cinema Portrait (4:5)",
+      "width": 1080,
+      "height": 1350,
+      "flow_canvas_aspect": "4:5",
+      "optical_signature": "full-bleed borderless medium-format portrait cinema composition with rich depth separation",
+      "title_safe_x": [90, 990],
+      "title_safe_y": [110, 1240]
+    },
+    "1:1": {
+      "label": "Symmetrical Square Art-House Frame (1:1)",
+      "width": 1080,
+      "height": 1080,
+      "flow_canvas_aspect": "1:1",
+      "optical_signature": "full-bleed borderless centered square art-house composition with geometric symmetry",
+      "title_safe_x": [90, 990],
+      "title_safe_y": [90, 990]
+    }
+  },
+  "relational_scale_dictionary": {
+    "banned_superlative_tokens": [
+      "huge",
+      "massive",
+      "colossal",
+      "giant",
+      "gigantic",
+      "towering",
+      "enormous",
+      "gargantuan",
+      "mammoth",
+      "monstrously large"
+    ],
+    "domain_replacements": {
+      "scifi_and_futuristic_worlds": "scale anchored by tiny illuminated docking-bay human silhouettes at the lower base, layered atmospheric haze separating structural tiers, surface paneling micro-greebles, and slow 0.2-degree-per-second inertial drift",
+      "mythological_and_legendary_fantasy": "scale anchored by knee-height temple braziers and normal-proportioned human figures in the foreground looking upward across weathered stone steps disappearing into high crepuscular mist",
+      "monumental_epic_spectacle": "scale anchored by a low horizon line at the bottom third, two crisp foreground hero figures, four choreographed midground riders kicking up dust plumes, and rows of distant sunlit banners receding into aerial haze",
+      "default_cinema": "scale anchored by true human-to-doorway architectural proportions, foreground parallax framing elements, and atmospheric depth separation"
+    }
+  },
+  "eight_cinema_pillars": {
+    "3d_feature_animation": {
+      "id": "3d_feature_animation",
+      "name_ar": "صناعة أفلام الأنيميشن ثلاثية الأبعاد والـ CGI السينمائي (3D Feature & Stylized PBR)",
+      "name_en": "3D Feature Animation, Stylized PBR & Blender/Unreal Cinema",
+      "medium_class": "3d_animation",
+      "keywords_ar": ["ثري دي", "ثلاثي الأبعاد", "ثلاثية الأبعاد", "بيكسار", "ديزني", "بلندر", "أنريل", "مجسمات", "كرتون 3d", "انيميشن 3d"],
+      "keywords_en": ["3d", "3d animation", "pixar", "unreal", "blender", "cgi", "pbr", "stylized 3d", "cycles", "eevee"],
+      "fps_and_shutter": {
+        "master_fps": 24,
+        "character_animation_fps": "24fps fluid spline (or 12fps stepped Spider-Verse stylized 3D on action beats)",
+        "shutter_angle_deg": 180,
+        "color_transform": "Blender 5.2/5.3 AgX Punchy -> Rec.709 / ACEScg"
+      },
+      "material_and_shader_physics": [
+        "Physically based subsurface scattering (SSS) with warm coral light bleed through ears, nose bridge, and fingertips",
+        "Micro-woven fabric normal maps, visible felt/embroidery fibers, and non-uniform dielectric roughness (0.32 to 0.68)",
+        "Anisotropic groomed hair/fur strands catching soft rim backlight without plastic specular clipping",
+        "Global illumination colour bounce between floor surfaces and character undersides"
+      ],
+      "animation_craft_laws": [
+        "3-to-5 frame physical anticipation crouch/inhale before every primary leap or gesture",
+        "Volume-preserving squash-and-stretch with +2 to +4 frame overlapping follow-through on hair, capes, straps, and ears",
+        "Expressive asymmetric brow/eyelid arcs with micro eye-saccades every 1.6s so characters never stare dead-eyed",
+        "Lock character proportions across shots via a 4-view Nano Banana 3 2K neutral-lit turnaround sheet attached in Flow Ingredients"
+      ],
+      "recommended_theme_pack": "commercial_luxury_specular",
+      "arabic_font_pair": ["Marhey", "Readex Pro"],
+      "latin_font_pair": ["Space Grotesk", "Playfair Display"],
+      "lyria4_score_profile": {
+        "genre": "orchestral whimsical & adventure cinema score",
+        "bpm_range": [92, 128],
+        "maqam_or_mode": "Ajam / Lydian orchestral woodwinds, celesta, pizzicato strings & warm French horns",
+        "vocal_pocket_carve": "Instrumental only, no vocals, duck 1-4 kHz strings/keys by -11 dB under dialogue"
+      },
+      "primary_execution_stack": [
+        "Nano Banana 3 (2K 4-View Character & Set Turnaround Sheet, RGBA props)",
+        "Google Flow Omni 1.2 Flash / Veo 3.1 (Ingredients character + 1s voice lock, 24fps)",
+        "Blender 5.2/5.3 (BLENDER_EEVEE / Cycles AgX, TRACK_TO camera rig, Cryptomatte passes)",
+        "DaVinci Resolve (6-Track .otio assembly & Fairlight -14.0 LUFS mix)"
+      ]
+    },
+    "2d_cel_and_anime_cinema": {
+      "id": "2d_cel_and_anime_cinema",
+      "name_ar": "أفلام التو دي والأنمي الساكوغا والرسم اليدوي السينمائي (2D Cel, Sakuga Anime & Ink)",
+      "name_en": "2D Traditional Cel, Japanese Sakuga Anime & Multi-Plane Ink Cinema",
+      "medium_class": "2d_anime_cel",
+      "keywords_ar": ["تو دي", "ثنائي الأبعاد", "ثنائية الأبعاد", "أنمي", "انمي", "ساكوغا", "رسم يدوي", "كرتون", "مانجا", "سيل شيد", "حبر"],
+      "keywords_en": ["2d", "2d animation", "anime", "sakuga", "cel", "cel-shaded", "hand-drawn", "grease pencil", "toon", "ghibli", "ink"],
+      "fps_and_shutter": {
+        "master_fps": 24,
+        "character_animation_fps": "12fps on Twos (8fps on Threes for contemplative holds; 24fps on Ones strictly for peak Sakuga sword/energy clashes)",
+        "camera_pan_fps": "24fps smooth multi-plane parallax truck/pan (NEVER AI-interpolate 12fps character drawings to 60fps!)",
+        "color_transform": "Crisp Cel Shadow Steps (Base + 1 Hard Shadow + Specular Rim + Subtle Optical Halation Bloom)"
+      },
+      "material_and_shader_physics": [
+        "Tapered hand-inked G-pen linework with variable stroke weight and subtle organic 7Hz pencil texture",
+        "Hard-edged 2-tone cel shading without muddy airbrushed plastic gradients",
+        "Painted gouache/watercolor multi-plane environmental backgrounds with atmospheric perspective",
+        "Optical photography-stand halation glow on bright window highlights, blades, and energy arcs"
+      ],
+      "animation_craft_laws": [
+        "2-to-3 frame elongated motion smears and hand-drawn speed lines connecting extreme key poses",
+        "1-to-2 frame high-contrast stark black-and-white Impact Frames at the exact apex of explosions or strikes",
+        "4-plane Z-depth multi-plane camera separation (foreground out-of-focus silhouette, midground cel actor, architectural mid-back, painted sky)",
+        "Wind-blown hair and cloth secondary wave cycles animated on staggered 2-frame offsets"
+      ],
+      "recommended_theme_pack": "kinetic_reel_neon_punch",
+      "arabic_font_pair": ["Lalezar", "Cairo"],
+      "latin_font_pair": ["Bebas Neue", "Space Grotesk"],
+      "lyria4_score_profile": {
+        "genre": "cinematic anime symphonic rock & emotional chamber piano",
+        "bpm_range": [124, 168],
+        "maqam_or_mode": "Nahawand / Japanese Hirajoshi-inflected dramatic strings, solo violin, taiko & driving bass",
+        "vocal_pocket_carve": "Instrumental only, no vocals, crisp transient drums + carved 1.5-3.5 kHz vocal pocket"
+      },
+      "primary_execution_stack": [
+        "Nano Banana 3 (2K Cel Expression & Pose Model Sheet + Gouache Background Plates)",
+        "Google Flow Omni 1.2 Flash (hand-drawn 2D cel key-animation prompt grammar)",
+        "Blender 5.2/5.3 Grease Pencil 3 & Toon BSDF + ArtCraft AniCraft / VectorCraft SVG rigs",
+        "DaVinci Resolve / CapCut Desktop (Posterize Time 12fps character layer over 24fps camera pan)"
+      ]
+    },
+    "hyper_real_live_action": {
+      "id": "hyper_real_live_action",
+      "name_ar": "الأفلام الواقعية المفرطة ومحو اللمسة البلاستيكية (Hyper-Real Live-Action)",
+      "name_en": "Hyper-Realistic Photoreal Live-Action Cinema (Zero AI Sheen)",
+      "medium_class": "hyper_real_live_action",
+      "keywords_ar": ["واقعي", "واقعية", "حقيقي", "تصوير حقيقي", "بدون لمسة بلاستيكية", "فوتوريال", "وثائقي سينمائي", "واقعية مفرطة"],
+      "keywords_en": ["realistic", "hyperreal", "hyper-realistic", "photoreal", "photorealistic", "live-action", "raw cinema", "anti-plastic"],
+      "fps_and_shutter": {
+        "master_fps": 24,
+        "character_animation_fps": "24fps true 180-degree mechanical shutter natural motion blur",
+        "shutter_angle_deg": 180,
+        "color_transform": "DaVinci Wide Gamut 7-Node CST protecting 123-degree skin I-line -> Rec.709 + 8-10% fine 35mm organic grain"
+      },
+      "material_and_shader_physics": [
+        "Micro-epidermal skin pores, fine vellus peach-fuzz catching side light, subtle natural asymmetry, and wet corneal tear-line reflections",
+        "Zero waxy airbrushed AI skin sheen; natural T-zone oil/perspiration specular micro-breakup",
+        "Heavy physical fabric drape with lived-in creases, stray wool lint, worn leather patina, and dust motes in sunbeams",
+        "Strictly motivated practical light sources (window daylight bounce, warm tungsten practicals, overcast sky wrap) with physical inverse-square falloff"
+      ],
+      "animation_craft_laws": [
+        "Organic operator handheld breathing inertia (0.5 to 1.1 deg micro-drift) or weighted dolly rail momentum",
+        "Physiological chest-rise breathing, blink-before-head-turn eye-trace, and authentic weight transfer on every step",
+        "Strict 2-arm / 5-finger anatomical lock and continuous 180-degree conversational eye-line axis",
+        "Preserve room-tone acoustic air and tactile foley cloth/footstep friction (+1 frame after cut)"
+      ],
+      "recommended_theme_pack": "documentary_archival_film",
+      "arabic_font_pair": ["Markazi Text", "Harmattan"],
+      "latin_font_pair": ["Playfair Display", "Instrument Serif"],
+      "lyria4_score_profile": {
+        "genre": "intimate acoustic chamber cinema & tactile minimalist underscore",
+        "bpm_range": [60, 96],
+        "maqam_or_mode": "Bayati / Saba / Natural Minor close-miked cello, oud harmonics, felt piano & subtle room air",
+        "vocal_pocket_carve": "Instrumental only, no vocals, -20.0 LUFS natural voice priority or -14.0 LUFS theatrical mix"
+      },
+      "primary_execution_stack": [
+        "Nano Banana 3 (2K raw natural-light Reference Stills with micro-skin/fabric texture tokens)",
+        "Google Flow Omni 1.2 Flash / Veo 3.1 Quality (Ingredients multi-speaker dialect lip-sync lock)",
+        "AI Studio Forensic QA Trinity (0.65x phoneme microscope + 2-hand/anatomy end-to-end video check)",
+        "DaVinci Resolve (DWG 7-Node CST + 33^3 .cube LUT + 6-Track .otio)"
+      ]
+    },
+    "auteur_theatrical_cinema": {
+      "id": "auteur_theatrical_cinema",
+      "name_ar": "الإخراج السينمائي المسرحي وفن المؤلف (Auteur Theatrical Cinema)",
+      "name_en": "Auteur Widescreen Theatrical Filmmaking & Visual Storytelling",
+      "medium_class": "hyper_real_live_action",
+      "keywords_ar": ["سينمائي", "سينمائية", "فيلم قصير", "فيلم روائي", "إخراج سينمائي", "أنامورفيك", "تراجيدي", "درامي"],
+      "keywords_en": ["cinematic", "theatrical", "auteur", "anamorphic", "short film", "feature film", "narrative drama", "chiaroscuro"],
+      "fps_and_shutter": {
+        "master_fps": 24,
+        "character_animation_fps": "24fps theatrical cadence with deliberate stillness and motivated camera movement",
+        "shutter_angle_deg": 180,
+        "color_transform": "33^3 Theatrical Print .cube LUT + Warm Highlight Halation + Deep Shadow Toe Roll-Off"
+      },
+      "material_and_shader_physics": [
+        "8:1 Chiaroscuro / Rembrandt key-to-fill contrast sculpting cheekbones with a crisp catchlight triangle",
+        "Frame-within-a-frame architectural depth (foreground doorway silhouette, midground subject, deep background practical light)",
+        "Volumetric Tyndall atmosphere separating foreground, midground, and background planes",
+        "Oval anamorphic bokeh and restrained horizontal amber/cobalt highlight flares without Rebate/Border artifacts"
+      ],
+      "animation_craft_laws": [
+        "Walter Murch Rule of Six hierarchy: Emotion (51%) > Story (23%) > Rhythm (10%) > Eye-Trace (7%) > 2D Plane (5%) > 3D Space (4%)",
+        "85% to 95% invisible Hard Cuts and J/L dialogue pre-laps (incoming voice enters 0.22s before visual reaction cut)",
+        "Every camera move must be psychologically motivated by character revelation, power shift, or spatial discovery",
+        "Split >2 physical prop actions across Wide Establishing -> Medium Action -> OTS -> Tight Insert Close-Up"
+      ],
+      "recommended_theme_pack": "crimson_storm_anamorphic",
+      "arabic_font_pair": ["Scheherazade New", "Harmattan"],
+      "latin_font_pair": ["Playfair Display", "Instrument Serif"],
+      "lyria4_score_profile": {
+        "genre": "prestige theatrical orchestral & modal chamber drama score",
+        "bpm_range": [56, 108],
+        "maqam_or_mode": "Nahawand / Hijaz slow string swells, solo duduk/ney motif, deep timpani & harmonic tension",
+        "vocal_pocket_carve": "Instrumental only, no vocals, stateful 4-stem split carving 1-4 kHz under dialogue"
+      },
+      "primary_execution_stack": [
+        "Google Flow Storyboard Studio (4-Method Location Lock: @LOCATION + World Anchor + Shot Explorer + Omni Extend)",
+        "Flow Music Lyria 4 48kHz (4-Stem stateful score tailored to act transitions)",
+        "Google AI Studio (Gemini 3.8 Flash TTS narration & Forensic Verdict ledger)",
+        "DaVinci Resolve (6-Track .otio + 33^3 .cube LUT + Fairlight stems)"
+      ]
+    },
+    "vfx_illusions_and_compositing": {
+      "id": "vfx_illusions_and_compositing",
+      "name_ar": "الخدع البصرية والمؤثرات السينمائية والدمج المركّب (VFX & Optical Illusions)",
+      "name_en": "Visual Effects, Optical Illusions, Seamless Transitions & Multi-Layer Compositing",
+      "medium_class": "hybrid_vfx_live",
+      "keywords_ar": ["خدع بصرية", "خدعة بصرية", "مؤثرات بصرية", "تحول", "تدمير", "انفجار", "كروما", "دمج بصري", "بولت تايم", "بوابة زمنية", "استنساخ"],
+      "keywords_en": ["vfx", "visual effects", "optical illusion", "morph", "bullet time", "chroma", "compositing", "portal", "destruction", "invisible cut"],
+      "fps_and_shutter": {
+        "master_fps": 24,
+        "character_animation_fps": "24fps base plate + 60/120fps high-shutter plates for clean roto/tracking and optical-flow slow-mo ramps",
+        "shutter_angle_deg": 90,
+        "color_transform": "Linear / ACEScg compositing space -> matched black/white points + interactive light-wrap + unified 35mm grain"
+      },
+      "material_and_shader_physics": [
+        "Interactive environmental light-wrap: every portal, explosion, magic arc, or hologram MUST cast matching colored bounce light and specular reflections onto nearby faces, hands, and wet floors",
+        "2-beat physical causality: energy charge / fracture initiation precedes debris impulse, dust shockwave, and secondary settling ash",
+        "Matched black levels (lifted toe matching live plate), matched lens defocus bokeh shape, and unified post-composite film grain across CG and live layers",
+        "Spill-free keying using #1E40AF cobalt backing for warm/golden/amber subjects or #FF00FF / #00FF00 with chroma despill"
+      ],
+      "animation_craft_laws": [
+        "Voice-Consistency Iron Law: NEVER put spoken dialogue inside Start->End Frames! Isolate heavy VFX morphs/portals into 2.5-4.5s silent NB3 2K Start->End Frames bridges, then cut back to Ingredients for speaking characters",
+        "3-Layer Simultaneous VFX Ceiling: Layer 1 (Base Plate & Camera Motion) + Layer 2 (Primary Simulation / CG Composite) + Layer 3 (Light-Wrap, Halation & Unified Grain)",
+        "Positive Emitter Physics Only: describe active emitter state positively ('obsidian surface cool and dark' -> cut -> 'amber runes igniting'), never 'no fire' or 'zero smoke'",
+        "Optional Local Fallback #1: route complex first-to-last-frame VFX bridges to ComfyUI + Wan 2.2 (HighNoise+LowNoise GGUF + LightX2V 4-Step FLF2V) only after passing Pre-VFX Gate S1"
+      ],
+      "recommended_theme_pack": "crimson_storm_anamorphic",
+      "arabic_font_pair": ["Alexandria", "IBM Plex Sans Arabic"],
+      "latin_font_pair": ["Space Grotesk", "JetBrains Mono"],
+      "lyria4_score_profile": {
+        "genre": "hybrid sci-fi/action VFX percussion, sub-bass braams & tension risers",
+        "bpm_range": [100, 140],
+        "maqam_or_mode": "Phrygian Dominant / Hijaz hybrid electronic brass, granular risers & sub-50Hz impacts",
+        "vocal_pocket_carve": "Instrumental only, no vocals, align SFX transient peaks at 0 to +1 frame after cut"
+      },
+      "primary_execution_stack": [
+        "Nano Banana 3 (2K matched KF1 Start & KF2 End VFX transformation frames + RGBA foreground elements)",
+        "Google Flow Omni 1.2 Flash (Frames mode for silent 3-5s VFX bridges + Ingredients for speaking hero shots)",
+        "Blender 5.2/5.3 (Camera solve, Geometry Nodes particles, Cryptomatte, AgX linear EXR/PNG compositing)",
+        "Optional Local Fallback #1: ComfyUI + Wan 2.2 I2V-A14B FLF2V (gated by Pre-VFX Gate S1) + DaVinci Resolve Fusion"
+      ]
+    },
+    "scifi_and_futuristic_worlds": {
+      "id": "scifi_and_futuristic_worlds",
+      "name_ar": "أفلام الخيال العلمي والعوالم المستقبلية والسايبربانك (Sci-Fi & Futuristic Worlds)",
+      "name_en": "Science Fiction, Hard Orbital Cinema, Cyberpunk & Desert Futurism",
+      "medium_class": "hybrid_vfx_live",
+      "keywords_ar": ["خيال علمي", "مستقبل", "مستقبلي", "فضاء", "مركبة فضائية", "سايبربانك", "روبوت", "ذكاء اصطناعي", "هولوغرام", "مجرة", "كوكب"],
+      "keywords_en": ["sci-fi", "science fiction", "futuristic", "cyberpunk", "space opera", "spaceship", "orbital", "hologram", "mecha", "biopunk", "dystopian"],
+      "fps_and_shutter": {
+        "master_fps": 24,
+        "character_animation_fps": "24fps theatrical anamorphic cadence (zero-gravity inertia on orbital exteriors)",
+        "shutter_angle_deg": 180,
+        "color_transform": "Obsidian Slate / Cyan-Amber Bi-Color 3D .cube LUT + Anamorphic Horizontal Streak Flares"
+      },
+      "material_and_shader_physics": [
+        "Weathered industrial futurism: brushed titanium micro-scratches, heat-shield carbon scoring, condensation on helmet visors, and rain-slicked asphalt neon reflections",
+        "Hard vacuum sunlight physics in orbit: razor-sharp un-diffused shadows contrasted against blinding albedo planetary bounce light",
+        "Volumetric holographic emission casting real cyan/amber caustics onto operator irises, cheekbones, and gloved fingertips",
+        "Relational Megastructure Scale: tiny illuminated human silhouettes in docking bays, layered atmospheric fog bands, and slow 0.2 deg/s angular velocity (zero 'huge/colossal' tokens)"
+      ],
+      "animation_craft_laws": [
+        "Never render Arabic or Latin HUD telemetry inside video diffusion! Generate clean visor/cockpit plates in Flow, then composite razor-sharp 32-bit RGBA vector HUD/FUI (<bdi dir='ltr'> isolated coordinates) in post",
+        "Contrast acoustic vacuum silence outside the hull (muffled low-pass 220Hz bone-conduction breath & servo hum) against thunderous pressurized interior alarms",
+        "Anchor camera movement to heavy mechanical gimbal/crane inertia around spacecraft hulls",
+        "Pair every holographic UI interaction with a physical finger gesture and matching Cyan-to-Amber lighting shift"
+      ],
+      "recommended_theme_pack": "silver_rain_melancholy",
+      "arabic_font_pair": ["Kufam", "IBM Plex Sans Arabic"],
+      "latin_font_pair": ["Space Grotesk", "JetBrains Mono"],
+      "lyria4_score_profile": {
+        "genre": "analog poly-synth sci-fi symphony, Vangelis brass & cosmic sub-pulses",
+        "bpm_range": [64, 118],
+        "maqam_or_mode": "Kurd / Dorian CS-80 analog synth swells, arpeggiated glass pulses, pipe-organ pedal & deep braams",
+        "vocal_pocket_carve": "Instrumental only, no vocals, wide stereo synth pads with carved center vocal channel"
+      },
+      "primary_execution_stack": [
+        "Nano Banana 3 (2K Concept World Anchor, Megastructure Docking Plate & Astronaut/Cyber Suit Turnaround)",
+        "Google Flow Omni 1.2 Flash / Veo 3.1 (4-Method Location Lock + silent Frames airlock/warp VFX bridges)",
+        "Chromium / VectorCraft / FigCraft 32-bit RGBA Arabic+LTR Telemetry HUD Compositor",
+        "Flow Music Lyria 4 48kHz + DaVinci Resolve 6-Track .otio"
+      ]
+    },
+    "mythological_and_legendary_fantasy": {
+      "id": "mythological_and_legendary_fantasy",
+      "name_ar": "الأفلام الأسطورية والفانتازيا العتيقة والعوالم السحرية (Mythological & Legendary Cinema)",
+      "name_en": "Mythological, Ancient Legendary & Grounded Fantasy Cinema",
+      "medium_class": "hybrid_vfx_live",
+      "keywords_ar": ["أسطوري", "اسطورية", "أسطورية", "أسطورة", "خرافي", "فانتازيا", "تنين", "معبد", "ممالك قديمة", "سحر", "ملوك قدامى", "عصور قديمة"],
+      "keywords_en": ["mythological", "mythic", "myth", "legendary", "fantasy", "ancient temple", "dragon", "creatures", "divine light", "folklore"],
+      "fps_and_shutter": {
+        "master_fps": 24,
+        "character_animation_fps": "24fps cinema shutter with 48/120fps slow-motion plates on elemental fire, water, sand, and wingbeats",
+        "shutter_angle_deg": 180,
+        "color_transform": "Obsidian-Amber Sanctuary / Golden Desert 33^3 .cube LUT + Warm Crepuscular Halation"
+      },
+      "material_and_shader_physics": [
+        "Tactile ancient materiality: hand-chiselled basalt reliefs, patinated oxidized bronze, hammered 24k gold leaf, raw woven linen, damp limestone moss, and drifting hearth ash (zero glossy videogame plastic armor!)",
+        "Sacred & elemental light physics: crepuscular sunbeams piercing temple dust, flickering 1800K torchlight inverse-square falloff, and celestial gold/turquoise refraction",
+        "Grounded mythic creature biomechanics: muscle tension under scales/feathers on footfall, heavy ground-contact dust rings, and wing-downwash wind flattening grass and cloaks",
+        "Relational Mythic Scale: frame ancient colossi and beasts behind normal-sized foreground stone braziers, birds, and human silhouettes rather than banned scale superlatives"
+      ],
+      "animation_craft_laws": [
+        "Enforce pure Classical Fusha (CLASSICAL_FUSHA with >= 0.85 full Tashkeel & Shadda lock) for prophecies, ancient monarchs, and mythic narration — zero modern brochure clichés or colloquial drift",
+        "Separate speaking oracle/hero shots (Ingredients with @Character Voice Lock) from supernatural transformation/elemental shots (silent NB3 2K Start->End Frames)",
+        "Use calligraphic heritage typography (Scheherazade New, Amiri, Reem Kufi, Arslan Wessam) with borderless golden optical scrims (zero dark UI boxes!)",
+        "Ground every magical act in physical tactile sound (grinding stone, bronze resonance, wind rush, ember crackle)"
+      ],
+      "recommended_theme_pack": "obsidian_amber_sanctuary",
+      "arabic_font_pair": ["Scheherazade New", "Reem Kufi"],
+      "latin_font_pair": ["Playfair Display", "Instrument Serif"],
+      "lyria4_score_profile": {
+        "genre": "ancient mythic modal symphony, deep frame drums, oud, duduk & brass",
+        "bpm_range": [54, 104],
+        "maqam_or_mode": "Hijaz / Saba / Sikah modal strings, ancient frame percussion, ney/duduk lament & low brass drones",
+        "vocal_pocket_carve": "Instrumental only, no vocals, wide reverberant cavern tail ducked -11 dB under Fusha narration"
+      },
+      "primary_execution_stack": [
+        "Nano Banana 3 (2K Ancient Architecture World Anchor + Mythic Creature/Relic Sheet)",
+        "Google Flow Omni 1.2 Flash / Veo 3.1 (Ingredients Classical Fusha performance + Frames elemental bridges)",
+        "Google AI Studio (Gemini 3.8 Flash TTS full-Tashkeel Fusha oracle narration)",
+        "Flow Music Lyria 4 48kHz + Blender 5.2/5.3 volumetric godrays/particles + DaVinci Resolve"
+      ]
+    },
+    "monumental_epic_spectacle": {
+      "id": "monumental_epic_spectacle",
+      "name_ar": "الأفلام الملحمية الكبرى والمعارك والعروض الضخمة (Monumental Epic & Spectacle)",
+      "name_en": "Monumental Epic Cinema, Large-Scale Battles, Historical Spectacle & Climax Trailers",
+      "medium_class": "hybrid_vfx_live",
+      "keywords_ar": ["ملحمي", "ملحمية", "ملحمة", "معركة", "جيوش", "تاريخي ضخم", "فرسان", "تريلر سينمائي", "إعلان فيلم", "مهيب", "عظيم"],
+      "keywords_en": ["epic", "monumental", "spectacle", "battle", "armies", "cavalry", "historical epic", "blockbuster trailer", "siege", "triumph"],
+      "fps_and_shutter": {
+        "master_fps": 24,
+        "character_animation_fps": "24fps wide sweeping cranes + 90-deg crisp shutter & 40% slow-motion impact ramps on battle clashes",
+        "shutter_angle_deg": 144,
+        "color_transform": "Golden Desert Epic / Bleach-Bypass Silver Contrast 33^3 .cube LUT + HDR10-to-BT.709 Mobius Tonemap"
+      },
+      "material_and_shader_physics": [
+        "3-Plane Anti-Crowd-Melt Staging Law: Plane 1 Foreground (1-2 razor-sharp hero figures or flying embers/banners), Plane 2 Midground (3-6 distinct choreographed riders/warriors kicking up dust), Plane 3 Far Horizon (atmospheric smoke columns, rows of distant spear-glints/banners, vast mountain/desert relief)",
+        "Tactile battlefield atmosphere: backlit dust clouds, sweat-streaked weathered armor, wind-whipped silk standards, rain/mud splatter, and low sun cutting through smoke",
+        "Low-horizon monumental framing (horizon at lower 28% of frame) with sweeping jib-crane rise or lateral tracking parallax",
+        "Zero vague scale superlatives ('massive army', 'huge battle') — specify exact 3-plane spatial counts and atmospheric horizon cues"
+      ],
+      "animation_craft_laws": [
+        "3-Act Epic Halving Rhythm Ladder: Act I World & Stakes (2.8s-3.8s shots) -> Act II Escalation Ostinato (1.6s -> 1.0s) -> Act III Halving Build (0.75s -> 0.50s -> 0.25s) -> 1.5s Acoustic Silence Drop (only wind/breath/heartbeat) -> Monumental Climax Impact",
+        "Alternate Extreme Wide Scale (EWS) directly against Intimate Eye Close-Ups (ECU) on Murch emotional turns for maximum visceral contrast",
+        "Pre-lap war-horns, blade draws, and sub-bass braams 0.20s BEFORE visual cuts (J-cut momentum)",
+        "Keep on-screen epic title cards borderless, monumental, and sparse (<= 3 words/card, Reem Kufi / Scheherazade New / Playfair Display, zero dark UI boxes)"
+      ],
+      "recommended_theme_pack": "golden_desert_epic",
+      "arabic_font_pair": ["Reem Kufi", "Scheherazade New"],
+      "latin_font_pair": ["Playfair Display", "Bebas Neue"],
+      "lyria4_score_profile": {
+        "genre": "monumental orchestral ostinato, war drums, brass fanfare & modal strings",
+        "bpm_range": [108, 144],
+        "maqam_or_mode": "Hijaz Kar / Phrygian / D-Minor staccato string ostinato, thunderous war-drums, low brass & silence-drop break",
+        "vocal_pocket_carve": "Instrumental only, no vocals, 4-Way Stem Split with full dynamic crest into -14.0 LUFS (-1.5 dBTP) climax"
+      },
+      "primary_execution_stack": [
+        "Nano Banana 3 (2K 3-Plane Battlefield / Citadel World Anchor + Hero Armor & Banner Locks)",
+        "Google Flow Omni 1.2 Flash / Veo 3.1 (Wide crane plates + tight Ingredients hero speeches + silent Frames siege/impact bridges)",
+        "Flow Music Lyria 4 48kHz (Ostinato build + Stem-edited Silence Drop before climax)",
+        "DaVinci Resolve / Blender 5.2+ VSE (6-Track .otio + Speed-Ramp 400%->40% impact landings)"
+      ]
+    }
+  },
+  "twelve_vfx_illusion_blueprints": [
+    {
+      "id": "vfx_01_invisible_whip_and_pillar_wipe",
+      "name_ar": "القطع الخفي بالمسح الأمامي وحركة الكاميرا الخاطفة (Invisible Pillar Wipe & Whip-Pan)",
+      "name_en": "Invisible Foreground-Object Wipe & Whip-Pan Seam",
+      "flow_mode_split": "Shot A (Ingredients/Extend) pans into dark foreground pillar/cloak filling 100% of frame for 3 frames -> Shot B exits matching foreground silhouette at identical velocity vector",
+      "vfx_layers_used": 2,
+      "compositing_recipe": "DaVinci Resolve / Blender VSE: align motion vector direction, apply 6-frame directional blur (180-360 deg shutter) + luma-feathered alpha wipe across the occluded frames",
+      "paired_sfx": "whip_pan_fast + cloth_or_stone_whoosh (+1f peak)"
+    },
+    {
+      "id": "vfx_02_start_to_end_morph_transformation",
+      "name_ar": "التحول المادي والأسطوري السلس بين إطارين (NB3 2K Start->End Morph Bridge)",
+      "name_en": "Seamless Material, Creature or Architectural Start->End Morph",
+      "flow_mode_split": "Generate matched KF1 (pre-transform) and KF2 (post-transform) at 2K in Nano Banana 3 with locked camera framing -> run 3-4s SILENT Flow Frames interpolation (zero spoken dialogue inside Frames!) -> cut back to Ingredients for speech",
+      "vfx_layers_used": 3,
+      "compositing_recipe": "Layer 1: Flow Frames morph clip (or Local Wan 2.2 FLF2V Fallback #1); Layer 2: interactive ember/refraction particles; Layer 3: exposure pulse + unified 35mm grain",
+      "paired_sfx": "granular_riser -> crystalline_or_metallic_morph_lock"
+    },
+    {
+      "id": "vfx_03_bullet_time_orbital_freeze",
+      "name_ar": "تجميد الزمن المداري 1000fps حول البطل (Bullet-Time Orbital Freeze)",
+      "name_en": "1000fps Bullet-Time Suspended Debris Orbital Arc",
+      "flow_mode_split": "Silent 4-5s Omni 1.2 / Veo 3.1 shot using positive physics prompt: 'suspended raindrops and glowing sparks motionless in mid-air while camera executes a smooth 180-degree orbital arc around motionless central hero'",
+      "vfx_layers_used": 3,
+      "compositing_recipe": "Speed-ramp entry (100% -> 8% Optical Flow) on exact downbeat + foreground 3D particle parallax in Blender 5.2+ EEVEE + sub-bass time-stop drop",
+      "paired_sfx": "tape_stop_sub_drop -> vacuum_heartbeat_hold -> explosive_resume_boom"
+    },
+    {
+      "id": "vfx_04_impossible_portal_match_cut",
+      "name_ar": "البوابة المكانية والقطع الهندسي المستحيل (Impossible Portal & Iris Match-Cut)",
+      "name_en": "Geometric Doorway / Mirror / Eye-Iris Dimensional Portal",
+      "flow_mode_split": "Shot A pushes straight through an archway/mirror/visor center axis; Shot B continues identical forward Z-dolly speed inside the new sci-fi/mythic world",
+      "vfx_layers_used": 3,
+      "compositing_recipe": "Rotoscope portal inner aperture in Resolve Magic Mask / Blender Cryptomatte, feather 8px rim with glowing refractive displacement + luminance-match incoming plate",
+      "paired_sfx": "spatial_portal_hum + dimensional_pressure_whoosh"
+    },
+    {
+      "id": "vfx_05_zero_gravity_inertia_suspension",
+      "name_ar": "انعدام الجاذبية وفيزياء القصور الذاتي الفضائية (Zero-Gravity Inertia Choreography)",
+      "name_en": "Zero-Gravity Floating Object & Astronaut Inertia Physics",
+      "flow_mode_split": "5-8s Ingredients or Frames shot specifying slow continuous rotational angular momentum on floating droplets, tools, and untethered cables under a single hard solar key light",
+      "vfx_layers_used": 2,
+      "compositing_recipe": "Composite crisp 32-bit RGBA depth-of-field foreground micro-droplets + muffled bone-conduction low-pass acoustic bed",
+      "paired_sfx": "muffled_hull_resonance + calm_helmet_breathing"
+    },
+    {
+      "id": "vfx_06_forced_perspective_scale_illusion",
+      "name_ar": "خدعة المنظور القسري وصناعة العمالقة والصروح بدون تشوه (Forced-Perspective Scale Lock)",
+      "name_en": "Forced-Perspective Colossus & Megastructure Scale Illusion",
+      "flow_mode_split": "Replace banned 'giant/massive/colossal' tokens with low worm's-eye horizon framing, normal-sized human silhouettes in the near foreground, atmospheric aerial haze on the far titan/citadel, and 40% slow heavy motion inertia",
+      "vfx_layers_used": 3,
+      "compositing_recipe": "Composite clean foreground silhouette plate over deep haze-graded titan/megastructure background plate with subtle camera-shake decay on footfall",
+      "paired_sfx": "low_ tectonic_rumble_42hz + delayed_dust_gust"
+    },
+    {
+      "id": "vfx_07_spill_free_chroma_and_cryptomatte",
+      "name_ar": "فصل الكروما الذكية بدون تسرب لوني وطبقات Cryptomatte (Spill-Free Cobalt/Magenta Keying)",
+      "name_en": "Spill-Free #1E40AF Cobalt / #FF00FF Magenta Keying & Blender Cryptomatte",
+      "flow_mode_split": "Generate isolated foreground hero/creature against solid matte #1E40AF cobalt (for golden/desert/skin subjects) or #FF00FF magenta (for green foliage/teal cyber outfits), plus clean background World Anchor plate",
+      "vfx_layers_used": 3,
+      "compositing_recipe": "Apply chroma despill + 2px edge light-wrap sampling the target background + contact shadow projection + unified grain",
+      "paired_sfx": "diegetic_environment_ambience_lock"
+    },
+    {
+      "id": "vfx_08_elemental_destruction_and_shockwave",
+      "name_ar": "التدمير الفيزيائي وموجات الصدمة ثنائية النبضة (2-Beat Destruction & Shockwave)",
+      "name_en": "Two-Beat Architectural Fracture, Debris Impulse & Acoustic Shockwave",
+      "flow_mode_split": "Silent 4s NB3 Start->End Frames bridge: KF1 intact stone/hull with glowing fracture seam -> KF2 ruptured structure with outward radial dust ring and flying masonry chunks",
+      "vfx_layers_used": 3,
+      "compositing_recipe": "Add damped XY camera impact shake (decaying over 10 frames with Mirror Edges) + radial shockwave refraction ring + acoustic delay (flash at f0, thunder boom at +4 to +8 frames for vast distance)",
+      "paired_sfx": "initial_crack_transient -> delayed_sub_shockwave_boom"
+    },
+    {
+      "id": "vfx_09_clone_multiplicity_locked_plate",
+      "name_ar": "استنساخ الشخصية في نفس الكادر بتفاعل بصري متقن (Locked-Plate Multi-Clone Trick)",
+      "name_en": "Locked-Camera Multi-Clone Interaction & Shadow Separation",
+      "flow_mode_split": "Generate 2-3 takes from the exact same World Anchor static camera plate with Clone A positioned screen-right and Clone B screen-left respecting mutual eye-lines and non-crossing floor shadows",
+      "vfx_layers_used": 2,
+      "compositing_recipe": "Soft-feathered split-screen Bezier garbage matte in DaVinci Resolve + shared post-composite camera handheld micro-drift so the locked plate feels alive",
+      "paired_sfx": "spatial_pan_left_right_dialogue_separation"
+    },
+    {
+      "id": "vfx_10_scale_macro_to_cosmic_zoom",
+      "name_ar": "الرحلة البصرية المتصلة من الذرة/العين إلى المجرة (Macro-to-Cosmic Infinite Zoom-Through)",
+      "name_en": "Seamless Macro-Iris to Planetary Orbit Zoom-Through Seam",
+      "flow_mode_split": "Chain 3 center-locked concentric plates (ECU human iris reflection -> aerial citadel courtyard -> orbital planetary horizon) matched on central circular luminance",
+      "vfx_layers_used": 3,
+      "compositing_recipe": "Exponential scale curve (2^(k*t)) with radial zoom motion blur hiding the 0.65x nested circular alpha seams",
+      "paired_sfx": "continuous_shepard_riser -> cosmic_silence_release"
+    },
+    {
+      "id": "vfx_11_holographic_light_interaction",
+      "name_ar": "الهولوغرام التفاعلي المنعكس ضوئياً على الوجه واليدين (Diegetic Light-Wrapped Hologram)",
+      "name_en": "Diegetic Volumetric Hologram with Interactive Facial Bounce Light",
+      "flow_mode_split": "Generate live-action/3D actor shot with motivated cyan/amber upward glow illuminating eyes and fingers (zero gibberish AI text!) -> composite crisp 32-bit RGBA Arabic/LTR vector hologram in post",
+      "vfx_layers_used": 3,
+      "compositing_recipe": "Track finger/head motion in Resolve Planar Tracker, composite 32-bit RGBA vector HUD in Screen/Add blend with dual optical glow + subtle scanline shimmer",
+      "paired_sfx": "hologram_boot_chime + tactile_air_swipe"
+    },
+    {
+      "id": "vfx_12_chrono_time_reversal_and_slit_time",
+      "name_ar": "التلاعب بالزمن وعكس الفيزياء حول بطل يتحرك للأمام (Chrono Time-Reversal Composite)",
+      "name_en": "Forward Protagonist Walking Through Time-Reversed Environment",
+      "flow_mode_split": "Plate A: clean environmental destruction/rain falling forward (reversed in NLE so rain/shards rise upward); Plate B: foreground hero walking forward under matched lighting direction",
+      "vfx_layers_used": 3,
+      "compositing_recipe": "Isolate hero via DaVinci Magic Mask / BiRefNet cutout onto V2, reverse V1 plate with Optical Flow, add ground reflection & interactive rim wrap on V3",
+      "paired_sfx": "reversed_glass_suction_riser + forward_heavy_footsteps"
+    }
+  ],
+  "local_wan22_fallback_bridge": {
+    "role": "Fallback #1 Local Generative Video (3-Stage High-Motion I2V & Single-Camera F2L VFX Bridge via scripts/comfyui_video_bridge.py) behind Flagship Cloud Creative Trinity",
+    "endpoint_env_var": "COMFYUI_API_URL",
+    "default_endpoint": "http://127.0.0.1:8188",
+    "models_stack": [
+      "Wan2.2-I2V-A14B HighNoise (GGUF Q4_K_M)",
+      "Wan2.2-I2V-A14B LowNoise (GGUF Q4_K_M)",
+      "umt5_xxl_fp8_e4m3fn_scaled text encoder",
+      "wan_2.1_vae",
+      "LightX2V 4-Step LoRA dual-expert accelerator"
+    ],
+    "pre_vfx_gate_s1": {
+      "min_vram_gb": 12.0,
+      "min_system_ram_gb": 32.0,
+      "safe_resolution_12gb_vram": "832x480 or 480x832 (upscaled cleanly in post) / 1280x720 short 49-81 frame bursts with browser/heavy apps closed",
+      "mandatory_checks": [
+        "Enforce Single-Camera F2L Spatial Continuity Guard (audit_f2l_keyframe_spatial_continuity <= 8% scale drift); use 3-Stage High-Motion I2V + Hard/J/L cuts across camera angle jumps",
+        "Run Pre-VFX Gate S1 (RANSAC optical-flow + mid-clip black-corner tear check) on raw clips before compositing VFX without CG overlays",
+        "Enforce Gate M speech-lock (--speech-mode offscreen_narrator or mos_silent_action) and deliver native 24fps cadence (never CPU FFmpeg minterpolate)",
+        "Keep spoken Arabic lip-sync shots on Cloud Creative Trinity (Google Flow Omni 1.2); close heavy background apps when system RAM approaches 90%+"
+      ]
+    }
+  }
+}

@@ -42,6 +42,7 @@ active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
 - **اللوحات الرمزية والتاريخية النظيفة:** عبر `adapters/nano_banana_keyframes.md` بتكوينات فنية خالية تماماً من أي كتابات عشوائية (`Gate 1`).
 - **المشاهد الانسيابية وحركة الكاميرا الشاعرية:** عبر `adapters/flow_omni_scenebuilder.md`، مع توجيه اللقطات ذات العناصر الفيزيائية الكثيفة (خيل، أمواج عاتية، رايات تخفق في العاصفة، غبار وشرار) إلى `adapters/comfy_wan_kinetic.md` محلياً.
 - **إخراج أبيات القصيدة بالخط العربي الأصيل:** عبر `adapters/programmatic_motion.md` (`Remotion`) بخطوط نسخ أو أميري مضبوطة التشكيل (`Noto Naskh Arabic / Amiri`) وتظهر بتزامن دقيق مع الشطر المنطوق داخل هوامش الأمان.
+- **اللوحات البصرية الأسطورية والملحمية والأنمي الشعري (`8-Pillar Omni-Cinema & 12-VFX Director`):** لربط مسارات `mythological_and_legendary_fantasy` و`monumental_epic_spectacle` و`2d_cel_and_anime_cinema` بجسور بصرية صامتة (`VFX_02 / VFX_04 / VFX_10 / VFX_12`) وسقوط الصمت الصوتي قبيل الذروة (`1.5s`) فوق مسار `Lyria 4` أو الصوت البشري `Acapella` دون طمس الكلمات، شغّل `python scripts/lint_package.py cinema-vfx-direct` (`scripts/omni_cinema_vfx_and_genre_director.py`، راجع `references/46-omni-cinema-3d-2d-hyperreal-vfx-scifi-mythic-and-epic-directing.md`).
 
 ## 4. اللغة البصرية، الانتقالات، والماسترنغ الصوتي
 - **العدسات والإضاءة:** عدسات `50mm` و`85mm` بعمق ميدان شاعري، ومنظومة إضاءة `chiaroscuro_documentary` أو إضاءة شمس غاربة ومشاعل دافئة تمنح الكادر هيبة وعمقاً وجدانياً.

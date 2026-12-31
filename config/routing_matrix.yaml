@@ -1,7 +1,7 @@
 # config/routing_matrix.yaml
-# Master Routing & Isolation Matrix for CineFlow AI Studio v21.0.3
+# Master Routing & Isolation Matrix for CineFlow AI Studio v21.1.0
 
-engine_version: "21.0.3"
+engine_version: "21.1.0"
 strict_single_profile: true
 workspace_template: "templates/project_workspace"
 
@@ -37,6 +37,8 @@ profiles:
       - "packs/dialects/natural_arabic_dialects_and_gulf.md"
       - "packs/dialects/arabic_typography_rules.md"
       - "packs/brand_kits/brand_lock_template.json"
+    blocked_reference_patterns:
+      - "46-omni-cinema"
     gates_config:
       active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
       motion_intensity_min: "medium_high"
@@ -90,6 +92,8 @@ profiles:
       - "packs/dialects/classical_arabic_msa.md"
       - "packs/dialects/arabic_typography_rules.md"
       - "packs/brand_kits/brand_lock_template.json"
+    blocked_reference_patterns:
+      - "46-omni-cinema"
     gates_config:
       active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
       motion_intensity_min: "steady_industrial"
@@ -116,6 +120,8 @@ profiles:
       - "packs/dialects/natural_arabic_dialects_and_gulf.md"
       - "packs/dialects/arabic_typography_rules.md"
       - "packs/cinematography/transitions_catalog.yaml"
+    blocked_reference_patterns:
+      - "46-omni-cinema"
     gates_config:
       active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
       motion_intensity_min: "smooth_spatial_walkthrough"
@@ -142,6 +148,8 @@ profiles:
       - "packs/dialects/natural_arabic_dialects_and_gulf.md"
       - "packs/dialects/arabic_typography_rules.md"
       - "packs/cinematography/transitions_catalog.yaml"
+    blocked_reference_patterns:
+      - "46-omni-cinema"
     gates_config:
       active_gates: ["gate_0", "gate_3", "gate_4"]
       motion_intensity_min: "dynamic_crowd_energy"
@@ -169,6 +177,8 @@ profiles:
       - "packs/dialects/natural_arabic_dialects_and_gulf.md"
       - "packs/cinematography/lenses_lighting_lut.yaml"
       - "packs/dialects/arabic_typography_rules.md"
+    blocked_reference_patterns:
+      - "46-omni-cinema"
     gates_config:
       active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
       motion_intensity_min: "gimbal_architectural_glide"
@@ -266,6 +276,7 @@ profiles:
     blocked_reference_patterns:
       - "creative_strategy_and_marketing"
       - "17-depth-reels"
+      - "46-omni-cinema"
     gates_config:
       active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
       motion_intensity_min: "measured_cinematic_observation"
@@ -291,6 +302,8 @@ profiles:
     default_packs:
       - "packs/dialects/natural_arabic_dialects_and_gulf.md"
       - "packs/dialects/arabic_typography_rules.md"
+    blocked_reference_patterns:
+      - "46-omni-cinema"
     gates_config:
       active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
       motion_intensity_min: "snappy_cut_and_zoom"
@@ -316,6 +329,8 @@ profiles:
       - "packs/dialects/natural_arabic_dialects_and_gulf.md"
       - "packs/dialects/arabic_typography_rules.md"
       - "packs/brand_kits/brand_lock_template.json"
+    blocked_reference_patterns:
+      - "46-omni-cinema"
     gates_config:
       active_gates: ["gate_0", "gate_3", "gate_4"]
       motion_intensity_min: "clean_broll_and_infographics"

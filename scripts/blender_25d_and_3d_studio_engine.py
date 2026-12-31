@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v21.0.3 — Official Blender 5.1+/5.3+ & Blender Lab MCP Studio Engine.
+"""CineFlow AI Studio v21.1.0 — Official Blender 5.1+/5.3+ & Blender Lab MCP Studio Engine.
 
 Pure-stdlib Python 3.9+ compiler and safety auditor enforcing Zero-Conflict Guardrails B1..B7:
 - B1: Bans crude primitive 3D humanoid/monkey hero meshes while authorizing NB3 Turnaround+Expression
@@ -33,7 +33,7 @@ import tokenize
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-ENGINE_VERSION: str = "21.0.3"
+ENGINE_VERSION: str = "21.1.0"
 
 _REGISTRY_PATH = (
     Path(__file__).resolve().parent.parent
@@ -43,7 +43,7 @@ _REGISTRY_PATH = (
 
 
 def load_blender_studio_registry() -> Dict[str, Any]:
-    """Load the clean-room v21.0.3 Blender 5.1+/5.3+ studio pipelines registry."""
+    """Load the clean-room v21.1.0 Blender 5.1+/5.3+ studio pipelines registry."""
     if _REGISTRY_PATH.is_file():
         return json.loads(_REGISTRY_PATH.read_text(encoding="utf-8"))
     return {
@@ -233,7 +233,7 @@ def audit_blender_bpy_script_safety(
                 f"VFX solve_error_px={err_val:.2f}px passes standard (< 0.50px) but exceeds cinema-grade (< 0.30px)."
             )
 
-    # Six Empirical Blender 5.2 LTS / 5.3 Studio Trap Detectors (v21.0.3)
+    # Six Empirical Blender 5.2 LTS / 5.3 Studio Trap Detectors (v21.1.0)
     if "shadernodeshadertorgb" in low_code and (
         "engine = 'cycles'" in low_code or 'engine = "cycles"' in low_code or mode == "cycles_pbr"
     ):

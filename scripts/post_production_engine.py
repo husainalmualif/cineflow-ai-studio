@@ -1278,7 +1278,7 @@ def build_guided_setup_wizard(
     )
 
     return {
-        "wizard_version": "21.0.3",
+        "wizard_version": "21.1.0",
         "ready_to_produce": ready_to_produce,
         "readiness_tier": hpr["readiness_tier"],
         "hardware_mode_summary": hw_mode_summary,
@@ -1297,7 +1297,7 @@ def audit_upstream_tool_drift(
 ) -> Dict[str, Any]:
     """Audit installed tool & registry versions against upstream snapshots and verify the 3 resilience shields."""
     repo_root = _THIS_DIR.parent
-    studio_ver = "21.0.3"
+    studio_ver = "21.1.0"
     model_verified = "2026-12-26"
     try:
         import studio_config as _sc  # noqa: PLC0415
@@ -3336,7 +3336,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_ra.add_argument("transcript", help="Path to transcript .json or .srt file")
     p_ra.add_argument("--similarity", type=float, default=0.60)
 
-    p_tb = sub.add_parser("turbo-plan", help="Emit v21.0.3 Zero-Quality-Loss Turbo plan (Multi-GPU/CPU encoder, 4-worker seek(t), External-Browser blob handoff)")
+    p_tb = sub.add_parser("turbo-plan", help="Emit v21.1.0 Zero-Quality-Loss Turbo plan (Multi-GPU/CPU encoder, 4-worker seek(t), External-Browser blob handoff)")
     p_tb.add_argument("--frames", type=int, default=1200)
     p_tb.add_argument("--workers", type=int, default=4)
     p_tb.add_argument("--fps", type=int, default=30)

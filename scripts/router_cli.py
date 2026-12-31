@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v21.0.3 — Master 5-Layer Modular Router CLI & All-Intra Proxy Engine.
+CineFlow AI Studio v21.1.0 — Master 5-Layer Modular Router CLI & All-Intra Proxy Engine.
 
 Capabilities:
 - Pure-stdlib YAML loader fallback (zero PyYAML requirement on Python 3.9 CI).
-- 12-profile prompt classification + Guardrail #2 runtime isolation of `references/01..45`.
+- 12-profile prompt classification + Guardrail #2 runtime isolation of `references/01..46`.
 - Workspace scaffolding (`01..06`) with automatic `.geminiignore` / `.gitignore` protection.
 - JSON Schema + profile isolation validation (`02_shotlist_edl.json`).
 - `720p -g 1` All-Intra edit proxy generation (`h264_nvenc` / multi-vendor fallback to `libx264`).
@@ -188,7 +188,7 @@ def resolve_isolated_references_for_profile(
     repo_root: Path = ROOT_DIR,
 ) -> Dict[str, List[str]]:
     """
-    Guardrail #2 (Runtime Isolation for `references/01..45`):
+    Guardrail #2 (Runtime Isolation for `references/01..46`):
     Partitions top-level `references/*.md` files into `allowed_legacy_references`
     and `blocked_legacy_references` according to the active profile's `blocked_modules`
     and optional `blocked_reference_patterns` in `config/routing_matrix.yaml`.
@@ -296,7 +296,7 @@ def init_workspace(
         "project_id": project_id,
         "title": title,
         "created_at": datetime.now().isoformat(timespec="seconds"),
-        "engine_version": matrix.get("engine_version", "21.0.3"),
+        "engine_version": matrix.get("engine_version", "21.1.0"),
         "primary_profile": profile_key,
         "secondary_hybrid_profile": None,
         "profile_file": cfg.get("profile_file"),
@@ -673,8 +673,8 @@ def run_active_gates(
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """CLI entry point for the CineFlow v21.0.3 5-Layer Modular Router."""
-    parser = argparse.ArgumentParser(description="CineFlow AI Studio v21.0.3 — Master Router CLI")
+    """CLI entry point for the CineFlow v21.1.0 5-Layer Modular Router."""
+    parser = argparse.ArgumentParser(description="CineFlow AI Studio v21.1.0 — Master Router CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_cls = sub.add_parser("classify", help="Classify project prompt into an isolated profile")

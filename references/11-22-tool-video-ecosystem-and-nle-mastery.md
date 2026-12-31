@@ -89,7 +89,7 @@ This reference provides exact, zero-error operational workflows, CLI/API automat
 
 ### 8. OpenTimelineIO 6-Track (`.otio`) & DaVinci Resolve Free `18.5+`
 - **Zero-License Open-Standard Delivery (`scripts/nle_project_exporters.py export-all`)**:
-  - Emits standards-compliant `Timeline.1` (`timeline.otio`) with 6 isolated tracks (`V1_Primary_Footage`, `V2_B_Roll`, `V3_Typography_and_Icons`, `A1_Voiceover`, `A2_Music_Ducked`, `A3_SFX`), `Gap.1` spacing, `Transition.1` nodes, and `davinci_fcp7.xml` importing directly into **DaVinci Resolve Free** (`File > Import > Timeline`) from either `06_package.json` or `v21.0.3` `02_shotlist_edl.json`.
+  - Emits standards-compliant `Timeline.1` (`timeline.otio`) with 6 isolated tracks (`V1_Primary_Footage`, `V2_B_Roll`, `V3_Typography_and_Icons`, `A1_Voiceover`, `A2_Music_Ducked`, `A3_SFX`), `Gap.1` spacing, `Transition.1` nodes, and `davinci_fcp7.xml` importing directly into **DaVinci Resolve Free** (`File > Import > Timeline`) from either `06_package.json` or `v21.1.0` `02_shotlist_edl.json`.
 
 ---
 

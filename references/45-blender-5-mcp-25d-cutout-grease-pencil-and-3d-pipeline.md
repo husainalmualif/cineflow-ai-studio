@@ -1,6 +1,6 @@
 # Reference #45 — Blender `5.1+/5.3+` & Official `Blender Lab MCP` Executable Studio (`2.5D Multi-Plane / Cutout Armatures`, `3D Exploded Layer Stack`, `VFX Multi-Layer EXR`, `48kHz Audio/Lip-Sync`, `85mm Commercial Studio`, `6 Node Blueprints`, `MCP JSON Compiler` & `B1..B7`)
 
-> **Version:** `CineFlow AI Studio v21.0.3` • **Engine:** [`scripts/blender_25d_and_3d_studio_engine.py`](../scripts/blender_25d_and_3d_studio_engine.py) • **Registry:** [`resources/blender_5_studio_pipelines_registry.json`](../resources/blender_5_studio_pipelines_registry.json) • **CLI `#80`:** `python scripts/lint_package.py blender-25d-studio` (`12` modes) • **Craft MCP `#61`:** `cineflow_blender_25d_and_3d_studio` (`61` tools total — zero schema bloat)
+> **Version:** `CineFlow AI Studio v21.1.0` • **Engine:** [`scripts/blender_25d_and_3d_studio_engine.py`](../scripts/blender_25d_and_3d_studio_engine.py) • **Registry:** [`resources/blender_5_studio_pipelines_registry.json`](../resources/blender_5_studio_pipelines_registry.json) • **CLI `#80`:** `python scripts/lint_package.py blender-25d-studio` (`12` modes) • **Craft MCP `#61`:** `cineflow_blender_25d_and_3d_studio` (`61` tools total — zero schema bloat)
 
 ---
 
@@ -28,7 +28,7 @@
      - **File Output (`B4_BLENDER5_REMOVED_FILEOUT_SLOTS`):** `CompositorNodeOutputFile.base_path`, `.file_slots`, and `.layer_slots` were removed in `5.0`. Use `.directory`, `.file_name`, and `.file_output_items.new(socket_type, name)`.
      - **VSE Strips (`B4_BLENDER5_REMOVED_VSE_SEQUENCES`):** `SequenceEditor.sequences` was removed in `5.0`. Use `scene.sequence_editor.strips` and `strips_all`.
      - **Slotted Actions (`B4_BLENDER5_REMOVED_ACTION_FCURVES`):** `Action.fcurves` was removed in `5.0`. Resolve F-Curves via `bpy_extras.anim_utils.action_get_channelbag_for_slot(action, slot).fcurves` or `action.fcurve_ensure_for_datablock(obj, data_path, index=idx)`.
-   - **6 Empirical Blender `5.2 LTS / 5.3` Studio Trap Detectors (`v21.0.3`):**
+   - **6 Empirical Blender `5.2 LTS / 5.3` Studio Trap Detectors (`v21.1.0`):**
      - `B2_SHADERTORGB_IN_CYCLES` (`error`): `ShaderNodeShaderToRGB` is exclusive to `BLENDER_EEVEE` and renders black in `CYCLES`.
      - `B4_BLENDER5_REMOVED_ZCOMBINE` (`error`): `CompositorNodeZcombine` was replaced by `Depth Combine` in Blender `5.0+` `CompositorNodeTree`.
      - `B4_MOTION_BLUR_SHUTTER_SECONDS_BUG` (`warning`): `motion_blur_shutter` expects frame-fraction (`0.5` = `180°`), NOT seconds (`1/48 = 0.0208` nearly disables motion blur).
@@ -71,7 +71,7 @@ python scripts/lint_package.py blender-25d-studio --mode turnaround_plan --aspec
 python scripts/lint_package.py blender-25d-studio --mode 25d_rig --aspect-ratio 9:16 --duration 5 --out-py out/scene_25d.py
 python scripts/lint_package.py blender-25d-studio --mode exploded_stack --aspect-ratio 9:16 --out-py out/exploded_stack.py
 
-# Executable Blender 5.1+/5.3+ Commercial, VFX, Audio, Hygiene, MCP JSON & Node Blueprints (v21.0.3)
+# Executable Blender 5.1+/5.3+ Commercial, VFX, Audio, Hygiene, MCP JSON & Node Blueprints (v21.1.0)
 python scripts/lint_package.py blender-25d-studio --mode batch_product --aspect-ratio 9:16 --out-py out/batch_sku.py
 python scripts/lint_package.py blender-25d-studio --mode vfx_exr_compositor --solve-error-px 0.25 --out-py out/vfx_exr_5x.py
 python scripts/lint_package.py blender-25d-studio --mode audio_reactive_sync --fps 30 --out-py out/audio_sync_5x.py
