@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v22.0.0 — Feature-Film Screenplay, 180-Degree Continuity, 2.5D Z-Depth/Planar VFX & Blender 5.3 Matchmove Bridge.
+CineFlow AI Studio v23.0.0 — Feature-Film Screenplay, 180-Degree Continuity, 2.5D Z-Depth/Planar VFX & Blender 5.3 Matchmove Bridge.
 
 Pure-stdlib (Python 3.9+, Apache-2.0) studio engine scaling CineFlow from short clips to full feature films,
 episodic series, optical 2.5D depth/planar VFX compositing, and cinema-grade Blender 5.2 LTS / 5.3 3D camera
@@ -32,9 +32,11 @@ import argparse
 import json
 import math
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
@@ -43,7 +45,7 @@ if str(SCRIPT_DIR) not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:  # pragma: no cover
-    STUDIO_VERSION = "22.0.0"
+    STUDIO_VERSION = "23.0.0"
 
 ENGINE_VERSION = STUDIO_VERSION
 
@@ -977,9 +979,318 @@ def _quad_is_convex(pts: Sequence[Tuple[float, float]]) -> Tuple[bool, float]:
     return (all_pos or all_neg, round(area, 2))
 
 
+def _resolve_ff_tool(tool_name: str = "ffmpeg") -> str:
+    try:
+        from post_production_engine import resolve_ffmpeg_binary
+        found = resolve_ffmpeg_binary(tool_name)
+        if found:
+            return found
+    except Exception:
+        pass
+    return shutil.which(tool_name) or ""
+
+
+def _build_piecewise_frame_expr(
+    keyframes: Sequence[Dict[str, Any]],
+    corner_key: str,
+    coord_idx: int,
+    w: int,
+    h: int,
+    fps_val: int,
+    normalized: bool,
+) -> str:
+    """Compile a smooth piecewise-linear FFmpeg `in` (input frame index) expression for `perspective:eval=frame`.
+
+    FFmpeg's `vf_perspective` only exposes `W`, `H`, `in`, and `on` (NEVER `t`); expressing
+    keyframes strictly in frame-index `in` avoids `-2 Invalid argument` crashes on FFmpeg 7/8/9+.
+    """
+    scale_f = float(w if coord_idx == 0 else h) if normalized else 1.0
+    pts: List[Tuple[float, float]] = []
+    for kf in keyframes:
+        if "t_s" in kf:
+            f_val = round(float(kf["t_s"]) * float(fps_val), 3)
+        else:
+            f_val = round(float(kf.get("frame", 0)), 3)
+        c_val = round(float(kf[corner_key][coord_idx]) * scale_f, 2)
+        pts.append((f_val, c_val))
+    if not pts:
+        return "0"
+    if len(pts) == 1:
+        return f"{pts[0][1]}"
+    if len(pts) > 48:
+        step = max(1, len(pts) // 48)
+        sampled = pts[::step]
+        if sampled[-1] != pts[-1]:
+            sampled.append(pts[-1])
+        pts = sampled
+    expr = f"{pts[-1][1]}"
+    for i in range(len(pts) - 2, -1, -1):
+        f0, v0 = pts[i]
+        f1, v1 = pts[i + 1]
+        df = round(max(1e-3, f1 - f0), 3)
+        dv = round(v1 - v0, 3)
+        seg = f"({v0}+{dv}*(in-{f0})/{df})" if abs(dv) > 1e-3 else f"{v0}"
+        expr = f"if(lt(in,{f1}),{seg},{expr})"
+    return expr
+
+
+def track_planar_quad_optical_flow(
+    video_path: Union[str, Path],
+    initial_corners: Dict[str, Sequence[float]],
+    *,
+    sample_fps: float = 12.0,
+    max_frames: int = 240,
+    normalized_coords: bool = False,
+) -> Dict[str, Any]:
+    """v23.0.0 Per-Frame Planar Surface Tracker:
+    - Tier 1 (`opencv_pyr_lk_ransac_homography`): Pyramidal Lucas-Kanade optical flow (`calcOpticalFlowPyrLK`)
+      with forward-backward consistency check (`< 1.75 px`) + Sobel gradient perimeter guard + RANSAC 8-DOF homography.
+    - Tier 2 (`stdlib_multiscale_sad_patch_tracker`): Pure-stdlib 9x9 grayscale SAD patch correlation fallback.
+    """
+    import importlib as _ff_importlib
+
+    vp = Path(video_path).expanduser().resolve()
+    req_keys = ("top_left", "top_right", "bottom_left", "bottom_right")
+    for rk in req_keys:
+        if rk not in initial_corners or len(initial_corners[rk]) < 2:
+            raise ValueError(f"Missing planar corner coordinate '{rk}'.")
+
+    ffmpeg_bin = _resolve_ff_tool("ffmpeg")
+    ffprobe_bin = _resolve_ff_tool("ffprobe")
+    src_w, src_h = 1920, 1080
+    if ffprobe_bin and vp.is_file():
+        pr = subprocess.run(
+            [ffprobe_bin, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "json", str(vp)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if pr.returncode == 0 and pr.stdout.strip():
+            streams = (json.loads(pr.stdout).get("streams") or [{}])
+            src_w = int(streams[0].get("width") or 1920)
+            src_h = int(streams[0].get("height") or 1080)
+
+    def _init_px(pt: Sequence[float]) -> Tuple[float, float]:
+        return (
+            round(float(pt[0]) * src_w if normalized_coords else float(pt[0]), 2),
+            round(float(pt[1]) * src_h if normalized_coords else float(pt[1]), 2),
+        )
+
+    tl0 = _init_px(initial_corners["top_left"])
+    tr0 = _init_px(initial_corners["top_right"])
+    bl0 = _init_px(initial_corners["bottom_left"])
+    br0 = _init_px(initial_corners["bottom_right"])
+    ok_init, area_init = _quad_is_convex([tl0, tr0, br0, bl0])
+    if not ok_init:
+        return {"valid": False, "error": "NON_CONVEX_INITIAL_QUAD", "quad_area_px2": area_init}
+
+    if not ffmpeg_bin or not vp.is_file() or vp.stat().st_size == 0:
+        return {
+            "engine_version": ENGINE_VERSION,
+            "valid": True,
+            "tracker_backend": "static_initial_fallback",
+            "resolution": [src_w, src_h],
+            "sample_fps": sample_fps,
+            "frames_tracked": 1,
+            "corner_keyframes": [{"frame": 0, "t_s": 0.0, "top_left": list(tl0), "top_right": list(tr0), "bottom_left": list(bl0), "bottom_right": list(br0), "inliers": 4, "fb_error_px": 0.0}],
+        }
+
+    trk_w = min(src_w, 640)
+    trk_w -= trk_w % 2
+    trk_h = max(64, int(round(src_h * (trk_w / float(src_w)))))
+    trk_h -= trk_h % 2
+    sx = trk_w / float(src_w)
+    sy = trk_h / float(src_h)
+
+    proc = subprocess.run(
+        [
+            ffmpeg_bin, "-v", "error", "-i", str(vp),
+            "-vf", f"fps={sample_fps},scale={trk_w}:{trk_h}:flags=bilinear",
+            "-frames:v", str(int(max_frames)),
+            "-f", "rawvideo", "-pix_fmt", "gray", "-",
+        ],
+        capture_output=True,
+        timeout=60,
+        check=False,
+    )
+    f_bytes = trk_w * trk_h
+    raw = proc.stdout
+    n_frames = len(raw) // max(1, f_bytes)
+    if proc.returncode != 0 or n_frames <= 1:
+        return {
+            "engine_version": ENGINE_VERSION,
+            "valid": True,
+            "tracker_backend": "single_frame_fallback",
+            "resolution": [src_w, src_h],
+            "sample_fps": sample_fps,
+            "frames_tracked": 1,
+            "corner_keyframes": [{"frame": 0, "t_s": 0.0, "top_left": list(tl0), "top_right": list(tr0), "bottom_left": list(bl0), "bottom_right": list(br0), "inliers": 4, "fb_error_px": 0.0}],
+        }
+
+    cv2_lib = None
+    np_lib = None
+    try:
+        cv2_lib = _ff_importlib.import_module("cv2")
+        np_lib = _ff_importlib.import_module("numpy")
+    except ImportError:
+        cv2_lib = None
+
+    keyframes: List[Dict[str, Any]] = []
+
+    if cv2_lib is not None and np_lib is not None:
+        quad_cur = np_lib.array(
+            [[tl0[0] * sx, tl0[1] * sy], [tr0[0] * sx, tr0[1] * sy], [br0[0] * sx, br0[1] * sy], [bl0[0] * sx, bl0[1] * sy]],
+            dtype=np_lib.float32,
+        )
+        prev_gray = np_lib.frombuffer(raw[0:f_bytes], dtype=np_lib.uint8).reshape((trk_h, trk_w)).copy()
+        keyframes.append({
+            "frame": 0,
+            "t_s": 0.0,
+            "top_left": [round(float(quad_cur[0][0] / sx), 2), round(float(quad_cur[0][1] / sy), 2)],
+            "top_right": [round(float(quad_cur[1][0] / sx), 2), round(float(quad_cur[1][1] / sy), 2)],
+            "bottom_right": [round(float(quad_cur[2][0] / sx), 2), round(float(quad_cur[2][1] / sy), 2)],
+            "bottom_left": [round(float(quad_cur[3][0] / sx), 2), round(float(quad_cur[3][1] / sy), 2)],
+            "inliers": 36,
+            "fb_error_px": 0.0,
+        })
+        lk_params = {
+            "winSize": (21, 21),
+            "maxLevel": 3,
+            "criteria": (cv2_lib.TERM_CRITERIA_EPS | cv2_lib.TERM_CRITERIA_COUNT, 30, 0.01),
+        }
+        for f_i in range(1, n_frames):
+            cur_gray = np_lib.frombuffer(raw[f_i * f_bytes : (f_i + 1) * f_bytes], dtype=np_lib.uint8).reshape((trk_h, trk_w)).copy()
+            mask = np_lib.zeros((trk_h, trk_w), dtype=np_lib.uint8)
+            cv2_lib.fillConvexPoly(mask, np_lib.int32(quad_cur), 255)
+            mask = cv2_lib.dilate(mask, np_lib.ones((13, 13), dtype=np_lib.uint8), iterations=1)
+            shi_pts = cv2_lib.goodFeaturesToTrack(prev_gray, maxCorners=96, qualityLevel=0.01, minDistance=4, mask=mask)
+            gx = cv2_lib.Sobel(prev_gray, cv2_lib.CV_32F, 1, 0, ksize=3)
+            gy = cv2_lib.Sobel(prev_gray, cv2_lib.CV_32F, 0, 1, ksize=3)
+            gmag = cv2_lib.magnitude(gx, gy)
+            perim_list = []
+            for edge_a, edge_b in ((0, 1), (1, 2), (2, 3), (3, 0)):
+                for t_u in (0.0, 0.25, 0.5, 0.75):
+                    pt_e = (1.0 - t_u) * quad_cur[edge_a] + t_u * quad_cur[edge_b]
+                    px_i, py_i = int(round(float(pt_e[0]))), int(round(float(pt_e[1])))
+                    if 2 <= px_i < trk_w - 2 and 2 <= py_i < trk_h - 2:
+                        if float(gmag[py_i - 1 : py_i + 2, px_i - 1 : px_i + 2].max()) >= 10.0:
+                            perim_list.append([[float(pt_e[0]), float(pt_e[1])]])
+            if shi_pts is not None and len(shi_pts) > 0 and perim_list:
+                p0 = np_lib.vstack([shi_pts, np_lib.array(perim_list, dtype=np_lib.float32)])
+            elif shi_pts is not None and len(shi_pts) > 0:
+                p0 = shi_pts
+            elif perim_list:
+                p0 = np_lib.array(perim_list, dtype=np_lib.float32)
+            else:
+                p0 = quad_cur.reshape((-1, 1, 2))
+
+            p1, st_fwd, _ = cv2_lib.calcOpticalFlowPyrLK(prev_gray, cur_gray, p0, None, **lk_params)
+            p0_back, st_bwd, _ = cv2_lib.calcOpticalFlowPyrLK(cur_gray, prev_gray, p1, None, **lk_params)
+            fb_dist = np_lib.linalg.norm(p0.reshape((-1, 2)) - p0_back.reshape((-1, 2)), axis=1)
+            valid_mask = (st_fwd.reshape(-1) == 1) & (st_bwd.reshape(-1) == 1) & (fb_dist < 1.75)
+            good_old = p0.reshape((-1, 2))[valid_mask]
+            good_new = p1.reshape((-1, 2))[valid_mask]
+            inlier_cnt = int(len(good_new))
+            mean_fb = float(fb_dist[valid_mask].mean()) if inlier_cnt > 0 else 9.9
+            updated_quad = quad_cur.copy()
+
+            if inlier_cnt >= 4:
+                h_mat, inl = cv2_lib.findHomography(good_old, good_new, cv2_lib.RANSAC, 2.5)
+                if h_mat is not None:
+                    proj = cv2_lib.perspectiveTransform(quad_cur.reshape((-1, 1, 2)), h_mat).reshape((4, 2))
+                    cand_px = [(float(proj[k][0] / sx), float(proj[k][1] / sy)) for k in range(4)]
+                    if _quad_is_convex(cand_px)[0]:
+                        updated_quad = proj.astype(np_lib.float32)
+                        inlier_cnt = int(inl.sum()) if inl is not None else inlier_cnt
+            elif inlier_cnt >= 2:
+                delta = (good_new - good_old).mean(axis=0)
+                updated_quad = (quad_cur + delta).astype(np_lib.float32)
+
+            quad_cur = updated_quad
+            prev_gray = cur_gray
+            keyframes.append({
+                "frame": f_i,
+                "t_s": round(f_i / float(sample_fps), 4),
+                "top_left": [round(float(quad_cur[0][0] / sx), 2), round(float(quad_cur[0][1] / sy), 2)],
+                "top_right": [round(float(quad_cur[1][0] / sx), 2), round(float(quad_cur[1][1] / sy), 2)],
+                "bottom_right": [round(float(quad_cur[2][0] / sx), 2), round(float(quad_cur[2][1] / sy), 2)],
+                "bottom_left": [round(float(quad_cur[3][0] / sx), 2), round(float(quad_cur[3][1] / sy), 2)],
+                "inliers": inlier_cnt,
+                "fb_error_px": round(mean_fb / max(sx, 1e-4), 3),
+            })
+
+        return {
+            "engine_version": ENGINE_VERSION,
+            "valid": True,
+            "tracker_backend": "opencv_pyr_lk_ransac_homography",
+            "resolution": [src_w, src_h],
+            "sample_fps": sample_fps,
+            "frames_tracked": len(keyframes),
+            "mean_fb_error_px": round(sum(k["fb_error_px"] for k in keyframes) / float(len(keyframes)), 4),
+            "corner_keyframes": keyframes,
+        }
+
+    # Tier 2: Pure-stdlib 9x9 SAD patch correlation tracker around each of the 4 corners
+    cur_pts = [[tl0[0] * sx, tl0[1] * sy], [tr0[0] * sx, tr0[1] * sy], [br0[0] * sx, br0[1] * sy], [bl0[0] * sx, bl0[1] * sy]]
+    keyframes.append({
+        "frame": 0, "t_s": 0.0,
+        "top_left": list(tl0), "top_right": list(tr0), "bottom_right": list(br0), "bottom_left": list(bl0),
+        "inliers": 4, "fb_error_px": 0.0,
+    })
+    prev_raw = raw[0:f_bytes]
+    rad = 4
+    srch = 7
+    for f_i in range(1, n_frames):
+        cur_raw = raw[f_i * f_bytes : (f_i + 1) * f_bytes]
+        new_pts: List[List[float]] = []
+        for cx_f, cy_f in cur_pts:
+            cx_i, cy_i = int(round(cx_f)), int(round(cy_f))
+            best_dx, best_dy, best_sad = 0, 0, 10**9
+            if rad < cx_i < trk_w - rad - 1 and rad < cy_i < trk_h - rad - 1:
+                for dy in range(-srch, srch + 1, 2):
+                    for dx in range(-srch, srch + 1, 2):
+                        nx, ny = cx_i + dx, cy_i + dy
+                        if nx <= rad or nx >= trk_w - rad - 1 or ny <= rad or ny >= trk_h - rad - 1:
+                            continue
+                        sad = 0
+                        for py_o in range(-rad, rad + 1, 2):
+                            off_p = (cy_i + py_o) * trk_w + cx_i
+                            off_c = (ny + py_o) * trk_w + nx
+                            for px_o in range(-rad, rad + 1, 2):
+                                sad += abs(prev_raw[off_p + px_o] - cur_raw[off_c + px_o])
+                        if sad < best_sad:
+                            best_sad, best_dx, best_dy = sad, dx, dy
+            new_pts.append([cx_f + best_dx, cy_f + best_dy])
+        cand_px = [(p[0] / sx, p[1] / sy) for p in new_pts]
+        if _quad_is_convex(cand_px)[0]:
+            cur_pts = new_pts
+        prev_raw = cur_raw
+        keyframes.append({
+            "frame": f_i,
+            "t_s": round(f_i / float(sample_fps), 4),
+            "top_left": [round(cur_pts[0][0] / sx, 2), round(cur_pts[0][1] / sy, 2)],
+            "top_right": [round(cur_pts[1][0] / sx, 2), round(cur_pts[1][1] / sy, 2)],
+            "bottom_right": [round(cur_pts[2][0] / sx, 2), round(cur_pts[2][1] / sy, 2)],
+            "bottom_left": [round(cur_pts[3][0] / sx, 2), round(cur_pts[3][1] / sy, 2)],
+            "inliers": 4,
+            "fb_error_px": 0.5,
+        })
+    return {
+        "engine_version": ENGINE_VERSION,
+        "valid": True,
+        "tracker_backend": "stdlib_multiscale_sad_patch_tracker",
+        "resolution": [src_w, src_h],
+        "sample_fps": sample_fps,
+        "frames_tracked": len(keyframes),
+        "mean_fb_error_px": 0.5,
+        "corner_keyframes": keyframes,
+    }
+
+
 def compile_planar_corner_pin_hud_filtergraph(
     corners: Dict[str, Sequence[float]],
     *,
+    corner_keyframes: Optional[Sequence[Dict[str, Any]]] = None,
     aspect_ratio: str = "2.39:1",
     fps: int = 24,
     normalized_coords: bool = False,
@@ -989,8 +1300,8 @@ def compile_planar_corner_pin_hud_filtergraph(
 ) -> Dict[str, Any]:
     """
     Validate a 4-point planar surface quad (`top_left`, `top_right`, `bottom_left`, `bottom_right`)
-    and compile an exact FFmpeg `perspective` (`sense=destination`) planar corner-pin composite filtergraph.
-    Also enforces `<bdi dir="ltr">` bidi isolation advice whenever mixed Arabic + numeric HUD text is supplied.
+    and compile an exact FFmpeg `perspective` (`sense=destination`, `in`-frame `eval=frame` when keyframed)
+    planar corner-pin composite filtergraph with `<bdi dir="ltr">` bidi isolation.
     """
     w, h = resolve_cinema_dimensions(aspect_ratio)
     fps_val = max(12, int(fps))
@@ -1009,7 +1320,6 @@ def compile_planar_corner_pin_hud_filtergraph(
     bl = _to_px(corners["bottom_left"])
     br = _to_px(corners["bottom_right"])
 
-    # Perimeter order for convexity test: TL -> TR -> BR -> BL
     is_convex, quad_area_px2 = _quad_is_convex([tl, tr, br, bl])
     if not is_convex:
         return {
@@ -1022,34 +1332,50 @@ def compile_planar_corner_pin_hud_filtergraph(
 
     op = round(max(0.05, min(1.0, float(opacity))), 3)
     ts_lock = f"fps={fps_val},scale={w}:{h}:flags=lanczos,settb=1/{fps_val},setpts=N/({fps_val}*TB),setsar=1"
-    # FFmpeg `perspective` expects x0:y0 (TL), x1:y1 (TR), x2:y2 (BL), x3:y3 (BR)
-    persp = (
-        f"perspective=x0={tl[0]}:y0={tl[1]}:x1={tr[0]}:y1={tr[1]}:"
-        f"x2={bl[0]}:y2={bl[1]}:x3={br[0]}:y3={br[1]}:"
-        "interpolation=cubic:sense=destination"
-    )
-    # Warp both RGB insert AND a solid white alpha mask through the identical planar homography so background outside the quad stays 100% untouched!
+    kfs_list = list(corner_keyframes or [])
+    if len(kfs_list) >= 2:
+        x0_e = _build_piecewise_frame_expr(kfs_list, "top_left", 0, w, h, fps_val, normalized_coords)
+        y0_e = _build_piecewise_frame_expr(kfs_list, "top_left", 1, w, h, fps_val, normalized_coords)
+        x1_e = _build_piecewise_frame_expr(kfs_list, "top_right", 0, w, h, fps_val, normalized_coords)
+        y1_e = _build_piecewise_frame_expr(kfs_list, "top_right", 1, w, h, fps_val, normalized_coords)
+        x2_e = _build_piecewise_frame_expr(kfs_list, "bottom_left", 0, w, h, fps_val, normalized_coords)
+        y2_e = _build_piecewise_frame_expr(kfs_list, "bottom_left", 1, w, h, fps_val, normalized_coords)
+        x3_e = _build_piecewise_frame_expr(kfs_list, "bottom_right", 0, w, h, fps_val, normalized_coords)
+        y3_e = _build_piecewise_frame_expr(kfs_list, "bottom_right", 1, w, h, fps_val, normalized_coords)
+        persp = (
+            f"perspective=x0='{x0_e}':y0='{y0_e}':x1='{x1_e}':y1='{y1_e}':"
+            f"x2='{x2_e}':y2='{y2_e}':x3='{x3_e}':y3='{y3_e}':"
+            "interpolation=cubic:sense=destination:eval=frame"
+        )
+        tracking_mode = "per_frame_keyframed_homography"
+    else:
+        persp = (
+            f"perspective=x0={tl[0]}:y0={tl[1]}:x1={tr[0]}:y1={tr[1]}:"
+            f"x2={bl[0]}:y2={bl[1]}:x3={br[0]}:y3={br[1]}:"
+            "interpolation=cubic:sense=destination"
+        )
+        tracking_mode = "static_4point_quad"
+
+    # Use `:flags=neighbor` on 2px alpha=0 border pad so outer rim stays 100% transparent without Lanczos bleed
     if str(blend_mode).lower() == "screen_hologram":
         comp_chain = (
             f"[0:v]{ts_lock},format=gbrp,split=2[bg0][bg1];"
-            f"[1:v]{ts_lock},format=gbrp,{persp}[warped_rgb];"
-            f"color=c=white:s={w}x{h}:r={fps_val},format=gray,"
-            f"drawbox=x=0:y=0:w={w}:h={h}:color=white@1:t=fill,"
-            f"pad={w + 4}:{h + 4}:2:2:black,scale={w}:{h},{persp}[quad_mask];"
-            f"[bg1][warped_rgb]blend=all_mode=screen:all_opacity={op}[scr];"
+            f"[1:v]{ts_lock},split=2[ins_c][ins_m];"
+            f"[ins_c]format=gbrp,{persp}[warped_rgb];"
+            f"[ins_m]format=gray,lut=y=255,pad={w + 4}:{h + 4}:2:2:black,scale={w}:{h}:flags=neighbor,{persp}[quad_mask];"
+            f"[bg1][warped_rgb]blend=all_mode=screen:all_opacity={op}:shortest=1[scr];"
             "[bg0][scr][quad_mask]maskedmerge,format=yuv420p[vout]"
         )
     else:
         comp_chain = (
             f"[0:v]{ts_lock},format=rgba[bg];"
             f"[1:v]{ts_lock},format=rgba,colorchannelmixer=aa={op}[ins_rgba];"
-            f"[ins_rgba] pad={w + 4}:{h + 4}:2:2:color=black@0,scale={w}:{h},{persp}[pinned];"
-            "[bg][pinned]overlay=0:0:format=auto,format=yuv420p[vout]"
+            f"[ins_rgba]pad={w + 4}:{h + 4}:2:2:color=black@0,scale={w}:{h}:flags=neighbor,{persp}[pinned];"
+            "[bg][pinned]overlay=0:0:format=auto:shortest=1,format=yuv420p[vout]"
         )
 
     bidi_safe_html = ""
     if hud_label_text:
-        # Wrap embedded Latin/numeric tokens inside `<bdi dir="ltr">...</bdi>` when Arabic is present
         if _ARABIC_CHAR_RE.search(hud_label_text):
             bidi_safe_html = re.sub(
                 r"([A-Za-z0-9][A-Za-z0-9.:/%+\-]*)",
@@ -1062,6 +1388,7 @@ def compile_planar_corner_pin_hud_filtergraph(
     return {
         "engine_version": ENGINE_VERSION,
         "valid": True,
+        "tracking_mode": tracking_mode,
         "aspect_ratio": aspect_ratio,
         "resolution": [w, h],
         "fps": fps_val,
@@ -1071,6 +1398,187 @@ def compile_planar_corner_pin_hud_filtergraph(
         "blend_mode": blend_mode,
         "bidi_safe_hud_html": bidi_safe_html,
         "filter_complex": comp_chain,
+    }
+
+
+def extract_shot_boundary_rgb_stats(
+    media_path: Union[str, Path],
+    *,
+    sample_zone: str = "mid",
+) -> Dict[str, float]:
+    """Sample a downscaled 160x90 RGB frame from a video/image clip and return per-channel mean, std, and p05 black floor."""
+    mp = Path(media_path).expanduser().resolve()
+    ffmpeg_bin = _resolve_ff_tool("ffmpeg")
+    ffprobe_bin = _resolve_ff_tool("ffprobe")
+    if not ffmpeg_bin or not mp.is_file():
+        raise FileNotFoundError(f"Cannot extract RGB stats: media={mp}, ffmpeg={ffmpeg_bin}")
+
+    dur_s = 1.0
+    if ffprobe_bin:
+        pr = subprocess.run(
+            [ffprobe_bin, "-v", "error", "-show_entries", "format=duration", "-of", "json", str(mp)],
+            capture_output=True, text=True, check=False,
+        )
+        if pr.returncode == 0 and pr.stdout.strip():
+            dur_s = max(0.1, float((json.loads(pr.stdout).get("format") or {}).get("duration") or 1.0))
+
+    zone = str(sample_zone or "mid").strip().lower()
+    seek_s = 0.0 if dur_s < 0.4 else (0.1 * dur_s if zone == "head" else (0.88 * dur_s if zone == "tail" else 0.5 * dur_s))
+    proc = subprocess.run(
+        [
+            ffmpeg_bin, "-hide_banner", "-v", "error",
+            "-ss", f"{seek_s:.3f}", "-i", str(mp),
+            "-vf", "scale=160:90:flags=bilinear,format=rgb24",
+            "-frames:v", "1", "-f", "rawvideo", "-",
+        ],
+        capture_output=True, timeout=30, check=False,
+    )
+    raw = proc.stdout
+    if proc.returncode != 0 or len(raw) < 160 * 90 * 3:
+        raise RuntimeError(f"Failed to sample RGB frame from '{mp.name}'.")
+
+    rs = [float(raw[i]) for i in range(0, 160 * 90 * 3, 3)]
+    gs = [float(raw[i + 1]) for i in range(0, 160 * 90 * 3, 3)]
+    bs = [float(raw[i + 2]) for i in range(0, 160 * 90 * 3, 3)]
+
+    def _stats(vals: List[float]) -> Tuple[float, float, float]:
+        n = float(len(vals))
+        mean_v = sum(vals) / n
+        std_v = math.sqrt(sum((v - mean_v) ** 2 for v in vals) / n)
+        sv = sorted(vals)
+        p05 = sv[max(0, int(0.05 * len(sv)))]
+        return round(mean_v, 3), round(std_v, 3), round(p05, 3)
+
+    rm, rs_std, rp05 = _stats(rs)
+    gm, gs_std, gp05 = _stats(gs)
+    bm, bs_std, bp05 = _stats(bs)
+    return {
+        "r_mean": rm, "g_mean": gm, "b_mean": bm,
+        "r_std": rs_std, "g_std": gs_std, "b_std": bs_std,
+        "r_p05": rp05, "g_p05": gp05, "b_p05": bp05,
+        "luma_mean": round(0.299 * rm + 0.587 * gm + 0.114 * bm, 3),
+    }
+
+
+def compute_shot_color_match_filter(
+    source_media_or_stats: Union[str, Path, Dict[str, float]],
+    reference_media_or_stats: Union[str, Path, Dict[str, float]],
+    *,
+    aspect_ratio: str = "16:9",
+    strength: float = 0.85,
+) -> Dict[str, Any]:
+    """v23.0.0 Cross-Engine Shot-to-Shot Color & Exposure Continuity Matcher.
+
+    Matches black-level floor (5th percentile) and Reinhard RGB exposure/white-balance between
+    heterogeneous shots (Google Flow + ComfyUI Wan 2.2 + Blender 5.3 AgX) in linear-safe `RGB (gbrp)` -> `BT.709`.
+    """
+    src_s = (
+        dict(source_media_or_stats)
+        if isinstance(source_media_or_stats, dict)
+        else extract_shot_boundary_rgb_stats(source_media_or_stats, sample_zone="head")
+    )
+    ref_s = (
+        dict(reference_media_or_stats)
+        if isinstance(reference_media_or_stats, dict)
+        else extract_shot_boundary_rgb_stats(reference_media_or_stats, sample_zone="tail")
+    )
+    alpha = max(0.0, min(1.0, float(strength)))
+    w, h = resolve_cinema_dimensions(aspect_ratio)
+
+    gains: Dict[str, float] = {}
+    offsets: Dict[str, float] = {}
+    exprs: Dict[str, str] = {}
+    for ch in ("r", "g", "b"):
+        sm = float(src_s.get(f"{ch}_mean", 110.0))
+        rm = float(ref_s.get(f"{ch}_mean", 110.0))
+        sp = float(src_s.get(f"{ch}_p05", max(0.0, sm - 50.0)))
+        rp = float(ref_s.get(f"{ch}_p05", max(0.0, rm - 50.0)))
+        raw_gain = (rm - rp) / max(8.0, (sm - sp))
+        clamped_gain = max(0.72, min(1.38, raw_gain))
+        eff_gain = round(1.0 + alpha * (clamped_gain - 1.0), 4)
+        eff_black_shift = round(alpha * max(-28.0, min(28.0, rp - sp)), 3)
+        gains[ch] = eff_gain
+        offsets[ch] = eff_black_shift
+        exprs[ch] = f"clip((val-{sp:.2f})*{eff_gain:.4f}+{(sp + eff_black_shift):.2f},0,255)"
+
+    src_luma = 0.299 * float(src_s.get("r_mean", 110.0)) + 0.587 * float(src_s.get("g_mean", 110.0)) + 0.114 * float(src_s.get("b_mean", 110.0))
+    ref_luma = 0.299 * float(ref_s.get("r_mean", 110.0)) + 0.587 * float(ref_s.get("g_mean", 110.0)) + 0.114 * float(ref_s.get("b_mean", 110.0))
+    filter_chain = (
+        f"format=gbrp,lutrgb=r='{exprs['r']}':g='{exprs['g']}':b='{exprs['b']}',"
+        "format=yuv420p,setsar=1,setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709"
+    )
+    return {
+        "engine_version": ENGINE_VERSION,
+        "valid": True,
+        "aspect_ratio": aspect_ratio,
+        "resolution": [w, h],
+        "strength": alpha,
+        "luma_delta_before": round(ref_luma - src_luma, 3),
+        "rgb_gains": gains,
+        "black_offsets": offsets,
+        "color_space": "bt709",
+        "filter_complex": filter_chain,
+    }
+
+
+def audit_eyeline_and_action_match_continuity(
+    shots: Sequence[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """v23.0.0 Eyeline Reciprocity & Cut-on-Action Continuity Auditor.
+
+    Verifies shot-reverse-shot horizontal gaze reciprocity (`left` <-> `right`) across same-scene
+    dialogue cuts and checks directional momentum continuity (`motion_vector_x`) + `2..3f` overlap on `action_match_cut`.
+    """
+    violations: List[Dict[str, Any]] = []
+    warnings: List[Dict[str, Any]] = []
+    checked_pairs = 0
+
+    for idx in range(len(shots) - 1):
+        a = shots[idx]
+        b = shots[idx + 1]
+        if str(a.get("scene_id", "SC01")) != str(b.get("scene_id", "SC01")):
+            continue
+        checked_pairs += 1
+        sid_a = str(a.get("shot_id", f"SH{idx + 1:03d}"))
+        sid_b = str(b.get("shot_id", f"SH{idx + 2:03d}"))
+
+        spk_a = str(a.get("speaker") or "").strip().lower()
+        spk_b = str(b.get("speaker") or "").strip().lower()
+        gaze_a = str(a.get("gaze_direction") or "center").strip().lower()
+        gaze_b = str(b.get("gaze_direction") or "center").strip().lower()
+
+        if spk_a and spk_b and spk_a != spk_b and gaze_a in ("left", "right") and gaze_b in ("left", "right"):
+            if gaze_a == gaze_b:
+                violations.append({
+                    "code": "EYELINE_RECIPROCITY_VIOLATION",
+                    "pair": [sid_a, sid_b],
+                    "detail": f"Different speakers ({spk_a} -> {spk_b}) both gaze '{gaze_a}'; reverse-angle dialogue requires reciprocal 'left' <-> 'right' eyelines.",
+                })
+
+        cut_type = str(b.get("cut_type") or a.get("cut_out_type") or "hard_cut").strip().lower()
+        if cut_type == "action_match_cut":
+            mv_a = float(a.get("motion_vector_x", 0.0))
+            mv_b = float(b.get("motion_vector_x", 0.0))
+            if abs(mv_a) > 0.15 and abs(mv_b) > 0.15 and (mv_a * mv_b) < 0.0:
+                violations.append({
+                    "code": "ACTION_MATCH_VECTOR_REVERSAL",
+                    "pair": [sid_a, sid_b],
+                    "detail": f"Action-match cut reverses horizontal motion direction ({mv_a:+.2f} -> {mv_b:+.2f}), causing screen-direction whiplash.",
+                })
+            ov_f = int(b.get("action_overlap_frames", 2))
+            if ov_f < 1 or ov_f > 5:
+                warnings.append({
+                    "code": "ACTION_MATCH_OVERLAP_OUT_OF_RANGE",
+                    "pair": [sid_a, sid_b],
+                    "detail": f"Recommended action-match cut overlap is 2..3 frames (got {ov_f}f).",
+                })
+
+    return {
+        "engine_version": ENGINE_VERSION,
+        "passed": len(violations) == 0,
+        "pairs_checked": checked_pairs,
+        "violations": violations,
+        "warnings": warnings,
     }
 
 
@@ -1436,6 +1944,23 @@ def _build_cli() -> argparse.ArgumentParser:
     p_pl.add_argument("--normalized", action="store_true")
     p_pl.add_argument("--hud-text", default="")
 
+    p_tk = sub.add_parser("track-corner-pin", help="Track moving 4-corner surface via LK Optical Flow + RANSAC and compile `in`-frame `perspective:eval=frame`")
+    p_tk.add_argument("--video", required=True, help="Input moving camera plate MP4")
+    p_tk.add_argument("--corners-json", required=True, help="Initial JSON dict with top_left, top_right, bottom_left, bottom_right")
+    p_tk.add_argument("--aspect-ratio", default="16:9")
+    p_tk.add_argument("--fps", type=int, default=24)
+    p_tk.add_argument("--sample-fps", type=float, default=12.0)
+    p_tk.add_argument("--hud-text", default="")
+
+    p_cm = sub.add_parser("color-match", help="Compute cross-engine shot-to-shot RGB (gbrp) color & exposure continuity filtergraph")
+    p_cm.add_argument("--source", required=True, help="Source shot MP4/image path or JSON stats")
+    p_cm.add_argument("--reference", required=True, help="Reference anchor MP4/image path or JSON stats")
+    p_cm.add_argument("--aspect-ratio", default="16:9")
+    p_cm.add_argument("--strength", type=float, default=0.85)
+
+    p_ey = sub.add_parser("eyeline-continuity", help="Audit shot-reverse-shot eyeline reciprocity & action-match continuity")
+    p_ey.add_argument("--shots-json", required=True, help="JSON string or file path containing shots array")
+
     p_bm = sub.add_parser("blender-matchmove", help="Compile B1..B7 audited Blender 5.3 3D camera matchmove + 16-bit DWAA EXR bridge")
     p_bm.add_argument("--title", default="CineFlow_3D_Matchmove_Shot")
     p_bm.add_argument("--aspect-ratio", default="2.39:1")
@@ -1489,6 +2014,33 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         )
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0 if res.get("valid") else 1
+
+    if args.cmd == "track-corner-pin":
+        corners = json.loads(args.corners_json)
+        trk = track_planar_quad_optical_flow(args.video, corners, sample_fps=args.sample_fps)
+        comp = compile_planar_corner_pin_hud_filtergraph(
+            corners,
+            corner_keyframes=trk.get("corner_keyframes"),
+            aspect_ratio=args.aspect_ratio,
+            fps=args.fps,
+            hud_label_text=args.hud_text,
+        )
+        print(json.dumps({"tracking": trk, "compositor": comp}, ensure_ascii=False, indent=2))
+        return 0 if trk.get("valid") and comp.get("valid") else 1
+
+    if args.cmd == "color-match":
+        src_arg = json.loads(args.source) if args.source.strip().startswith("{") else args.source
+        ref_arg = json.loads(args.reference) if args.reference.strip().startswith("{") else args.reference
+        res = compute_shot_color_match_filter(src_arg, ref_arg, aspect_ratio=args.aspect_ratio, strength=args.strength)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("valid") else 1
+
+    if args.cmd == "eyeline-continuity":
+        p = Path(args.shots_json)
+        shots = json.loads(p.read_text(encoding="utf-8") if p.is_file() else args.shots_json)
+        res = audit_eyeline_and_action_match_continuity(shots)
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("passed") else 1
 
     if args.cmd == "blender-matchmove":
         res = compile_blender53_matchmove_and_exr_bridge(

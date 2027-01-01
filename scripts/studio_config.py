@@ -11,6 +11,64 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 
+import json as _studio_json
+import re as _studio_re
+
+_STUDIO_ROOT_DIR: Path = Path(__file__).resolve().parent.parent
+_STUDIO_VAULT_CACHE: Dict[str, Any] = {}
+_STUDIO_TPL_CACHE: Dict[str, Any] = {}
+_STUDIO_BUNDLE_MD_CACHE: Dict[str, str] = {}
+
+
+def load_studio_resource_json(filename: str) -> Dict[str, Any]:
+    """Load `resources/<filename>` or `schemas/<filename>` directly or from `resources/studio_registries_vault.json`."""
+    bname = Path(filename).name
+    for folder in ("resources", "schemas"):
+        direct = _STUDIO_ROOT_DIR / folder / bname
+        if direct.is_file():
+            return _studio_json.loads(direct.read_text(encoding="utf-8"))
+    vault_path = _STUDIO_ROOT_DIR / "resources" / "studio_registries_vault.json"
+    if not _STUDIO_VAULT_CACHE and vault_path.is_file():
+        _STUDIO_VAULT_CACHE.update(_studio_json.loads(vault_path.read_text(encoding="utf-8")))
+    if bname in _STUDIO_VAULT_CACHE:
+        return _studio_json.loads(_studio_json.dumps(_STUDIO_VAULT_CACHE[bname]))
+    raise FileNotFoundError(f"Studio resource '{bname}' not found directly or in studio_registries_vault.json")
+
+
+def load_studio_template_json(filename: str) -> Dict[str, Any]:
+    """Load `templates/<filename>` directly or from `templates/studio_starter_templates_bundle.json`."""
+    bname = Path(filename).name
+    direct = _STUDIO_ROOT_DIR / "templates" / bname
+    if direct.is_file():
+        return _studio_json.loads(direct.read_text(encoding="utf-8"))
+    bundle_path = _STUDIO_ROOT_DIR / "templates" / "studio_starter_templates_bundle.json"
+    if not _STUDIO_TPL_CACHE and bundle_path.is_file():
+        _STUDIO_TPL_CACHE.update(_studio_json.loads(bundle_path.read_text(encoding="utf-8")))
+    if bname in _STUDIO_TPL_CACHE:
+        return _studio_json.loads(_studio_json.dumps(_STUDIO_TPL_CACHE[bname]))
+    raise FileNotFoundError(f"Studio template '{bname}' not found directly or in studio_starter_templates_bundle.json")
+
+
+def load_studio_modular_markdown(rel_path: str) -> str:
+    """Load a modular markdown file (`profiles/...`, `adapters/...`, `packs/...`, `references/...`) directly or from bundle vault."""
+    norm = rel_path.strip().lstrip("./").replace("\\", "/")
+    direct = _STUDIO_ROOT_DIR / norm
+    if direct.is_file():
+        return direct.read_text(encoding="utf-8")
+    bundle_md = _STUDIO_ROOT_DIR / "references" / "BUNDLE_STUDIO_CORE_TRINITY_CRAFT_AND_ARSENAL.md"
+    if not _STUDIO_BUNDLE_MD_CACHE and bundle_md.is_file():
+        raw = bundle_md.read_text(encoding="utf-8")
+        parts = _studio_re.split(r"\n## \[SECTION: `([^`]+)`\]\n", raw)
+        for idx in range(1, len(parts) - 1, 2):
+            key = parts[idx].strip()
+            _STUDIO_BUNDLE_MD_CACHE[key] = parts[idx + 1].strip() + "\n"
+            _STUDIO_BUNDLE_MD_CACHE[Path(key).name] = parts[idx + 1].strip() + "\n"
+    if norm in _STUDIO_BUNDLE_MD_CACHE:
+        return _STUDIO_BUNDLE_MD_CACHE[norm]
+    if Path(norm).name in _STUDIO_BUNDLE_MD_CACHE:
+        return _STUDIO_BUNDLE_MD_CACHE[Path(norm).name]
+    raise FileNotFoundError(f"Studio markdown '{norm}' not found directly or in BUNDLE_STUDIO_CORE_TRINITY_CRAFT_AND_ARSENAL.md")
+
 # ---------------------------------------------------------------------------
 # 1. Empirical Defaults & Hard Guardrails (Single Source of Truth)
 # ---------------------------------------------------------------------------
@@ -65,7 +123,7 @@ VIDEO_LAYOUT_MAX_FOCAL_POINTS_PER_SCENE: int = 1
 
 # Gemini Omni Flash Stateful Interactions API & FastMCP Agent (`omni-skill-agy`)
 # Single Source of Truth for Model IDs and Verification Metadata
-STUDIO_VERSION: str = "22.0.0"
+STUDIO_VERSION: str = "23.0.0"
 MODEL_REGISTRY_LAST_VERIFIED: str = "2027-01-01"
 OMNI_FLASH_MODEL_DEFAULT: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_STABLE_MODEL: str = "gemini-omni-1.2-flash"

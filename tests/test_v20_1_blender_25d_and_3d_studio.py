@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Regression suite for CineFlow AI Studio v22.0.0:
+"""Regression suite for CineFlow AI Studio v23.0.0:
 Official Blender 5.1+/5.3+ & Blender Lab MCP Executable Studio Integration
 (2.5D Multi-Plane Parallax & Cutout Armatures, 3D Exploded Glass Layer Stack,
 Turnaround+Expression Sheet Compiler, Batch Commercial Product Renderer,
@@ -36,11 +36,11 @@ import studio_config  # noqa: E402  # pylint: disable=wrong-import-position
 
 
 class TestV201Blender25DAnd3DStudio(unittest.TestCase):
-    """Verify v22.0.0 Blender 5.1+/5.3+ engine, guardrails B1..B7, 5 Node Blueprints, CLI #80 & Craft MCP #61."""
+    """Verify v23.0.0 Blender 5.1+/5.3+ engine, guardrails B1..B7, 5 Node Blueprints, CLI #80 & Craft MCP #61."""
 
     def test_version_and_registry_integrity(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "22.0.0")
-        self.assertEqual(bl_eng.ENGINE_VERSION, "22.0.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "23.0.0")
+        self.assertEqual(bl_eng.ENGINE_VERSION, "23.0.0")
         reg = bl_eng.load_blender_studio_registry()
         self.assertEqual(reg["min_blender_version"], "5.1.0")
         self.assertEqual(len(reg["six_pillars"]), 6)
@@ -131,7 +131,7 @@ class TestV201Blender25DAnd3DStudio(unittest.TestCase):
         good_solve = bl_eng.audit_blender_bpy_script_safety("import bpy", mode="lit_3d", solve_error_px=0.28)
         self.assertTrue(good_solve["passed"])
 
-        # 7. Six Empirical Blender 5.2 LTS / 5.3 Studio Trap Detectors (v22.0.0)
+        # 7. Six Empirical Blender 5.2 LTS / 5.3 Studio Trap Detectors (v23.0.0)
         bad_s2rgb = bl_eng.audit_blender_bpy_script_safety(
             "scene.render.engine = 'CYCLES'\nnt.nodes.new('ShaderNodeShaderToRGB')",
             mode="lit_3d",

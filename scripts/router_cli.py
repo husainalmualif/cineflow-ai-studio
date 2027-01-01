@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v22.0.0 — Master 5-Layer Modular Router CLI & All-Intra Proxy Engine.
+CineFlow AI Studio v23.0.0 — Master 5-Layer Modular Router CLI & All-Intra Proxy Engine.
 
 Capabilities:
 - Pure-stdlib YAML loader fallback (zero PyYAML requirement on Python 3.9 CI).
@@ -46,6 +46,7 @@ from collage_25d_aesthetics_and_12point_qa_engine import (  # noqa: E402  # pyli
     audit_character_mouth_speech_lock,
     audit_raw_clip_pre_vfx_optical_flow,
 )
+from studio_config import load_studio_resource_json  # noqa: E402  # pylint: disable=wrong-import-position
 from gates.gate_0_cost_hardware import run_gate_0  # noqa: E402  # pylint: disable=wrong-import-position
 from gates.gate_3_audio_loudness import audit_ebur128  # noqa: E402  # pylint: disable=wrong-import-position
 from gates.gate_4_safezones_captions import run_gate_4  # noqa: E402  # pylint: disable=wrong-import-position
@@ -206,14 +207,29 @@ def resolve_isolated_references_for_profile(
     refs_dir = repo_root / "references"
     allowed_refs: List[str] = []
     blocked_refs: List[str] = []
+    candidate_names: List[str] = []
+    seen_names: set = set()
     if refs_dir.is_dir():
         for ref_file in sorted(refs_dir.glob("*.md")):
-            rel_posix = f"references/{ref_file.name}"
-            lower_name = ref_file.name.lower()
-            if any(tok and tok in lower_name for tok in blocked_tokens):
-                blocked_refs.append(rel_posix)
-            else:
-                allowed_refs.append(rel_posix)
+            if not ref_file.name.startswith("BUNDLE_") and ref_file.name not in seen_names:
+                seen_names.add(ref_file.name)
+                candidate_names.append(ref_file.name)
+        bundle_md = refs_dir / "BUNDLE_STUDIO_CORE_TRINITY_CRAFT_AND_ARSENAL.md"
+        if bundle_md.is_file():
+            for sec_m in re.finditer(r"\n## \[SECTION: `([^`]+)`\]\n", bundle_md.read_text(encoding="utf-8")):
+                sec_rel = sec_m.group(1).strip()
+                if sec_rel.startswith("references/") and "/" not in sec_rel[len("references/"):]:
+                    bname = sec_rel[len("references/"):]
+                    if not bname.startswith("BUNDLE_") and bname not in seen_names:
+                        seen_names.add(bname)
+                        candidate_names.append(bname)
+    for fname in sorted(candidate_names):
+        rel_posix = f"references/{fname}"
+        lower_name = fname.lower()
+        if any(tok and tok in lower_name for tok in blocked_tokens):
+            blocked_refs.append(rel_posix)
+        else:
+            allowed_refs.append(rel_posix)
 
     return {
         "allowed_legacy_references": allowed_refs,
@@ -297,7 +313,7 @@ def init_workspace(
         "project_id": project_id,
         "title": title,
         "created_at": datetime.now().isoformat(timespec="seconds"),
-        "engine_version": matrix.get("engine_version", "22.0.0"),
+        "engine_version": matrix.get("engine_version", "23.0.0"),
         "primary_profile": profile_key,
         "secondary_hybrid_profile": None,
         "profile_file": cfg.get("profile_file"),
@@ -385,8 +401,13 @@ def validate_edl(edl_path: Path, matrix: Dict[str, Any]) -> Dict[str, Any]:
     warnings: List[str] = []
 
     jsonschema_mod = _optional_import("jsonschema")
-    if jsonschema_mod is not None and EDL_SCHEMA_PATH.exists():
-        schema = json.loads(EDL_SCHEMA_PATH.read_text(encoding="utf-8"))
+    schema: Optional[Dict[str, Any]] = None
+    if jsonschema_mod is not None:
+        try:
+            schema = json.loads(EDL_SCHEMA_PATH.read_text(encoding="utf-8")) if EDL_SCHEMA_PATH.exists() else load_studio_resource_json("02_shotlist_edl.schema.json")
+        except FileNotFoundError:
+            schema = None
+    if jsonschema_mod is not None and schema is not None:
         validator_cls = getattr(
             jsonschema_mod,
             "Draft202012Validator",
@@ -709,8 +730,8 @@ def run_active_gates(
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """CLI entry point for the CineFlow v22.0.0 5-Layer Modular Router."""
-    parser = argparse.ArgumentParser(description="CineFlow AI Studio v22.0.0 — Master Router CLI")
+    """CLI entry point for the CineFlow v23.0.0 5-Layer Modular Router."""
+    parser = argparse.ArgumentParser(description="CineFlow AI Studio v23.0.0 — Master Router CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_cls = sub.add_parser("classify", help="Classify project prompt into an isolated profile")
@@ -734,7 +755,36 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_gates.add_argument("--edl", type=Path, help="Defaults to workspace/01_Brief_and_Script/02_shotlist_edl.json")
     p_gates.add_argument("--master-media", type=Path, help="Optional final WAV/MP4 for Gate 3 ebur128 check")
 
+    p_auto = sub.add_parser("autopilot", help="Run v23.0.0 Stage-3-Gated Showrunner Autopilot (lazy dispatch, zero cyclic import)")
+    p_auto.add_argument("--brief", required=True, help="Creative brief text or path to .fountain screenplay")
+    p_auto.add_argument("--id", default="autopilot_prod_01")
+    p_auto.add_argument("--out", type=Path, default=Path("./projects"))
+    p_auto.add_argument("--profile", default="auto")
+    p_auto.add_argument("--aspect-ratio", default="auto")
+    p_auto.add_argument("--duration", type=float, default=15.0)
+    p_auto.add_argument("--dialect", default="CLASSICAL_FUSHA")
+    p_auto.add_argument("--stage3-approved", action="store_true")
+    p_auto.add_argument("--render-previz-animatic", action="store_true")
+    p_auto.add_argument("--offline-forensic", action="store_true")
+
     args = parser.parse_args(argv)
+    if args.command == "autopilot":
+        ap_mod = importlib.import_module("autopilot_pipeline")
+        res = ap_mod.run_showrunner_autopilot(
+            args.brief,
+            args.out,
+            project_id=args.id,
+            profile=args.profile,
+            aspect_ratio=args.aspect_ratio,
+            duration_s=args.duration,
+            dialect=args.dialect,
+            stage3_approved=args.stage3_approved,
+            render_previz_animatic=args.render_previz_animatic,
+            use_gemini_forensic_api=not args.offline_forensic,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return 0 if res.get("valid") else 1
+
     matrix = load_routing_matrix()
 
     if args.command == "classify":

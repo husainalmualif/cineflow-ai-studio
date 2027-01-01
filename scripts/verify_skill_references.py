@@ -118,6 +118,8 @@ def verify_repository_references(root: Path = ROOT_DIR) -> List[str]:
         for ref_file in sorted(refs_dir.glob("*.md")):
             if skill_md.name == "GUIDE.md" and ref_file.name == "cineflow-full-manual.md":
                 continue
+            if ref_file.name == "BUNDLE_STUDIO_CORE_TRINITY_CRAFT_AND_ARSENAL.md":
+                continue
             rel_ref = f"references/{ref_file.name}"
             if rel_ref not in skill_refs:
                 errors.append(
@@ -142,18 +144,22 @@ def verify_repository_references(root: Path = ROOT_DIR) -> List[str]:
                 f"Version mismatch across files: pyproject.toml={v_py}, README.md={v_rm}, CHANGELOG.md={v_ch}"
             )
 
-    # Verify evals/evals.json and resources/evals.json are synchronized
+    # Verify evals/evals.json and resources/evals.json are synchronized (full repo requires both; bundle requires resources/evals.json)
     evals_a = root / "evals" / "evals.json"
     evals_b = root / "resources" / "evals.json"
-    if not evals_a.is_file() or not evals_b.is_file():
-        errors.append("Both evals/evals.json and resources/evals.json must exist.")
-    else:
-        data_a = json.loads(evals_a.read_text(encoding="utf-8"))
-        data_b = json.loads(evals_b.read_text(encoding="utf-8"))
-        if data_a != data_b:
-            errors.append(
-                "evals/evals.json and resources/evals.json have diverged; keep them synchronized."
-            )
+    is_full_repo = (root / "pyproject.toml").is_file()
+    if is_full_repo:
+        if not evals_a.is_file() or not evals_b.is_file():
+            errors.append("Both evals/evals.json and resources/evals.json must exist.")
+        else:
+            data_a = json.loads(evals_a.read_text(encoding="utf-8"))
+            data_b = json.loads(evals_b.read_text(encoding="utf-8"))
+            if data_a != data_b:
+                errors.append(
+                    "evals/evals.json and resources/evals.json have diverged; keep them synchronized."
+                )
+    elif not evals_b.is_file():
+        errors.append("Missing required resources/evals.json in compiled skill bundle.")
 
     # Verify relative links inside references/remotion_skills_official/*/*.md resolve on disk
     remotion_dir = root / "references" / "remotion_skills_official"

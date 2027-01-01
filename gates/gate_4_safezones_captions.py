@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Gate 4: Platform Safe-Zones & Arabic Typography / Caption Audit (CineFlow v22.0.0).
+Gate 4: Platform Safe-Zones & Arabic Typography / Caption Audit (CineFlow v23.0.0).
 Validates:
 1. Zero Arabic text baked into diffusion prompts (must route to Remotion/Manim/NLE).
 2. Tightened safe-zone coordinate boundaries protecting TikTok/Reels right-rail UI:
@@ -42,7 +42,7 @@ MAX_WORDS_PER_SEC = 3.8
 
 
 def run_gate_4(edl_path: Path, enforce_safe_zones: bool = True) -> Dict[str, Any]:
-    """Audits every shot in a v22.0.0 EDL for zero baked text, safe zones, and clean Arabic Unicode."""
+    """Audits every shot in a v23.0.0 EDL for zero baked text, safe zones, and clean Arabic Unicode."""
     edl = json.loads(edl_path.read_text(encoding="utf-8"))
     meta = edl.get("project_meta", {})
     aspect_ratio = str(meta.get("aspect_ratio", "9:16"))

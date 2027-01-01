@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio — FastMCP Server for Gemini Omni Flash Stateful Video Generation & Editing."""
+"""CineFlow AI Studio v23.0.0 — FastMCP Server for Gemini Omni Flash Stateful Video Generation, Theatrical Aspect Ratios, Local ComfyUI Wan 2.2 Fallback & Multimodal Forensic QA."""
 
 from __future__ import annotations
 
 import base64
+import json
 import os
+import shutil
+import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List, cast
+from typing import Any, Dict, List, Optional, Tuple, cast
 
 from google import genai  # pylint: disable=no-name-in-module
 from mcp.server.fastmcp import FastMCP  # pylint: disable=no-name-in-module
 
-# Ensure scripts/ is importable so studio_config is the single source of truth for model names
 _SCRIPTS_DIR = Path(__file__).resolve().parent.parent / "scripts"
 if str(_SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(_SCRIPTS_DIR))
@@ -24,12 +26,22 @@ try:
 except ImportError:
     OMNI_FLASH_MODEL_DEFAULT = "gemini-omni-1.2-flash"
 
-# Initialize FastMCP Server
 mcp = FastMCP("CineFlow Gemini Omni Flash Video Agent")
 
 # Lazy client attribute (kept at module level so unittest.mock.patch("server.client") works seamlessly)
 client: Any = None  # pylint: disable=invalid-name
 MODEL_NAME = os.environ.get("GEMINI_OMNI_MODEL", OMNI_FLASH_MODEL_DEFAULT)
+
+SUPPORTED_ASPECT_RATIOS: Dict[str, Tuple[str, int, int]] = {
+    "16:9": ("16:9", 1920, 1080),
+    "9:16": ("9:16", 1080, 1920),
+    "2.39:1": ("16:9", 2048, 858),
+    "21:9": ("16:9", 2560, 1080),
+    "1.85:1": ("16:9", 1998, 1080),
+    "1.43:1": ("16:9", 2048, 1432),
+    "4:5": ("9:16", 1080, 1350),
+    "1:1": ("1:1", 1080, 1080),
+}
 
 
 class _GenAIErrorFallback(Exception):
@@ -84,7 +96,84 @@ def _get_image_data(image_path: str) -> Dict[str, str]:
     return {"type": "image", "data": data_b64, "mime_type": mime_type}
 
 
-def _handle_response(interaction: Any, delivery: str, output_prefix: str) -> str:
+def _apply_theatrical_crop_if_needed(saved_mp4: str, requested_ratio: str) -> str:
+    """Conform 16:9 cloud output to true borderless theatrical dimensions (e.g. 2.39:1 2048x858) when requested."""
+    if requested_ratio in ("16:9", "9:16", "1:1") or requested_ratio not in SUPPORTED_ASPECT_RATIOS:
+        return saved_mp4
+    try:
+        from post_production_engine import resolve_ffmpeg_binary
+        ffmpeg_bin = resolve_ffmpeg_binary("ffmpeg") or shutil.which("ffmpeg")
+    except Exception:
+        ffmpeg_bin = shutil.which("ffmpeg")
+    if not ffmpeg_bin or not os.path.isfile(saved_mp4):
+        return saved_mp4
+    _, tw, th = SUPPORTED_ASPECT_RATIOS[requested_ratio]
+    conformed = saved_mp4.replace(".mp4", f"_{requested_ratio.replace(':', 'x').replace('.', '_')}.mp4")
+    vf = f"scale={tw}:{th}:force_original_aspect_ratio=increase:flags=lanczos,crop={tw}:{th},setsar=1"
+    proc = subprocess.run(
+        [ffmpeg_bin, "-hide_banner", "-y", "-i", saved_mp4, "-vf", vf, "-c:v", "libx264", "-crf", "16", "-c:a", "copy", conformed],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    return conformed if (proc.returncode == 0 and os.path.isfile(conformed)) else saved_mp4
+
+
+def _try_local_comfyui_wan22_fallback(
+    prompt: str,
+    *,
+    aspect_ratio: str = "16:9",
+    start_image_path: Optional[str] = None,
+    end_image_path: Optional[str] = None,
+    cloud_error: str = "",
+) -> Optional[str]:
+    """Compile (and execute if local ComfyUI 127.0.0.1:8188 is online) a Wan 2.2 A14B fallback workflow."""
+    try:
+        import comfyui_video_bridge as cw_bridge
+        _, tw, th = SUPPORTED_ASPECT_RATIOS.get(aspect_ratio, ("16:9", 832, 480))
+        scale = min(1.0, 832.0 / float(max(tw, th)))
+        ww, wh, _ = cw_bridge.normalize_wan22_dimensions(int(tw * scale), int(th * scale))
+
+        if start_image_path and os.path.isfile(start_image_path):
+            probe = cw_bridge.probe_comfyui_wan22()
+            if probe.get("ready"):
+                out_ws = Path.cwd() / "comfyui_fallback_rushes"
+                res = cw_bridge.generate_wan22_clip(
+                    start_image=start_image_path,
+                    end_image=end_image_path,
+                    prompt=prompt,
+                    project_dir=out_ws,
+                    shot_id=f"fallback_{int(time.time())}",
+                    width=ww,
+                    height=wh,
+                )
+                return (
+                    f"🟡 Cloud API unavailable ({cloud_error}); automatically rendered locally via ComfyUI Wan 2.2!\n"
+                    f"• Saved to: {res.get('output_video_path')}\n"
+                    f"• Gate S1 Optical Flow Passed: {res.get('gate_s1_passed')}"
+                )
+
+        wf = cw_bridge.build_wan22_api_workflow(
+            prompt=prompt,
+            start_image_name=Path(start_image_path).name if start_image_path else "start_keyframe.png",
+            end_image_name=Path(end_image_path).name if end_image_path else None,
+            width=ww,
+            height=wh,
+        )
+        wf_path = os.path.abspath(f"wan22_fallback_workflow_{int(time.time())}.json")
+        with open(wf_path, "w", encoding="utf-8") as fp:
+            json.dump(wf, fp, ensure_ascii=False, indent=2)
+        return (
+            f"🟡 Cloud API failed ({cloud_error}); compiled local ComfyUI Wan 2.2 A14B fallback workflow.\n"
+            f"• Workflow JSON: {wf_path}\n"
+            f"• Target Resolution: {ww}x{wh} ({aspect_ratio})"
+        )
+    except Exception:  # pylint: disable=broad-exception-caught
+        return None
+
+
+def _handle_response(interaction: Any, delivery: str, output_prefix: str, requested_ratio: str = "16:9") -> str:
     """Helper to handle inline vs URI delivery and save the resulting video."""
     video_output = getattr(interaction, "output_video", None)
     if not video_output:
@@ -98,28 +187,20 @@ def _handle_response(interaction: Any, delivery: str, output_prefix: str) -> str
     active_client = _get_client()
 
     if delivery == "uri" and getattr(video_output, "uri", None):
-        # The URI may be a bare file resource or a full download URL
-        # (.../files/<id>:download?alt=media) — extract just the file ID.
         file_name = video_output.uri.split("/")[-1].split(":")[0].split("?")[0]
-        print(f"Waiting for video processing on Google File API (ID: {file_name})...")
         start_time = time.time()
         timeout_seconds = 300
         while True:
             if time.time() - start_time > timeout_seconds:
-                raise TimeoutError(
-                    f"Polling timed out waiting for Google File API processing (ID: {file_name})."
-                )
+                raise TimeoutError(f"Polling timed out waiting for Google File API processing (ID: {file_name}).")
             f_info = active_client.files.get(name=f"files/{file_name}")
             if f_info.state and f_info.state.name == "ACTIVE":
                 break
             if f_info.state and f_info.state.name == "FAILED":
                 raise RuntimeError("Google File API video processing failed.")
             time.sleep(5)
-
-        print("Downloading video via File API...")
         video_bytes = active_client.files.download(file=f"files/{file_name}")
     else:
-        # Default/inline base64 delivery
         data = getattr(video_output, "data", None)
         if not data:
             raise ValueError("No video data found in output_video.")
@@ -128,9 +209,11 @@ def _handle_response(interaction: Any, delivery: str, output_prefix: str) -> str
     with open(output_filename, "wb") as f:
         f.write(video_bytes)
 
+    final_file = _apply_theatrical_crop_if_needed(os.path.abspath(output_filename), requested_ratio)
     return (
         f"🟢 Video successfully saved!\n"
-        f"• Saved to: {os.path.abspath(output_filename)}\n"
+        f"• Saved to: {final_file}\n"
+        f"• Aspect Ratio: {requested_ratio}\n"
         f"• Delivery mode: {delivery}\n"
         f"• Interaction ID: {interaction.id}"
     )
@@ -138,33 +221,42 @@ def _handle_response(interaction: Any, delivery: str, output_prefix: str) -> str
 
 @mcp.tool()
 def generate_video(
-    prompt: str, aspect_ratio: str = "16:9", delivery: str = "inline"
+    prompt: str,
+    aspect_ratio: str = "16:9",
+    delivery: str = "inline",
+    fallback_to_comfyui: bool = False,
 ) -> str:
     """
-    Generates an initial video from a text prompt.
+    Generates an initial video from a text prompt with theatrical aspect-ratio support & optional ComfyUI Wan 2.2 fallback.
     - prompt: The text description of the video.
-    - aspect_ratio: '16:9' (landscape) or '9:16' (portrait).
+    - aspect_ratio: '16:9', '9:16', '2.39:1', '1.85:1', '21:9', '1.43:1', '4:5', or '1:1'.
     - delivery: 'inline' (default, base64) or 'uri' (recommended for files > 4MB).
+    - fallback_to_comfyui: Automatically fall back to local ComfyUI Wan 2.2 when cloud generation fails.
     """
     try:
         active_client = _get_client()
-        response_format: Dict[str, str] = {"type": "video"}
-        if aspect_ratio in ["9:16", "16:9"]:
-            response_format["aspect_ratio"] = aspect_ratio
+        api_ar, tw, th = SUPPORTED_ASPECT_RATIOS.get(aspect_ratio, ("16:9", 1920, 1080))
+        eff_prompt = prompt
+        if aspect_ratio not in ("16:9", "9:16", "1:1") and aspect_ratio in SUPPORTED_ASPECT_RATIOS:
+            eff_prompt = f"{prompt} (Framed cleanly for full-bleed borderless {aspect_ratio} {tw}x{th} composition, zero black letterbox bars)"
+        response_format: Dict[str, str] = {"type": "video", "aspect_ratio": api_ar}
         if delivery == "uri":
             response_format["delivery"] = "uri"
 
         interaction = active_client.interactions.create(
             model=MODEL_NAME,
-            input=prompt,
+            input=eff_prompt,
             response_format=response_format,
             background=False,
             store=True,
             stream=False,
         )
-
-        return _handle_response(interaction, delivery, "gen")
+        return _handle_response(interaction, delivery, "gen", requested_ratio=aspect_ratio)
     except TOOL_EXCEPTIONS as e:  # pylint: disable=catching-non-exception
+        if fallback_to_comfyui:
+            fb = _try_local_comfyui_wan22_fallback(prompt, aspect_ratio=aspect_ratio, cloud_error=str(e))
+            if fb:
+                return fb
         return f"🔴 Generation failed: {str(e)}"
 
 
@@ -172,13 +264,7 @@ def generate_video(
 def edit_video(
     previous_interaction_id: str, edit_prompt: str, delivery: str = "inline"
 ) -> str:
-    """
-    Edits a previously generated video using its interaction ID.
-    The model maintains contextual elements while applying your edit.
-    - previous_interaction_id: The ID from the previous turn.
-    - edit_prompt: Natural language description of what to change.
-    - delivery: 'inline' or 'uri'.
-    """
+    """Edits a previously generated video statefully using its interaction ID."""
     try:
         active_client = _get_client()
         response_format: Dict[str, str] = {"type": "video"}
@@ -194,25 +280,25 @@ def edit_video(
             store=True,
             stream=False,
         )
-
         return _handle_response(interaction, delivery, "edit")
     except TOOL_EXCEPTIONS as e:  # pylint: disable=catching-non-exception
         return f"🔴 Editing failed: {str(e)}"
 
 
 @mcp.tool()
-def animate_image(image_path: str, motion_prompt: str, delivery: str = "inline") -> str:
-    """
-    Animates a static local image using a motion description.
-    - image_path: Path to the local image file.
-    - motion_prompt: Instructions on how the image should animate.
-    - delivery: 'inline' or 'uri'.
-    """
+def animate_image(
+    image_path: str,
+    motion_prompt: str,
+    delivery: str = "inline",
+    aspect_ratio: str = "16:9",
+    fallback_to_comfyui: bool = False,
+) -> str:
+    """Animates a static local image using Gemini Omni Flash or automatic local ComfyUI Wan 2.2 I2V fallback."""
     try:
         active_client = _get_client()
         img_data = _get_image_data(image_path)
-
-        response_format: Dict[str, str] = {"type": "video"}
+        api_ar, _, _ = SUPPORTED_ASPECT_RATIOS.get(aspect_ratio, ("16:9", 1920, 1080))
+        response_format: Dict[str, str] = {"type": "video", "aspect_ratio": api_ar}
         if delivery == "uri":
             response_format["delivery"] = "uri"
 
@@ -224,29 +310,33 @@ def animate_image(image_path: str, motion_prompt: str, delivery: str = "inline")
             store=True,
             stream=False,
         )
-
-        return _handle_response(interaction, delivery, "animated")
+        return _handle_response(interaction, delivery, "animated", requested_ratio=aspect_ratio)
     except TOOL_EXCEPTIONS as e:  # pylint: disable=catching-non-exception
+        if fallback_to_comfyui:
+            fb = _try_local_comfyui_wan22_fallback(
+                motion_prompt, aspect_ratio=aspect_ratio, start_image_path=image_path, cloud_error=str(e)
+            )
+            if fb:
+                return fb
         return f"🔴 Animation failed: {str(e)}"
 
 
 @mcp.tool()
 def interpolate_images(
-    start_image_path: str, end_image_path: str, prompt: str, delivery: str = "inline"
+    start_image_path: str,
+    end_image_path: str,
+    prompt: str,
+    delivery: str = "inline",
+    aspect_ratio: str = "16:9",
+    fallback_to_comfyui: bool = False,
 ) -> str:
-    """
-    Creates an interpolation transition video between two local keyframe images.
-    - start_image_path: Path to the first image.
-    - end_image_path: Path to the final image.
-    - prompt: Instruction detailing the transition (e.g. 'A smooth timelapse from sunrise to sunset').
-    - delivery: 'inline' or 'uri'.
-    """
+    """Creates an interpolation transition video between two keyframes (with local ComfyUI Wan 2.2 F2L fallback)."""
     try:
         active_client = _get_client()
         start_img = _get_image_data(start_image_path)
         end_img = _get_image_data(end_image_path)
-
-        response_format: Dict[str, str] = {"type": "video"}
+        api_ar, _, _ = SUPPORTED_ASPECT_RATIOS.get(aspect_ratio, ("16:9", 1920, 1080))
+        response_format: Dict[str, str] = {"type": "video", "aspect_ratio": api_ar}
         if delivery == "uri":
             response_format["delivery"] = "uri"
 
@@ -258,30 +348,32 @@ def interpolate_images(
             store=True,
             stream=False,
         )
-
-        return _handle_response(interaction, delivery, "interpolation")
+        return _handle_response(interaction, delivery, "interpolation", requested_ratio=aspect_ratio)
     except TOOL_EXCEPTIONS as e:  # pylint: disable=catching-non-exception
+        if fallback_to_comfyui:
+            fb = _try_local_comfyui_wan22_fallback(
+                prompt,
+                aspect_ratio=aspect_ratio,
+                start_image_path=start_image_path,
+                end_image_path=end_image_path,
+                cloud_error=str(e),
+            )
+            if fb:
+                return fb
         return f"🔴 Interpolation failed: {str(e)}"
 
 
 @mcp.tool()
 def generate_with_subjects(
-    subject_image_paths: List[str], prompt: str, delivery: str = "inline"
+    subject_image_paths: List[str], prompt: str, delivery: str = "inline", aspect_ratio: str = "16:9"
 ) -> str:
-    """
-    Generates a video incorporating specific subjects provided as reference image paths.
-    - subject_image_paths: List of local paths to subject images.
-    - prompt: Description of the scene and subject actions.
-    - delivery: 'inline' or 'uri'.
-    """
+    """Generates a video incorporating specific subjects provided as reference image paths."""
     try:
         active_client = _get_client()
-        inputs: List[Dict[str, str]] = []
-        for path in subject_image_paths:
-            inputs.append(_get_image_data(path))
+        inputs: List[Dict[str, str]] = [_get_image_data(path) for path in subject_image_paths]
         inputs.append({"type": "text", "text": prompt})
-
-        response_format: Dict[str, str] = {"type": "video"}
+        api_ar, _, _ = SUPPORTED_ASPECT_RATIOS.get(aspect_ratio, ("16:9", 1920, 1080))
+        response_format: Dict[str, str] = {"type": "video", "aspect_ratio": api_ar}
         if delivery == "uri":
             response_format["delivery"] = "uri"
 
@@ -293,46 +385,32 @@ def generate_with_subjects(
             store=True,
             stream=False,
         )
-
-        return _handle_response(interaction, delivery, "subject")
+        return _handle_response(interaction, delivery, "subject", requested_ratio=aspect_ratio)
     except TOOL_EXCEPTIONS as e:  # pylint: disable=catching-non-exception
         return f"🔴 Subject reference generation failed: {str(e)}"
 
 
 @mcp.tool()
 def edit_user_video(video_path: str, edit_prompt: str, delivery: str = "inline") -> str:
-    """
-    Uploads a local video using the Gemini File API and edits it with Gemini Omni Flash.
-    - video_path: Path to the local video file to upload and edit.
-    - edit_prompt: Instruction of what to change in the video (e.g. 'Make it a Pixar animation style').
-    - delivery: 'inline' or 'uri'.
-    """
+    """Uploads a local video using the Gemini File API and edits it with Gemini Omni Flash."""
     try:
         if not os.path.exists(video_path):
             return f"🔴 Video file not found: {video_path}"
 
         active_client = _get_client()
-        print(f"Uploading video {video_path} via Gemini File API...")
         video_file = active_client.files.upload(file=video_path)
-
         if not video_file.name:
             raise ValueError("File upload failed to return a valid name.")
 
-        print("Waiting for uploaded video to be processed...")
         start_time = time.time()
-        timeout_seconds = 300
         while video_file.state == "PROCESSING":
-            if time.time() - start_time > timeout_seconds:
-                raise TimeoutError(
-                    f"Timed out waiting for uploaded video to be processed (File: {video_file.name})."
-                )
+            if time.time() - start_time > 300:
+                raise TimeoutError(f"Timed out waiting for uploaded video to be processed (File: {video_file.name}).")
             time.sleep(5)
             video_file = active_client.files.get(name=video_file.name)
 
         if video_file.state == "FAILED":
             raise ValueError("Gemini File API video upload processing failed.")
-
-        print(f"Video uploaded successfully. URI: {video_file.uri}")
 
         response_format: Dict[str, str] = {"type": "video"}
         if delivery == "uri":
@@ -340,22 +418,36 @@ def edit_user_video(video_path: str, edit_prompt: str, delivery: str = "inline")
 
         interaction = active_client.interactions.create(
             model=MODEL_NAME,
-            input=cast(
-                Any,
-                [
-                    {"type": "document", "uri": video_file.uri},
-                    {"type": "text", "text": edit_prompt},
-                ],
-            ),
+            input=cast(Any, [{"type": "document", "uri": video_file.uri}, {"type": "text", "text": edit_prompt}]),
             response_format=response_format,
             background=False,
             store=True,
             stream=False,
         )
-
         return _handle_response(interaction, delivery, "user_edit")
     except TOOL_EXCEPTIONS as e:  # pylint: disable=catching-non-exception
         return f"🔴 Editing user video failed: {str(e)}"
+
+
+@mcp.tool()
+def audit_video_forensic(
+    video_path: str,
+    expected_arabic_script: str = "",
+    speech_mode: str = "offscreen_narrator",
+    target_lufs: float = -14.0,
+) -> str:
+    """Runs the v23.0.0 Automated Multimodal Vision/Audio Forensic Loop (contact sheet + 0.65x phoneme WAV + Auto-Reroll)."""
+    try:
+        from autopilot_pipeline import run_multimodal_forensic_loop
+        res = run_multimodal_forensic_loop(
+            video_path,
+            expected_arabic_script=expected_arabic_script,
+            speech_mode=speech_mode,
+            target_lufs=target_lufs,
+        )
+        return json.dumps(res, ensure_ascii=False, indent=2)
+    except TOOL_EXCEPTIONS as e:  # pylint: disable=catching-non-exception
+        return f"🔴 Forensic audit failed: {str(e)}"
 
 
 @mcp.tool()
@@ -366,15 +458,7 @@ def upload_to_youtube(
     category_id: str = "22",
     privacy_status: str = "private",
 ) -> str:
-    """
-    Uploads a local video file to YouTube using the YouTube Data API v3.
-    Requires 'client_secrets.json' in the project directory and stores OAuth tokens safely as JSON ('token.json').
-    - video_path: Path to the local video file.
-    - title: Title of the video.
-    - description: Description of the video.
-    - category_id: YouTube category ID (default '22' for People & Blogs).
-    - privacy_status: 'private', 'public', or 'unlisted'.
-    """
+    """Uploads a local video file to YouTube using the YouTube Data API v3."""
     if not os.path.exists(video_path):
         return f"❌ Error: Video file not found at {video_path}"
 
@@ -383,14 +467,8 @@ def upload_to_youtube(
 
     if not os.path.exists(client_secrets_file) and not os.path.exists(token_file):
         return (
-            "❌ YouTube API credentials missing.\n\n"
-            "Please follow these steps to set up YouTube upload capabilities:\n"
-            "1. Go to Google Cloud Console (https://console.cloud.google.com/).\n"
-            "2. Create a project and enable the 'YouTube Data API v3'.\n"
-            "3. Go to 'Credentials', create an 'OAuth client ID' (Application type: Desktop App).\n"
-            "4. Download the credentials JSON and save it as 'client_secrets.json' in the\n"
-            "   directory the MCP server runs from (the project directory).\n"
-            "5. Run this tool again. It will prompt/open a browser window to authenticate on the first run."
+            "❌ YouTube API credentials missing.\n"
+            "Save Google Cloud Desktop OAuth credentials as 'client_secrets.json' in the project directory."
         )
 
     try:
@@ -400,142 +478,48 @@ def upload_to_youtube(
         from googleapiclient.discovery import build
         from googleapiclient.http import MediaFileUpload
     except ImportError:
-        return (
-            "❌ Required Python packages for YouTube integration are missing.\n"
-            "Please run: pip install google-api-python-client google-auth-oauthlib google-auth-httplib2"
-        )
+        return "❌ Missing packages. Run: pip install google-api-python-client google-auth-oauthlib google-auth-httplib2"
 
     scopes = ["https://www.googleapis.com/auth/youtube.upload"]
-    creds = None
-
-    # Safely load JSON OAuth credentials if they exist
-    if os.path.exists(token_file):
-        creds = Credentials.from_authorized_user_file(token_file, scopes)
-
-    # If credentials are not valid/exist, refresh or request them
+    creds = Credentials.from_authorized_user_file(token_file, scopes) if os.path.exists(token_file) else None
     if not creds or not creds.valid:
         if creds and creds.expired and creds.refresh_token:
             creds.refresh(Request())
         else:
             if not os.path.exists(client_secrets_file):
                 return "❌ client_secrets.json not found, and token.json is expired or invalid."
-            flow = InstalledAppFlow.from_client_secrets_file(
-                client_secrets_file, scopes
-            )
-            creds = flow.run_local_server(port=0)
-
-        # Save credentials safely as JSON for future runs
+            creds = InstalledAppFlow.from_client_secrets_file(client_secrets_file, scopes).run_local_server(port=0)
         with open(token_file, "w", encoding="utf-8") as token_fp:
             token_fp.write(creds.to_json())
 
     try:
         youtube = build("youtube", "v3", credentials=creds)
-
         body = {
-            "snippet": {
-                "title": title,
-                "description": description,
-                "categoryId": category_id,
-            },
+            "snippet": {"title": title, "description": description, "categoryId": category_id},
             "status": {"privacyStatus": privacy_status},
         }
-
-        media = MediaFileUpload(
-            video_path, chunksize=-1, resumable=True, mimetype="video/*"
-        )
-
-        request = youtube.videos().insert(
-            part="snippet,status", body=body, media_body=media
-        )
-
+        media = MediaFileUpload(video_path, chunksize=-1, resumable=True, mimetype="video/*")
+        request = youtube.videos().insert(part="snippet,status", body=body, media_body=media)
         response = None
         while response is None:
-            status, response = request.next_chunk()
-            if status:
-                print(f"Uploaded {int(status.progress() * 100)}%")
-
+            _, response = request.next_chunk()
         video_id = response.get("id")
-        return (
-            f"🟢 Video successfully uploaded to YouTube!\n"
-            f"• Video ID: {video_id}\n"
-            f"• URL: https://www.youtube.com/watch?v={video_id}\n"
-            f"• Status: {privacy_status}"
-        )
-
+        return f"🟢 Video uploaded!\n• Video ID: {video_id}\n• URL: https://www.youtube.com/watch?v={video_id}"
     except TOOL_EXCEPTIONS as e:  # pylint: disable=catching-non-exception
         return f"❌ Upload failed with error: {str(e)}"
 
 
 @mcp.tool()
 def get_help() -> str:
-    """
-    Returns a summary, prompting best practices, and usage guide for all available MCP tools in the Gemini Omni Flash Video Agent.
-    """
-    summary = (
-        f"🤖 CineFlow Gemini Omni Flash Video Agent (Model: {MODEL_NAME}) - MCP Tools Summary & Guide\n\n"
-        "Here are the available tools you can use to generate, edit, and animate videos:\n\n"
-        "1. generate_video\n"
-        "   - Description: Generates an initial video from a text prompt.\n"
-        "   - Parameters:\n"
-        "     • prompt (str): Text description of the video.\n"
-        "     • aspect_ratio (str, default '16:9'): '16:9' (landscape) or '9:16' (portrait).\n"
-        "     • delivery (str, default 'inline'): 'inline' (base64 bytes) or 'uri' (Google File API delivery for files > 4MB).\n\n"
-        "2. edit_video\n"
-        "   - Description: Edits a previously generated video statefully using its interaction ID.\n"
-        "   - Parameters:\n"
-        "     • previous_interaction_id (str): Interaction ID of the video from the previous turn.\n"
-        "     • edit_prompt (str): Natural language description of what to change.\n"
-        "     • delivery (str, default 'inline'): 'inline' or 'uri'.\n\n"
-        "3. animate_image\n"
-        "   - Description: Animates a static local image using a motion description.\n"
-        "   - Parameters:\n"
-        "     • image_path (str): Path to the local image file.\n"
-        "     • motion_prompt (str): Instructions on how the image should animate.\n"
-        "     • delivery (str, default 'inline'): 'inline' or 'uri'.\n\n"
-        "4. interpolate_images\n"
-        "   - Description: Creates an interpolation transition video between two local keyframe images.\n"
-        "   - Parameters:\n"
-        "     • start_image_path (str): Path to the first image.\n"
-        "     • end_image_path (str): Path to the final image.\n"
-        "     • prompt (str): Instruction detailing the transition (e.g., sunset progression).\n"
-        "     • delivery (str, default 'inline'): 'inline' or 'uri'.\n\n"
-        "5. generate_with_subjects\n"
-        "   - Description: Generates a video incorporating specific subjects provided as reference image paths.\n"
-        "   - Parameters:\n"
-        "     • subject_image_paths (list[str]): List of local paths to subject images.\n"
-        "     • prompt (str): Description of the scene and subject actions.\n"
-        "     • delivery (str, default 'inline'): 'inline' or 'uri'.\n\n"
-        "6. edit_user_video\n"
-        "   - Description: Uploads a local video using the Gemini File API and edits it with Gemini Omni Flash.\n"
-        "   - Parameters:\n"
-        "     • video_path (str): Path to the local video file to upload and edit.\n"
-        "     • edit_prompt (str): Instruction of what to change in the video.\n"
-        "     • delivery (str, default 'inline'): 'inline' or 'uri'.\n\n"
-        "7. upload_to_youtube\n"
-        "   - Description: Uploads a local video file to YouTube using JSON OAuth credentials.\n"
-        "   - Parameters:\n"
-        "     • video_path (str): Path to the local video file.\n"
-        "     • title (str): Title of the video.\n"
-        "     • description (str): Description of the video.\n"
-        "     • category_id (str, default '22'): YouTube category ID.\n"
-        "     • privacy_status (str, default 'private'): 'private', 'public', or 'unlisted'.\n\n"
-        "8. get_help\n"
-        "   - Description: Returns this summary, prompting best practices, and usage guide.\n\n"
-        "📦 Delivery Modes:\n"
-        "   - inline: Returns video data embedded as base64. Fast for small clips (< 4MB).\n"
-        "   - uri: Recommended for larger clips. Uploads/downloads via Google File API to avoid payload limit issues.\n\n"
-        "💡 Prompting Best Practices for Cinematic Control:\n"
-        "   1. Scene Layout: Describe the environment, subjects, clothing, and spatial arrangement.\n"
-        "   2. Subject Action: Be specific about movement (e.g., 'The cat slowly sips its tea, lifting the mug').\n"
-        "   3. Camera & Motion: Use cinematic terms: panning, tracking shot, crane shot, slow zoom, or cinematic close-up.\n"
-        "   4. Lighting & Mood: Specify lighting (e.g., volumetric lighting, golden hour, cyberpunk neon glow, moody shadows).\n"
-        "   5. Style: State style clearly (e.g., photorealistic 3D render, Pixar animation style, macro photography, flat design 2D vector).\n\n"
-        "🔗 Key Links:\n"
-        "   - Interactions API: https://ai.google.dev/api/interactions-api\n"
-        "   - Prompting Guide: https://deepmind.google/models/gemini-omni/prompt-guide/\n"
-        "   - Project Mapping: SKILL.md / README.md"
+    """Returns a summary and usage guide for all tools in the CineFlow v23.0.0 Gemini Omni Flash Video Agent."""
+    return (
+        f"🤖 CineFlow Gemini Omni Flash Video Agent v23.0.0 (Model: {MODEL_NAME})\n"
+        f"Supported Aspect Ratios: {', '.join(SUPPORTED_ASPECT_RATIOS.keys())}\n"
+        "Delivery Modes: 'inline' (base64, default) or 'uri' (Google File API for files > 4MB).\n"
+        "Tools: generate_video, edit_video, animate_image, interpolate_images, "
+        "generate_with_subjects, edit_user_video, audit_video_forensic, upload_to_youtube, get_help.\n"
+        "Includes opt-in local ComfyUI Wan 2.2 A14B fallback (fallback_to_comfyui=True) and Multimodal Vision/Audio Forensic Loop."
     )
-    return summary
 
 
 if __name__ == "__main__":

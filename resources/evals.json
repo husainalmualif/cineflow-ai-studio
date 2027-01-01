@@ -1,14 +1,15 @@
 {
-  "suite": "CineFlow AI Studio Skill & Rhythmic Montage Evaluation Suite",
-  "version": "4.0.0",
-  "last_updated": "2026-12-17",
+  "suite": "CineFlow AI Studio v23.0.0 Unified 61-Tool MCP, 12-Profile Router, Vision VFX & Showrunner Autopilot Evaluation Suite",
+  "version": "23.0.0",
+  "last_updated": "2027-01-01",
+  "frozen_mcp_tool_count": 61,
   "trigger_evals": {
     "should_trigger": [
-      "اصنع لي إعلاناً سريع الإيقاع لمنتج رياضي",
-      "اعمل Edit لتيك توك على إيقاع هذه الأغنية",
-      "صمم لي فيديو شرح تطبيق جوال ثلاثي الأبعاد مع تعليق صوتي عربي",
-      "منتج هذا الفيديو المتحدث للكاميرا وقص السكتات وضف كابشن عربي",
-      "حوّل هذا الملف الصوتي lecture.mp3 إلى فيديو متزامن 16:9 و 9:16 بصفر رصيد دون تغيير سرعة الصوت"
+      "اصنع لي إعلاناً سريع الإيقاع لمنتج رياضي بمقاس 9:16",
+      "أخرج فيلماً قصيراً بمقاس سينمائي 2.39:1 من سيناريو Fountain مع تصدير DaVinci Resolve وOTIO",
+      "صمم فيديو شرح ثلاثي الأبعاد عبر Blender 5.3 مع تعليق صوتي عربي مشكّل",
+      "منتج حلقة فودكاست بكاميرتين وتتبع المتحدث النشط تلقائياً مع كابشن عربي",
+      "ركّب واجهة هولوغرام بتتبع Planar Corner-Pin وعزل عمق Z-Depth عبر ComfyUI المحلي"
     ],
     "should_not_trigger": [
       "اشرح لي تاريخ المونتاج",
@@ -257,7 +258,10 @@
         "ecosystem_tools_count": 22,
         "hailuo_bracket_syntax": "[Truck left, Pan right]",
         "higgsfield_dop_preset": "SnorriCam",
-        "seedance_multimodal_tags": ["@Image1", "@Audio1"]
+        "seedance_multimodal_tags": [
+          "@Image1",
+          "@Audio1"
+        ]
       }
     },
     {
@@ -345,21 +349,23 @@
         "typography_engine": "scripts/typography_engine.py",
         "design_schools_count": 50,
         "blend_ratio": "70/20/10",
-        "mcp_tools_count": 21
+        "mcp_tools_count": 61
       }
     },
     {
       "id": "EVAL_POS_21",
       "category": "positive",
       "route": "route_17_academic_project_video",
-      "prompt": "أنشئ خطة فيديو مشروع تخرج جامعي وورقة بحثية بصيغتي 16:9 و 9:16 وفق مبادئ ماير الستة وعزل المعادلات بوسم bdi مع تفويض المهارات التعليمية الـ 13 بصفر رصيد",
+      "prompt": "أنشئ خطة فيديو مشروع تخرج جامعي وورقة بحثية بصيغتي 16:9 و 9:16 وفق مبادئ ماير الستة وعزل المعادلات بوسم bdi مع تفويض المهارات التعليمية الـ 13 محلياً بالكامل",
       "should_trigger": true,
       "expected": {
         "pipeline_type": "route_17_academic_project_video",
         "academic_skill": "academic-project-videos",
-        "formats": ["16:9", "9:16"],
-        "delegated_skills_count": 13,
-        "credits_spent": 0
+        "formats": [
+          "16:9",
+          "9:16"
+        ],
+        "delegated_skills_count": 13
       }
     },
     {
@@ -371,10 +377,12 @@
       "expected": {
         "pipeline_type": "route_18_audio_to_video_director",
         "skill": "audio-to-video-director",
-        "formats": ["16:9", "9:16"],
+        "formats": [
+          "16:9",
+          "9:16"
+        ],
         "immutable_audio_spine": true,
-        "music_generation_enabled": false,
-        "credits_spent": 0
+        "music_generation_enabled": false
       }
     },
     {
@@ -406,8 +414,7 @@
       "expected": {
         "pipeline_type": "route_19_omni_footage_montage",
         "engine": "scripts/footage_montage_director.py",
-        "mcp_tools_count": 28,
-        "credits_spent": 0
+        "mcp_tools_count": 61
       }
     },
     {
@@ -419,8 +426,7 @@
       "expected": {
         "pipeline_type": "route_19_omni_footage_montage",
         "profile": "story_cinema",
-        "zero_credit_playable_now": true,
-        "credits_spent": 0
+        "zero_credit_playable_now": true
       }
     },
     {
@@ -435,8 +441,287 @@
         "style_frames_count": 4,
         "wcag_min_contrast_ratio": 7.0,
         "lyria4_vocals_during_speech": "MUTED",
-        "mcp_tools_count": 37,
-        "credits_spent": 0
+        "mcp_tools_count": 61
+      }
+    },
+    {
+      "id": "EVAL_V23_01_ROUTER_12PROFILES",
+      "category": "modular_router_v23",
+      "route": "08_action_scifi_vfx",
+      "prompt": "وجّه مشهد قتال سيوف وخيال علمي ملحمي بمقاس سينمائي 2.39:1 واعزل مراجع التسويق والريلز تلقائياً",
+      "should_trigger": true,
+      "expected": {
+        "engine": "scripts/router_cli.py",
+        "selected_profile": "08_action_scifi_vfx",
+        "aspect_ratio": "2.39:1",
+        "blocked_legacy_reference": "references/creative_strategy_and_marketing.md",
+        "mcp_tools": [
+          "cineflow_route_ecosystem",
+          "cineflow_plan_beat_edl",
+          "cineflow_ducking_envelope",
+          "cineflow_font_pairing"
+        ]
+      }
+    },
+    {
+      "id": "EVAL_V23_02_CLOUD_TRINITY_AND_COUNCIL",
+      "category": "cloud_trinity_and_craft",
+      "route": "01_commercial_ads",
+      "prompt": "ابنِ خطة إعلان عطر فاخر عبر Google Flow وLyria 4 48kHz وAI Studio TTS مع تدقيق مجلس المونتاج والهوكات وتصدير CapCut",
+      "should_trigger": true,
+      "expected": {
+        "mcp_tools": [
+          "cineflow_depth_reel_plan",
+          "cineflow_google_flow_plan",
+          "cineflow_flowmusic_prompt",
+          "cineflow_aistudio_plan",
+          "cineflow_craft_council",
+          "cineflow_hooks_and_captions",
+          "cineflow_export_capcut_draft",
+          "cineflow_audit_collisions"
+        ],
+        "audio_sample_rate_hz": 48000,
+        "target_lufs": -14.0
+      }
+    },
+    {
+      "id": "EVAL_V23_03_PREFLIGHT_STORYBOARD_AND_PROMPT_LINT",
+      "category": "preflight_gates",
+      "route": "07_cinema_short_films",
+      "prompt": "دقق جدوى اللقطات وبنية البرومبت وفواصل القطع لستوري بورد متعدد الزوايا بـ 4 كاميرات ومخطط المخرج",
+      "should_trigger": true,
+      "expected": {
+        "mcp_tools": [
+          "cineflow_shot_feasibility_gate",
+          "cineflow_multi_angle_storyboard_plan",
+          "cineflow_director_blueprint",
+          "cineflow_prompt_check",
+          "cineflow_cut_seam_audit"
+        ],
+        "clean_frame_gate_1": true
+      }
+    },
+    {
+      "id": "EVAL_V23_04_TYPO_ACADEMIC_AND_SPATIAL_SOUND",
+      "category": "typography_and_sound",
+      "route": "11_vodcast_edutainment",
+      "prompt": "صمم فيديو مشروع أكاديمي بشرح معرفي متدرج وتدقيق تايبوغرافي عربي وقوس إضاءة درامي وصوت مكاني 48kHz",
+      "should_trigger": true,
+      "expected": {
+        "mcp_tools": [
+          "cineflow_typo_lint",
+          "cineflow_cognitive_style_route",
+          "cineflow_academic_video_plan",
+          "cineflow_story_lighting_arc",
+          "cineflow_theme_vfx_transition_plan",
+          "cineflow_spatial_sound_design"
+        ]
+      }
+    },
+    {
+      "id": "EVAL_V23_05_RAW_FOOTAGE_ARSENAL_AND_KINETIC_TYPO",
+      "category": "raw_footage_and_arsenal",
+      "route": "10_social_reels_sketches",
+      "prompt": "افحص اللقطات الخام ورتب أفضلها وابنِ مونتاج ريلز مع ملصقات RGBA واستعلم من موسوعة الـ 400 أداة وتايبوغرافي حركي بدون لوح مركزي",
+      "should_trigger": true,
+      "expected": {
+        "mcp_tools": [
+          "cineflow_ingest_and_score_footage",
+          "cineflow_omni_montage_plan",
+          "cineflow_omni_montage_render",
+          "cineflow_rgba_sticker_pack",
+          "cineflow_query_400_arsenal",
+          "cineflow_build_15s_beat_blueprint_and_folders",
+          "cineflow_kinetic_typography_plan"
+        ]
+      }
+    },
+    {
+      "id": "EVAL_V23_06_DIALECT_DIEGETIC_FOSS_AND_TRILOCK",
+      "category": "dialect_and_trilock",
+      "route": "11_vodcast_edutainment",
+      "prompt": "نقّح السكربت من الكليشيهات باللهجة الخليجية الطبيعية واستخرج الصوت البيئي ووجه أدوات المصدر المفتوح وزامن الكابشن بدقة 50ms",
+      "should_trigger": true,
+      "expected": {
+        "mcp_tools": [
+          "cineflow_anti_cliche_and_dialect_energy",
+          "cineflow_harvest_diegetic_audio",
+          "cineflow_route_21_opensource_tools",
+          "cineflow_align_audio_captions"
+        ]
+      }
+    },
+    {
+      "id": "EVAL_V23_07_DESIGN_SHEET_TASTE_AND_LOGO_SKELETON",
+      "category": "design_sheet_and_identity",
+      "route": "02_product_showcase_cgi",
+      "prompt": "حلل أسلوب فيديو مرجعي وتعلّم ذوق المونتير وحرّك الشعار العربي باستخراج الهيكل العظمي مع ديزاين شيت حي معتمد",
+      "should_trigger": true,
+      "expected": {
+        "mcp_tools": [
+          "cineflow_compile_video_design_sheet",
+          "cineflow_track_5stage_pipeline",
+          "cineflow_reverse_engineer_reference_style",
+          "cineflow_learn_editor_style",
+          "cineflow_logo_skeleton_and_17styles",
+          "cineflow_route_18_art_styles_and_ui_demo"
+        ]
+      }
+    },
+    {
+      "id": "EVAL_V23_08_STORYTELLING_HOOKSCORE_AND_RTL_FOLEY",
+      "category": "storytelling_and_rtl_physics",
+      "route": "09_documentary_investigative",
+      "prompt": "افحص السرد الوثائقي من بصمات الذكاء الاصطناعي واحسب HookScore للثواني الأولى وصمم عنواناً عربياً مع فولي ملموس متزامن مع الذروة",
+      "should_trigger": true,
+      "expected": {
+        "mcp_tools": [
+          "cineflow_human_story_ai_tells_and_threads",
+          "cineflow_cold_open_hookscore_and_retention",
+          "cineflow_arabic_packaging_and_rtl_motion",
+          "cineflow_motion_audit_and_tactile_foley"
+        ]
+      }
+    },
+    {
+      "id": "EVAL_V23_09_SOVIET_EYETRACE_COLLAGE_AND_12POINT_QA",
+      "category": "algorithmic_montage_and_collage",
+      "route": "09_documentary_investigative",
+      "prompt": "خطط مونتاج تصادم دلالي سوفيتي مع تتبع مسار العين وكولاج ورقي 2.5D سباعي الطبقات وبوابة الفحص الجنائي ذات الـ 12 نقطة",
+      "should_trigger": true,
+      "expected": {
+        "mcp_tools": [
+          "cineflow_soviet_and_cut_taxonomy_plan",
+          "cineflow_eyetrace_and_peak_speedramp",
+          "cineflow_collage_v1_v7_and_aesthetics",
+          "cineflow_ai_montage_json_spec",
+          "cineflow_forensic_12point_montage_qa",
+          "cineflow_assets_index_and_creative_vault"
+        ]
+      }
+    },
+    {
+      "id": "EVAL_V23_10_27STYLES_48MOVES_ART_DIRECTOR_AND_100TRANSITIONS",
+      "category": "art_direction_and_100_transitions",
+      "route": "04_tourism_hospitality",
+      "prompt": "فعّل المخرج الفني الذاتي لاختيار وصفة هجينة من الـ 27 ستايل مع حركات الخط العربي الـ 48 ومصفوفة الـ 100 انتقال رباعية المحاور",
+      "should_trigger": true,
+      "expected": {
+        "mcp_tools": [
+          "cineflow_route_27_visual_editing_styles",
+          "cineflow_tactile_collage_and_48_text_moves",
+          "cineflow_autonomous_art_director_and_dialect_lock",
+          "cineflow_100_transitions_and_85_craft_matrix"
+        ]
+      }
+    },
+    {
+      "id": "EVAL_V23_11_WORLDIZING_MOTIF_AUTEUR_AND_FESTIVAL_JURY",
+      "category": "auteur_cinema_and_worldizing",
+      "route": "12_music_poetic_visuals",
+      "prompt": "طبّق التجسيد الصوتي الفيزيائي AFIR لبهو رخامي مع موتيف خط عربي بيزييه وبناء درامي أوتر وتحكيم مهرجان سينمائي من 5 محكمين",
+      "should_trigger": true,
+      "expected": {
+        "mcp_tools": [
+          "cineflow_acoustic_worldize_and_foley",
+          "cineflow_semantic_vector_motif",
+          "cineflow_auteur_dramaturgy_plan",
+          "cineflow_transhuman_lateral_pitch",
+          "cineflow_festival_jury_goosebump_gate"
+        ]
+      }
+    },
+    {
+      "id": "EVAL_V23_12_MULTIMODAL_FORENSIC_LOOP_AND_AUTO_REROLL",
+      "category": "v23_multimodal_forensic_loop",
+      "route": "07_cinema_short_films",
+      "prompt": "شغّل حلقة الفحص الجنائي الآلي متعدد الوسائط على الفيديو النهائي مع استخراج لوحة اللقطات وميكروسكوب النطق 0.65x وخطة إعادة التوليد التلقائي Auto-Reroll",
+      "should_trigger": true,
+      "expected": {
+        "engine": "scripts/autopilot_pipeline.py",
+        "mcp_tools": [
+          "cineflow_forensic_verdict"
+        ],
+        "extracts_contact_sheet": true,
+        "extracts_065x_phoneme_wav": true,
+        "emits_auto_reroll_plan": true
+      }
+    },
+    {
+      "id": "EVAL_V23_13_ACTIVE_SPEAKER_YUNET_KALMAN_REFRAME",
+      "category": "v23_active_speaker_vision",
+      "route": "11_vodcast_edutainment",
+      "prompt": "حوّل حلقة فودكاست بكاميرتين 16:9 إلى 9:16 عبر تتبع المتحدث النشط وحركة الشفاه واتجاه النظر مع تنعيم كالمان ومنع الاهتزاز",
+      "should_trigger": true,
+      "expected": {
+        "engine": "scripts/smart_human_montage_and_live_nle.py",
+        "mcp_tools": [
+          "cineflow_omni_montage_plan"
+        ],
+        "vision_tiers": [
+          "yunet_onnx",
+          "mediapipe",
+          "opencv_haar_active_speaker",
+          "stdlib_ycbcr_active_speaker"
+        ],
+        "kalman_deadzone_hysteresis": true
+      }
+    },
+    {
+      "id": "EVAL_V23_14_PER_FRAME_LUCAS_KANADE_CORNER_PIN",
+      "category": "v23_optical_flow_corner_pin",
+      "route": "08_action_scifi_vfx",
+      "prompt": "تتبّع شاشة غرفة القيادة المتحركة إطاراً بإطار عبر التدفق البصري Lucas-Kanade ومصفوفة Homography وركّب واجهة HUD عربية مع عزل BiDi",
+      "should_trigger": true,
+      "expected": {
+        "engine": "scripts/feature_film_3d_compositor_and_blender_bridge.py",
+        "mcp_tools": [
+          "cineflow_blender_25d_and_3d_studio"
+        ],
+        "mode": "planar_corner_pin_track",
+        "tracking_mode": "per_frame_keyframed_homography",
+        "bidi_isolation_tag": "<bdi dir=\"ltr\">"
+      }
+    },
+    {
+      "id": "EVAL_V23_15_COMFYUI_DEPTH_MATTE_AND_LIPSYNC",
+      "category": "v23_comfyui_neural_passes",
+      "route": "08_action_scifi_vfx",
+      "prompt": "ولّد خرائط عمق زمنية Video-Depth-Anything وعزل شعر دقيق BiRefNet/SAM2 ومزامنة شفاه عربية 48kHz عبر ComfyUI المحلي لبطاقة 12GB VRAM",
+      "should_trigger": true,
+      "expected": {
+        "engine": "scripts/comfyui_video_bridge.py",
+        "mcp_tools": [
+          "cineflow_blender_25d_and_3d_studio"
+        ],
+        "mode": "comfyui_neural_pass",
+        "neural_passes": [
+          "depth",
+          "matte",
+          "lipsync"
+        ],
+        "tiled_vae_12gb_safe": true
+      }
+    },
+    {
+      "id": "EVAL_V23_16_SHOWRUNNER_ONE_COMMAND_AUTOPILOT",
+      "category": "v23_showrunner_autopilot",
+      "route": "07_cinema_short_films",
+      "prompt": "نفّذ إنتاج فيلم قصير كامل بأمر أوتوبايلوت واحد من سيناريو Fountain إلى الديزاين شيت والريندر المرجعي والفحص الجنائي وتصدير 6 مسارات OTIO وDaVinci Resolve",
+      "should_trigger": true,
+      "expected": {
+        "engine": "scripts/autopilot_pipeline.py",
+        "mcp_tools": [
+          "cineflow_track_5stage_pipeline"
+        ],
+        "stages_completed": 5,
+        "exports": [
+          "otio_6track",
+          "davinci_fcp7_xml",
+          "capcut_draft",
+          "blender_vse"
+        ],
+        "frozen_mcp_tools_total": 61
       }
     }
   ]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Regression & acceptance tests for CineFlow AI Studio v22.0.0 Zero-Loss Unified Upgrade."""
+"""Regression & acceptance tests for CineFlow AI Studio v23.0.0 Zero-Loss Unified Upgrade."""
 
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ class CineFlowV22UnifiedUpgradeTests(unittest.TestCase):
     """Verify zero-loss merge, 4 new v22 capabilities, 5 field fixes & frozen 61 MCP tools."""
 
     def test_01_version_skill_budget_and_frozen_61_mcp_tools(self) -> None:
-        self.assertEqual(STUDIO_VERSION, "22.0.0")
+        self.assertEqual(STUDIO_VERSION, "23.0.0")
         skill_bytes = (ROOT_DIR / "SKILL.md").stat().st_size
         self.assertLessEqual(skill_bytes, 38_912, f"SKILL.md exceeded cap: {skill_bytes}")
         tools = getattr(mcp_srv, "CRAFT_TOOLS", getattr(mcp_srv, "TOOL_DEFINITIONS", []))

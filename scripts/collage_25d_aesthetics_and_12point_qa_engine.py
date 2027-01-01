@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v22.0.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
+CineFlow AI Studio v23.0.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
 Separation, Asset-Scarcity Adaptation, Standardized AI JSON Montage Spec & 12-Point Forensic QA.
 
 100% pure Python standard library.
@@ -24,7 +24,7 @@ from motion_grammar_corpus_and_foley_engine import (
     audit_rendered_motion_and_craft,
 )
 
-ENGINE_VERSION = "22.0.0"
+ENGINE_VERSION = "23.0.0"
 
 _RESOURCES_DIR = Path(__file__).resolve().parent.parent / "resources"
 _PRESETS_PATH = _RESOURCES_DIR / "collage_and_aesthetics_presets.json"
@@ -827,7 +827,7 @@ def audit_raw_clip_pre_vfx_optical_flow(
     clip_id: str = "",
     min_frames: int = 24,
 ) -> Dict[str, Any]:
-    """Stage S1 (Pre-VFX Raw-Clip Optical-Flow + 4-DOF RANSAC Affine Residual Gate — v22.0.0).
+    """Stage S1 (Pre-VFX Raw-Clip Optical-Flow + 4-DOF RANSAC Affine Residual Gate — v23.0.0).
 
     MUST run on RAW Google Flow / Blender 3D video clips BEFORE compositing any VFX-without-CG
     rain, sparks, halation, or 35mm grain so atmospheric layers cannot spoof non-affine motion.
@@ -1283,7 +1283,7 @@ def audit_post_master_cinema_clean_frame(
     mouth_speech_audits: Optional[Sequence[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Stage S2 (Post-Master Clean-Frame Banlist, Pre-VFX Stage S1 Linkage, Anti-minterpolate,
-    Combat Foley Sync & Gate M Mouth Lock — v22.0.0).
+    Combat Foley Sync & Gate M Mouth Lock — v23.0.0).
 
     Verifies that in Cinema_Action_Mode:
       1. Every shot in the EDL carries a PASSED Pre-VFX Stage S1 raw-clip Optical-Flow audit

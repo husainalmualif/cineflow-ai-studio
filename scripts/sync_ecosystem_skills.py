@@ -66,6 +66,7 @@ SHARED_DIRECTOR_SCRIPTS: Tuple[str, ...] = (
     "smart_human_montage_and_live_nle.py",
     "feature_film_3d_compositor_and_blender_bridge.py",
     "compile_gemini_skill_bundle.py",
+    "autopilot_pipeline.py",
 )
 
 CORE_RUNTIME_DIRS: Tuple[str, ...] = (

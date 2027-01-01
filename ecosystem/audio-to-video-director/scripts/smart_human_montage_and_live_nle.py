@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v22.0.0 — Smart Human Montage, Multicam Waveform Auto-Director,
+"""CineFlow AI Studio v23.0.0 — Smart Human Montage, Multicam Waveform Auto-Director,
 Kalman + Deadzone Dynamic 9:16 Face/Subject Reframe & Live Video Web NLE Studio.
 
 Pure-stdlib Python 3.9+ (+ FFmpeg/FFprobe & optional opencv-python-headless), Apache-2.0,
@@ -55,7 +55,7 @@ if str(_SCRIPTS_DIR) not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "22.0.0"
+    STUDIO_VERSION = "23.0.0"
 
 ENGINE_VERSION: str = STUDIO_VERSION
 ENVELOPE_HZ: int = 100  # 10ms hop at 16kHz (160 samples/hop)
@@ -90,7 +90,7 @@ def _decode_mono_16k_pcm(media_path: Union[str, Path], max_duration_s: float = 1
         except (wave.Error, EOFError, OSError):
             pass
 
-    ffmpeg_bin = shutil.which("ffmpeg") or "ffmpeg"
+    ffmpeg_bin = _resolve_ff_bin("ffmpeg")
     proc = subprocess.run(
         [
             ffmpeg_bin,
@@ -223,6 +223,162 @@ def _normalized_cross_correlation_offset_s(
     return round(offset_s, 4), round(max(0.0, min(1.0, best_ncc)), 4)
 
 
+def _resolve_ff_bin(tool_name: str = "ffmpeg") -> str:
+    """Resolve ffmpeg/ffprobe via post_production_engine (including Windows WinGet installs)."""
+    try:
+        from post_production_engine import resolve_ffmpeg_binary
+        found = resolve_ffmpeg_binary(tool_name)
+        if found:
+            return found
+    except Exception:
+        pass
+    return shutil.which(tool_name) or tool_name
+
+
+def _radix2_fft_inplace(buf: List[complex], inverse: bool = False) -> None:
+    """Pure-stdlib iterative Cooley-Tukey Radix-2 FFT/IFFT fallback (length must be power of 2)."""
+    n = len(buf)
+    j = 0
+    for i in range(1, n):
+        bit = n >> 1
+        while j & bit:
+            j ^= bit
+            bit >>= 1
+        j ^= bit
+        if i < j:
+            buf[i], buf[j] = buf[j], buf[i]
+    length = 2
+    sign = 1.0 if inverse else -1.0
+    while length <= n:
+        ang = sign * 2.0 * math.pi / float(length)
+        wlen = complex(math.cos(ang), math.sin(ang))
+        half = length >> 1
+        for i in range(0, n, length):
+            w = 1.0 + 0.0j
+            for k in range(half):
+                u = buf[i + k]
+                v = buf[i + k + half] * w
+                buf[i + k] = u + v
+                buf[i + k + half] = u - v
+                w *= wlen
+        length <<= 1
+    if inverse:
+        inv_n = 1.0 / float(n)
+        for i in range(n):
+            buf[i] *= inv_n
+
+
+def compute_gcc_phat_lag_s(
+    ref_samples: Sequence[int],
+    cand_samples: Sequence[int],
+    sample_rate_hz: int = PCM_SAMPLE_RATE,
+    *,
+    max_lag_s: float = 15.0,
+    band_low_hz: float = 80.0,
+    band_high_hz: float = 4000.0,
+) -> Tuple[float, float]:
+    """Frequency-domain Generalized Cross-Correlation with Phase Transform (GCC-PHAT).
+
+    Uses `numpy.fft.rfft`/`irfft` (via lazy importlib) when available at full sample rate,
+    or a pure-stdlib iterative Cooley-Tukey Radix-2 FFT fallback on decimated 2kHz speech PCM.
+    Positive lag means `cand` started AFTER `ref` (must be placed at `+offset_s` on timeline).
+    """
+    import importlib as _phat_importlib
+
+    if len(ref_samples) < 64 or len(cand_samples) < 64:
+        return 0.0, 0.0
+
+    max_in_samples = min(int(32.0 * sample_rate_hz), max(len(ref_samples), len(cand_samples)))
+    try:
+        np_lib = _phat_importlib.import_module("numpy")
+        a = np_lib.asarray(ref_samples[:max_in_samples], dtype=np_lib.float64)
+        b = np_lib.asarray(cand_samples[:max_in_samples], dtype=np_lib.float64)
+        a = a - float(a.mean())
+        b = b - float(b.mean())
+        if float(np_lib.std(a)) < 1e-6 or float(np_lib.std(b)) < 1e-6:
+            return 0.0, 0.0
+        n_fft = 1
+        target_len = len(a) + len(b)
+        while n_fft < target_len:
+            n_fft <<= 1
+        A = np_lib.fft.rfft(a, n=n_fft)
+        B = np_lib.fft.rfft(b, n=n_fft)
+        cross = A * np_lib.conj(B)
+        freqs = np_lib.fft.rfftfreq(n_fft, d=1.0 / float(sample_rate_hz))
+        mag = np_lib.abs(cross)
+        weights = np_lib.where((freqs >= band_low_hz) & (freqs <= band_high_hz), 1.0 / (mag + 1e-9), 0.0)
+        cc = np_lib.fft.irfft(cross * weights, n=n_fft)
+
+        max_shift = min(int(round(max_lag_s * sample_rate_hz)), n_fft // 2 - 2)
+        pos_slice = cc[: max_shift + 1]
+        neg_slice = cc[n_fft - max_shift :]
+        cc_window = np_lib.concatenate((neg_slice, pos_slice))
+        peak_idx = int(np_lib.argmax(cc_window))
+        peak_val = float(cc_window[peak_idx])
+        excl_lo = max(0, peak_idx - 25)
+        excl_hi = min(len(cc_window), peak_idx + 26)
+        side_mask = np_lib.ones(len(cc_window), dtype=bool)
+        side_mask[excl_lo:excl_hi] = False
+        side_vals = cc_window[side_mask]
+        side_std = float(np_lib.std(side_vals)) if side_vals.size > 8 else 1e-6
+        side_mean = float(np_lib.mean(side_vals)) if side_vals.size > 8 else 0.0
+        psr = (peak_val - side_mean) / max(1e-9, side_std)
+        conf = max(0.0, min(1.0, (psr - 3.5) / 14.0))
+
+        sub_shift = 0.0
+        if 0 < peak_idx < len(cc_window) - 1:
+            ym1 = float(cc_window[peak_idx - 1])
+            yp1 = float(cc_window[peak_idx + 1])
+            denom_p = ym1 - 2.0 * peak_val + yp1
+            if abs(denom_p) > 1e-12:
+                sub_shift = max(-0.5, min(0.5, 0.5 * (ym1 - yp1) / denom_p))
+
+        lag_samples = float(peak_idx - max_shift) + sub_shift
+        return round(lag_samples / float(sample_rate_hz), 5), round(conf, 4)
+    except ImportError:
+        pass
+
+    decim = max(1, sample_rate_hz // 2000)
+    eff_sr = float(sample_rate_hz) / float(decim)
+    lim = min(int(8.0 * sample_rate_hz), max_in_samples)
+    a_list = [float(ref_samples[i]) for i in range(0, min(lim, len(ref_samples)), decim)]
+    b_list = [float(cand_samples[i]) for i in range(0, min(lim, len(cand_samples)), decim)]
+    if len(a_list) < 32 or len(b_list) < 32:
+        return 0.0, 0.0
+    ma = sum(a_list) / float(len(a_list))
+    mb = sum(b_list) / float(len(b_list))
+    n_fft = 1
+    while n_fft < (len(a_list) + len(b_list)):
+        n_fft <<= 1
+    buf_a = [complex(v - ma, 0.0) for v in a_list] + [0j] * (n_fft - len(a_list))
+    buf_b = [complex(v - mb, 0.0) for v in b_list] + [0j] * (n_fft - len(b_list))
+    _radix2_fft_inplace(buf_a, inverse=False)
+    _radix2_fft_inplace(buf_b, inverse=False)
+    prod: List[complex] = [0j] * n_fft
+    for k in range(n_fft):
+        fk = (k if k <= n_fft // 2 else n_fft - k) * eff_sr / float(n_fft)
+        if band_low_hz <= fk <= min(band_high_hz, eff_sr * 0.48):
+            c_val = buf_a[k] * buf_b[k].conjugate()
+            mag_v = abs(c_val)
+            prod[k] = c_val / (mag_v + 1e-9)
+    _radix2_fft_inplace(prod, inverse=True)
+    max_shift = min(int(round(max_lag_s * eff_sr)), n_fft // 2 - 2)
+    win_vals = [prod[n_fft - max_shift + i].real for i in range(max_shift)] + [prod[i].real for i in range(max_shift + 1)]
+    best_i = max(range(len(win_vals)), key=lambda idx: win_vals[idx])
+    peak_v = win_vals[best_i]
+    side = [win_vals[i] for i in range(len(win_vals)) if abs(i - best_i) > 12]
+    s_mean = sum(side) / float(max(1, len(side)))
+    s_std = math.sqrt(sum((v - s_mean) ** 2 for v in side) / float(max(1, len(side))))
+    psr = (peak_v - s_mean) / max(1e-9, s_std)
+    conf = max(0.0, min(1.0, (psr - 3.5) / 14.0))
+    sub = 0.0
+    if 0 < best_i < len(win_vals) - 1:
+        denom_p = win_vals[best_i - 1] - 2.0 * peak_v + win_vals[best_i + 1]
+        if abs(denom_p) > 1e-12:
+            sub = max(-0.5, min(0.5, 0.5 * (win_vals[best_i - 1] - win_vals[best_i + 1]) / denom_p))
+    return round((float(best_i - max_shift) + sub) / eff_sr, 5), round(conf, 4)
+
+
 def sync_multicam_audio_waveforms(
     camera_paths: Sequence[Union[str, Path]],
     *,
@@ -230,8 +386,9 @@ def sync_multicam_audio_waveforms(
     camera_roles: Optional[Sequence[str]] = None,
     max_lag_s: float = 15.0,
     max_analyze_s: float = 120.0,
+    sync_method: str = "hybrid",
 ) -> Dict[str, Any]:
-    """Synchronize 2..8 camera clips (and optional external master recorder WAV) via waveform NCC."""
+    """Synchronize 2..8 camera clips (and optional master recorder WAV) via GCC-PHAT & Onset NCC."""
     if len(camera_paths) < 2:
         raise ValueError("Multicam sync requires at least 2 camera paths.")
 
@@ -239,6 +396,7 @@ def sync_multicam_audio_waveforms(
     ref_pcm = _decode_mono_16k_pcm(ref_path, max_duration_s=max_analyze_s)
     ref_onset, ref_rms_db = _compute_onset_and_rms_envelopes(ref_pcm)
     ref_dur_s = round(len(ref_pcm) / float(PCM_SAMPLE_RATE), 3)
+    method_norm = str(sync_method or "hybrid").strip().lower()
 
     default_roles = ("wide_twoshot", "speaker_a_mcu", "speaker_b_mcu", "guest_c_mcu")
     cameras_out: List[Dict[str, Any]] = []
@@ -249,6 +407,7 @@ def sync_multicam_audio_waveforms(
             if (camera_roles and idx < len(camera_roles))
             else default_roles[idx % len(default_roles)]
         )
+        used_method = method_norm
         if cp == ref_path and master_audio_path is None and idx == 0:
             cam_pcm = ref_pcm
             cam_onset, cam_rms_db = ref_onset, ref_rms_db
@@ -256,15 +415,26 @@ def sync_multicam_audio_waveforms(
         else:
             cam_pcm = _decode_mono_16k_pcm(cp, max_duration_s=max_analyze_s)
             cam_onset, cam_rms_db = _compute_onset_and_rms_envelopes(cam_pcm)
-            offset_s, conf = _normalized_cross_correlation_offset_s(
-                ref_onset, cam_onset, max_lag_s=max_lag_s,
-            )
+            if method_norm == "gcc_phat":
+                offset_s, conf = compute_gcc_phat_lag_s(ref_pcm, cam_pcm, PCM_SAMPLE_RATE, max_lag_s=max_lag_s)
+                used_method = "gcc_phat"
+            elif method_norm == "onset_ncc":
+                offset_s, conf = _normalized_cross_correlation_offset_s(ref_onset, cam_onset, max_lag_s=max_lag_s)
+                used_method = "onset_ncc"
+            else:
+                phat_off, phat_conf = compute_gcc_phat_lag_s(ref_pcm, cam_pcm, PCM_SAMPLE_RATE, max_lag_s=max_lag_s)
+                ncc_off, ncc_conf = _normalized_cross_correlation_offset_s(ref_onset, cam_onset, max_lag_s=max_lag_s)
+                if phat_conf >= 0.48 and (ncc_conf < 0.55 or abs(phat_off - ncc_off) <= 0.06):
+                    offset_s, conf = phat_off, max(phat_conf, ncc_conf)
+                    used_method = "gcc_phat"
+                else:
+                    offset_s, conf = ncc_off, ncc_conf
+                    used_method = "onset_ncc"
 
         dur_s = round(len(cam_pcm) / float(PCM_SAMPLE_RATE), 3)
         timeline_start_s = round(max(0.0, offset_s), 4)
         source_in_trim_s = round(max(0.0, -offset_s), 4)
 
-        # Downsample RMS envelope to 200ms buckets for fast active-speaker switching
         bucket_step = max(1, ENVELOPE_HZ // 5)
         buckets_db = [
             round(sum(cam_rms_db[j : j + bucket_step]) / float(len(cam_rms_db[j : j + bucket_step])), 2)
@@ -276,9 +446,11 @@ def sync_multicam_audio_waveforms(
             "path": str(cp),
             "duration_s": dur_s,
             "offset_to_master_s": offset_s,
+            "offset_ms": round(offset_s * 1000.0, 2),
             "timeline_start_s": timeline_start_s,
             "source_in_trim_s": source_in_trim_s,
             "ncc_confidence": conf,
+            "sync_method_used": used_method,
             "sync_passed": conf >= 0.45,
             "rms_200ms_db": buckets_db,
         })
@@ -287,6 +459,7 @@ def sync_multicam_audio_waveforms(
     return {
         "engine_version": ENGINE_VERSION,
         "valid": all(c["sync_passed"] for c in cameras_out),
+        "sync_method": method_norm,
         "reference_master_path": str(ref_path),
         "reference_duration_s": ref_dur_s,
         "camera_count": len(cameras_out),
@@ -448,16 +621,303 @@ def compile_multicam_auto_director_edl(
     }
 
 
+def detect_faces_modern_vision(
+    rgb_bytes: bytes,
+    width: int,
+    height: int,
+    *,
+    prev_luma: Optional[Sequence[float]] = None,
+    t_s: float = 0.0,
+    detector_preference: str = "auto",
+    yunet_model_path: Optional[Union[str, Path]] = None,
+) -> Tuple[Dict[str, Any], List[float]]:
+    """v23.0.0 4-Tier Active-Speaker Face & Gaze Vision Detector (pure-stdlib AST, lazy importlib)."""
+    import importlib as _shm_importlib
+
+    n_px = width * height
+    cur_luma: List[float] = [0.0] * n_px
+    for p_i in range(n_px):
+        r = rgb_bytes[p_i * 3]
+        g = rgb_bytes[p_i * 3 + 1]
+        b = rgb_bytes[p_i * 3 + 2]
+        cur_luma[p_i] = 0.299 * r + 0.587 * g + 0.114 * b
+
+    prev_buf: List[float] = list(prev_luma) if (prev_luma is not None and len(prev_luma) == n_px) else []
+
+    scene_diff = 0.0
+    if prev_buf:
+        step = max(1, n_px // 4000)
+        samples = range(0, n_px, step)
+        scene_diff = sum(abs(cur_luma[i] - prev_buf[i]) for i in samples) / float(max(1, len(samples)))
+    is_cut = 1.0 if scene_diff >= 42.0 else 0.0
+
+    def _roi_motion(x0: int, y0: int, x1: int, y1: int) -> float:
+        if not prev_buf:
+            return 0.0
+        xa, xb = max(0, min(width - 1, x0)), max(1, min(width, x1))
+        ya, yb = max(0, min(height - 1, y0)), max(1, min(height, y1))
+        if xb <= xa or yb <= ya:
+            return 0.0
+        tot = 0.0
+        cnt = 0
+        for yy in range(ya, yb):
+            row_off = yy * width
+            for xx in range(xa, xb):
+                tot += abs(cur_luma[row_off + xx] - prev_buf[row_off + xx])
+                cnt += 1
+        return min(1.0, (tot / float(max(1, cnt))) / 22.0)
+
+    def _dir_from_offset(offset_ratio: float) -> str:
+        if offset_ratio >= 0.12:
+            return "right"
+        if offset_ratio <= -0.12:
+            return "left"
+        return "center"
+
+    pref = str(detector_preference or "auto").strip().lower()
+    cv2_lib = None
+    np_lib = None
+    if pref != "stdlib":
+        try:
+            cv2_lib = _shm_importlib.import_module("cv2")
+            np_lib = _shm_importlib.import_module("numpy")
+        except ImportError:
+            cv2_lib = None
+            np_lib = None
+
+    # Tier 1: OpenCV FaceDetectorYN (YuNet ONNX) when model file is available
+    if cv2_lib is not None and np_lib is not None and pref in ("auto", "yunet", "yunet_onnx") and hasattr(cv2_lib, "FaceDetectorYN"):
+        cand_paths = []
+        if yunet_model_path:
+            cand_paths.append(Path(yunet_model_path))
+        env_yn = os.environ.get("CINEFLOW_YUNET_ONNX", "")
+        if env_yn:
+            cand_paths.append(Path(env_yn))
+        cand_paths.append(Path(__file__).resolve().parent.parent / "resources" / "models" / "face_detection_yn_2023mar.onnx")
+        yn_file = next((cp for cp in cand_paths if cp.is_file()), None)
+        if yn_file is not None:
+            try:
+                bgr = np_lib.frombuffer(rgb_bytes, dtype=np_lib.uint8).reshape((height, width, 3))[:, :, ::-1].copy()
+                det_yn = cv2_lib.FaceDetectorYN.create(str(yn_file), "", (width, height), 0.6, 0.3, 50)
+                _, yn_faces = det_yn.detect(bgr)
+                if yn_faces is not None and len(yn_faces) > 0:
+                    best_item: Optional[Dict[str, Any]] = None
+                    best_pri = -1.0
+                    for row in yn_faces:
+                        fx, fy, fw, fh = float(row[0]), float(row[1]), float(row[2]), float(row[3])
+                        re_x, le_x, nose_x = float(row[4]), float(row[6]), float(row[8])
+                        rm_x, rm_y, lm_x, lm_y = float(row[10]), float(row[11]), float(row[12]), float(row[13])
+                        conf = float(row[14])
+                        eye_mid = 0.5 * (re_x + le_x)
+                        eye_span = max(4.0, abs(le_x - re_x))
+                        nose_offset = (nose_x - eye_mid) / (0.65 * eye_span)
+                        gaze = max(0.0, 1.0 - min(1.0, abs(nose_offset)))
+                        mx0 = int(min(rm_x, lm_x) - 0.15 * fw)
+                        mx1 = int(max(rm_x, lm_x) + 0.15 * fw)
+                        my0 = int(min(rm_y, lm_y) - 0.12 * fh)
+                        my1 = int(max(rm_y, lm_y) + 0.16 * fh)
+                        m_mot = _roi_motion(mx0, my0, mx1, my1)
+                        area_n = min(1.0, (fw * fh) / float(max(1, n_px) * 0.18))
+                        pri = area_n * 0.32 + gaze * 0.30 + m_mot * 0.38
+                        if pri > best_pri:
+                            best_pri = pri
+                            best_item = {
+                                "t_s": t_s,
+                                "x_norm": round(max(0.05, min(0.95, (fx + 0.5 * fw) / float(width))), 4),
+                                "y_norm": round(max(0.10, min(0.90, (fy + 0.42 * fh) / float(height))), 4),
+                                "confidence": round(min(0.99, conf), 4),
+                                "scene_cut": is_cut,
+                                "gaze_score": round(gaze, 4),
+                                "gaze_direction": _dir_from_offset(nose_offset),
+                                "mouth_motion_score": round(m_mot, 4),
+                                "active_speaker_priority": round(pri, 4),
+                                "detector_backend": "yunet_onnx",
+                            }
+                    if best_item is not None:
+                        return best_item, cur_luma
+            except Exception:
+                pass
+
+    # Tier 2: MediaPipe FaceDetection when installed
+    if pref in ("auto", "mediapipe") and np_lib is not None:
+        try:
+            mp_pkg = _shm_importlib.import_module("mediapipe")
+            mp_fd = getattr(getattr(mp_pkg, "solutions", None), "face_detection", None)
+            if mp_fd is not None:
+                rgb_arr = np_lib.frombuffer(rgb_bytes, dtype=np_lib.uint8).reshape((height, width, 3))
+                with mp_fd.FaceDetection(model_selection=1, min_detection_confidence=0.55) as fd:
+                    mp_res = fd.process(rgb_arr)
+                if mp_res and getattr(mp_res, "detections", None):
+                    best_item = None
+                    best_pri = -1.0
+                    for d_obj in mp_res.detections:
+                        bb = d_obj.location_data.relative_bounding_box
+                        kps = d_obj.location_data.relative_keypoints
+                        fx, fy = bb.xmin * width, bb.ymin * height
+                        fw, fh = bb.width * width, bb.height * height
+                        gaze = 0.78
+                        nose_offset = 0.0
+                        if len(kps) >= 4:
+                            eye_mid = 0.5 * (kps[0].x + kps[1].x)
+                            eye_span = max(0.02, abs(kps[1].x - kps[0].x))
+                            nose_offset = (kps[2].x - eye_mid) / (0.65 * eye_span)
+                            gaze = max(0.0, 1.0 - min(1.0, abs(nose_offset)))
+                        m_mot = _roi_motion(
+                            int(fx + 0.22 * fw),
+                            int(fy + 0.60 * fh),
+                            int(fx + 0.78 * fw),
+                            int(fy + 0.95 * fh),
+                        )
+                        area_n = min(1.0, max(0.02, bb.width * bb.height) / 0.18)
+                        conf = float(d_obj.score[0]) if getattr(d_obj, "score", None) else 0.9
+                        pri = area_n * 0.32 + gaze * 0.30 + m_mot * 0.38
+                        if pri > best_pri:
+                            best_pri = pri
+                            best_item = {
+                                "t_s": t_s,
+                                "x_norm": round(max(0.05, min(0.95, bb.xmin + 0.5 * bb.width)), 4),
+                                "y_norm": round(max(0.10, min(0.90, bb.ymin + 0.42 * bb.height)), 4),
+                                "confidence": round(min(0.99, conf), 4),
+                                "scene_cut": is_cut,
+                                "gaze_score": round(gaze, 4),
+                                "gaze_direction": _dir_from_offset(nose_offset),
+                                "mouth_motion_score": round(m_mot, 4),
+                                "active_speaker_priority": round(pri, 4),
+                                "detector_backend": "mediapipe",
+                            }
+                    if best_item is not None:
+                        return best_item, cur_luma
+        except ImportError:
+            pass
+
+    # Tier 3: OpenCV Frontal + Profile Cascades with Active-Speaker Mouth-ROI & Gaze Symmetry Scoring
+    if cv2_lib is not None and np_lib is not None and pref in ("auto", "opencv", "opencv_haar"):
+        arr_gray = np_lib.array(cur_luma, dtype=np_lib.uint8).reshape((height, width))
+        cand_boxes: List[Tuple[int, int, int, int, float]] = []
+        frontal_p = Path(cv2_lib.data.haarcascades) / "haarcascade_frontalface_default.xml"
+        profile_p = Path(cv2_lib.data.haarcascades) / "haarcascade_profileface.xml"
+        if frontal_p.is_file():
+            fc = cv2_lib.CascadeClassifier(str(frontal_p))
+            for (fx, fy, fw, fh) in fc.detectMultiScale(arr_gray, scaleFactor=1.15, minNeighbors=3, minSize=(14, 14)):
+                cand_boxes.append((int(fx), int(fy), int(fw), int(fh), 0.92))
+        if not cand_boxes and profile_p.is_file():
+            pc = cv2_lib.CascadeClassifier(str(profile_p))
+            for (fx, fy, fw, fh) in pc.detectMultiScale(arr_gray, scaleFactor=1.15, minNeighbors=3, minSize=(14, 14)):
+                cand_boxes.append((int(fx), int(fy), int(fw), int(fh), 0.62))
+        if cand_boxes:
+            best_item = None
+            best_pri = -1.0
+            for fx, fy, fw, fh, base_gaze in cand_boxes:
+                ey0, ey1 = max(0, fy + int(0.18 * fh)), min(height, fy + int(0.52 * fh))
+                ex_mid = fx + fw // 2
+                half_w = max(1, fw // 3)
+                left_slice = arr_gray[ey0:ey1, max(0, ex_mid - half_w):ex_mid]
+                right_slice = arr_gray[ey0:ey1, ex_mid:min(width, ex_mid + half_w)]
+                sym_diff = 0.0
+                if left_slice.size > 0 and right_slice.size > 0:
+                    sym_diff = (float(right_slice.mean()) - float(left_slice.mean())) / 110.0
+                sym_pen = min(0.35, abs(sym_diff))
+                gaze = max(0.25, round(base_gaze - sym_pen, 4))
+                m_mot = _roi_motion(
+                    fx + int(0.22 * fw),
+                    fy + int(0.62 * fh),
+                    fx + int(0.78 * fw),
+                    fy + int(0.95 * fh),
+                )
+                area_n = min(1.0, (fw * fh) / float(max(1, n_px) * 0.18))
+                pri = area_n * 0.34 + gaze * 0.26 + m_mot * 0.40
+                if pri > best_pri:
+                    best_pri = pri
+                    cx_norm = max(0.05, min(0.95, (fx + 0.5 * fw) / float(width)))
+                    g_dir = _dir_from_offset(0.5 - cx_norm if abs(sym_diff) < 0.08 else sym_diff)
+                    best_item = {
+                        "t_s": t_s,
+                        "x_norm": round(cx_norm, 4),
+                        "y_norm": round(max(0.10, min(0.90, (fy + 0.44 * fh) / float(height))), 4),
+                        "confidence": 0.95,
+                        "scene_cut": is_cut,
+                        "gaze_score": round(gaze, 4),
+                        "gaze_direction": g_dir,
+                        "mouth_motion_score": round(m_mot, 4),
+                        "active_speaker_priority": round(pri, 4),
+                        "detector_backend": "opencv_haar_active_speaker",
+                    }
+            if best_item is not None:
+                return best_item, cur_luma
+
+    # Tier 4: Pure-Stdlib Dual-Cluster YCbCr Skin Chroma + Active-Speaker Temporal Motion Priority
+    bins = [
+        {"w": 0.0, "wx": 0.0, "wy": 0.0, "mot_w": 0.0},
+        {"w": 0.0, "wx": 0.0, "wy": 0.0, "mot_w": 0.0},
+    ]
+    for y in range(4, height - 4, 2):
+        yn = y / float(height)
+        y_prior = 1.28 if (0.14 <= yn <= 0.68) else 0.52
+        for x in range(4, width - 4, 2):
+            idx = y * width + x
+            r = rgb_bytes[idx * 3]
+            g = rgb_bytes[idx * 3 + 1]
+            b = rgb_bytes[idx * 3 + 2]
+            cb = 128.0 - 0.168736 * r - 0.331264 * g + 0.5 * b
+            cr = 128.0 + 0.5 * r - 0.418688 * g - 0.081312 * b
+            is_skin = (77.0 <= cb <= 127.0 and 133.0 <= cr <= 173.0 and r > 60)
+            skin_w = 22.0 if is_skin else 0.0
+            mot = abs(cur_luma[idx] - prev_buf[idx]) if prev_buf else 0.0
+            contrast_w = max(0.0, abs(cur_luma[idx] - 118.0) * 0.10)
+            sal = (mot * 1.85 + skin_w + contrast_w) * y_prior
+            if sal > 4.2:
+                b_idx = 0 if x < (width // 2) else 1
+                bins[b_idx]["w"] += sal
+                bins[b_idx]["wx"] += sal * ((x + 0.5) / float(width))
+                bins[b_idx]["wy"] += sal * ((y + 0.5) / float(height))
+                if is_skin:
+                    bins[b_idx]["mot_w"] += mot
+
+    b0, b1 = bins[0], bins[1]
+    tot_w = b0["w"] + b1["w"]
+    if tot_w > 25.0:
+        score0 = b0["w"] * (1.0 + min(1.5, b0["mot_w"] / 140.0))
+        score1 = b1["w"] * (1.0 + min(1.5, b1["mot_w"] / 140.0))
+        if max(score0, score1) >= 1.35 * min(score0, score1) and max(b0["w"], b1["w"]) > 20.0:
+            win = b0 if score0 >= score1 else b1
+            cx = max(0.08, min(0.92, win["wx"] / win["w"]))
+            cy = max(0.15, min(0.85, win["wy"] / win["w"]))
+            m_score = min(1.0, (win["mot_w"] / max(1.0, win["w"])) * 2.2)
+        else:
+            cx = max(0.08, min(0.92, (b0["wx"] + b1["wx"]) / tot_w))
+            cy = max(0.15, min(0.85, (b0["wy"] + b1["wy"]) / tot_w))
+            m_score = min(1.0, ((b0["mot_w"] + b1["mot_w"]) / tot_w) * 2.2)
+        conf = min(0.89, 0.36 + math.log10(max(1.0, tot_w)) * 0.14)
+        gaze_est = round(max(0.35, 1.0 - abs(cx - 0.5) * 0.7), 4)
+    else:
+        cx, cy, conf, m_score, gaze_est = 0.5, 0.42, 0.25, 0.0, 0.5
+
+    gaze_dir = "right" if cx < 0.38 else ("left" if cx > 0.62 else "center")
+    return (
+        {
+            "t_s": t_s,
+            "x_norm": round(cx, 4),
+            "y_norm": round(cy, 4),
+            "confidence": round(conf, 3),
+            "scene_cut": is_cut,
+            "gaze_score": round(gaze_est, 4),
+            "gaze_direction": gaze_dir,
+            "mouth_motion_score": round(m_score, 4),
+            "active_speaker_priority": round(conf * 0.5 + gaze_est * 0.2 + m_score * 0.3, 4),
+            "detector_backend": "stdlib_ycbcr_active_speaker",
+        },
+        cur_luma,
+    )
+
+
 def _sample_subject_centroids_ffmpeg(
     video_path: Path,
     *,
     sample_fps: float = 5.0,
     max_duration_s: float = 90.0,
-) -> Tuple[int, int, float, List[Dict[str, float]]]:
-    """Detect per-sample `(x_norm, y_norm, confidence, scene_jump)` using optional OpenCV face
-    cascade or pure-stdlib FFmpeg 160x90 RGB Skin-Chroma + Temporal-Motion saliency centroids.
-    """
-    ffprobe_bin = shutil.which("ffprobe") or "ffprobe"
+) -> Tuple[int, int, float, List[Dict[str, Any]]]:
+    """Detect per-sample Active-Speaker & Gaze centroids via 4-tier `detect_faces_modern_vision`."""
+    ffprobe_bin = _resolve_ff_bin("ffprobe")
     pr_info = subprocess.run(
         [
             ffprobe_bin,
@@ -490,7 +950,7 @@ def _sample_subject_centroids_ffmpeg(
     dur_s = min(max_duration_s, max(0.4, dur_s))
 
     sw, sh = 160, 90
-    ffmpeg_bin = shutil.which("ffmpeg") or "ffmpeg"
+    ffmpeg_bin = _resolve_ff_bin("ffmpeg")
     proc = subprocess.run(
         [
             ffmpeg_bin,
@@ -515,95 +975,15 @@ def _sample_subject_centroids_ffmpeg(
     raw = proc.stdout
     n_frames = len(raw) // frame_bytes
     if proc.returncode != 0 or n_frames == 0:
-        return src_w, src_h, dur_s, [{"t_s": 0.0, "x_norm": 0.5, "y_norm": 0.42, "confidence": 0.5, "scene_cut": 0.0}]
+        return src_w, src_h, dur_s, [{"t_s": 0.0, "x_norm": 0.5, "y_norm": 0.42, "confidence": 0.5, "scene_cut": 0.0, "gaze_direction": "center"}]
 
-    # Optional OpenCV frontal-face cascade boost when installed (lazy importlib keeps AST pure-stdlib)
-    import importlib as _shm_importlib
-    cv2_mod = None
-    face_cascade = None
-    try:
-        cv2_pkg = _shm_importlib.import_module("cv2")
-        np_pkg = _shm_importlib.import_module("numpy")
-        cv2_mod = (cv2_pkg, np_pkg)
-        cascade_p = Path(cv2_pkg.data.haarcascades) / "haarcascade_frontalface_default.xml"
-        if cascade_p.is_file():
-            face_cascade = cv2_pkg.CascadeClassifier(str(cascade_p))
-    except ImportError:
-        cv2_mod = None
-
-    detections: List[Dict[str, float]] = []
+    detections: List[Dict[str, Any]] = []
     prev_luma: List[float] = []
     for f_idx in range(n_frames):
         buf = raw[f_idx * frame_bytes : (f_idx + 1) * frame_bytes]
         t_s = round(f_idx / float(sample_fps), 4)
-
-        cur_luma: List[float] = [0.0] * (sw * sh)
-        for p_i in range(sw * sh):
-            r = buf[p_i * 3]
-            g = buf[p_i * 3 + 1]
-            b = buf[p_i * 3 + 2]
-            cur_luma[p_i] = 0.299 * r + 0.587 * g + 0.114 * b
-
-        scene_diff = 0.0
-        if prev_luma:
-            scene_diff = sum(abs(a - b) for a, b in zip(cur_luma[::4], prev_luma[::4])) / float((sw * sh) // 4)
-        is_cut = 1.0 if scene_diff >= 42.0 else 0.0
-
-        # 1. Try OpenCV face box if available
-        found_cv_face = False
-        if cv2_mod is not None and face_cascade is not None:
-            cv2_lib, np_lib = cv2_mod
-            arr_gray = np_lib.array(cur_luma, dtype=np_lib.uint8).reshape((sh, sw))
-            faces = face_cascade.detectMultiScale(arr_gray, scaleFactor=1.15, minNeighbors=3, minSize=(14, 14))
-            if len(faces) > 0:
-                fx, fy, fw, fh = max(faces, key=lambda rect: rect[2] * rect[3])
-                detections.append({
-                    "t_s": t_s,
-                    "x_norm": round((fx + 0.5 * fw) / float(sw), 4),
-                    "y_norm": round((fy + 0.45 * fh) / float(sh), 4),
-                    "confidence": 0.95,
-                    "scene_cut": is_cut,
-                })
-                found_cv_face = True
-
-        if not found_cv_face:
-            # 2. Pure-stdlib Skin-Warmth + Temporal-Motion + Upper-Third Subject Saliency Centroid
-            w_sum = 0.0
-            wx_sum = 0.0
-            wy_sum = 0.0
-            for y in range(4, sh - 4, 2):
-                y_prior = 1.25 if (0.14 <= y / float(sh) <= 0.68) else 0.55
-                for x in range(4, sw - 4, 2):
-                    idx = y * sw + x
-                    r = buf[idx * 3]
-                    g = buf[idx * 3 + 1]
-                    b = buf[idx * 3 + 2]
-                    mot = abs(cur_luma[idx] - prev_luma[idx]) if prev_luma else 0.0
-                    # Warm skin/highlight chroma heuristic + local contrast
-                    skin_w = 18.0 if (r > 75 and g > 40 and b > 25 and r > g > b and (r - b) > 18) else 0.0
-                    contrast_w = max(0.0, abs(cur_luma[idx] - 118.0) * 0.12)
-                    sal = (mot * 1.6 + skin_w + contrast_w) * y_prior
-                    if sal > 4.0:
-                        w_sum += sal
-                        wx_sum += sal * ((x + 0.5) / float(sw))
-                        wy_sum += sal * ((y + 0.5) / float(sh))
-
-            if w_sum > 25.0:
-                cx = max(0.08, min(0.92, wx_sum / w_sum))
-                cy = max(0.15, min(0.85, wy_sum / w_sum))
-                conf = min(0.88, 0.35 + math.log10(max(1.0, w_sum)) * 0.14)
-            else:
-                cx, cy, conf = 0.5, 0.42, 0.25
-
-            detections.append({
-                "t_s": t_s,
-                "x_norm": round(cx, 4),
-                "y_norm": round(cy, 4),
-                "confidence": round(conf, 3),
-                "scene_cut": is_cut,
-            })
-
-        prev_luma = cur_luma
+        det, prev_luma = detect_faces_modern_vision(buf, sw, sh, prev_luma=prev_luma if prev_luma else None, t_s=t_s)
+        detections.append(det)
 
     return src_w, src_h, dur_s, detections
 
@@ -1257,14 +1637,15 @@ def serve_live_video_nle_http(studio_dir: Union[str, Path], *, port: int = 4173)
 
 def _build_cli() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        description="CineFlow v22.0.0 Smart Human Montage (Multicam Sync, Kalman 9:16 Face Reframe & Live Video Web NLE)."
+        description="CineFlow v23.0.0 Smart Human Montage (Multicam Sync, Kalman 9:16 Face Reframe & Live Video Web NLE)."
     )
     sub = p.add_subparsers(dest="command", required=True)
 
-    p_mc = sub.add_parser("multicam", help="Sync 2..8 camera angles by audio waveform NCC & compile auto-switched EDL/OTIO")
+    p_mc = sub.add_parser("multicam", help="Sync 2..8 camera angles by GCC-PHAT / Onset NCC & compile auto-switched EDL/OTIO")
     p_mc.add_argument("--cameras", nargs="+", required=True, help="Paths to 2+ camera video/audio files")
     p_mc.add_argument("--master-audio", default=None, help="Optional external master recorder WAV")
     p_mc.add_argument("--roles", nargs="*", default=None)
+    p_mc.add_argument("--sync-method", default="hybrid", choices=["hybrid", "gcc_phat", "onset_ncc"])
     p_mc.add_argument("--aspect-ratio", default="16:9")
     p_mc.add_argument("--fps", type=int, default=24)
     p_mc.add_argument("--min-hold", type=float, default=1.8)
@@ -1290,7 +1671,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = _build_cli().parse_args(list(argv) if argv is not None else None)
     if args.command == "multicam":
         sync_res = sync_multicam_audio_waveforms(
-            args.cameras, master_audio_path=args.master_audio, camera_roles=args.roles,
+            args.cameras, master_audio_path=args.master_audio, camera_roles=args.roles, sync_method=args.sync_method,
         )
         edl_res = compile_multicam_auto_director_edl(
             sync_res,

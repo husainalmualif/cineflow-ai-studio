@@ -1,5 +1,5 @@
 {
-  "engine_version": "22.0.0",
+  "engine_version": "23.0.0",
   "schema": "cineflow.blender_5_studio_pipelines.v2",
   "min_blender_version": "5.1.0",
   "recommended_blender_version": "5.3.0",

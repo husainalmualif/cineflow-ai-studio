@@ -39,7 +39,7 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
     """Verify v18.5.0 prerequisites profile, workstation doctor, 13-app ArtCraft registry & zero leaks."""
 
     def test_version_and_repository_references_parity(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "22.0.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "23.0.0")
         errors = vsr.verify_repository_references(REPO_ROOT)
         self.assertEqual(errors, [], f"Reference verification errors: {errors}")
 
@@ -233,7 +233,7 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
         hs = ppe.verify_craft_mcp_jsonrpc_handshake()
         self.assertTrue(hs["passed"], f"MCP JSON-RPC handshake failed: {hs}")
         self.assertEqual(hs["tool_count"], 61)
-        self.assertEqual(hs["server_version"], "22.0.0")
+        self.assertEqual(hs["server_version"], "23.0.0")
 
         with tempfile.TemporaryDirectory() as td:
             cfg = Path(td) / "mcp_config.json"
@@ -257,13 +257,13 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
                 config_path=str(cfg),
                 probe_gpu_live=False,
             )
-            self.assertEqual(wiz["wizard_version"], "22.0.0")
+            self.assertEqual(wiz["wizard_version"], "23.0.0")
             self.assertEqual(wiz["total_stations"], 6)
             self.assertEqual(len(wiz["stations"]), 6)
             self.assertIsInstance(wiz["ready_to_produce"], bool)
 
         drift = ppe.audit_upstream_tool_drift(check_pypi_live=False)
-        self.assertEqual(drift["studio_version"], "22.0.0")
+        self.assertEqual(drift["studio_version"], "23.0.0")
         self.assertTrue(drift["offline_deterministic_default"])
         for shield in (
             "open_standards_shield",
@@ -278,7 +278,7 @@ class TestV185PrerequisitesAndWorkstationProbe(unittest.TestCase):
             leak = scan_privacy_leaks(inst_path)
             self.assertTrue(leak["passed"], f"Privacy leak in {installer_rel}: {leak.get('findings', [])[:3]}")
             inst_txt = inst_path.read_text(encoding="utf-8")
-            self.assertIn("22.0.0", inst_txt)
+            self.assertIn("23.0.0", inst_txt)
             self.assertIn("18", inst_txt)
             self.assertIn("61", inst_txt)
             self.assertNotIn("18.8.1", inst_txt)

@@ -485,8 +485,11 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                 },
                 "visual_checks": {"type": "object"},
                 "max_scale_drift_pct": {"type": "number", "default": 8.0},
+                "media_path": {"type": "string", "description": "Optional rendered MP4/WAV for v23.0.0 RULE #2 Multimodal Forensic Loop"},
+                "expected_arabic_script": {"type": "string", "default": ""},
+                "speech_mode": {"type": "string", "default": "offscreen_narrator"},
+                "use_gemini_api": {"type": "boolean", "default": True},
             },
-            "required": ["word_ledger"],
         },
     },
     {
@@ -725,6 +728,7 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                 "brief": {"type": "string", "default": ""},
                 "transcript_path": {"type": "string"},
                 "video_theme": {"type": "string", "default": "auto"},
+                "smart_reframe_video_path": {"type": "string", "description": "Optional video path for v23.0.0 4-Tier Active-Speaker Vision + Kalman 9:16 Reframe"},
             },
         },
     },
@@ -950,6 +954,13 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                 "measured_lufs": {"type": "number"},
                 "measured_dbtp": {"type": "number"},
                 "broadcast_mode": {"type": "boolean", "default": False},
+                "autopilot_brief": {"type": "string", "description": "Optional creative brief or .fountain screenplay to run v23.0.0 Stage-3-Gated Showrunner Autopilot"},
+                "workspace_out": {"type": "string", "default": "./projects"},
+                "aspect_ratio": {"type": "string", "default": "auto"},
+                "duration_s": {"type": "number", "default": 15.0},
+                "profile": {"type": "string", "default": "auto"},
+                "stage3_approved": {"type": "boolean", "default": False},
+                "render_previz_animatic": {"type": "boolean", "default": False},
             },
         },
     },
@@ -1392,6 +1403,12 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                         "studio_hygiene",
                         "mcp_scene_spec",
                         "node_blueprint",
+                        "planar_corner_pin_track",
+                        "zdepth_occlusion",
+                        "matchmove_exr_bridge",
+                        "comfyui_neural_pass",
+                        "shot_color_match",
+                        "eyeline_continuity",
                     ],
                     "default": "25d_rig",
                 },
@@ -1401,10 +1418,19 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
                 "focal_mm": {"type": "number", "default": 85.0},
                 "solve_error_px": {"type": "number"},
                 "scene_spec": {"type": "object"},
-                "aspect_ratio": {"type": "string", "enum": ["9:16", "16:9", "1:1", "4:5"], "default": "9:16"},
+                "aspect_ratio": {"type": "string", "enum": ["9:16", "16:9", "1:1", "4:5", "2.39:1", "1.85:1", "21:9", "1.43:1"], "default": "9:16"},
                 "duration_s": {"type": "number", "default": 5.0},
                 "fps": {"type": "integer", "default": 30},
                 "character_handles": {"type": "array", "items": {"type": "string"}},
+                "video_path": {"type": "string"},
+                "audio_path": {"type": "string"},
+                "corners": {"type": "object"},
+                "hud_label_text": {"type": "string", "default": ""},
+                "neural_pass_type": {"type": "string", "enum": ["depth", "matte", "lipsync", "camera_ctrl"], "default": "depth"},
+                "camera_pose": {"type": "string", "default": "dolly_in"},
+                "source_stats": {"type": "object"},
+                "reference_stats": {"type": "object"},
+                "shots": {"type": "array", "items": {"type": "object"}},
             },
         },
     },
@@ -1497,11 +1523,7 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             max_wps=float(a.get("max_wps", 2.0)),
             max_actions_per_shot=int(a.get("max_actions_per_shot", 2)),
         ),
-        "cineflow_forensic_verdict": lambda a: audit_forensic_dialect_and_visual_verdict(
-            list(a.get("word_ledger") or []),
-            a.get("visual_checks") if isinstance(a.get("visual_checks"), dict) else {},
-            max_scale_drift_pct=float(a.get("max_scale_drift_pct", 8.0)),
-        ),
+        "cineflow_forensic_verdict": _handle_forensic_verdict_v23,
         "cineflow_multi_angle_storyboard_plan": lambda a: build_multi_angle_and_storyboard_plan(
             str(a.get("project_title", "CineFlow Multi-Angle Scene")),
             list(a.get("characters") or []),
@@ -1562,17 +1584,7 @@ def dispatch_tool_call(name: str, args: Dict[str, Any]) -> Dict[str, Any]:
             transcript_path=a.get("transcript_path"),
             target_format=str(a.get("target_format", "9:16")),
         ),
-        "cineflow_omni_montage_plan": lambda a: compile_omni_footage_montage_plan(
-            inputs=a.get("inputs"),
-            input_dir=a.get("input_dir"),
-            profile=str(a.get("profile", "auto")),
-            target_format=str(a.get("target_format", "9:16")),
-            target_duration_s=float(a["target_duration_s"]) if a.get("target_duration_s") is not None else None,
-            story_text=str(a.get("story_text", "")),
-            brief=str(a.get("brief", "")),
-            transcript_path=a.get("transcript_path"),
-            video_theme=str(a.get("video_theme", "auto")),
-        ),
+        "cineflow_omni_montage_plan": _handle_omni_montage_plan_v23,
         "cineflow_omni_montage_render": lambda a: render_omni_footage_montage(
             out_dir=str(a["out_dir"]),
             inputs=a.get("inputs"),
@@ -1948,7 +1960,63 @@ def _handle_compile_video_design_sheet(a: Dict[str, Any]) -> Dict[str, Any]:
     )
 
 
+def _handle_forensic_verdict_v23(a: Dict[str, Any]) -> Dict[str, Any]:
+    word_ledger = list(a.get("word_ledger") or [])
+    base_res = (
+        audit_forensic_dialect_and_visual_verdict(
+            word_ledger,
+            a.get("visual_checks") if isinstance(a.get("visual_checks"), dict) else {},
+            max_scale_drift_pct=float(a.get("max_scale_drift_pct", 8.0)),
+        )
+        if word_ledger or not a.get("media_path")
+        else {}
+    )
+    if a.get("media_path"):
+        from autopilot_pipeline import run_multimodal_forensic_loop
+        mm_res = run_multimodal_forensic_loop(
+            str(a["media_path"]),
+            expected_arabic_script=str(a.get("expected_arabic_script") or ""),
+            speech_mode=str(a.get("speech_mode") or "offscreen_narrator"),
+            use_gemini_api=bool(a.get("use_gemini_api", True)),
+        )
+        if base_res:
+            base_res["multimodal_forensic_loop"] = mm_res
+            return base_res
+        return mm_res
+    return base_res
+
+
+def _handle_omni_montage_plan_v23(a: Dict[str, Any]) -> Dict[str, Any]:
+    if a.get("smart_reframe_video_path"):
+        from smart_human_montage_and_live_nle import track_subject_and_smooth_9x16_reframe
+        return track_subject_and_smooth_9x16_reframe(str(a["smart_reframe_video_path"]))
+    return compile_omni_footage_montage_plan(
+        inputs=a.get("inputs"),
+        input_dir=a.get("input_dir"),
+        profile=str(a.get("profile", "auto")),
+        target_format=str(a.get("target_format", "9:16")),
+        target_duration_s=float(a["target_duration_s"]) if a.get("target_duration_s") is not None else None,
+        story_text=str(a.get("story_text", "")),
+        brief=str(a.get("brief", "")),
+        transcript_path=a.get("transcript_path"),
+        video_theme=str(a.get("video_theme", "auto")),
+    )
+
+
 def _handle_track_5stage_pipeline(a: Dict[str, Any]) -> Dict[str, Any]:
+    if a.get("autopilot_brief"):
+        from autopilot_pipeline import run_showrunner_autopilot
+        return run_showrunner_autopilot(
+            str(a["autopilot_brief"]),
+            str(a.get("workspace_out") or "./projects"),
+            project_id=str(a.get("project_name") or "autopilot_prod_01").lower().replace(" ", "_"),
+            title=str(a.get("project_name") or ""),
+            profile=str(a.get("profile") or "auto"),
+            aspect_ratio=str(a.get("aspect_ratio") or "auto"),
+            duration_s=float(a.get("duration_s", 15.0)),
+            stage3_approved=bool(a.get("stage3_approved", False)),
+            render_previz_animatic=bool(a.get("render_previz_animatic", False)),
+        )
     if isinstance(a.get("audit_design_sheet"), dict):
         return audit_design_sheet_10_point_qc(
             a["audit_design_sheet"],
@@ -2709,6 +2777,54 @@ def _handle_blender_25d_and_3d_studio(a: Dict[str, Any]) -> Dict[str, Any]:
         return compile_mcp_json_scene_spec_to_bpy(a.get("scene_spec"))
     if mode == "node_blueprint":
         return get_blender_node_tree_blueprint(str(a.get("blueprint_id") or "all"))
+    if mode == "planar_corner_pin_track":
+        from feature_film_3d_compositor_and_blender_bridge import (
+            compile_planar_corner_pin_hud_filtergraph,
+            track_planar_quad_optical_flow,
+        )
+        corners = a.get("corners") if isinstance(a.get("corners"), dict) else {
+            "top_left": [320, 220], "top_right": [920, 205], "bottom_left": [305, 625], "bottom_right": [940, 610],
+        }
+        trk = track_planar_quad_optical_flow(str(a["video_path"]), corners) if a.get("video_path") else None
+        fg = compile_planar_corner_pin_hud_filtergraph(
+            corners,
+            corner_keyframes=trk.get("corner_keyframes") if isinstance(trk, dict) else None,
+            aspect_ratio=aspect,
+            fps=int(a.get("fps", 24)),
+            hud_label_text=str(a.get("hud_label_text") or ""),
+        )
+        return {"tracking": trk, "compositor": fg} if trk else fg
+    if mode == "zdepth_occlusion":
+        from feature_film_3d_compositor_and_blender_bridge import compile_zdepth_occlusion_and_lightwrap_filtergraph
+        return compile_zdepth_occlusion_and_lightwrap_filtergraph(aspect_ratio=aspect, fps=int(a.get("fps", 24)))
+    if mode == "matchmove_exr_bridge":
+        from feature_film_3d_compositor_and_blender_bridge import compile_blender53_matchmove_and_exr_bridge
+        solve_px = 0.22 if a.get("solve_error_px") is None else float(a.get("solve_error_px"))
+        return compile_blender53_matchmove_and_exr_bridge(aspect_ratio=aspect, fps=int(a.get("fps", 24)), solve_error_px=solve_px)
+    if mode == "shot_color_match":
+        from feature_film_3d_compositor_and_blender_bridge import compute_shot_color_match_filter
+        src = a.get("source_stats") or a.get("video_path") or {"r_mean": 92.0, "g_mean": 98.0, "b_mean": 112.0}
+        ref = a.get("reference_stats") or {"r_mean": 118.0, "g_mean": 112.0, "b_mean": 100.0}
+        return compute_shot_color_match_filter(src, ref, aspect_ratio=aspect)
+    if mode == "eyeline_continuity":
+        from feature_film_3d_compositor_and_blender_bridge import audit_eyeline_and_action_match_continuity
+        return audit_eyeline_and_action_match_continuity(list(a.get("shots") or []))
+    if mode == "comfyui_neural_pass":
+        from comfyui_video_bridge import (
+            build_birefnet_sam2_matte_workflow,
+            build_depth_anything_video_workflow,
+            build_latentsync_s2v_lipsync_workflow,
+            build_wan22_camera_control_workflow,
+        )
+        npt = str(a.get("neural_pass_type") or "depth").lower()
+        vid_in = str(a.get("video_path") or "shot_plate.mp4")
+        if npt == "matte":
+            return build_birefnet_sam2_matte_workflow(vid_in, subject_prompt=str(a.get("brief") or "foreground human speaker"), fps=int(a.get("fps", 24)))
+        if npt == "lipsync":
+            return build_latentsync_s2v_lipsync_workflow(vid_in, str(a.get("audio_path") or "dialogue_48k.wav"))
+        if npt == "camera_ctrl":
+            return build_wan22_camera_control_workflow(vid_in, str(a.get("brief") or "Controlled cinema dolly"), camera_pose=str(a.get("camera_pose") or "dolly_in"), fps=int(a.get("fps", 24)))
+        return build_depth_anything_video_workflow(vid_in, vram_gb=12, fps=int(a.get("fps", 24)))
     return compile_blender_25d_multiplane_and_cutout_rig_py(
         duration_s=float(a.get("duration_s", 5.0)),
         fps=int(a.get("fps", 30)),

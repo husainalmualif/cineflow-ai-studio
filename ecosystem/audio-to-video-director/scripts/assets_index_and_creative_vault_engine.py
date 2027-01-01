@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v22.0.0 — Multi-Modal Adaptive Standby Studio, Formal Logic Zero-Conflict Engine,
+"""CineFlow AI Studio v23.0.0 — Multi-Modal Adaptive Standby Studio, Formal Logic Zero-Conflict Engine,
 Bidirectional `Project_Assets/` Resolver, Immutable `00_Source_Archive` Guard, Safe NVENC Probe,
 Two-Layer Arabic Shaping Guard, Uiverse / Open Motion Vault & Clean-Room Pro-Editor Visual DNA
 (`assets_index_and_creative_vault_engine.py`).
@@ -31,7 +31,7 @@ if _SCRIPTS_DIR not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "22.0.0"
+    STUDIO_VERSION = "23.0.0"
 
 ENGINE_VERSION: str = STUDIO_VERSION
 ROOT_DIR: Path = Path(__file__).resolve().parent.parent
@@ -649,7 +649,7 @@ def _discover_primary_voiceover(root: Path, detected_layout: str) -> Optional[Pa
     return None
 
 
-_WORKSPACE_IGNORE_TEMPLATE = """# CineFlow AI Studio — Context-Window Media & Secret Shield (v22.0.0)
+_WORKSPACE_IGNORE_TEMPLATE = """# CineFlow AI Studio — Context-Window Media & Secret Shield (v23.0.0)
 # Heavy raw/rendered media & caches (prevent agent context bloat)
 00_Source_Archive/
 00_Proxies/

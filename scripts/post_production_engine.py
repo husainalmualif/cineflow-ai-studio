@@ -873,19 +873,20 @@ def build_universal_hardware_encode_args(
     }
 
 
-def resolve_ffmpeg_binary() -> str:
-    """Resolve FFmpeg binary from PATH or Windows WinGet Gyan.FFmpeg install directory."""
-    found = shutil.which("ffmpeg")
+def resolve_ffmpeg_binary(tool_name: str = "ffmpeg") -> str:
+    """Resolve FFmpeg/FFprobe binary from PATH or Windows WinGet Gyan.FFmpeg install directory."""
+    name = "ffprobe" if str(tool_name).strip().lower() == "ffprobe" else "ffmpeg"
+    found = shutil.which(name)
     if found:
         return found
     local_app = os.environ.get("LOCALAPPDATA")
     if local_app:
         winget_root = Path(local_app) / "Microsoft" / "WinGet" / "Packages"
         if winget_root.is_dir():
-            for cand in sorted(winget_root.rglob("ffmpeg.exe"), reverse=True):
+            for cand in sorted(winget_root.rglob(f"{name}.exe"), reverse=True):
                 if cand.is_file():
                     return str(cand)
-    return "ffmpeg"
+    return name
 
 
 def check_pil_harfbuzz_raqm() -> bool:
@@ -1348,7 +1349,7 @@ def build_guided_setup_wizard(
     )
 
     return {
-        "wizard_version": "22.0.0",
+        "wizard_version": "23.0.0",
         "ready_to_produce": ready_to_produce,
         "readiness_tier": hpr["readiness_tier"],
         "hardware_mode_summary": hw_mode_summary,
@@ -1367,7 +1368,7 @@ def audit_upstream_tool_drift(
 ) -> Dict[str, Any]:
     """Audit installed tool & registry versions against upstream snapshots and verify the 3 resilience shields."""
     repo_root = _THIS_DIR.parent
-    studio_ver = "22.0.0"
+    studio_ver = "23.0.0"
     model_verified = "2026-12-26"
     try:
         import studio_config as _sc  # noqa: PLC0415
@@ -3406,7 +3407,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_ra.add_argument("transcript", help="Path to transcript .json or .srt file")
     p_ra.add_argument("--similarity", type=float, default=0.60)
 
-    p_tb = sub.add_parser("turbo-plan", help="Emit v22.0.0 Zero-Quality-Loss Turbo plan (Multi-GPU/CPU encoder, 4-worker seek(t), External-Browser blob handoff)")
+    p_tb = sub.add_parser("turbo-plan", help="Emit v23.0.0 Zero-Quality-Loss Turbo plan (Multi-GPU/CPU encoder, 4-worker seek(t), External-Browser blob handoff)")
     p_tb.add_argument("--frames", type=int, default=1200)
     p_tb.add_argument("--workers", type=int, default=4)
     p_tb.add_argument("--fps", type=int, default=30)

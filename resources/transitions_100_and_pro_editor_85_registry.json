@@ -1,5 +1,5 @@
 {
-  "registry_version": "22.0.0",
+  "registry_version": "23.0.0",
   "schema_name": "cineflow_transitions_100_pro_editor_85_and_artcraft_18_registry",
   "combinatorial_transitions_formula": "100 Base Transitions x 4-8 Directions x 5 Easing Curves x 4 Optical Layers = 8,000+ Unique Motion Transitions",
   "spice_ratio_policy": {
