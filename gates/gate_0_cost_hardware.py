@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Gate 0: Cloud Cost & Universal Local Hardware Readiness Audit (CineFlow v21.1.0).
+Gate 0: Cloud Cost & Universal Local Hardware Readiness Audit (CineFlow v22.0.0).
 Balances cloud credit usage vs. local multi-vendor GPU/CPU execution
 (ComfyUI Wan 2.2 / Blender 5.1+/5.3+ / NVENC-VideoToolbox-QSV-AMF-libx264).
 """

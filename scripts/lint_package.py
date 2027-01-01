@@ -2900,7 +2900,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     ada_p = sub.add_parser(
         "art-director-audit",
-        help="run v21.1.0 Autonomous Art Director 4-step self-critique, Anti-Dark-Box law, Strict Dialect Purity Lock, 4-Stem onset sync & filtergraph dry-run prover",
+        help="run v22.0.0 Autonomous Art Director 4-step self-critique, Anti-Dark-Box law, Strict Dialect Purity Lock, 4-Stem onset sync & filtergraph dry-run prover",
     )
     ada_p.add_argument("--dialect", default="CLASSICAL_FUSHA")
     ada_p.add_argument("--script", default="")
@@ -2929,7 +2929,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     tr_p = sub.add_parser(
         "transitions-100-and-craft",
-        help="run v21.1.0 100-Transition x 4-Axis compiler, 85-Skill Pro Craft Matrix, Constant-Power Spatial Pan, VBR/4K Delivery Matrix & 18-App Rust ArtCraft router",
+        help="run v22.0.0 100-Transition x 4-Axis compiler, 85-Skill Pro Craft Matrix, Constant-Power Spatial Pan, VBR/4K Delivery Matrix & 18-App Rust ArtCraft router",
     )
     tr_p.add_argument("--transition", default="whip_pan_lr")
     tr_p.add_argument("--direction", default="rtl")
@@ -2945,7 +2945,7 @@ def build_parser() -> argparse.ArgumentParser:
     tr_p.add_argument("--out", default=None)
     tr_p.set_defaults(func=_cmd_transitions_100_and_craft)
 
-    aw_p = sub.add_parser("acoustic-worldize-foley", help="run v21.1.0 Acoustic Worldizing (FFmpeg afir RIR/ITD/ISO-9613-1) & physical 48kHz foley synthesis")
+    aw_p = sub.add_parser("acoustic-worldize-foley", help="run v22.0.0 Acoustic Worldizing (FFmpeg afir RIR/ITD/ISO-9613-1) & physical 48kHz foley synthesis")
     aw_p.add_argument("--space", default="stone_courtyard")
     aw_p.add_argument("--distance", type=float, default=1.8)
     aw_p.add_argument("--azimuth", type=float, default=0.0)
@@ -2955,7 +2955,7 @@ def build_parser() -> argparse.ArgumentParser:
     aw_p.add_argument("--out", default=None)
     aw_p.set_defaults(func=_cmd_acoustic_worldize_foley)
 
-    sv_p = sub.add_parser("semantic-vector-motif", help="run v21.1.0 Semantic Vector Motif SVG/RoughJS/Qalam generator & cubic Bezier Lottie morph")
+    sv_p = sub.add_parser("semantic-vector-motif", help="run v22.0.0 Semantic Vector Motif SVG/RoughJS/Qalam generator & cubic Bezier Lottie morph")
     sv_p.add_argument("--concept", default="transformation")
     sv_p.add_argument("--to-concept", default="harmony")
     sv_p.add_argument("--style", default="qalam_calligraphic", choices=["clean_editorial", "rough_sketch", "qalam_calligraphic"])
@@ -2964,7 +2964,7 @@ def build_parser() -> argparse.ArgumentParser:
     sv_p.add_argument("--out", default=None)
     sv_p.set_defaults(func=_cmd_semantic_vector_motif)
 
-    ad_p = sub.add_parser("auteur-dramaturgy", help="run v21.1.0 Auteur Dramaturgy (Kishotenketsu, Chion Counterpoint & Lens Psychology)")
+    ad_p = sub.add_parser("auteur-dramaturgy", help="run v22.0.0 Auteur Dramaturgy (Kishotenketsu, Chion Counterpoint & Lens Psychology)")
     ad_p.add_argument("--topic", default="Human craft and memory")
     ad_p.add_argument("--mode", default="kishotenketsu", choices=["kishotenketsu", "counterpoint", "lens"])
     ad_p.add_argument("--emotion", default="epic_awe_insignificance")
@@ -2972,7 +2972,7 @@ def build_parser() -> argparse.ArgumentParser:
     ad_p.add_argument("--out", default=None)
     ad_p.set_defaults(func=_cmd_auteur_dramaturgy)
 
-    tl_p = sub.add_parser("transhuman-lateral-pitch", help="run v21.1.0 Koestler Bisociation, De Bono PO, Top-3 Cliche Ban, 3-Tier Pitches & Genie 4 Portal Choreography")
+    tl_p = sub.add_parser("transhuman-lateral-pitch", help="run v22.0.0 Koestler Bisociation, De Bono PO, Top-3 Cliche Ban, 3-Tier Pitches & Genie 4 Portal Choreography")
     tl_p.add_argument("--brief", default="Architectural memory across generations")
     tl_p.add_argument("--matrix-b", default="horology")
     tl_p.add_argument("--po-op", default="reversal")
@@ -2981,7 +2981,7 @@ def build_parser() -> argparse.ArgumentParser:
     tl_p.add_argument("--out", default=None)
     tl_p.set_defaults(func=_cmd_transhuman_lateral_pitch)
 
-    fj_p = sub.add_parser("festival-jury-gate", help="run v21.1.0 Post-Render Festival Jury & ITPRA Goosebump Gate (Gate J)")
+    fj_p = sub.add_parser("festival-jury-gate", help="run v22.0.0 Post-Render Festival Jury & ITPRA Goosebump Gate (Gate J)")
     fj_p.add_argument("--scores-json", default=None)
     fj_p.add_argument("--min-score-fill", type=float, default=8.2)
     fj_p.add_argument("--tech-failed", action="store_true")
@@ -2990,7 +2990,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     bl_p = sub.add_parser(
         "blender-25d-studio",
-        help="run v21.1.0 Blender 5.1+/5.3+ 2.5D/3D Studio (12 modes: 2.5D Rig, Exploded Stack, VFX EXR 5.x, Batch Product, Audio 48kHz, 85mm Turntable, Hygiene, MCP JSON, 6 Node Blueprints & B1..B7 Auditor)",
+        help="run v22.0.0 Blender 5.1+/5.3+ 2.5D/3D Studio (12 modes: 2.5D Rig, Exploded Stack, VFX EXR 5.x, Batch Product, Audio 48kHz, 85mm Turntable, Hygiene, MCP JSON, 6 Node Blueprints & B1..B7 Auditor)",
     )
     bl_p.add_argument(
         "--mode",
@@ -3025,7 +3025,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     cs_p = sub.add_parser(
         "cinema-anti-slideshow-audit",
-        help="run v21.1.0 Mode Separation, Best-Tool-First, Stunt Combat Variants, Gate M Speech Lock, F2L Continuity Guard, Anti-minterpolate & Two-Stage Gate S",
+        help="run v22.0.0 Mode Separation, Best-Tool-First, Stunt Combat Variants, Gate M Speech Lock, F2L Continuity Guard, Anti-minterpolate & Two-Stage Gate S",
     )
     cs_p.add_argument("--mode", default="cinema_action", choices=["cinema_action", "explainer_motion"])
     cs_p.add_argument("--brief", default="")
@@ -3045,7 +3045,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     cvd_p = sub.add_parser(
         "cinema-vfx-direct",
-        help="run v21.1.0 8-Pillar Omni-Cinema (3D, 2D/Anime, Hyper-Real, Theatrical, 12-VFX, Sci-Fi, Mythological & Epic) 6-Department Bible, GATE-1B shots, relational scale sanitizer & 10-Point Genius Audit",
+        help="run v22.0.0 8-Pillar Omni-Cinema (3D, 2D/Anime, Hyper-Real, Theatrical, 12-VFX, Sci-Fi, Mythological & Epic) 6-Department Bible, GATE-1B shots, relational scale sanitizer & 10-Point Genius Audit",
     )
     cvd_p.add_argument("--mode", default="plan", choices=["plan", "shots", "list", "sanitize", "audit"])
     cvd_p.add_argument("--brief", default="")
@@ -3065,11 +3065,38 @@ def build_parser() -> argparse.ArgumentParser:
     cvd_p.add_argument("--plan-json", default=None)
     cvd_p.add_argument("--out", default=None)
     cvd_p.set_defaults(func=_cmd_cinema_vfx_direct)
+
+    sm_p = sub.add_parser(
+        "smart-montage",
+        help="run v22.0.0 Smart Human Montage: multicam NCC sync, Kalman 9:16 subject reframe & Live Video Web NLE",
+    )
+    sm_p.add_argument("--action", default="multicam", choices=["multicam", "smart-reframe", "live-nle"])
+    sm_p.add_argument("--inputs", nargs="+", default=[])
+    sm_p.add_argument("--transcript-json", default=None)
+    sm_p.add_argument("--aspect-ratio", default="9:16")
+    sm_p.add_argument("--out-dir", default="out/smart_montage")
+    sm_p.set_defaults(func=_cmd_smart_montage)
+
+    fc3d_p = sub.add_parser(
+        "feature-cinema-3d",
+        help="run v22.0.0 bilingual Fountain screenplay, 180-deg continuity solver, 2.5D Z-Depth/Light-Wrap, planar corner-pin & Blender 5.3 matchmove EXR",
+    )
+    fc3d_p.add_argument("--action", default="fountain", choices=["fountain", "zdepth-vfx", "planar-pin", "matchmove-exr"])
+    fc3d_p.add_argument("--script-file", default=None)
+    fc3d_p.add_argument("--aspect-ratio", default="2.39:1")
+    fc3d_p.add_argument("--fps", type=int, default=24)
+    fc3d_p.add_argument("--depth-threshold", type=int, default=148)
+    fc3d_p.add_argument("--corners-json", default=None)
+    fc3d_p.add_argument("--hud-text", default="")
+    fc3d_p.add_argument("--solve-error-px", type=float, default=0.22)
+    fc3d_p.add_argument("--out-edl", default=None)
+    fc3d_p.add_argument("--out", default=None)
+    fc3d_p.set_defaults(func=_cmd_feature_cinema_3d)
     return parser
 
 
 def _cmd_cinema_anti_slideshow_audit(args: argparse.Namespace) -> int:
-    """CLI handler for v21.1.0 Mode Separation, Gate M Speech Lock, F2L Continuity & Two-Stage Gate S."""
+    """CLI handler for v22.0.0 Mode Separation, Gate M Speech Lock, F2L Continuity & Two-Stage Gate S."""
     from autonomous_art_director_and_dialect_lock import (
         build_combat_stunt_prompt_variants,
         prove_filtergraph_dry_run,
@@ -3136,7 +3163,7 @@ def _cmd_cinema_anti_slideshow_audit(args: argparse.Namespace) -> int:
 
 
 def _cmd_cinema_vfx_direct(args: argparse.Namespace) -> int:
-    """CLI handler for v21.1.0 8-Pillar Omni-Cinema & 12-VFX Optical Illusions Director."""
+    """CLI handler for v22.0.0 8-Pillar Omni-Cinema & 12-VFX Optical Illusions Director."""
     from omni_cinema_vfx_and_genre_director import (
         audit_cinema_vfx_and_epic_plan,
         compile_cinema_shot_breakdown,
@@ -3194,6 +3221,78 @@ def _cmd_cinema_vfx_direct(args: argparse.Namespace) -> int:
         Path(args.out).write_text(out_txt, encoding="utf-8")
     print(out_txt)
     return 0 if ok else 1
+
+
+def _cmd_smart_montage(args: argparse.Namespace) -> int:
+    """CLI handler for v22.0.0 Smart Human Montage, Multicam Sync, Kalman 9:16 Reframe & Live NLE."""
+    import smart_human_montage_and_live_nle as shm
+
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    action = str(args.action)
+    if action == "multicam":
+        sync_res = shm.sync_multicam_audio_waveforms(list(args.inputs))
+        res = shm.compile_multicam_auto_director_edl(sync_res, aspect_ratio=str(args.aspect_ratio))
+    elif action == "smart-reframe":
+        vid = args.inputs[0] if args.inputs else ""
+        res = shm.track_subject_and_smooth_9x16_reframe(vid)
+    else:
+        vid = args.inputs[0] if args.inputs else ""
+        words = json.loads(Path(args.transcript_json).read_text(encoding="utf-8")) if args.transcript_json else []
+        res = shm.build_live_video_web_nle_studio(
+            out_dir,
+            video_sources=[vid] if vid else None,
+            words=words if isinstance(words, list) else [],
+            aspect_ratio=str(args.aspect_ratio),
+        )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0 if bool(res.get("valid", True)) else 1
+
+
+def _cmd_feature_cinema_3d(args: argparse.Namespace) -> int:
+    """CLI handler for v22.0.0 Feature-Film Continuity, 2.5D Z-Depth/Planar VFX & Blender 5.3 Matchmove EXR."""
+    import feature_film_3d_compositor_and_blender_bridge as ff3d
+
+    action = str(args.action)
+    if action == "fountain":
+        txt = Path(args.script_file).read_text(encoding="utf-8") if args.script_file else ""
+        parsed = ff3d.parse_fountain_screenplay(
+            txt,
+            default_aspect_ratio=str(args.aspect_ratio),
+            target_fps=int(args.fps),
+        )
+        res = ff3d.compile_feature_stripboard_and_animatic(parsed)
+        if args.out_edl:
+            Path(args.out_edl).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out_edl).write_text(json.dumps(res.get("edl_02_shotlist", res), ensure_ascii=False, indent=2), encoding="utf-8")
+    elif action == "zdepth-vfx":
+        res = ff3d.compile_zdepth_occlusion_and_lightwrap_filtergraph(
+            aspect_ratio=str(args.aspect_ratio),
+            fps=int(args.fps),
+            depth_threshold=int(args.depth_threshold),
+        )
+    elif action == "planar-pin":
+        corners = json.loads(args.corners_json) if args.corners_json else {
+            "top_left": [320, 220], "top_right": [920, 205], "bottom_left": [305, 625], "bottom_right": [940, 610],
+        }
+        res = ff3d.compile_planar_corner_pin_hud_filtergraph(
+            corners,
+            aspect_ratio=str(args.aspect_ratio),
+            fps=int(args.fps),
+            hud_label_text=str(args.hud_text),
+        )
+    else:
+        res = ff3d.compile_blender53_matchmove_and_exr_bridge(
+            aspect_ratio=str(args.aspect_ratio),
+            fps=int(args.fps),
+            solve_error_px=float(args.solve_error_px),
+        )
+    out_txt = json.dumps(res, ensure_ascii=False, indent=2)
+    if args.out:
+        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(args.out).write_text(out_txt, encoding="utf-8")
+    print(out_txt)
+    return 0 if bool(res.get("valid", True)) else 1
 
 
 def main(argv: Optional[List[str]] = None) -> None:

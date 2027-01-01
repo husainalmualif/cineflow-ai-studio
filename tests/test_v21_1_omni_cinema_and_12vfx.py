@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Comprehensive test suite for CineFlow AI Studio v21.1.0 (8-Pillar Omni-Cinema & 12-VFX Director)."""
+"""Comprehensive test suite for CineFlow AI Studio v22.0.0 (8-Pillar Omni-Cinema & 12-VFX Director)."""
 
 from __future__ import annotations
 
@@ -54,13 +54,13 @@ BLOCKED_OMNI_PROFILES = (
 
 
 def test_version_and_8_pillars_12_vfx_registry() -> None:
-    """Verify v21.1.0 engine version, all 8 cinema pillars, and all 12 VFX blueprints."""
-    assert STUDIO_VERSION == "21.1.0"
-    assert ENGINE_VERSION == "21.1.0"
+    """Verify v22.0.0 engine version, all 8 cinema pillars, and all 12 VFX blueprints."""
+    assert STUDIO_VERSION == "22.0.0"
+    assert ENGINE_VERSION == "22.0.0"
     assert SUPPORTED_ROUTER_PROFILES == ALLOWED_OMNI_PROFILES
 
     listing = list_cinema_pillars_and_vfx_tricks("all")
-    assert listing["engine_version"] == "21.1.0"
+    assert listing["engine_version"] == "22.0.0"
     assert listing["pillar_count"] == 8
     assert listing["vfx_trick_count"] == 12
     assert len(listing["preferred_nle_targets"]) == 4

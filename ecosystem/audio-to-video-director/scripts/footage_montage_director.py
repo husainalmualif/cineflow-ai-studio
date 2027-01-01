@@ -1757,6 +1757,7 @@ def _render_single_segment_video_and_audio(
     theme_pack: Dict[str, Any],
     tmp_dir: Path,
     ambient_audio_db: Optional[float] = None,
+    smart_reframe_9x16: bool = False,
 ) -> int:
     """Render one EDL segment to exact CFR video + exact sample-aligned 48kHz stereo PCM audio."""
     ffmpeg_bin = shutil.which("ffmpeg") or "ffmpeg"
@@ -1812,11 +1813,27 @@ def _render_single_segment_video_and_audio(
         crop_x = (scaled_w - width) // 2
         # Slight upper bias for talking-head punch-in to preserve headroom
         crop_y = max(0, int((scaled_h - height) * 0.36))
-        vf_parts = [
-            f"fps={fps}",
-            f"scale={scaled_w}:{scaled_h}:force_original_aspect_ratio=increase:flags=lanczos",
-            f"crop={width}:{height}:{crop_x}:{crop_y}",
-        ]
+        crop_expr_override: Optional[str] = None
+        if smart_reframe_9x16 and width < height:
+            try:
+                import smart_human_montage_and_live_nle as _shm_eng
+                tr_res = _shm_eng.track_subject_and_smooth_9x16_reframe(
+                    src_path,
+                    target_width=width,
+                    target_height=height,
+                )
+                if tr_res.get("ffmpeg_vf_filter"):
+                    crop_expr_override = str(tr_res["ffmpeg_vf_filter"])
+            except Exception:
+                crop_expr_override = None
+        if crop_expr_override:
+            vf_parts = [f"fps={fps}", crop_expr_override]
+        else:
+            vf_parts = [
+                f"fps={fps}",
+                f"scale={scaled_w}:{scaled_h}:force_original_aspect_ratio=increase:flags=lanczos",
+                f"crop={width}:{height}:{crop_x}:{crop_y}",
+            ]
         if is_hdr:
             # Empirically calibrated 10-bit HDR10/HLG -> BT.709 SDR Mobius tonemap (preserves daylight vibrancy)
             vf_parts.extend(hdr_tonemap_chain)
@@ -2298,6 +2315,8 @@ def render_omni_footage_montage(
     export_nle: bool = False,
     extract_keyframes: bool = False,
     ambient_audio_db: Optional[float] = -22.0,
+    smart_reframe_9x16: bool = False,
+    use_hardware_gpu: bool = True,
     plan_override: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
@@ -2385,6 +2404,7 @@ def render_omni_footage_montage(
             f_cnt = _render_single_segment_video_and_audio(
                 seg, sv, sa, width=width, height=height, fps=fps, theme_pack=theme_pack,
                 tmp_dir=tmp_dir, ambient_audio_db=eff_ambient_db,
+                smart_reframe_9x16=bool(smart_reframe_9x16),
             )
             seg_vids.append(sv)
             seg_auds.append(sa)
@@ -2649,21 +2669,25 @@ def render_omni_footage_montage(
             capture_output=True, text=True, timeout=180, check=True,
         )
 
-        # 6. Mux final broadcast MP4 (`H.264 High@L4.2 + AAC-LC 192k 48kHz + faststart`)
+        # 6. Mux final broadcast MP4 (`NVENC/VideoToolbox/QSV/AMF -> libx264` + AAC-LC 192k 48kHz + faststart)
+        hw_master = post_eng.build_universal_hardware_encode_args(
+            bitrate="18M", maxrate="22M", bufsize="36M", cq=17, gop=max(12, fps),
+            probe_live=bool(use_hardware_gpu),
+        )
         fmt_tag = plan["format"].replace(":", "x")
         master_mp4 = out_p / f"master_{fmt_tag}.mp4"
         subprocess.run(
             [
                 ffmpeg_bin, "-y", "-v", "error", "-i", str(cur_vid), "-i", str(mixed_audio_p),
                 "-map", "0:v:0", "-map", "1:a:0",
-                "-c:v", "libx264", "-profile:v", "high", "-level:v", "4.2", "-preset", "medium", "-crf", "17",
-                "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709",
-                "-colorspace", "bt709", "-color_range", "tv",
+                *hw_master["ffmpeg_video_args"],
+                "-color_range", "tv",
                 "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
                 "-shortest", "-movflags", "+faststart", str(master_mp4),
             ],
             capture_output=True, text=True, timeout=240, check=True,
         )
+        plan["video_encoder_used"] = hw_master["encoder"]
 
         # 7. Write deliverables: captions.srt, montage_plan.json, gap_fill_trinity_bundle.json, optional keyframes & NLE
         srt_path = out_p / "captions.srt"

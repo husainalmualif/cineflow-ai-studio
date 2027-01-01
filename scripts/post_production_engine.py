@@ -873,6 +873,76 @@ def build_universal_hardware_encode_args(
     }
 
 
+def resolve_ffmpeg_binary() -> str:
+    """Resolve FFmpeg binary from PATH or Windows WinGet Gyan.FFmpeg install directory."""
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    local_app = os.environ.get("LOCALAPPDATA")
+    if local_app:
+        winget_root = Path(local_app) / "Microsoft" / "WinGet" / "Packages"
+        if winget_root.is_dir():
+            for cand in sorted(winget_root.rglob("ffmpeg.exe"), reverse=True):
+                if cand.is_file():
+                    return str(cand)
+    return "ffmpeg"
+
+
+def check_pil_harfbuzz_raqm() -> bool:
+    """Return True only when Pillow is linked with HarfBuzz/raqm OpenType Arabic shaping."""
+    try:
+        pil_features = __import__("PIL.features", fromlist=["check"])
+        return bool(pil_features.check("raqm"))
+    except Exception:
+        return False
+
+
+def build_headless_chrome_harfbuzz_rgba_cmd(
+    html_path: Union[str, Path],
+    out_png_path: Union[str, Path],
+    *,
+    width: int = 1080,
+    height: int = 1920,
+    chrome_bin: Optional[str] = None,
+) -> List[str]:
+    """Build deterministic Headless Chrome command for 32-bit RGBA Arabic HarfBuzz overlays.
+
+    Use whenever `check_pil_harfbuzz_raqm()` is False on Windows (avoids disconnected Arabic
+    or double-reshaped Presentation Forms; pair with pure `text-shadow` borderless scrims).
+    """
+    exe = chrome_bin or shutil.which("chrome") or shutil.which("google-chrome")
+    if not exe and os.name == "nt":
+        for cand in (
+            Path(os.environ.get("PROGRAMFILES", r"C:\Program Files")) / "Google" / "Chrome" / "Application" / "chrome.exe",
+            Path(os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)")) / "Google" / "Chrome" / "Application" / "chrome.exe",
+        ):
+            if cand.is_file():
+                exe = str(cand)
+                break
+    return [
+        exe or "chrome",
+        "--headless=new",
+        "--disable-gpu",
+        "--default-background-color=00000000",
+        "--hide-scrollbars",
+        "--force-device-scale-factor=1",
+        f"--window-size={int(width)},{int(height)}",
+        "--force-color-profile=srgb",
+        f"--screenshot={Path(out_png_path).resolve()}",
+        Path(html_path).resolve().as_uri(),
+    ]
+
+
+def build_ffmpeg_filter_complex_cli_args(
+    filter_complex: str,
+    *,
+    ffmpeg_version_major: Optional[int] = None,
+) -> List[str]:
+    """Return FFmpeg 8/9+-safe filter_complex CLI args (never deprecated `-filter_complex_script`)."""
+    _ = ffmpeg_version_major
+    return ["-filter_complex", str(filter_complex)]
+
+
 def detect_whisper_compute_tier(
     hw_encoders: Optional[Dict[str, bool]] = None,
 ) -> Dict[str, Any]:
@@ -1278,7 +1348,7 @@ def build_guided_setup_wizard(
     )
 
     return {
-        "wizard_version": "21.1.0",
+        "wizard_version": "22.0.0",
         "ready_to_produce": ready_to_produce,
         "readiness_tier": hpr["readiness_tier"],
         "hardware_mode_summary": hw_mode_summary,
@@ -1297,7 +1367,7 @@ def audit_upstream_tool_drift(
 ) -> Dict[str, Any]:
     """Audit installed tool & registry versions against upstream snapshots and verify the 3 resilience shields."""
     repo_root = _THIS_DIR.parent
-    studio_ver = "21.1.0"
+    studio_ver = "22.0.0"
     model_verified = "2026-12-26"
     try:
         import studio_config as _sc  # noqa: PLC0415
@@ -3336,7 +3406,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p_ra.add_argument("transcript", help="Path to transcript .json or .srt file")
     p_ra.add_argument("--similarity", type=float, default=0.60)
 
-    p_tb = sub.add_parser("turbo-plan", help="Emit v21.1.0 Zero-Quality-Loss Turbo plan (Multi-GPU/CPU encoder, 4-worker seek(t), External-Browser blob handoff)")
+    p_tb = sub.add_parser("turbo-plan", help="Emit v22.0.0 Zero-Quality-Loss Turbo plan (Multi-GPU/CPU encoder, 4-worker seek(t), External-Browser blob handoff)")
     p_tb.add_argument("--frames", type=int, default=1200)
     p_tb.add_argument("--workers", type=int, default=4)
     p_tb.add_argument("--fps", type=int, default=30)

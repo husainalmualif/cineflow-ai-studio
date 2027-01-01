@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v21.1.0 — Official Blender 5.1+/5.3+ & Blender Lab MCP Studio Engine.
+"""CineFlow AI Studio v22.0.0 — Official Blender 5.1+/5.3+ & Blender Lab MCP Studio Engine.
 
 Pure-stdlib Python 3.9+ compiler and safety auditor enforcing Zero-Conflict Guardrails B1..B7:
 - B1: Bans crude primitive 3D humanoid/monkey hero meshes while authorizing NB3 Turnaround+Expression
@@ -33,7 +33,7 @@ import tokenize
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-ENGINE_VERSION: str = "21.1.0"
+ENGINE_VERSION: str = "22.0.0"
 
 _REGISTRY_PATH = (
     Path(__file__).resolve().parent.parent
@@ -43,7 +43,7 @@ _REGISTRY_PATH = (
 
 
 def load_blender_studio_registry() -> Dict[str, Any]:
-    """Load the clean-room v21.1.0 Blender 5.1+/5.3+ studio pipelines registry."""
+    """Load the clean-room v22.0.0 Blender 5.1+/5.3+ studio pipelines registry."""
     if _REGISTRY_PATH.is_file():
         return json.loads(_REGISTRY_PATH.read_text(encoding="utf-8"))
     return {
@@ -233,7 +233,7 @@ def audit_blender_bpy_script_safety(
                 f"VFX solve_error_px={err_val:.2f}px passes standard (< 0.50px) but exceeds cinema-grade (< 0.30px)."
             )
 
-    # Six Empirical Blender 5.2 LTS / 5.3 Studio Trap Detectors (v21.1.0)
+    # Six Empirical Blender 5.2 LTS / 5.3 Studio Trap Detectors (v22.0.0)
     if "shadernodeshadertorgb" in low_code and (
         "engine = 'cycles'" in low_code or 'engine = "cycles"' in low_code or mode == "cycles_pbr"
     ):
@@ -1866,6 +1866,36 @@ if __name__ == "__main__":
         "safety_audit": audit,
         "bpy_script": bpy_code,
     }
+
+
+def compile_matchmove_exr_bridge_plan(
+    *,
+    title: str = "CineFlow_3D_Matchmove_Shot",
+    aspect_ratio: str = "2.39:1",
+    fps: int = 24,
+    solve_error_px: float = 0.22,
+    exr_output_dir: str = "//vfx_matchmove_exr/",
+    gaussian_splat_path: str = "",
+    view_transform: str = "AgX",
+) -> Dict[str, Any]:
+    """Compile a B1..B7-verified Blender 5.2/5.3 `< 0.30px` matchmove + 16-bit DWAA OpenEXR bridge."""
+    import importlib as _bl_importlib
+    import sys as _bl_sys
+
+    _sdir = str(Path(__file__).resolve().parent)
+    if _sdir not in _bl_sys.path:
+        _bl_sys.path.insert(0, _sdir)
+    _ff3d = _bl_importlib.import_module("feature_film_3d_compositor_and_blender_bridge")
+
+    return _ff3d.compile_blender53_matchmove_and_exr_bridge(
+        title=title,
+        aspect_ratio=aspect_ratio,
+        fps=int(fps),
+        solve_error_px=float(solve_error_px),
+        exr_output_dir=exr_output_dir,
+        gaussian_splat_path=gaussian_splat_path,
+        view_transform=view_transform,
+    )
 
 
 def route_blender_6pillar_studio_workflow(

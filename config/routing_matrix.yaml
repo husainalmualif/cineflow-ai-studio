@@ -1,7 +1,7 @@
 # config/routing_matrix.yaml
-# Master Routing & Isolation Matrix for CineFlow AI Studio v21.1.0
+# Master Routing & Isolation Matrix for CineFlow AI Studio v22.0.0
 
-engine_version: "21.1.0"
+engine_version: "22.0.0"
 strict_single_profile: true
 workspace_template: "templates/project_workspace"
 
@@ -39,6 +39,7 @@ profiles:
       - "packs/brand_kits/brand_lock_template.json"
     blocked_reference_patterns:
       - "46-omni-cinema"
+      - "48-feature-film"
     gates_config:
       active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
       motion_intensity_min: "medium_high"
@@ -94,6 +95,7 @@ profiles:
       - "packs/brand_kits/brand_lock_template.json"
     blocked_reference_patterns:
       - "46-omni-cinema"
+      - "48-feature-film"
     gates_config:
       active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
       motion_intensity_min: "steady_industrial"
@@ -122,6 +124,7 @@ profiles:
       - "packs/cinematography/transitions_catalog.yaml"
     blocked_reference_patterns:
       - "46-omni-cinema"
+      - "48-feature-film"
     gates_config:
       active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
       motion_intensity_min: "smooth_spatial_walkthrough"
@@ -150,6 +153,7 @@ profiles:
       - "packs/cinematography/transitions_catalog.yaml"
     blocked_reference_patterns:
       - "46-omni-cinema"
+      - "48-feature-film"
     gates_config:
       active_gates: ["gate_0", "gate_3", "gate_4"]
       motion_intensity_min: "dynamic_crowd_energy"
@@ -179,6 +183,7 @@ profiles:
       - "packs/dialects/arabic_typography_rules.md"
     blocked_reference_patterns:
       - "46-omni-cinema"
+      - "48-feature-film"
     gates_config:
       active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
       motion_intensity_min: "gimbal_architectural_glide"
@@ -213,6 +218,7 @@ profiles:
       - "20-typography-design-schools"
       - "26-kinetic-video-typography"
       - "38-tactile-paper-world"
+      - "47-smart-multicam"
     gates_config:
       active_gates: ["gate_0", "gate_1", "gate_2", "gate_3"]
       motion_intensity_min: "natural_acting_blocking"
@@ -246,6 +252,7 @@ profiles:
       - "20-typography-design-schools"
       - "26-kinetic-video-typography"
       - "38-tactile-paper-world"
+      - "47-smart-multicam"
     gates_config:
       active_gates: ["gate_0", "gate_1", "gate_2", "gate_3"]
       motion_intensity_min: "high_kinetic_gate_s_strict"
@@ -304,6 +311,7 @@ profiles:
       - "packs/dialects/arabic_typography_rules.md"
     blocked_reference_patterns:
       - "46-omni-cinema"
+      - "48-feature-film"
     gates_config:
       active_gates: ["gate_0", "gate_1", "gate_2", "gate_3", "gate_4"]
       motion_intensity_min: "snappy_cut_and_zoom"
@@ -331,6 +339,7 @@ profiles:
       - "packs/brand_kits/brand_lock_template.json"
     blocked_reference_patterns:
       - "46-omni-cinema"
+      - "48-feature-film"
     gates_config:
       active_gates: ["gate_0", "gate_3", "gate_4"]
       motion_intensity_min: "clean_broll_and_infographics"

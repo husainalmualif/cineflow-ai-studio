@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cineflow-ai-studio"
-version = "21.1.0"
-description = "Master Autonomous Video Production Showrunner (v21.1.0): 5-Layer Modular Router Engine (12 Isolated Profiles, 6 Tool Adapters, 5 Sequential Gates 0..4 fused with Gate S1/S2 + Gate M + Split-Bus, 720p -g 1 All-Intra Proxies, 3 JSON Schemas, Runtime Reference Isolation, Lockable Arabic/Gulf Dialect Packs), 8-Pillar Omni-Cinema & 12-VFX Optical Illusions Director (3D, 2D Sakuga Anime, Hyper-Real, Theatrical, VFX_01..12, Sci-Fi, Mythic & Epic scoped to Profiles 02/07/08/12), Local ComfyUI Wan 2.2 A14B Fallback #1, Single-Camera F2L Guard, Anti-minterpolate Cinema Guard, Universal Multi-GPU/CPU Auto-Scaler, 6-Station Setup Wizard, Blender 5.1+/5.3+ 2.5D/3D Studio (12 Modes, B1..B7), Auteur Dramaturgy & Gate J, 100 Transitions x 4-Axis, 27-Style 4D Taxonomy, 18 Rust ArtCraft Apps, Remotion v4.0.551, Google Flow (NB3 & Omni 1.2), Lyria 4 (48kHz), 10 NLE Exporters, 12/12 Forensic QA, and 61-Tool Craft MCP."
+version = "22.0.0"
+description = "Master Autonomous Video Production Showrunner (v22.0.0): 5-Layer Modular Router Engine (12 Isolated Profiles, 6 Tool Adapters, 5 Sequential Gates 0..4 fused with Gate S1/S2 + 9:16/non-face Gate M + Split-Bus, dual-dir 720p -g 1 All-Intra Proxies, 3 JSON Schemas, Runtime Reference Isolation, Lockable Arabic/Gulf Dialect Packs), Smart Human Montage (16kHz NCC Multicam Sync, Kalman + 4.5% Deadzone 9:16 Reframe & Live Browser Video NLE), Feature-Film Continuity (unlimited bilingual Fountain, 180/30-deg Solver, Stripboard, 2.5D Z-Depth/Light-Wrap, Convex Planar Corner-Pin & Blender 5.2/5.3 <0.30px Matchmove 16-bit DWAA OpenEXR), 8-Pillar Omni-Cinema & 12-VFX Optical Illusions Director, Local ComfyUI Wan 2.2 A14B Fallback #1, FFmpeg 8/9+ & RGB gbrp Halation Guards, Headless Chrome Native HarfBuzz RGBA, Universal Multi-GPU/CPU Auto-Scaler, 18 Rust ArtCraft Apps, Remotion v4.0.551, Google Flow (NB3 & Omni 1.2), Lyria 4 (48kHz), 10 Theatrical/Social NLE Exporters, 12/12 Forensic QA, and 61-Tool Craft MCP."
 readme = "README.md"
 license = { text = "Apache-2.0" }
 requires-python = ">=3.9"

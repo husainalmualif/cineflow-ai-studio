@@ -65,8 +65,8 @@ VIDEO_LAYOUT_MAX_FOCAL_POINTS_PER_SCENE: int = 1
 
 # Gemini Omni Flash Stateful Interactions API & FastMCP Agent (`omni-skill-agy`)
 # Single Source of Truth for Model IDs and Verification Metadata
-STUDIO_VERSION: str = "21.1.0"
-MODEL_REGISTRY_LAST_VERIFIED: str = "2026-12-26"
+STUDIO_VERSION: str = "22.0.0"
+MODEL_REGISTRY_LAST_VERIFIED: str = "2027-01-01"
 OMNI_FLASH_MODEL_DEFAULT: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_STABLE_MODEL: str = "gemini-omni-1.2-flash"
 OMNI_FLASH_LEGACY_MODEL: str = "gemini-omni-1.1-flash"
@@ -219,7 +219,7 @@ ECOSYSTEM_22_TOOLS_REGISTRY: Dict[str, Dict[str, Any]] = {
     "google_flow": {
         "category": "generative_video",
         "name": "Google Flow (Gemini Omni 1.2 Flash + Nano Banana 3)",
-        "automation": "Nano Banana 3 (0-credit 2K Start/End Frames) + Omni 1.2 Flash (3-15s 1s steps, 360p draft + 2-credit 720p upscale, 28 Voices, 15 Styles, Scenebuilder & Flow Agent)",
+        "automation": "Nano Banana 3 (2K RGBA Start/End Frames) + Omni 1.2 Flash (3-15s 1s steps, 360p draft -> 1080p/4K upscale, 28 Voices, 15 Styles, Scenebuilder & Flow Agent)",
     },
     "runway": {"category": "generative_video", "name": "Runway Gen-4", "automation": "Affirmative motion prompt + Act-One facial performance transfer"},
     "kling_ai": {"category": "generative_video", "name": "Kling AI 2.1/3.0", "automation": "Elements (up to 4 cutouts) + 6-axis Camera Control + Motion Brush"},
@@ -899,7 +899,7 @@ STANDALONE_ECOSYSTEM_SKILLS_MAP: Dict[str, Dict[str, Any]] = {
         ),
     },
     "audio-to-video-director": {
-        "display_name": "Audio-to-Video Director (FFmpeg/Python DSP Study, 7-Genre Classification & 0-Credit 16:9/9:16 Montage)",
+        "display_name": "Audio-to-Video Director (FFmpeg/Python DSP Study, 7-Genre Classification & 16:9/9:16 Montage)",
         "genres": (
             "latmiya_hussainiya",
             "islamic_nasheed",
@@ -946,7 +946,7 @@ EXTERNAL_MCP_SERVERS_ECOSYSTEM: Dict[str, Dict[str, str]] = {
         "repo": "https://flow.google.com/",
         "transport": "stdio",
         "entrypoint": "flow-auto-mcp",
-        "role": "Browser-session bridge for https://flow.google.com/ (flow_status, flow_generate, flow_get_job, flow_list_jobs: Nano Banana 0-credit 2K images & Omni 1.2 Flash / Veo 3.1 9:16/16:9 videos)",
+        "role": "Browser-session bridge for https://flow.google.com/ (flow_status, flow_generate, flow_get_job, flow_list_jobs: Nano Banana 3 2K images & Omni 1.2 Flash / Veo 3.1 9:16/16:9 videos)",
     },
     "cineflow-craft-mcp": {
         "repo": "https://github.com/husainalmualif/cineflow-ai-studio",

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v21.1.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
+CineFlow AI Studio v22.0.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
 Separation, Asset-Scarcity Adaptation, Standardized AI JSON Montage Spec & 12-Point Forensic QA.
 
 100% pure Python standard library.
@@ -24,7 +24,7 @@ from motion_grammar_corpus_and_foley_engine import (
     audit_rendered_motion_and_craft,
 )
 
-ENGINE_VERSION = "21.1.0"
+ENGINE_VERSION = "22.0.0"
 
 _RESOURCES_DIR = Path(__file__).resolve().parent.parent / "resources"
 _PRESETS_PATH = _RESOURCES_DIR / "collage_and_aesthetics_presets.json"
@@ -191,8 +191,8 @@ def build_collage_ffmpeg_filtergraph(collage_plan: Dict[str, Any]) -> str:
         )
     if arch == "abstract_kinetic_blend":
         return (
-            f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}[base];"
-            f"[1:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}[tex];"
+            f"[0:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},format=gbrp[base];"
+            f"[1:v]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},format=gbrp[tex];"
             f"[base][tex]blend=all_mode=screen:all_opacity=0.65,noise=alls=5:allf=t+u,format=yuv420p[vout]"
         )
     # Asymmetric 60/40 Crop-to-Subject split with Single Focal Contrast dim/blur + staggered entry + V7 grain
@@ -827,7 +827,7 @@ def audit_raw_clip_pre_vfx_optical_flow(
     clip_id: str = "",
     min_frames: int = 24,
 ) -> Dict[str, Any]:
-    """Stage S1 (Pre-VFX Raw-Clip Optical-Flow + 4-DOF RANSAC Affine Residual Gate — v21.1.0).
+    """Stage S1 (Pre-VFX Raw-Clip Optical-Flow + 4-DOF RANSAC Affine Residual Gate — v22.0.0).
 
     MUST run on RAW Google Flow / Blender 3D video clips BEFORE compositing any VFX-without-CG
     rain, sparks, halation, or 35mm grain so atmospheric layers cannot spoof non-affine motion.
@@ -1073,12 +1073,15 @@ def audit_character_mouth_speech_lock(
     speech_mode: str = "offscreen_narrator",
     audio_rms_envelope: Optional[Sequence[float]] = None,
     mouth_roi_norm: Tuple[float, float, float, float] = (0.38, 0.42, 0.62, 0.68),
+    face_present: bool = True,
     clip_id: str = "",
 ) -> Dict[str, Any]:
     """Gate M — Character Speech, Anti-Phantom-Talking & On-Screen Lip-Sync Correlation Gate.
 
-    - Under `offscreen_narrator` / `mos_silent_action`: rejects oscillatory unsynced jaw/mouth
-      flapping inside `mouth_roi_norm` (`PHANTOM_UNSYNCED_CHARACTER_TALKING_DETECTED`).
+    - Under `offscreen_narrator` / `mos_silent_action`: skips center-ROI oscillation checks when
+      `face_present=False` (macro hands/sparks/wide landscape MOS shots); otherwise rejects
+      unsynced jaw/mouth flapping inside shot-specific `mouth_roi_norm`
+      (`PHANTOM_UNSYNCED_CHARACTER_TALKING_DETECTED`).
     - Under `onscreen_character_dialogue`: verifies mouth motion correlates with the active
       character dialogue `audio_rms_envelope` (`Zero Audio-Frankenstein Law`).
     """
@@ -1088,6 +1091,26 @@ def audit_character_mouth_speech_lock(
         raise ValueError(f"Unsupported speech_mode '{speech_mode}'; expected one of {allowed_modes}.")
 
     label = clip_id or (Path(clip_path_or_frames).name if isinstance(clip_path_or_frames, (str, Path)) else "in_memory_clip")
+    if not face_present and norm_mode in ("offscreen_narrator", "mos_silent_action"):
+        return {
+            "engine_version": ENGINE_VERSION,
+            "stage": "GATE_M_CHARACTER_SPEECH_LOCK",
+            "clip_id": label,
+            "speech_mode": norm_mode,
+            "face_present": False,
+            "passed": True,
+            "verdict": "NON_FACE_MOS_SILENT_ACTION_VERIFIED",
+            "metrics": {
+                "frames_analyzed": 0,
+                "mean_mouth_delta": 0.0,
+                "mean_mouth_excess": 0.0,
+                "peak_mouth_excess": 0.0,
+                "oscillation_cycles": 0,
+                "active_mouth_ratio": 0.0,
+                "mouth_audio_correlation": None,
+            },
+            "violations": [],
+        }
     frames = _extract_gray_2d_frames_stdlib(clip_path_or_frames)
     if len(frames) < 3 or not frames[0] or not frames[0][0]:
         return {
@@ -1260,7 +1283,7 @@ def audit_post_master_cinema_clean_frame(
     mouth_speech_audits: Optional[Sequence[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Stage S2 (Post-Master Clean-Frame Banlist, Pre-VFX Stage S1 Linkage, Anti-minterpolate,
-    Combat Foley Sync & Gate M Mouth Lock — v21.1.0).
+    Combat Foley Sync & Gate M Mouth Lock — v22.0.0).
 
     Verifies that in Cinema_Action_Mode:
       1. Every shot in the EDL carries a PASSED Pre-VFX Stage S1 raw-clip Optical-Flow audit

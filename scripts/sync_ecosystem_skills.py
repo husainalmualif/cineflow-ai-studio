@@ -62,6 +62,10 @@ SHARED_DIRECTOR_SCRIPTS: Tuple[str, ...] = (
     "transhuman_imagination_and_jury_engine.py",
     "blender_25d_and_3d_studio_engine.py",
     "comfyui_video_bridge.py",
+    "omni_cinema_vfx_and_genre_director.py",
+    "smart_human_montage_and_live_nle.py",
+    "feature_film_3d_compositor_and_blender_bridge.py",
+    "compile_gemini_skill_bundle.py",
 )
 
 CORE_RUNTIME_DIRS: Tuple[str, ...] = (

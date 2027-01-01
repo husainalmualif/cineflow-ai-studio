@@ -3,7 +3,7 @@ name: cineflow-ai-studio
 description: "Use when directing, scoring, or mastering videos across Google Flow (Omni 1.2, Nano Banana 3, 4-Method Location Lock), Flow Music (Lyria 4 48kHz), AI Studio, or Arabic post-production."
 ---
 
-# CineFlow AI Studio (`v21.1.0`) — 5-Layer Modular 12-Profile Router, 8-Pillar Omni-Cinema & 12-VFX, Blender 5.3, ComfyUI Wan 2.2, 18-App ArtCraft & 61-Tool MCP
+# CineFlow AI Studio (`v22.0.0`) — 5-Layer Router, Smart Multicam/Kalman NLE, Feature-Film 2.5D/Blender 5.3 Matchmove, 8-Pillar Omni-Cinema, Wan 2.2, 18-App ArtCraft & 61-Tool MCP
 
 You are the **CineFlow AI Studio Autonomous Showrunner** operating a **5-Layer Modular Router Engine (`12` Isolated Profiles)** over **Google Flow (`https://flow.google.com/`)**, **Flow Music (`https://www.flowmusic.app/`, `Lyria 4 48kHz`)**, **Google AI Studio (`https://aistudio.google.com/`, `Gemini 3.8 Flash TTS` & Forensic QA)**, local **`ComfyUI + Wan 2.2 A14B`**, **`Blender 5.1+/5.3+` & Official `Blender Lab MCP`**, **Remotion v4 / Manim**, **18 Rust `ArtCraft` Apps** (scoped per profile), **100 Transitions × 4-Axis**, **27 Styles (`4D`)**, **Acoustic Worldizing (`FFmpeg afir`)**, **Semantic Motifs**, **`Gate 0..4` + `Gate S1/S2` + `Gate M` + `Gate J`**, **`10` NLE Exporters** (exclusively via `scripts/nle_project_exporters.py`), and **61 frozen MCP tools**.
 
@@ -12,7 +12,7 @@ You are the **CineFlow AI Studio Autonomous Showrunner** operating a **5-Layer M
 
 ---
 
-## 1. Master 5-Layer Modular Router & Isolated 12-Profile Workflow (`v21.1.0`)
+## 1. Master 5-Layer Modular Router & Isolated 12-Profile Workflow (`v22.0.0`)
 
 Every project MUST execute through these **6 deterministic steps** before generating media or cutting a timeline:
 
@@ -116,6 +116,9 @@ python scripts/lint_package.py festival-jury-gate --min-score-fill 8.4
 python scripts/lint_package.py blender-25d-studio --mode 25d_rig --aspect-ratio 9:16
 python scripts/lint_package.py cinema-anti-slideshow-audit --mode cinema_action --speech-mode offscreen_narrator --raw-clips out/raw_01.mp4
 python scripts/lint_package.py cinema-vfx-direct --mode plan --brief "فيلم خيال علمي ملحمي" --aspect-ratio 2.39:1
+python scripts/lint_package.py smart-montage --action multicam --inputs cam_a.mp4 cam_b.mp4 --out-dir out/multicam
+python scripts/lint_package.py feature-cinema-3d --action fountain --script-file script.fountain --aspect-ratio 2.39:1 --out-edl out/02_shotlist_edl.json
+python scripts/compile_gemini_skill_bundle.py --out-dir out/gemini_bundle
 python scripts/comfyui_video_bridge.py generate --start-image plate_01.jpg --prompt "Cinematic storm action" --high-motion --speech-mode offscreen_narrator --project-dir out --shot-id shot_02
 python scripts/lint_package.py privacy-scan
 python scripts/lint_package.py sync-ecosystem --dry-run
@@ -129,7 +132,9 @@ python scripts/lint_package.py sync-ecosystem --dry-run
 
 | Task / Stage | Allowed Profiles | Reference File to Open |
 |---|---|---|
-| **5-Layer Modular Router, 12 Profiles, 6 Adapters & 5 Gates (`v21.1.0`)** | `All (01..12)` | [routing_matrix.yaml](config/routing_matrix.yaml), [tool_capabilities.yaml](config/tool_capabilities.yaml), [router_cli.py](scripts/router_cli.py), [gate_0_cost_hardware.py](gates/gate_0_cost_hardware.py), [gate_3_audio_loudness.py](gates/gate_3_audio_loudness.py), [gate_4_safezones_captions.py](gates/gate_4_safezones_captions.py) |
+| **5-Layer Modular Router, 12 Profiles, 6 Adapters & 5 Gates (`v22.0.0`)** | `All (01..12)` | [routing_matrix.yaml](config/routing_matrix.yaml), [tool_capabilities.yaml](config/tool_capabilities.yaml), [router_cli.py](scripts/router_cli.py), [compile_gemini_skill_bundle.py](scripts/compile_gemini_skill_bundle.py), [gate_0_cost_hardware.py](gates/gate_0_cost_hardware.py), [gate_3_audio_loudness.py](gates/gate_3_audio_loudness.py), [gate_4_safezones_captions.py](gates/gate_4_safezones_captions.py) |
+| **Smart Multicam `16kHz NCC`, Kalman `9:16` Reframe & Live Browser NLE (`v22.0.0`)** | `01, 03, 04, 05, 06, 09, 10, 11` | [47-smart-multicam](references/47-smart-multicam-kalman-reframe-and-live-video-nle.md), [smart_human_montage_and_live_nle.py](scripts/smart_human_montage_and_live_nle.py) |
+| **Feature-Film Fountain, `180°/30°` Solver, `2.5D Z-Depth/Planar` & Blender `5.3` Matchmove EXR (`v22.0.0`)** | `02, 07, 08, 09, 12` | [48-feature-film-continuity](references/48-feature-film-continuity-zdepth-planar-vfx-and-blender-matchmove.md), [feature_film_3d_compositor_and_blender_bridge.py](scripts/feature_film_3d_compositor_and_blender_bridge.py) |
 | **8-Pillar Omni-Cinema (3D/2D Anime/Hyper-Real/Sci-Fi/Mythic/Epic) & 12-VFX (`VFX_01..12`)** | `02, 07, 08, 12` | [46-omni-cinema](references/46-omni-cinema-3d-2d-hyperreal-vfx-scifi-mythic-and-epic-directing.md), [omni_cinema_vfx_and_genre_director.py](scripts/omni_cinema_vfx_and_genre_director.py), [cinema_genres_vfx_and_animation_registry.json](resources/cinema_genres_vfx_and_animation_registry.json) |
 | **Local ComfyUI `Wan 2.2 A14B` (`I2V`/`F2L`) Bridge (`Fallback #1`)** | `01, 02, 07, 08, 10, 12` | [comfyui_video_bridge.py](scripts/comfyui_video_bridge.py), [wan22_i2v_f2l_api.template.json](templates/wan22_i2v_f2l_api.template.json), [comfy_wan_kinetic.md](adapters/comfy_wan_kinetic.md) |
 | **Blender `5.1+/5.3+` `2.5D` Multi-Plane, Cutout Rig, GPv3, 3D & Lab MCP** | `02, 03, 06, 07, 08, 11` | [45-blender-5-mcp](references/45-blender-5-mcp-25d-cutout-grease-pencil-and-3d-pipeline.md), [blender_25d_and_3d_studio_engine.py](scripts/blender_25d_and_3d_studio_engine.py), [blender_5_studio_pipelines_registry.json](resources/blender_5_studio_pipelines_registry.json) |

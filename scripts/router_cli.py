@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v21.1.0 — Master 5-Layer Modular Router CLI & All-Intra Proxy Engine.
+CineFlow AI Studio v22.0.0 — Master 5-Layer Modular Router CLI & All-Intra Proxy Engine.
 
 Capabilities:
 - Pure-stdlib YAML loader fallback (zero PyYAML requirement on Python 3.9 CI).
@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -296,7 +297,7 @@ def init_workspace(
         "project_id": project_id,
         "title": title,
         "created_at": datetime.now().isoformat(timespec="seconds"),
-        "engine_version": matrix.get("engine_version", "21.1.0"),
+        "engine_version": matrix.get("engine_version", "22.0.0"),
         "primary_profile": profile_key,
         "secondary_hybrid_profile": None,
         "profile_file": cfg.get("profile_file"),
@@ -492,23 +493,44 @@ def _build_proxy_cmd(ffmpeg_bin: str, src: Path, dst: Path, scale_filter: str, e
     return base + v_args + a_args
 
 
+def _resolve_ffmpeg_bin() -> Optional[str]:
+    """Resolve FFmpeg from PATH or Windows WinGet Gyan.FFmpeg install directory."""
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    local_app = os.environ.get("LOCALAPPDATA")
+    if local_app:
+        winget_root = Path(local_app) / "Microsoft" / "WinGet" / "Packages"
+        if winget_root.is_dir():
+            for cand in sorted(winget_root.rglob("ffmpeg.exe"), reverse=True):
+                if cand.is_file():
+                    return str(cand)
+    return None
+
+
 def generate_proxies(workspace: Path, force_cpu: bool = False) -> Dict[str, Any]:
     """
-    Converts raw shots in `03_Raw_Generations_and_3D/` into `720p All-Intra (-g 1)`
-    edit proxies inside `05_Proxies_and_Timelines/proxies/` using `h264_nvenc` with
-    automatic runtime fallback to `libx264`.
+    Converts raw shots in `03_Raw_Generations_and_3D/` and `03_Flow_Rushes/` into
+    `720p All-Intra (-g 1)` edit proxies inside `05_Proxies_and_Timelines/proxies/`
+    using `h264_nvenc` with automatic runtime fallback to `libx264`.
     """
-    ffmpeg_bin = shutil.which("ffmpeg")
+    ffmpeg_bin = _resolve_ffmpeg_bin()
     if not ffmpeg_bin:
         raise RuntimeError("لم يتم العثور على أداة FFmpeg لتوليد ملفات البروكسي.")
 
-    raw_dir = workspace / "03_Raw_Generations_and_3D"
+    raw_dirs = [workspace / "03_Raw_Generations_and_3D", workspace / "03_Flow_Rushes"]
     proxy_dir = workspace / "05_Proxies_and_Timelines" / "proxies"
     proxy_dir.mkdir(parents=True, exist_ok=True)
 
-    source_files = sorted(
-        p for p in raw_dir.rglob("*") if p.is_file() and p.suffix.lower() in VIDEO_EXTENSIONS
-    )
+    seen_stems: set = set()
+    source_files: List[Path] = []
+    for raw_dir in raw_dirs:
+        if not raw_dir.is_dir():
+            continue
+        for p in sorted(raw_dir.rglob("*")):
+            if p.is_file() and p.suffix.lower() in VIDEO_EXTENSIONS and p.stem not in seen_stems:
+                seen_stems.add(p.stem)
+                source_files.append(p)
 
     use_nvenc = (not force_cpu) and has_nvenc_support(ffmpeg_bin)
     scale_filter = "scale='if(gte(iw,ih),-2,720)':'if(gte(iw,ih),720,-2)'"
@@ -589,7 +611,21 @@ def _run_gate_2_forensic(
                     pixel_failures.append(f"{sid}:Gate_S1")
 
                 speech_mode = str(shot.get("speech_mode") or "offscreen_narrator")
-                gm_res = audit_character_mouth_speech_lock(clip_path, speech_mode=speech_mode)
+                face_present = bool(shot.get("face_present", True))
+                roi_raw = shot.get("mouth_roi_norm")
+                gm_kwargs: Dict[str, Any] = {
+                    "speech_mode": speech_mode,
+                    "face_present": face_present,
+                    "clip_id": sid,
+                }
+                if isinstance(roi_raw, (list, tuple)) and len(roi_raw) == 4:
+                    gm_kwargs["mouth_roi_norm"] = (
+                        float(roi_raw[0]),
+                        float(roi_raw[1]),
+                        float(roi_raw[2]),
+                        float(roi_raw[3]),
+                    )
+                gm_res = audit_character_mouth_speech_lock(clip_path, **gm_kwargs)
                 gate_m_audits.append(gm_res)
                 if gm_res.get("passed") is False:
                     pixel_failures.append(f"{sid}:Gate_M({speech_mode})")
@@ -673,8 +709,8 @@ def run_active_gates(
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """CLI entry point for the CineFlow v21.1.0 5-Layer Modular Router."""
-    parser = argparse.ArgumentParser(description="CineFlow AI Studio v21.1.0 — Master Router CLI")
+    """CLI entry point for the CineFlow v22.0.0 5-Layer Modular Router."""
+    parser = argparse.ArgumentParser(description="CineFlow AI Studio v22.0.0 — Master Router CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_cls = sub.add_parser("classify", help="Classify project prompt into an isolated profile")

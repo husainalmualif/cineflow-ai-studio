@@ -32,7 +32,7 @@ MICROSECONDS_PER_SEC: int = 1_000_000
 
 
 def _normalize_v21_edl_to_package(package: Dict[str, Any]) -> Dict[str, Any]:
-    """Accepts either legacy `06_package.json` or v21.1.0 `02_shotlist_edl.json` seamlessly."""
+    """Accepts either legacy `06_package.json` or v22.0.0 `02_shotlist_edl.json` seamlessly."""
     if "blocks" in package or "project_meta" not in package:
         return package
 
@@ -97,25 +97,47 @@ def _normalize_v21_edl_to_package(package: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
+CINEMA_AND_SOCIAL_DIMENSIONS: Dict[str, Tuple[int, int]] = {
+    "2.39:1": (2048, 858),
+    "2.35:1": (2048, 872),
+    "4k_scope": (3840, 1608),
+    "2.39:1_4k": (3840, 1608),
+    "1.85:1": (1998, 1080),
+    "4k_flat": (3996, 2160),
+    "1.85:1_4k": (3996, 2160),
+    "1.43:1": (2048, 1432),
+    "21:9": (2560, 1080),
+    "4k_uhd": (3840, 2160),
+    "16:9": (1920, 1080),
+    "9:16": (1080, 1920),
+    "4:5": (1080, 1350),
+    "1:1": (1080, 1080),
+    "4:3": (1440, 1080),
+}
+
+
 def _resolve_dimensions(package: Dict[str, Any]) -> Tuple[int, int, int, str]:
     package = _normalize_v21_edl_to_package(package)
-    project = package.get("project") or {}
-    aspect = str(project.get("aspect_ratio", "9:16"))
-    if aspect == "9:16":
-        width, height = 1080, 1920
-    elif aspect == "1:1":
-        width, height = 1080, 1080
-    elif aspect == "4:5":
-        width, height = 1080, 1350
+    project = package.get("project") or package.get("project_meta") or {}
+    aspect = str(project.get("aspect_ratio") or package.get("aspect_ratio") or "9:16").strip().lower()
+    if aspect in CINEMA_AND_SOCIAL_DIMENSIONS:
+        width, height = CINEMA_AND_SOCIAL_DIMENSIONS[aspect]
+    elif int(project.get("width", 0) or 0) > 0 and int(project.get("height", 0) or 0) > 0:
+        width, height = int(project["width"]), int(project["height"])
     else:
         width, height = 1920, 1080
-    fps = int((project.get("montage") or {}).get("beat_map", {}).get("fps", 30) or 30)
+    fps = int(
+        project.get("fps")
+        or ((project.get("montage") or {}).get("beat_map", {}).get("fps"))
+        or package.get("fps")
+        or 30
+    )
     title = str(project.get("title") or package.get("title") or "CineFlow_Master")
     return width, height, fps, title
 
 
 def _iter_timeline_clips(package: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Flatten package `blocks` (or v21.1.0 `02_shotlist_edl.json` shots) into sequential NLE clip records."""
+    """Flatten package `blocks` (or v22.0.0 `02_shotlist_edl.json` shots) into sequential NLE clip records."""
     package = _normalize_v21_edl_to_package(package)
     clips: List[Dict[str, Any]] = []
     cursor_s = 0.0
@@ -1030,7 +1052,7 @@ def export_opentimelineio_otio(
         "OTIO_SCHEMA": "Timeline.1",
         "metadata": {
             "cineflow_studio": {
-                "version": "21.1.0",
+                "version": "22.0.0",
                 "width": width,
                 "height": height,
                 "aspect_ratio": aspect_ratio,
