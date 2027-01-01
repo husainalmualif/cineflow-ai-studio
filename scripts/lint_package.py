@@ -2900,7 +2900,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     ada_p = sub.add_parser(
         "art-director-audit",
-        help="run v23.0.0 Autonomous Art Director 4-step self-critique, Anti-Dark-Box law, Strict Dialect Purity Lock, 4-Stem onset sync & filtergraph dry-run prover",
+        help="run v23.0.1 Autonomous Art Director 4-step self-critique, Anti-Dark-Box law, Strict Dialect Purity Lock, 4-Stem onset sync & filtergraph dry-run prover",
     )
     ada_p.add_argument("--dialect", default="CLASSICAL_FUSHA")
     ada_p.add_argument("--script", default="")
@@ -2929,7 +2929,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     tr_p = sub.add_parser(
         "transitions-100-and-craft",
-        help="run v23.0.0 100-Transition x 4-Axis compiler, 85-Skill Pro Craft Matrix, Constant-Power Spatial Pan, VBR/4K Delivery Matrix & 18-App Rust ArtCraft router",
+        help="run v23.0.1 100-Transition x 4-Axis compiler, 85-Skill Pro Craft Matrix, Constant-Power Spatial Pan, VBR/4K Delivery Matrix & 18-App Rust ArtCraft router",
     )
     tr_p.add_argument("--transition", default="whip_pan_lr")
     tr_p.add_argument("--direction", default="rtl")
@@ -2945,7 +2945,7 @@ def build_parser() -> argparse.ArgumentParser:
     tr_p.add_argument("--out", default=None)
     tr_p.set_defaults(func=_cmd_transitions_100_and_craft)
 
-    aw_p = sub.add_parser("acoustic-worldize-foley", help="run v23.0.0 Acoustic Worldizing (FFmpeg afir RIR/ITD/ISO-9613-1) & physical 48kHz foley synthesis")
+    aw_p = sub.add_parser("acoustic-worldize-foley", help="run v23.0.1 Acoustic Worldizing (FFmpeg afir RIR/ITD/ISO-9613-1) & physical 48kHz foley synthesis")
     aw_p.add_argument("--space", default="stone_courtyard")
     aw_p.add_argument("--distance", type=float, default=1.8)
     aw_p.add_argument("--azimuth", type=float, default=0.0)
@@ -2955,7 +2955,7 @@ def build_parser() -> argparse.ArgumentParser:
     aw_p.add_argument("--out", default=None)
     aw_p.set_defaults(func=_cmd_acoustic_worldize_foley)
 
-    sv_p = sub.add_parser("semantic-vector-motif", help="run v23.0.0 Semantic Vector Motif SVG/RoughJS/Qalam generator & cubic Bezier Lottie morph")
+    sv_p = sub.add_parser("semantic-vector-motif", help="run v23.0.1 Semantic Vector Motif SVG/RoughJS/Qalam generator & cubic Bezier Lottie morph")
     sv_p.add_argument("--concept", default="transformation")
     sv_p.add_argument("--to-concept", default="harmony")
     sv_p.add_argument("--style", default="qalam_calligraphic", choices=["clean_editorial", "rough_sketch", "qalam_calligraphic"])
@@ -2964,7 +2964,7 @@ def build_parser() -> argparse.ArgumentParser:
     sv_p.add_argument("--out", default=None)
     sv_p.set_defaults(func=_cmd_semantic_vector_motif)
 
-    ad_p = sub.add_parser("auteur-dramaturgy", help="run v23.0.0 Auteur Dramaturgy (Kishotenketsu, Chion Counterpoint & Lens Psychology)")
+    ad_p = sub.add_parser("auteur-dramaturgy", help="run v23.0.1 Auteur Dramaturgy (Kishotenketsu, Chion Counterpoint & Lens Psychology)")
     ad_p.add_argument("--topic", default="Human craft and memory")
     ad_p.add_argument("--mode", default="kishotenketsu", choices=["kishotenketsu", "counterpoint", "lens"])
     ad_p.add_argument("--emotion", default="epic_awe_insignificance")
@@ -2972,7 +2972,7 @@ def build_parser() -> argparse.ArgumentParser:
     ad_p.add_argument("--out", default=None)
     ad_p.set_defaults(func=_cmd_auteur_dramaturgy)
 
-    tl_p = sub.add_parser("transhuman-lateral-pitch", help="run v23.0.0 Koestler Bisociation, De Bono PO, Top-3 Cliche Ban, 3-Tier Pitches & Genie 4 Portal Choreography")
+    tl_p = sub.add_parser("transhuman-lateral-pitch", help="run v23.0.1 Koestler Bisociation, De Bono PO, Top-3 Cliche Ban, 3-Tier Pitches & Genie 4 Portal Choreography")
     tl_p.add_argument("--brief", default="Architectural memory across generations")
     tl_p.add_argument("--matrix-b", default="horology")
     tl_p.add_argument("--po-op", default="reversal")
@@ -2981,7 +2981,7 @@ def build_parser() -> argparse.ArgumentParser:
     tl_p.add_argument("--out", default=None)
     tl_p.set_defaults(func=_cmd_transhuman_lateral_pitch)
 
-    fj_p = sub.add_parser("festival-jury-gate", help="run v23.0.0 Post-Render Festival Jury & ITPRA Goosebump Gate (Gate J)")
+    fj_p = sub.add_parser("festival-jury-gate", help="run v23.0.1 Post-Render Festival Jury & ITPRA Goosebump Gate (Gate J)")
     fj_p.add_argument("--scores-json", default=None)
     fj_p.add_argument("--min-score-fill", type=float, default=8.2)
     fj_p.add_argument("--tech-failed", action="store_true")
@@ -2990,7 +2990,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     bl_p = sub.add_parser(
         "blender-25d-studio",
-        help="run v23.0.0 Blender 5.1+/5.3+ 2.5D/3D Studio (12 modes: 2.5D Rig, Exploded Stack, VFX EXR 5.x, Batch Product, Audio 48kHz, 85mm Turntable, Hygiene, MCP JSON, 6 Node Blueprints & B1..B7 Auditor)",
+        help="run v23.0.1 Blender 5.1+/5.3+ 2.5D/3D Studio (12 modes: 2.5D Rig, Exploded Stack, VFX EXR 5.x, Batch Product, Audio 48kHz, 85mm Turntable, Hygiene, MCP JSON, 6 Node Blueprints & B1..B7 Auditor)",
     )
     bl_p.add_argument(
         "--mode",
@@ -3025,7 +3025,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     cs_p = sub.add_parser(
         "cinema-anti-slideshow-audit",
-        help="run v23.0.0 Mode Separation, Best-Tool-First, Stunt Combat Variants, Gate M Speech Lock, F2L Continuity Guard, Anti-minterpolate & Two-Stage Gate S",
+        help="run v23.0.1 Mode Separation, Best-Tool-First, Stunt Combat Variants, Gate M Speech Lock, F2L Continuity Guard, Anti-minterpolate & Two-Stage Gate S",
     )
     cs_p.add_argument("--mode", default="cinema_action", choices=["cinema_action", "explainer_motion"])
     cs_p.add_argument("--brief", default="")
@@ -3045,7 +3045,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     cvd_p = sub.add_parser(
         "cinema-vfx-direct",
-        help="run v23.0.0 8-Pillar Omni-Cinema (3D, 2D/Anime, Hyper-Real, Theatrical, 12-VFX, Sci-Fi, Mythological & Epic) 6-Department Bible, GATE-1B shots, relational scale sanitizer & 10-Point Genius Audit",
+        help="run v23.0.1 8-Pillar Omni-Cinema (3D, 2D/Anime, Hyper-Real, Theatrical, 12-VFX, Sci-Fi, Mythological & Epic) 6-Department Bible, GATE-1B shots, relational scale sanitizer & 10-Point Genius Audit",
     )
     cvd_p.add_argument("--mode", default="plan", choices=["plan", "shots", "list", "sanitize", "audit"])
     cvd_p.add_argument("--brief", default="")
@@ -3068,7 +3068,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     sm_p = sub.add_parser(
         "smart-montage",
-        help="run v23.0.0 Smart Human Montage: GCC-PHAT/NCC multicam sync, 4-tier Active-Speaker Kalman 9:16 reframe & Live Video Web NLE",
+        help="run v23.0.1 Smart Human Montage: GCC-PHAT/NCC multicam sync, 4-tier Active-Speaker Kalman 9:16 reframe & Live Video Web NLE",
     )
     sm_p.add_argument("--action", default="multicam", choices=["multicam", "smart-reframe", "live-nle"])
     sm_p.add_argument("--inputs", nargs="+", default=[])
@@ -3080,7 +3080,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     fc3d_p = sub.add_parser(
         "feature-cinema-3d",
-        help="run v23.0.0 bilingual Fountain, 180/eyeline continuity, 2.5D Z-Depth/Light-Wrap, in-frame corner-pin, shot color-match & Blender 5.3 EXR",
+        help="run v23.0.1 bilingual Fountain, 180/eyeline continuity, 2.5D Z-Depth/Light-Wrap, in-frame corner-pin, shot color-match & Blender 5.3 EXR",
     )
     fc3d_p.add_argument(
         "--action",
@@ -3104,7 +3104,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     ap_p = sub.add_parser(
         "autopilot",
-        help="run v23.0.0 Stage-3-Gated Showrunner Autopilot & RULE #2 Multimodal Forensic Loop",
+        help="run v23.0.1 Stage-3-Gated Showrunner Autopilot & RULE #2 Multimodal Forensic Loop",
     )
     ap_p.add_argument("--mode", default="run", choices=["run", "forensic-loop"])
     ap_p.add_argument("--brief", default="")
@@ -3123,7 +3123,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _cmd_cinema_anti_slideshow_audit(args: argparse.Namespace) -> int:
-    """CLI handler for v23.0.0 Mode Separation, Gate M Speech Lock, F2L Continuity & Two-Stage Gate S."""
+    """CLI handler for v23.0.1 Mode Separation, Gate M Speech Lock, F2L Continuity & Two-Stage Gate S."""
     from autonomous_art_director_and_dialect_lock import (
         build_combat_stunt_prompt_variants,
         prove_filtergraph_dry_run,
@@ -3190,7 +3190,7 @@ def _cmd_cinema_anti_slideshow_audit(args: argparse.Namespace) -> int:
 
 
 def _cmd_cinema_vfx_direct(args: argparse.Namespace) -> int:
-    """CLI handler for v23.0.0 8-Pillar Omni-Cinema & 12-VFX Optical Illusions Director."""
+    """CLI handler for v23.0.1 8-Pillar Omni-Cinema & 12-VFX Optical Illusions Director."""
     from omni_cinema_vfx_and_genre_director import (
         audit_cinema_vfx_and_epic_plan,
         compile_cinema_shot_breakdown,
@@ -3251,7 +3251,7 @@ def _cmd_cinema_vfx_direct(args: argparse.Namespace) -> int:
 
 
 def _cmd_smart_montage(args: argparse.Namespace) -> int:
-    """CLI handler for v23.0.0 Smart Human Montage, Multicam Sync, Kalman 9:16 Reframe & Live NLE."""
+    """CLI handler for v23.0.1 Smart Human Montage, Multicam Sync, Kalman 9:16 Reframe & Live NLE."""
     import smart_human_montage_and_live_nle as shm
 
     out_dir = Path(args.out_dir)
@@ -3277,7 +3277,7 @@ def _cmd_smart_montage(args: argparse.Namespace) -> int:
 
 
 def _cmd_feature_cinema_3d(args: argparse.Namespace) -> int:
-    """CLI handler for v23.0.0 Feature-Film Continuity, 2.5D Z-Depth/Planar VFX & Blender 5.3 Matchmove EXR."""
+    """CLI handler for v23.0.1 Feature-Film Continuity, 2.5D Z-Depth/Planar VFX & Blender 5.3 Matchmove EXR."""
     import feature_film_3d_compositor_and_blender_bridge as ff3d
 
     action = str(args.action)
@@ -3342,7 +3342,7 @@ def _cmd_feature_cinema_3d(args: argparse.Namespace) -> int:
 
 
 def _cmd_autopilot(args: argparse.Namespace) -> int:
-    """CLI handler for v23.0.0 Stage-3-Gated Showrunner Autopilot & RULE #2 Multimodal Forensic Loop."""
+    """CLI handler for v23.0.1 Stage-3-Gated Showrunner Autopilot & RULE #2 Multimodal Forensic Loop."""
     import autopilot_pipeline as ap_mod
 
     if args.mode == "forensic-loop":

@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Install CineFlow AI Studio v23.0.0 on Windows PowerShell, sync ecosystem skills
+    Install CineFlow AI Studio v23.0.1 on Windows PowerShell, sync ecosystem skills
     and 54 SIL OFL fonts, optionally install requirements-high-perf.txt (plus optional
     NVIDIA CUDA DLLs only when an NVIDIA GPU is detected), additively register
     cineflow-craft-mcp (61 tools) in global mcp_config.json, inspect ArtCraft
@@ -61,7 +61,7 @@ if ($Global) {
     $Dest = Join-Path $ResolvedTarget ".gemini\skills\$SkillName"
 }
 
-Write-Host "=== Installing CineFlow AI Studio v23.0.0 -> $Dest ===" -ForegroundColor Cyan
+Write-Host "=== Installing CineFlow AI Studio v23.0.1 -> $Dest ===" -ForegroundColor Cyan
 $Dirs = @(
     "config", "profiles", "adapters", "packs", "gates", "schemas",
     "mcp", "references", "scripts", "templates",
@@ -190,4 +190,4 @@ if ($Global -or $RegisterGlobalMcp) {
 & $PythonExe @WizardArgs
 & $PythonExe (Join-Path $Dest "scripts\post_production_engine.py") upstream-doctor
 Write-Host ""
-Write-Host "[DONE] CineFlow AI Studio v23.0.0 setup complete." -ForegroundColor Green
+Write-Host "[DONE] CineFlow AI Studio v23.0.1 setup complete." -ForegroundColor Green

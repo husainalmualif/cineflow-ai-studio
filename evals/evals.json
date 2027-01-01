@@ -1,6 +1,6 @@
 {
-  "suite": "CineFlow AI Studio v23.0.0 Unified 61-Tool MCP, 12-Profile Router, Vision VFX & Showrunner Autopilot Evaluation Suite",
-  "version": "23.0.0",
+  "suite": "CineFlow AI Studio v23.0.1 Unified 61-Tool MCP, 12-Profile Router, Vision VFX & Showrunner Autopilot Evaluation Suite",
+  "version": "23.0.1",
   "last_updated": "2027-01-01",
   "frozen_mcp_tool_count": 61,
   "trigger_evals": {

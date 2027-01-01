@@ -1,4 +1,4 @@
-# Reference 49 — CineFlow `v23.0.0` Total Integration: RULE #2 Multimodal Forensic Loop, 4-Tier Active-Speaker Vision, `GCC-PHAT`, Frame-Domain Corner-Pin, Shot Color Match, Eyeline Continuity, Native ComfyUI Neural Passes & Stage-3-Gated Autopilot
+# Reference 49 — CineFlow `v23.0.1` Total Integration: Role-Based Studio Tool Matrix, `Wan 2.2` Quarantine, Anti-Mediocrity Gate, RULE #2 Multimodal Forensic Loop, 4-Tier Active-Speaker Vision, `GCC-PHAT`, Frame-Domain Corner-Pin, Shot Color Match, Eyeline Continuity, Native ComfyUI Neural Passes & Stage-3-Gated Autopilot
 
 ## 1. RULE #2 Automated Multimodal Vision/Audio Forensic Loop (`scripts/autopilot_pipeline.py`)
 
@@ -47,3 +47,14 @@ python scripts/autopilot_pipeline.py run --brief "فيلم خيال علمي س�
 # After reviewing Stage-3 Design Sheet & 4 Style Frames:
 python scripts/autopilot_pipeline.py run --brief "فيلم خيال علمي سينمائي عن مسبار فضائي" --aspect-ratio 2.39:1 --duration 18 --stage3-approved --out ./projects
 ```
+
+## 6. `v23.0.1` Programmatic `Wan 2.2` Emergency-Only Quarantine & 4-Question Anti-Mediocrity Gate
+
+- **Programmatic `Wan 2.2` Quarantine (`scripts/comfyui_video_bridge.py`):**
+  - Local `ComfyUI Wan 2.2` generation (`generate_wan22_clip` / `comfyui_video_bridge.py generate`) is HARD-LOCKED behind `validate_wan22_unlock_reason(unlock_reason)` and required CLI flag `--unlock-reason` accepting ONLY:
+    1. `flow_policy_blocked_after_3_retries`
+    2. `cloud_unreachable_confirmed`
+    3. `explicit_user_request`
+  - Omitting or passing an unapproved reason raises `PermissionError("WAN22_QUARANTINE_LOCKED: ...")` before uploading frames or contacting ComfyUI. Ordinary photos, architecture, water, and unobstructed cinema scenes MUST run on **`Google Flow`** (`Nano Banana 3 2K` + `Omni 1.2 Flash` / `Veo 3.1`) first so humans, cloth, water, and light move coherently in one unified living shot.
+- **Director's 4-Question Anti-Mediocrity Self-Disqualification Gate (`scripts/collage_25d_aesthetics_and_12point_qa_engine.py`):**
+  - `audit_anti_mediocrity_disqualification_gate(...)` enforces automatic disqualification (`AUTOMATIC_FAIL_DISQUALIFIED`) on any render with (1) frozen humans/vehicles in a static plate (`> 1.5s`), (2) flat 2D sticker masks or NumPy/OpenCV color-spill overlays, (3) unjustified emergency fallbacks replacing flagship `Google Flow` / `ArtCraft` / `Blender 5.3` / `DaVinci Resolve` tools, or (4) recycled unrelated-mood music or crushed dynamics (`LRA < 5.5 LU`).

@@ -1,4 +1,4 @@
-name: CineFlow AI Studio CI v23.0.0 (5-Layer Router, Stage-3 Autopilot, Multimodal Forensic QA, Active-Speaker & GCC-PHAT NLE, Frame-Domain Corner-Pin, Shot Color Match, Native ComfyUI S2V/Depth/Matte/CamCtrl, Blender 5.3 & 61-Tool MCP)
+name: CineFlow AI Studio CI v23.0.1 (5-Layer Router, Stage-3 Autopilot, Multimodal Forensic QA, Active-Speaker & GCC-PHAT NLE, Frame-Domain Corner-Pin, Shot Color Match, Native ComfyUI S2V/Depth/Matte/CamCtrl, Blender 5.3 & 61-Tool MCP)
 
 on:
   push:
@@ -12,7 +12,7 @@ env:
 
 jobs:
   validate-skill-and-compiler:
-    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v23.0.0 Router/CLI/MCP
+    name: Validate Skill References, Pylint, Pytest, Privacy Scan, Collision Audit & v23.0.1 Router/CLI/MCP
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false

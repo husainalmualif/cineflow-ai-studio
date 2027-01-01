@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v23.0.0 — Local ComfyUI Wan 2.2 A14B (I2V / F2L) Direct Python API Bridge.
+"""CineFlow AI Studio v23.0.1 — Local ComfyUI Wan 2.2 A14B (I2V / F2L) Direct Python API Bridge.
 
 Zero new MCP servers/tools (preserves the frozen 61-tool MCP budget).
 Provides a 100% project-agnostic, path-agnostic Python API and CLI that:
@@ -40,7 +40,25 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
 DEFAULT_TEMPLATE_PATH = REPO_ROOT / "templates" / "wan22_i2v_f2l_api.template.json"
 DEFAULT_BASE_URL = "http://127.0.0.1:8188"
-ENGINE_VERSION = "23.0.0"
+ENGINE_VERSION = "23.0.1"
+
+ALLOWED_WAN22_UNLOCK_REASONS: Tuple[str, ...] = (
+    "flow_policy_blocked_after_3_retries",
+    "cloud_unreachable_confirmed",
+    "explicit_user_request",
+)
+
+
+def validate_wan22_unlock_reason(unlock_reason: Optional[str]) -> str:
+    """Enforce strict emergency-only quarantine for local ComfyUI Wan 2.2 generation (v23.0.1)."""
+    cleaned = str(unlock_reason or "").strip()
+    if cleaned not in ALLOWED_WAN22_UNLOCK_REASONS:
+        raise PermissionError(
+            "WAN22_QUARANTINE_LOCKED: Local ComfyUI Wan 2.2 is strictly quarantined for emergency "
+            "fallback only. Use Google Flow (Nano Banana 3 + Omni 1.2 / Veo 3.1) as Primary, or "
+            f"pass an audited unlock_reason in {ALLOWED_WAN22_UNLOCK_REASONS}."
+        )
+    return cleaned
 
 DEFAULT_NEGATIVE_PROMPT = (
     "static image, frozen frame, slideshow, zoompan, blurry, low quality, deformed hands, "
@@ -940,7 +958,7 @@ def download_comfyui_output(
 
 
 def run_pre_vfx_gate_s1_on_clip(clip_path: Union[str, Path], *, clip_id: Optional[str] = None) -> Dict[str, Any]:
-    """Run CineFlow v23.0.0 Stage S1 Pre-VFX Optical-Flow + 4-DOF RANSAC gate on a raw clip."""
+    """Run CineFlow v23.0.1 Stage S1 Pre-VFX Optical-Flow + 4-DOF RANSAC gate on a raw clip."""
     if str(SCRIPT_DIR) not in sys.path:
         sys.path.insert(0, str(SCRIPT_DIR))
     from collage_25d_aesthetics_and_12point_qa_engine import audit_raw_clip_pre_vfx_optical_flow
@@ -980,8 +998,10 @@ def generate_wan22_clip(
     enforce_gate_s1: bool = True,
     enforce_f2l_continuity: bool = True,
     auto_downgrade_f2l_to_i2v: bool = False,
+    unlock_reason: Optional[str] = None,
 ) -> Dict[str, Any]:
     """End-to-end Wan 2.2 A14B I2V/F2L generation -> 03_Flow_Rushes/<shot_id>.mp4 -> Pre-VFX Gate S1."""
+    validated_unlock_reason = validate_wan22_unlock_reason(unlock_reason)
     root = get_base_url(base_url)
     t0 = time.monotonic()
 
@@ -1082,6 +1102,7 @@ def generate_wan22_clip(
     return {
         "engine_version": ENGINE_VERSION,
         "engine": "comfyui_local_wan2_2_a14b_i2v_f2l",
+        "unlock_reason": validated_unlock_reason,
         "mode": "f2l" if end_image_ref else "i2v",
         "speech_mode": speech_guard["speech_mode"],
         "speech_guard": speech_guard,
@@ -1403,7 +1424,7 @@ def build_wan22_camera_control_workflow(
     tiled_vae: bool = True,
     filename_prefix: str = "cineflow_wan22_camctrl",
 ) -> Dict[str, Any]:
-    """v23.0.0 Native ComfyUI `WanCameraImageToVideo` 3D Camera-Pose Controlled Generation Bridge.
+    """v23.0.1 Native ComfyUI `WanCameraImageToVideo` 3D Camera-Pose Controlled Generation Bridge.
 
     Verified directly against `comfy_extras/nodes_wan.py` (`WanCameraImageToVideo` inputs:
     `positive`, `negative`, `vae`, `width`, `height`, `length`, `batch_size`, `start_image`, `camera_conditions`).
@@ -1496,7 +1517,7 @@ def build_wan22_camera_control_workflow(
 def build_cli_parser() -> argparse.ArgumentParser:
     """Build CLI parser for probe, compile-workflow, and generate commands."""
     parser = argparse.ArgumentParser(
-        description="CineFlow AI Studio v23.0.0 — Local ComfyUI Wan 2.2 A14B (I2V / F2L) API Bridge"
+        description="CineFlow AI Studio v23.0.1 — Local ComfyUI Wan 2.2 A14B (I2V / F2L) API Bridge"
     )
     parser.add_argument("--base-url", default=None, help="ComfyUI server URL (default: http://127.0.0.1:8188)")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1534,6 +1555,12 @@ def build_cli_parser() -> argparse.ArgumentParser:
     gp.add_argument("--negative-prompt", default=DEFAULT_NEGATIVE_PROMPT)
     gp.add_argument("--project-dir", required=True, help="Project workspace root (writes to 03_Flow_Rushes/)")
     gp.add_argument("--shot-id", required=True, help="Output shot filename stem (e.g. shot_02_sword_clash)")
+    gp.add_argument(
+        "--unlock-reason",
+        required=True,
+        choices=list(ALLOWED_WAN22_UNLOCK_REASONS),
+        help="Mandatory audited emergency reason unlocking local ComfyUI Wan 2.2 fallback",
+    )
     gp.add_argument("--mode", default="auto", choices=["auto", "i2v", "f2l"])
     gp.add_argument("--speech-mode", default="offscreen_narrator", choices=list(SPEECH_MODE_CHOICES))
     gp.add_argument("--allow-cross-scene-f2l", action="store_true")
@@ -1685,6 +1712,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             enforce_gate_s1=True,
             enforce_f2l_continuity=not args.allow_cross_scene_f2l,
             auto_downgrade_f2l_to_i2v=args.auto_i2v_on_jump,
+            unlock_reason=args.unlock_reason,
         )
         txt = json.dumps(res, indent=2, ensure_ascii=False)
         if args.out_json:

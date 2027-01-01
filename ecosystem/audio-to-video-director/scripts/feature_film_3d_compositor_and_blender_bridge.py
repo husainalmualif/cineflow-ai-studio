@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v23.0.0 — Feature-Film Screenplay, 180-Degree Continuity, 2.5D Z-Depth/Planar VFX & Blender 5.3 Matchmove Bridge.
+CineFlow AI Studio v23.0.1 — Feature-Film Screenplay, 180-Degree Continuity, 2.5D Z-Depth/Planar VFX & Blender 5.3 Matchmove Bridge.
 
 Pure-stdlib (Python 3.9+, Apache-2.0) studio engine scaling CineFlow from short clips to full feature films,
 episodic series, optical 2.5D depth/planar VFX compositing, and cinema-grade Blender 5.2 LTS / 5.3 3D camera
@@ -45,7 +45,7 @@ if str(SCRIPT_DIR) not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:  # pragma: no cover
-    STUDIO_VERSION = "23.0.0"
+    STUDIO_VERSION = "23.0.1"
 
 ENGINE_VERSION = STUDIO_VERSION
 
@@ -1042,7 +1042,7 @@ def track_planar_quad_optical_flow(
     max_frames: int = 240,
     normalized_coords: bool = False,
 ) -> Dict[str, Any]:
-    """v23.0.0 Per-Frame Planar Surface Tracker:
+    """v23.0.1 Per-Frame Planar Surface Tracker:
     - Tier 1 (`opencv_pyr_lk_ransac_homography`): Pyramidal Lucas-Kanade optical flow (`calcOpticalFlowPyrLK`)
       with forward-backward consistency check (`< 1.75 px`) + Sobel gradient perimeter guard + RANSAC 8-DOF homography.
     - Tier 2 (`stdlib_multiscale_sad_patch_tracker`): Pure-stdlib 9x9 grayscale SAD patch correlation fallback.
@@ -1467,7 +1467,7 @@ def compute_shot_color_match_filter(
     aspect_ratio: str = "16:9",
     strength: float = 0.85,
 ) -> Dict[str, Any]:
-    """v23.0.0 Cross-Engine Shot-to-Shot Color & Exposure Continuity Matcher.
+    """v23.0.1 Cross-Engine Shot-to-Shot Color & Exposure Continuity Matcher.
 
     Matches black-level floor (5th percentile) and Reinhard RGB exposure/white-balance between
     heterogeneous shots (Google Flow + ComfyUI Wan 2.2 + Blender 5.3 AgX) in linear-safe `RGB (gbrp)` -> `BT.709`.
@@ -1524,7 +1524,7 @@ def compute_shot_color_match_filter(
 def audit_eyeline_and_action_match_continuity(
     shots: Sequence[Dict[str, Any]],
 ) -> Dict[str, Any]:
-    """v23.0.0 Eyeline Reciprocity & Cut-on-Action Continuity Auditor.
+    """v23.0.1 Eyeline Reciprocity & Cut-on-Action Continuity Auditor.
 
     Verifies shot-reverse-shot horizontal gaze reciprocity (`left` <-> `right`) across same-scene
     dialogue cuts and checks directional momentum continuity (`motion_vector_x`) + `2..3f` overlap on `action_match_cut`.

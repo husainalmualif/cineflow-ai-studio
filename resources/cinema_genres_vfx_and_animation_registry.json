@@ -1,5 +1,5 @@
 {
-  "schema_version": "23.0.0",
+  "schema_version": "23.0.1",
   "registry_id": "cineflow_omni_cinema_genres_vfx_and_animation_v21_1",
   "pipeline_route": "route_21_omni_cinema_vfx_and_epic_film",
   "supported_router_profiles": [

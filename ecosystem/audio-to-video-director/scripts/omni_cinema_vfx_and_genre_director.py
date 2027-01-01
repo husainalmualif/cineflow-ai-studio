@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v23.0.0 — Omni-Cinema, 3D/2D Animation, Hyper-Realism,
+"""CineFlow AI Studio v23.0.1 — Omni-Cinema, 3D/2D Animation, Hyper-Realism,
 12 Optical VFX Illusions, Sci-Fi, Mythological & Monumental Epic Filmmaking Director.
 
 Pure-stdlib Python 3.9+, Apache-2.0, 100% project-agnostic & location-agnostic (`RULE #1`).
@@ -32,7 +32,7 @@ if _SCRIPTS_DIR not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "23.0.0"
+    STUDIO_VERSION = "23.0.1"
 
 ENGINE_VERSION: str = STUDIO_VERSION
 ROOT_DIR: Path = Path(__file__).resolve().parent.parent
@@ -124,7 +124,7 @@ def _resolve_router_profile_id(primary_pillar_id: str, brief: str) -> str:
 
 
 def load_cinema_genres_vfx_registry() -> Dict[str, Any]:
-    """Load the v23.0.0 8-Pillar Cinema, Animation & 12-VFX Illusions Registry."""
+    """Load the v23.0.1 8-Pillar Cinema, Animation & 12-VFX Illusions Registry."""
     return json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
 
 
@@ -785,7 +785,7 @@ def audit_cinema_vfx_and_epic_plan(plan_or_spec: Dict[str, Any]) -> Dict[str, An
 
 def _build_cli() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        description="CineFlow v23.0.0 Omni-Cinema (3D, 2D, Hyper-Real, Cinematic, 12-VFX, Sci-Fi, Mythological & Epic) Director."
+        description="CineFlow v23.0.1 Omni-Cinema (3D, 2D, Hyper-Real, Cinematic, 12-VFX, Sci-Fi, Mythological & Epic) Director."
     )
     sub = p.add_subparsers(dest="subcommand", required=True)
 

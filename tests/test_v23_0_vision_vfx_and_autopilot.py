@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Comprehensive acceptance & regression tests for CineFlow AI Studio v23.0.0 Total Integration."""
+"""Comprehensive acceptance & regression tests for CineFlow AI Studio v23.0.1 Total Integration."""
 
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ for _p in (str(ROOT_DIR), str(SCRIPTS_DIR), str(MCP_DIR)):
         sys.path.insert(0, _p)
 
 import autopilot_pipeline as ap  # noqa: E402
+import collage_25d_aesthetics_and_12point_qa_engine as c12  # noqa: E402
 import comfyui_video_bridge as cwb  # noqa: E402
 import compile_gemini_skill_bundle as bundler  # noqa: E402
 import craft_stdio_server as mcp_srv  # noqa: E402
@@ -45,10 +46,10 @@ def _write_wav_16k(path: Path, samples: list) -> None:
 
 
 class CineFlowV23TotalIntegrationTests(unittest.TestCase):
-    """Verify v23.0.0 Zero-Loss repo integrity, all 8 bug fixes, and all 4 new visual/DSP/directing gap-closers."""
+    """Verify v23.0.1 Zero-Loss repo integrity, all 8 bug fixes, and all 4 new visual/DSP/directing gap-closers."""
 
     def test_01_version_zero_loss_assets_skill_budget_and_all_61_mcp_tools_in_evals(self) -> None:
-        self.assertEqual(STUDIO_VERSION, "23.0.0")
+        self.assertEqual(STUDIO_VERSION, "23.0.1")
         skill_bytes = (ROOT_DIR / "SKILL.md").stat().st_size
         self.assertLessEqual(skill_bytes, 38_912, f"SKILL.md exceeded cap: {skill_bytes}")
         self.assertGreaterEqual(skill_bytes, 35_000, f"SKILL.md unexpectedly truncated: {skill_bytes}")
@@ -57,7 +58,7 @@ class CineFlowV23TotalIntegrationTests(unittest.TestCase):
         self.assertEqual(len(tools), 61)
 
         evals_doc = json.loads((ROOT_DIR / "resources" / "evals.json").read_text(encoding="utf-8"))
-        self.assertEqual(evals_doc["version"], "23.0.0")
+        self.assertEqual(evals_doc["version"], "23.0.1")
         self.assertGreaterEqual(len(evals_doc["cases"]), 50)
         evals_blob = json.dumps(evals_doc, ensure_ascii=False)
         for tname in tools:
@@ -331,6 +332,55 @@ class CineFlowV23TotalIntegrationTests(unittest.TestCase):
             self.assertLess(rep["total_files"], 90)
             b_errs = verify_repository_references(b_dir)
             self.assertEqual(b_errs, [], f"Compiled bundle reference errors: {b_errs}")
+
+    def test_09_v23_0_1_wan22_quarantine_cli_and_anti_mediocrity_gate(self) -> None:
+        """Verify v23.0.1 programmatic Wan 2.2 quarantine (--unlock-reason) & 4Q Anti-Mediocrity Gate."""
+        # 1. Missing or invalid unlock_reason MUST raise PermissionError
+        for bad_reason in (None, "", "lazy_photo_wiggle", "default_fallback"):
+            with self.assertRaises(PermissionError):
+                cwb.validate_wan22_unlock_reason(bad_reason)
+
+        # 2. All 3 audited emergency unlock reasons pass
+        self.assertEqual(len(cwb.ALLOWED_WAN22_UNLOCK_REASONS), 3)
+        for ok_reason in cwb.ALLOWED_WAN22_UNLOCK_REASONS:
+            self.assertEqual(cwb.validate_wan22_unlock_reason(ok_reason), ok_reason)
+
+        # 3. CLI `generate` parser MUST fail without --unlock-reason and succeed with a valid one
+        parser = cwb.build_cli_parser()
+        with self.assertRaises(SystemExit):
+            parser.parse_args([
+                "generate",
+                "--start-image", "kf.png",
+                "--prompt", "Cinematic scene",
+                "--project-dir", "out",
+                "--shot-id", "sh_01",
+            ])
+        parsed = parser.parse_args([
+            "generate",
+            "--start-image", "kf.png",
+            "--prompt", "Cinematic stunt sword parry",
+            "--project-dir", "out",
+            "--shot-id", "sh_01",
+            "--unlock-reason", "flow_policy_blocked_after_3_retries",
+        ])
+        self.assertEqual(parsed.unlock_reason, "flow_policy_blocked_after_3_retries")
+
+        # 4. Anti-Mediocrity 4-Question Disqualification Gate triggers AUTOMATIC_FAIL on any defect
+        clean_res = c12.audit_anti_mediocrity_disqualification_gate(audio_lra_lu=7.8)
+        self.assertTrue(clean_res["passed"])
+        self.assertEqual(clean_res["verdict"], "PASS_STUDIO_GRADE")
+
+        for kw in (
+            {"frozen_humans_in_static_plate": True},
+            {"flat_2d_sticker_or_numpy_spill": True},
+            {"unjustified_fallback_tool_used": True},
+            {"recycled_mismatched_music": True},
+            {"audio_lra_lu": 3.6},
+        ):
+            bad_res = c12.audit_anti_mediocrity_disqualification_gate(**kw)
+            self.assertFalse(bad_res["passed"], f"Expected disqualification for {kw}")
+            self.assertEqual(bad_res["verdict"], "AUTOMATIC_FAIL_DISQUALIFIED")
+            self.assertLessEqual(bad_res["max_allowed_score"], 4.0)
 
 
 if __name__ == "__main__":

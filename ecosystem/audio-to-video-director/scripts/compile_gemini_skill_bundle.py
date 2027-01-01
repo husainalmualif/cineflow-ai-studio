@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v23.0.0 — Deterministic Gemini Saved-Skill Bundle Compiler (`compile_gemini_skill_bundle.py`).
+CineFlow AI Studio v23.0.1 — Deterministic Gemini Saved-Skill Bundle Compiler (`compile_gemini_skill_bundle.py`).
 
 Compiles the full modular repository (`180+` files) into a compact `< 85`-file Gemini Saved-Skill bundle
 (`< 100` hard platform ceiling) with zero runtime loss and zero broken documentation links:
@@ -116,7 +116,7 @@ def _write_bundled_readme_md(out_dir: Path) -> None:
     bundle_readme = "\n".join([
         "# CineFlow AI Studio — Compiled Gemini Saved-Skill Bundle",
         "",
-        "الإصدار `23.0.0` — حزمة مهارة مضغوطة (`< 86` ملفاً تحت سقف `100` ملف) مع الحفاظ الكامل على محركات التشغيل والمراجع الحديثة.",
+        "الإصدار `23.0.1` — حزمة مهارة مضغوطة (`< 86` ملفاً تحت سقف `100` ملف) مع الحفاظ الكامل على محركات التشغيل والمراجع الحديثة.",
         "",
         "## Core Entrypoints",
         "- Skill Manifest: [SKILL.md](SKILL.md)",
@@ -147,7 +147,7 @@ def compile_skill_bundle(
     include_fonts: bool = False,
     include_ecosystem: bool = False,
 ) -> Dict[str, Any]:
-    """Compile a full CineFlow v23.0.0 repository into a compact `< 86`-file Gemini Saved-Skill directory."""
+    """Compile a full CineFlow v23.0.1 repository into a compact `< 86`-file Gemini Saved-Skill directory."""
     repo_root = repo_root.resolve()
     out_dir = out_dir.resolve()
     if out_dir.exists():
@@ -180,7 +180,7 @@ def compile_skill_bundle(
     out_refs = out_dir / "references"
     out_refs.mkdir(parents=True, exist_ok=True)
     vault_sections: List[str] = [
-        "# CineFlow AI Studio (`v23.0.0`) — Unified Core, 12-Profile Router, Adapters, Packs & Reference Vault\n",
+        "# CineFlow AI Studio (`v23.0.1`) — Unified Core, 12-Profile Router, Adapters, Packs & Reference Vault\n",
         "مرجع موحّد يجمع أدلة التشغيل والمسارات الـ 12 والمحولات والحزم اللغوية للحفاظ على سقف ملفات منصة Gemini (`< 100` ملف) مع الإبقاء على مراجع الأنظمة المتقدمة (`46`, `47`, `48`, `49`) مستقلة.\n",
     ]
     src_refs = repo_root / "references"
@@ -280,7 +280,7 @@ def compile_skill_bundle(
 
     return {
         "valid": within_cap,
-        "engine_version": "23.0.0",
+        "engine_version": "23.0.1",
         "repo_root": str(repo_root),
         "bundle_dir": str(out_dir),
         "total_files": len(all_files),
@@ -295,7 +295,7 @@ def compile_skill_bundle(
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Compile CineFlow v23.0.0 into a <86-file Gemini Saved-Skill bundle.")
+    parser = argparse.ArgumentParser(description="Compile CineFlow v23.0.1 into a <86-file Gemini Saved-Skill bundle.")
     parser.add_argument("--repo-root", default=str(Path(__file__).resolve().parent.parent))
     parser.add_argument("--out-dir", required=True)
     parser.add_argument("--max-files", type=int, default=TARGET_BUNDLE_MAX_FILES)

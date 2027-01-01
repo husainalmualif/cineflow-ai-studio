@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v23.0.0 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
+CineFlow AI Studio v23.0.1 — Multi-Layer Collage (V1-V7), Visual Design Aesthetics & Strict Retro
 Separation, Asset-Scarcity Adaptation, Standardized AI JSON Montage Spec & 12-Point Forensic QA.
 
 100% pure Python standard library.
@@ -24,7 +24,7 @@ from motion_grammar_corpus_and_foley_engine import (
     audit_rendered_motion_and_craft,
 )
 
-ENGINE_VERSION = "23.0.0"
+ENGINE_VERSION = "23.0.1"
 
 _RESOURCES_DIR = Path(__file__).resolve().parent.parent / "resources"
 _PRESETS_PATH = _RESOURCES_DIR / "collage_and_aesthetics_presets.json"
@@ -827,7 +827,7 @@ def audit_raw_clip_pre_vfx_optical_flow(
     clip_id: str = "",
     min_frames: int = 24,
 ) -> Dict[str, Any]:
-    """Stage S1 (Pre-VFX Raw-Clip Optical-Flow + 4-DOF RANSAC Affine Residual Gate — v23.0.0).
+    """Stage S1 (Pre-VFX Raw-Clip Optical-Flow + 4-DOF RANSAC Affine Residual Gate — v23.0.1).
 
     MUST run on RAW Google Flow / Blender 3D video clips BEFORE compositing any VFX-without-CG
     rain, sparks, halation, or 35mm grain so atmospheric layers cannot spoof non-affine motion.
@@ -1283,7 +1283,7 @@ def audit_post_master_cinema_clean_frame(
     mouth_speech_audits: Optional[Sequence[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Stage S2 (Post-Master Clean-Frame Banlist, Pre-VFX Stage S1 Linkage, Anti-minterpolate,
-    Combat Foley Sync & Gate M Mouth Lock — v23.0.0).
+    Combat Foley Sync & Gate M Mouth Lock — v23.0.1).
 
     Verifies that in Cinema_Action_Mode:
       1. Every shot in the EDL carries a PASSED Pre-VFX Stage S1 raw-clip Optical-Flow audit
@@ -1385,4 +1385,68 @@ def audit_post_master_cinema_clean_frame(
         "passed": len(violations) == 0,
         "violation_count": len(violations),
         "violations": violations,
+    }
+
+
+def audit_anti_mediocrity_disqualification_gate(  # pylint: disable=too-many-arguments
+    *,
+    frozen_humans_in_static_plate: bool = False,
+    flat_2d_sticker_or_numpy_spill: bool = False,
+    unjustified_fallback_tool_used: bool = False,
+    recycled_mismatched_music: bool = False,
+    audio_lra_lu: float = 8.0,
+    min_lra_lu: float = 5.5,
+) -> Dict[str, Any]:
+    """Execute the Director's 4-Question Anti-Mediocrity Self-Disqualification Gate (v23.0.1).
+
+    Returns AUTOMATIC_FAIL_DISQUALIFIED whenever ANY of the 4 hard disqualifiers triggers:
+    1. Visible humans/pedestrians/vehicles frozen like mannequins (> 1.5s) while an insert moves.
+    2. Flat cut-and-paste mask/portal sticker or 2D NumPy/OpenCV floor color overlay.
+    3. Unjustified emergency fallback (e.g., local Wan 2.2 or 2D Python) replacing flagship tools.
+    4. Unrelated-mood music recycled from another project or crushed audio LRA (< min_lra_lu).
+    """
+    disqualifiers: List[Dict[str, str]] = []
+    if frozen_humans_in_static_plate:
+        disqualifiers.append({
+            "code": "q1_frozen_mannequin_humans",
+            "detail": (
+                "Visible humans/pedestrians/vehicles remain frozen in a static photo while an insert moves; "
+                "bring the entire living scene to motion first in Google Flow (Omni 1.2 / Veo 3.1)."
+            ),
+        })
+    if flat_2d_sticker_or_numpy_spill:
+        disqualifiers.append({
+            "code": "q2_flat_2d_sticker_or_numpy_spill",
+            "detail": (
+                "Mask, portal, or floor reflection appears as a flat 2D sticker or NumPy/OpenCV overlay; "
+                "use ArtCraft EffectCraft SAM2 video roto, Blender 5.3 Shadow Catcher EXR, and DaVinci Resolve."
+            ),
+        })
+    if unjustified_fallback_tool_used:
+        disqualifiers.append({
+            "code": "q3_unjustified_emergency_fallback",
+            "detail": (
+                "Emergency fallback (local Wan 2.2 or primitive 2D Python) replaced flagship specialist tools "
+                "without an audited --unlock-reason."
+            ),
+        })
+    if recycled_mismatched_music or float(audio_lra_lu) < float(min_lra_lu):
+        disqualifiers.append({
+            "code": "q4_recycled_music_or_crushed_lra",
+            "detail": (
+                f"Music was recycled from an unrelated project mood or dynamic range was crushed "
+                f"(audio_lra_lu={float(audio_lra_lu):.2f} LU < {float(min_lra_lu):.2f} LU); "
+                "score bespoke audio in Flow Music Lyria 4 + ArtCraft SoundCraft 32f DAW."
+            ),
+        })
+
+    passed = len(disqualifiers) == 0
+    return {
+        "engine_version": ENGINE_VERSION,
+        "gate": "ANTI_MEDIOCRITY_4Q_DISQUALIFICATION_GATE",
+        "passed": passed,
+        "verdict": "PASS_STUDIO_GRADE" if passed else "AUTOMATIC_FAIL_DISQUALIFIED",
+        "max_allowed_score": 10.0 if passed else 4.0,
+        "disqualifier_count": len(disqualifiers),
+        "disqualifiers": disqualifiers,
     }

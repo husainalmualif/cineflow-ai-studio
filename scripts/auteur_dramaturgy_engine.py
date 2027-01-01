@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v23.0.0 — Auteur Screenwriter & Cinematic Dramaturg Engine:
+"""CineFlow AI Studio v23.0.1 — Auteur Screenwriter & Cinematic Dramaturg Engine:
 Michel Chion Audiovisual Counterpoint (`counterpoint_exempt`), Epistemic Dramatic Gap
 Tracker (`Payoff Debt`), Kishotenketsu (`Ki-Sho-Ten-Ketsu`) 4-Act Non-Conflict Compiler,
 Visual/Sonic Leitmotif Lifecycle Tracker (`Seed -> Mutation -> Payoff`), and
@@ -28,7 +28,7 @@ _HARD_SELL_TEN_RE = re.compile(r"buy now|discount|limited offer|promo code|اش�
 
 
 def load_auteur_dramaturgy_registry() -> Dict[str, Any]:
-    """Load the clean-room v23.0.0 Auteur Dramaturgy & Canon Patterns registry."""
+    """Load the clean-room v23.0.1 Auteur Dramaturgy & Canon Patterns registry."""
     return (json.loads(_REGISTRY_PATH.read_text(encoding='utf-8')) if _REGISTRY_PATH.is_file() else __import__('studio_config').load_studio_resource_json(_REGISTRY_PATH.name))
 
 

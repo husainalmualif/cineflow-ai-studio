@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v23.0.0 — Master 5-Layer Modular Router CLI & All-Intra Proxy Engine.
+CineFlow AI Studio v23.0.1 — Master 5-Layer Modular Router CLI & All-Intra Proxy Engine.
 
 Capabilities:
 - Pure-stdlib YAML loader fallback (zero PyYAML requirement on Python 3.9 CI).
@@ -313,7 +313,7 @@ def init_workspace(
         "project_id": project_id,
         "title": title,
         "created_at": datetime.now().isoformat(timespec="seconds"),
-        "engine_version": matrix.get("engine_version", "23.0.0"),
+        "engine_version": matrix.get("engine_version", "23.0.1"),
         "primary_profile": profile_key,
         "secondary_hybrid_profile": None,
         "profile_file": cfg.get("profile_file"),
@@ -730,8 +730,8 @@ def run_active_gates(
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    """CLI entry point for the CineFlow v23.0.0 5-Layer Modular Router."""
-    parser = argparse.ArgumentParser(description="CineFlow AI Studio v23.0.0 — Master Router CLI")
+    """CLI entry point for the CineFlow v23.0.1 5-Layer Modular Router."""
+    parser = argparse.ArgumentParser(description="CineFlow AI Studio v23.0.1 — Master Router CLI")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_cls = sub.add_parser("classify", help="Classify project prompt into an isolated profile")
@@ -755,7 +755,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     p_gates.add_argument("--edl", type=Path, help="Defaults to workspace/01_Brief_and_Script/02_shotlist_edl.json")
     p_gates.add_argument("--master-media", type=Path, help="Optional final WAV/MP4 for Gate 3 ebur128 check")
 
-    p_auto = sub.add_parser("autopilot", help="Run v23.0.0 Stage-3-Gated Showrunner Autopilot (lazy dispatch, zero cyclic import)")
+    p_auto = sub.add_parser("autopilot", help="Run v23.0.1 Stage-3-Gated Showrunner Autopilot (lazy dispatch, zero cyclic import)")
     p_auto.add_argument("--brief", required=True, help="Creative brief text or path to .fountain screenplay")
     p_auto.add_argument("--id", default="autopilot_prod_01")
     p_auto.add_argument("--out", type=Path, default=Path("./projects"))

@@ -2,6 +2,16 @@
 
 All notable changes to `cineflow-ai-studio` are documented in this file.
 
+## [23.0.1] — 2027-01-02
+### Added & Hardened (Role-Based Studio Tool Matrix, Programmatic `Wan 2.2` Emergency-Only Quarantine, Anti-Frozen-Mannequin Law, No Silent Cloud-Trinity Abandonment & 4-Question Anti-Mediocrity Self-Disqualification Gate)
+- **Programmatic `ComfyUI Wan 2.2` Emergency-Only Quarantine (`scripts/comfyui_video_bridge.py`, `mcp/server.py`):**
+  - Added `ALLOWED_WAN22_UNLOCK_REASONS` (`flow_policy_blocked_after_3_retries`, `cloud_unreachable_confirmed`, `explicit_user_request`) and `validate_wan22_unlock_reason(...)` raising `PermissionError("WAN22_QUARANTINE_LOCKED: ...")` whenever `generate_wan22_clip(...)` or `comfyui_video_bridge.py generate` is invoked without a mandatory audited `--unlock-reason`.
+  - Updated `mcp/server.py` `_try_local_comfyui_wan22_fallback(...)` to require a confirmed `cloud_error` and map policy vs availability failures explicitly to audited unlock reasons.
+- **4-Question Anti-Mediocrity Self-Disqualification Gate (`scripts/collage_25d_aesthetics_and_12point_qa_engine.py`, `scripts/autopilot_pipeline.py`):**
+  - Added `audit_anti_mediocrity_disqualification_gate(...)` disqualifying (`AUTOMATIC_FAIL_DISQUALIFIED`, `max_allowed_score: 4.0`) any render exhibiting frozen humans in static photographs (`> 1.5s`), flat 2D sticker/NumPy floor overlays, unjustified emergency fallbacks, or recycled unrelated-mood music / crushed dynamics (`LRA < 5.5 LU`), and wired telemetry into `run_multimodal_forensic_loop(...)`.
+- **Role-Based Studio Tool Matrix & Living-World VFX Discipline (`SKILL.md`, `references/49-v23-multimodal-forensic-vision-cornerpin-and-autopilot.md`):**
+  - Codified strict specialist routing (`Google Flow` Primary for living-world motion; `Flow Music Lyria 4` + `AI Studio Gemini 3.8 Flash TTS` Primary for bespoke audio; `ArtCraft` + `DaVinci Resolve` for clean-plates, moving-video `SAM2` roto, optical finishing, `32f` DAW mixing & color; `Blender 5.3+` `AgX` / `16-bit EXR` `< 0.3px` matchmove strictly over living video) and banned silent cloud abandonment on browser timeout.
+
 ## [23.0.0] — 2027-01-01
 ### Added & Upgraded (Zero-Loss Total Integration Edition: Stage-3-Gated Showrunner Autopilot, RULE #2 Full-Res/720p-Proxy Multimodal Forensic Loop, 4-Tier Active-Speaker & Gaze Vision, True Frequency-Domain `GCC-PHAT` Multicam Sync, Frame-Domain (`in`) Lucas-Kanade Optical-Flow Corner-Pin, Cross-Engine Shot Color Continuity Matcher, Eyeline Reciprocity & Cut-on-Action Auditor, Verified Native ComfyUI `WanSoundImageToVideo` / `WanCameraImageToVideo` / VRAM-Tiered `Video-Depth-Anything` / `BiRefNet`, 100% `61/61` MCP Eval Coverage & Zero File Loss)
 - **Visual & VFX Mastery (`scripts/smart_human_montage_and_live_nle.py`, `scripts/feature_film_3d_compositor_and_blender_bridge.py`, `scripts/comfyui_video_bridge.py`):**

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v23.0.0 — FastMCP Server for Gemini Omni Flash Stateful Video Generation, Theatrical Aspect Ratios, Local ComfyUI Wan 2.2 Fallback & Multimodal Forensic QA."""
+"""CineFlow AI Studio v23.0.1 — FastMCP Server for Gemini Omni Flash Stateful Video Generation, Theatrical Aspect Ratios, Local ComfyUI Wan 2.2 Fallback & Multimodal Forensic QA."""
 
 from __future__ import annotations
 
@@ -129,6 +129,16 @@ def _try_local_comfyui_wan22_fallback(
     cloud_error: str = "",
 ) -> Optional[str]:
     """Compile (and execute if local ComfyUI 127.0.0.1:8188 is online) a Wan 2.2 A14B fallback workflow."""
+    err_low = str(cloud_error or "").strip().lower()
+    if not err_low:
+        raise PermissionError(
+            "WAN22_QUARANTINE_LOCKED: _try_local_comfyui_wan22_fallback requires a confirmed cloud failure."
+        )
+    unlock_reason = (
+        "flow_policy_blocked_after_3_retries"
+        if any(tok in err_low for tok in ("safety", "policy", "blocked", "filter"))
+        else "cloud_unreachable_confirmed"
+    )
     try:
         import comfyui_video_bridge as cw_bridge
         _, tw, th = SUPPORTED_ASPECT_RATIOS.get(aspect_ratio, ("16:9", 832, 480))
@@ -147,6 +157,7 @@ def _try_local_comfyui_wan22_fallback(
                     shot_id=f"fallback_{int(time.time())}",
                     width=ww,
                     height=wh,
+                    unlock_reason=unlock_reason,
                 )
                 return (
                     f"🟡 Cloud API unavailable ({cloud_error}); automatically rendered locally via ComfyUI Wan 2.2!\n"
@@ -436,7 +447,7 @@ def audit_video_forensic(
     speech_mode: str = "offscreen_narrator",
     target_lufs: float = -14.0,
 ) -> str:
-    """Runs the v23.0.0 Automated Multimodal Vision/Audio Forensic Loop (contact sheet + 0.65x phoneme WAV + Auto-Reroll)."""
+    """Runs the v23.0.1 Automated Multimodal Vision/Audio Forensic Loop (contact sheet + 0.65x phoneme WAV + Auto-Reroll)."""
     try:
         from autopilot_pipeline import run_multimodal_forensic_loop
         res = run_multimodal_forensic_loop(
@@ -511,9 +522,9 @@ def upload_to_youtube(
 
 @mcp.tool()
 def get_help() -> str:
-    """Returns a summary and usage guide for all tools in the CineFlow v23.0.0 Gemini Omni Flash Video Agent."""
+    """Returns a summary and usage guide for all tools in the CineFlow v23.0.1 Gemini Omni Flash Video Agent."""
     return (
-        f"🤖 CineFlow Gemini Omni Flash Video Agent v23.0.0 (Model: {MODEL_NAME})\n"
+        f"🤖 CineFlow Gemini Omni Flash Video Agent v23.0.1 (Model: {MODEL_NAME})\n"
         f"Supported Aspect Ratios: {', '.join(SUPPORTED_ASPECT_RATIOS.keys())}\n"
         "Delivery Modes: 'inline' (base64, default) or 'uri' (Google File API for files > 4MB).\n"
         "Tools: generate_video, edit_video, animate_image, interpolate_images, "

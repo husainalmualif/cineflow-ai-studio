@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""CineFlow AI Studio v23.0.0 — Smart Human Montage, Multicam Waveform Auto-Director,
+"""CineFlow AI Studio v23.0.1 — Smart Human Montage, Multicam Waveform Auto-Director,
 Kalman + Deadzone Dynamic 9:16 Face/Subject Reframe & Live Video Web NLE Studio.
 
 Pure-stdlib Python 3.9+ (+ FFmpeg/FFprobe & optional opencv-python-headless), Apache-2.0,
@@ -55,7 +55,7 @@ if str(_SCRIPTS_DIR) not in sys.path:
 try:
     from studio_config import STUDIO_VERSION
 except ImportError:
-    STUDIO_VERSION = "23.0.0"
+    STUDIO_VERSION = "23.0.1"
 
 ENGINE_VERSION: str = STUDIO_VERSION
 ENVELOPE_HZ: int = 100  # 10ms hop at 16kHz (160 samples/hop)
@@ -631,7 +631,7 @@ def detect_faces_modern_vision(
     detector_preference: str = "auto",
     yunet_model_path: Optional[Union[str, Path]] = None,
 ) -> Tuple[Dict[str, Any], List[float]]:
-    """v23.0.0 4-Tier Active-Speaker Face & Gaze Vision Detector (pure-stdlib AST, lazy importlib)."""
+    """v23.0.1 4-Tier Active-Speaker Face & Gaze Vision Detector (pure-stdlib AST, lazy importlib)."""
     import importlib as _shm_importlib
 
     n_px = width * height
@@ -1637,7 +1637,7 @@ def serve_live_video_nle_http(studio_dir: Union[str, Path], *, port: int = 4173)
 
 def _build_cli() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        description="CineFlow v23.0.0 Smart Human Montage (Multicam Sync, Kalman 9:16 Face Reframe & Live Video Web NLE)."
+        description="CineFlow v23.0.1 Smart Human Montage (Multicam Sync, Kalman 9:16 Face Reframe & Live Video Web NLE)."
     )
     sub = p.add_subparsers(dest="command", required=True)
 

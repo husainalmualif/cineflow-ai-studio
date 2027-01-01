@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Regression suite for CineFlow AI Studio v23.0.0 & v23.0.0:
+"""Regression suite for CineFlow AI Studio v23.0.1 & v23.0.1:
 - Strict Mode Separation (Cinema_Action_Mode vs Explainer_Motion_Mode + 18-App ArtCraft Scoping + VFX without CG)
 - Best-Tool-First Law & 3-Retry PG-13 Combat Stunt Choreography Prompt Variants + ComfyUI Wan 2.2 A14B Fallback #1
 - F2L Single-Camera Spatial-Continuity Guard (rejects cross-scene/cross-angle morphs, recommends I2V + NLE Hard Cuts)
@@ -71,14 +71,14 @@ def _make_synthetic_face_frames(mouth_luma_seq: List[float], h: int = 24, w: int
 
 
 class TestV206AndV207CinemaModeGates(unittest.TestCase):
-    """Verify v23.0.0 & v23.0.0 Cinema Mode, Gate S1/S2, Gate M, F2L Guard, Anti-minterpolate & Impact Foley."""
+    """Verify v23.0.1 & v23.0.1 Cinema Mode, Gate S1/S2, Gate M, F2L Guard, Anti-minterpolate & Impact Foley."""
 
     def test_version_size_budget_and_frozen_61_mcp_tools(self) -> None:
-        self.assertEqual(studio_config.STUDIO_VERSION, "23.0.0")
-        self.assertEqual(aad.ENGINE_VERSION, "23.0.0")
-        self.assertEqual(cqa.ENGINE_VERSION, "23.0.0")
-        self.assertEqual(cvb.ENGINE_VERSION, "23.0.0")
-        self.assertEqual(awf.ENGINE_VERSION, "23.0.0")
+        self.assertEqual(studio_config.STUDIO_VERSION, "23.0.1")
+        self.assertEqual(aad.ENGINE_VERSION, "23.0.1")
+        self.assertEqual(cqa.ENGINE_VERSION, "23.0.1")
+        self.assertEqual(cvb.ENGINE_VERSION, "23.0.1")
+        self.assertEqual(awf.ENGINE_VERSION, "23.0.1")
         self.assertLessEqual((ROOT / "SKILL.md").stat().st_size, 38912)
         self.assertEqual(len(craft_stdio_server.TOOL_DEFINITIONS), 61)
 
@@ -497,6 +497,16 @@ class TestV206AndV207CinemaModeGates(unittest.TestCase):
                 Path(dest_path).write_bytes(src.read_bytes())
                 return Path(dest_path)
 
+            # 0. Calling generate_wan22_clip without an audited unlock_reason MUST raise PermissionError (v23.0.1 Quarantine)
+            with self.assertRaises(PermissionError):
+                cvb.generate_wan22_clip(
+                    start_image=start_img,
+                    prompt="Ordinary photo animation without unlock reason",
+                    project_dir=proj_dir,
+                    shot_id="shot_quarantine_block",
+                    auto_probe=False,
+                )
+
             # 1. Cross-scene F2L raises ValueError by default
             with self.assertRaises(ValueError):
                 cvb.generate_wan22_clip(
@@ -506,6 +516,7 @@ class TestV206AndV207CinemaModeGates(unittest.TestCase):
                     project_dir=proj_dir,
                     shot_id="shot_jump_block",
                     auto_probe=False,
+                    unlock_reason="flow_policy_blocked_after_3_retries",
                 )
 
             # 2. Cross-scene F2L with auto_downgrade_f2l_to_i2v=True switches cleanly to I2V + passes Gate S1
@@ -535,7 +546,9 @@ class TestV206AndV207CinemaModeGates(unittest.TestCase):
                     auto_probe=False,
                     auto_downgrade_f2l_to_i2v=True,
                     poll_interval_s=0.05,
+                    unlock_reason="flow_policy_blocked_after_3_retries",
                 )
+                self.assertEqual(res_ok["unlock_reason"], "flow_policy_blocked_after_3_retries")
                 self.assertTrue(res_ok["downgraded_f2l_to_i2v"])
                 self.assertEqual(res_ok["mode"], "i2v")
                 self.assertTrue(res_ok["gate_s1_passed"], f"Real motion clip must pass Gate S1: {res_ok}")
@@ -568,6 +581,7 @@ class TestV206AndV207CinemaModeGates(unittest.TestCase):
                     shot_id="shot_03_frozen",
                     auto_probe=False,
                     poll_interval_s=0.05,
+                    unlock_reason="flow_policy_blocked_after_3_retries",
                 )
                 self.assertFalse(res_bad["gate_s1_passed"], "Frozen clip must FAIL Pre-VFX Gate S1!")
                 self.assertFalse(res_bad["ready_for_filmcraft"])

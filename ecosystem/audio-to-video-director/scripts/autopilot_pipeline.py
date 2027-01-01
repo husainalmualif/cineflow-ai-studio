@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CineFlow AI Studio v23.0.0 — Unified Showrunner Autopilot & RULE #2 Multimodal Forensic Loop.
+CineFlow AI Studio v23.0.1 — Unified Showrunner Autopilot & RULE #2 Multimodal Forensic Loop.
 
 Pure-stdlib AST Python 3.9+ (optional `google-genai` loaded lazily via `importlib`), Apache-2.0,
 100% project-agnostic and location-agnostic (`RULE #1`):
@@ -49,6 +49,7 @@ for _p in (str(ROOT_DIR), str(SCRIPT_DIR)):
         sys.path.insert(0, _p)
 
 from collage_25d_aesthetics_and_12point_qa_engine import (  # noqa: E402
+    audit_anti_mediocrity_disqualification_gate,
     audit_character_mouth_speech_lock,
     audit_raw_clip_pre_vfx_optical_flow,
 )
@@ -319,7 +320,7 @@ def run_multimodal_forensic_loop(
     out_dir: Optional[Union[str, Path]] = None,
     model_name: Optional[str] = None,
 ) -> Dict[str, Any]:
-    """Execute CineFlow v23.0.0 RULE #2 Multimodal Forensic Loop + Surgical Auto-Reroll Planner."""
+    """Execute CineFlow v23.0.1 RULE #2 Multimodal Forensic Loop + Surgical Auto-Reroll Planner."""
     bundle = extract_forensic_inspection_bundle(media_path, out_dir=out_dir)
     if not bundle.get("valid"):
         return {
@@ -418,7 +419,10 @@ def run_multimodal_forensic_loop(
         )
         fixes: List[str] = []
         if any("GATE_S1" in d for d in defects):
-            fixes.append("Inject concrete subject physical action + environmental reaction; switch static frame to local ComfyUI Wan 2.2 I2V/F2L.")
+            fixes.append(
+                "Re-run living-world motion in Google Flow (Omni 1.2 / Veo 3.1, up to 3 PG-13 retries); "
+                "unlock local ComfyUI Wan 2.2 ONLY with --unlock-reason flow_policy_blocked_after_3_retries."
+            )
         if any("GATE_3_EBUR128" in d or "CLIPPED_PCM" in d for d in defects):
             fixes.append(f"Re-normalize audio bus via Split-Bus 2-pass loudnorm to {target_lufs} LUFS / -1.0 dBTP with 0 clipped PCM samples.")
         if any("GATE_M" in d for d in defects):
@@ -435,6 +439,13 @@ def run_multimodal_forensic_loop(
             "corrective_directives": fixes,
         }
 
+    measured_lra = (
+        float(ebur["measured_lra_lu"])
+        if isinstance(ebur, dict) and isinstance(ebur.get("measured_lra_lu"), (int, float))
+        else 8.0
+    )
+    anti_mediocrity = audit_anti_mediocrity_disqualification_gate(audio_lra_lu=measured_lra)
+
     report = {
         "engine_version": ENGINE_VERSION,
         "valid": True,
@@ -449,6 +460,7 @@ def run_multimodal_forensic_loop(
             "gate_s1_optical_flow": gate_s1,
             "gate_m_speech_lock": gate_m,
             "gate_3_ebur128": ebur,
+            "anti_mediocrity_gate": anti_mediocrity,
             "clipped_pcm_samples": bundle.get("clipped_pcm_samples", 0),
             "gemini_multimodal_api": mm_report,
         },
@@ -838,7 +850,7 @@ def run_showrunner_autopilot(
 
 
 def build_cli_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="CineFlow AI Studio v23.0.0 — Stage-3-Gated Showrunner Autopilot & RULE #2 Multimodal Forensic Loop")
+    parser = argparse.ArgumentParser(description="CineFlow AI Studio v23.0.1 — Stage-3-Gated Showrunner Autopilot & RULE #2 Multimodal Forensic Loop")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_run = sub.add_parser("run", help="Execute 5-Stage Showrunner Autopilot (pauses at Stage 3 in Case B unless --stage3-approved)")
