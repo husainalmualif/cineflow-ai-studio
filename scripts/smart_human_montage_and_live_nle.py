@@ -532,7 +532,7 @@ def _sample_subject_centroids_ffmpeg(
         cv2_mod = None
 
     detections: List[Dict[str, float]] = []
-    prev_luma: Optional[List[float]] = None
+    prev_luma: List[float] = []
     for f_idx in range(n_frames):
         buf = raw[f_idx * frame_bytes : (f_idx + 1) * frame_bytes]
         t_s = round(f_idx / float(sample_fps), 4)
@@ -545,7 +545,7 @@ def _sample_subject_centroids_ffmpeg(
             cur_luma[p_i] = 0.299 * r + 0.587 * g + 0.114 * b
 
         scene_diff = 0.0
-        if prev_luma is not None:
+        if prev_luma:
             scene_diff = sum(abs(a - b) for a, b in zip(cur_luma[::4], prev_luma[::4])) / float((sw * sh) // 4)
         is_cut = 1.0 if scene_diff >= 42.0 else 0.0
 
@@ -578,7 +578,7 @@ def _sample_subject_centroids_ffmpeg(
                     r = buf[idx * 3]
                     g = buf[idx * 3 + 1]
                     b = buf[idx * 3 + 2]
-                    mot = abs(cur_luma[idx] - prev_luma[idx]) if prev_luma is not None else 0.0
+                    mot = abs(cur_luma[idx] - prev_luma[idx]) if prev_luma else 0.0
                     # Warm skin/highlight chroma heuristic + local contrast
                     skin_w = 18.0 if (r > 75 and g > 40 and b > 25 and r > g > b and (r - b) > 18) else 0.0
                     contrast_w = max(0.0, abs(cur_luma[idx] - 118.0) * 0.12)
